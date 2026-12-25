@@ -1,0 +1,14 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.dev.vars*
+*.pem
+*.pfx
+
+# Local databases and Summit archive downloads
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+summit-????-??-??.json

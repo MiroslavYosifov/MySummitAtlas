@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { identity } from "./store";
+import { chatGPTSignInPath } from "./chatgpt-auth";
+import { readWorkspace } from "./workspace/data";
+import Hub from "./workspace/Hub";
+import { WorkspaceSignIn } from "./workspace/WorkspaceSignIn";
+import "./workspace/hub.css";
+import "./workspace/spaces.css";
+import "./workspace/studio/studio.css";
+import "./workspace/upgrade.css";
+import "./workspace/library.css";
+import "./workspace/project.css";
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Summit · Лично работно пространство",
+  description: "Проекти, обучение, знания, експерименти и лични планове в Summit.",
+  icons: { icon: "/hub/peak.svg", shortcut: "/hub/peak.svg" },
+  robots: { index: false, follow: false },
+};
+export default async function WorkspacePage() {
+  const owner = await identity();
+  if (!owner)
+    return (
+      <main className="summit login-gate" lang="bg">
+        <div>
+          <img src="/hub/peak.svg" width="46" height="44" alt="" />
+          <h1>Summit</h1>
+            <WorkspaceSignIn path={chatGPTSignInPath("/")} />
+        </div>
+      </main>
+    );
+  return <Hub initial={await readWorkspace(owner)} />;
+}

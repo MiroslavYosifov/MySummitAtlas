@@ -748,6 +748,11 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
         )}
         <Notice api={api} inline />
         <div className="s-modal-actions">
+          {m.type === "settings" && (
+            <button type="submit" form="summit-sign-out" className="s-btn" disabled={api.saving}>
+              {uiText("Излизане от профила")}
+            </button>
+          )}
           {existing && m.type !== "settings" && draft.id !== simAppID && (
             <ButtonIcon
               label={uiText("Изтрий")}
@@ -766,6 +771,7 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
           </button>
         </div>
       </form>
+      {m.type === "settings" && <form id="summit-sign-out" action="/auth/sign-out" method="post" />}
     </Dialog>
   );
 }

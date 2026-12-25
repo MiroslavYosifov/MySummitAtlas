@@ -1537,6 +1537,17 @@ button.s-ident:hover b,
   margin: 14px auto 23px;
   max-width: 30ch;
 }
+.login-gate .sign-in-fields {
+  padding: 0;
+  text-align: left;
+}
+.sign-in-fields label {
+  display: grid;
+  gap: 5px;
+}
+.sign-in-fields input {
+  width: 100%;
+}
 
 @media (min-width: 961px) {
   .s-shell.folded {

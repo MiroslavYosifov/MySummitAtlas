@@ -3290,5 +3290,45 @@
   "Избери уникален откъс от запазения код.": [
     "Select a unique portion of the saved code.",
     "저장된 코드에서 고유한 부분을 선택하세요."
+  ],
+  "Влез, за да отвориш своите табла, проекти и учебни теми.": [
+    "Sign in to open your dashboards, projects, and study topics.",
+    "대시보드, 프로젝트 및 학습 주제를 열려면 로그인하세요."
+  ],
+  "Имейл": [
+    "Email",
+    "이메일"
+  ],
+  "Парола": [
+    "Password",
+    "비밀번호"
+  ],
+  "Вход": [
+    "Sign in",
+    "로그인"
+  ],
+  "Излизане от профила": [
+    "Sign out",
+    "로그아웃"
+  ],
+  "Провери имейла и паролата си.": [
+    "Check your email and password.",
+    "이메일과 비밀번호를 확인하세요."
+  ],
+  "Входът временно не е достъпен.": [
+    "Sign-in is temporarily unavailable.",
+    "현재 로그인할 수 없습니다."
+  ],
+  "Сесията е изтекла. Влез отново в Summit.": [
+    "Your session expired. Sign in to Summit again.",
+    "세션이 만료되었습니다. Summit에 다시 로그인하세요."
+  ],
+  "отвори настройките за променливи на средата на Summit.": [
+    "open Summit’s environment variable settings.",
+    "Summit의 환경 변수 설정을 여세요."
+  ],
+  "Приложи промяната с ново внедряване на Summit, след което презареди страницата.": [
+    "Redeploy Summit to apply the change, then reload this page.",
+    "변경 사항을 적용하려면 Summit을 다시 배포한 후 이 페이지를 새로고침하세요."
   ]
 }

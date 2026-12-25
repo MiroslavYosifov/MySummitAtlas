@@ -1,19 +1,18 @@
-import { env } from "cloudflare:workers";
-import { getChatGPTUser } from "../../chatgpt-auth";
+import { getWorkspaceUser } from "../../../server/auth";
+import { getDb } from "../../../server/db";
 import { handleLab } from "./handler";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 160;
 async function route(req: Request) {
   try {
-    if (process.env.NODE_ENV === "development") {
-      // Preview deliberately has no payment credentials, even when local secrets exist.
-      return await handleLab(
-        req,
-        { userId: "local-preview", email: "preview@example.invalid" },
-        { DB: env.DB, LABS_OWNER_EMAIL: "preview@example.invalid" },
-      );
-    }
-    return await handleLab(req, await getChatGPTUser(), env);
+    const user = await getWorkspaceUser();
+    if (!user) return await handleLab(req, null, {});
+    return await handleLab(req, user, {
+      DB: getDb(),
+      LABS_OWNER_EMAIL: process.env.LABS_OWNER_EMAIL,
+      OPENAI_API_KEY: process.env.NODE_ENV === "development" ? undefined : process.env.OPENAI_API_KEY,
+    });
   } catch {
     return Response.json(
       { error: "Labs не успя да зареди данните. Обнови платното и опитай отново." },

@@ -32,7 +32,7 @@ jobs:
           cache-dependency-path: source/package-lock.json
 
       - name: Install locked dependencies
-        run: npm run install:ci
+        run: npm ci
 
       - name: Type check
         run: node ./node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false

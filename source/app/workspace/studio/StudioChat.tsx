@@ -484,18 +484,18 @@ export function StudioChat({
               <li>
                 {uiText("В")}{" "}
                 <a
-                  href="https://chatgpt.com/sites"
+                  href="https://vercel.com/docs/environment-variables"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  ChatGPT Sites
+                  Vercel
                 </a>{" "}
-                {uiText("отвори настройките на Simulation Editor Planner.")}{" "}
+                {uiText("отвори настройките за променливи на средата на Summit.")}{" "}
                 {connected ? uiText("Обнови") : uiText("Добави")} <code>OPENAI_API_KEY</code>{" "}
                 {uiText("като")}{" "}<b>Secret</b>{uiText(". Постави ключа единствено там.")}
               </li>
               <li>
-                {uiText("Запази и публикувай сайта отново, след което презареди тази страница.")}
+                {uiText("Приложи промяната с ново внедряване на Summit, след което презареди страницата.")}
               </li>
             </ol>
             <p>

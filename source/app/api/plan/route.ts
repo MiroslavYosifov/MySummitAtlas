@@ -1,7 +1,8 @@
+import { requestOrigin } from "../../../server/request-origin";
 import { identity, readPlan } from "../../store";
 import { schema } from "../../planSchema";
 import { savePlan } from "../recovery/storage";
-import { env } from "cloudflare:workers";
+import { getDb } from "../../../server/db";
 
 export const dynamic = "force-dynamic";
 const json = (data: unknown, status = 200) =>
@@ -16,6 +17,7 @@ export async function PUT(req: Request) {
   if (!owner) return json({ error: "Please sign in again." }, 401);
   if (
     !req.headers.get("content-type")?.startsWith("application/json") ||
+    (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req)) ||
     req.headers.get("sec-fetch-site") === "cross-site"
   )
     return json({ error: "Invalid request." }, 403);
@@ -36,7 +38,7 @@ export async function PUT(req: Request) {
     plan.tasks.some((t) => (t.milestone && !m.has(t.milestone)) || (t.decision && !d.has(t.decision)))
   )
     return json({ error: "A linked record is missing." }, 400);
-  const saved = await savePlan(env.DB!, owner, revision, plan);
+  const saved = await savePlan(getDb(), owner, revision, plan);
   return saved
     ? json(saved)
     : json(

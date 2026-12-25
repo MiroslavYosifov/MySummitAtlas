@@ -1,7 +1,9 @@
+import { requestOrigin } from "../../../server/request-origin";
+import { sql } from "drizzle-orm";
 import { identity } from "../../store";
 import { readWorkspace, partition } from "../../workspace/data";
 import { removeLabSchema, requestSchema } from "../../workspace/validation";
-import { env } from "cloudflare:workers";
+import { getDb } from "../../../server/db";
 import { removeLabTree, saveEntry } from "../recovery/storage";
 export const dynamic = "force-dynamic";
 const result = (data: unknown, status = 200) =>
@@ -11,7 +13,7 @@ const result = (data: unknown, status = 200) =>
   });
 export async function GET() {
   const owner = await identity();
-  if (!owner) return result({ error: "Влез отново с ChatGPT." }, 401);
+  if (!owner) return result({ error: "Влез отново в Summit." }, 401);
   return result(await readWorkspace(owner));
 }
 export async function POST(req: Request) {
@@ -19,7 +21,7 @@ export async function POST(req: Request) {
   if (!owner) return result({}, 401);
   if (
     req.headers.get("content-type") !== "application/json" ||
-    (req.headers.has("origin") && req.headers.get("origin") !== new URL(req.url).origin)
+    (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req))
   )
     return result({}, 403);
   const known = (await req.json().catch(() => null)) as {
@@ -27,26 +29,28 @@ export async function POST(req: Request) {
     versions: Record<string, number>;
     revision: number;
   } | null;
-  if (!known || (await partition(owner)) !== known.account || !known.versions)
+  if (!known || (await partition(owner)) !== known.account || !known.versions ||
+    typeof known.versions !== "object" || Array.isArray(known.versions) ||
+    !Object.entries(known.versions).every(([key, version]) => !key.includes("\0") && Number.isSafeInteger(version)) ||
+    !Number.isSafeInteger(known.revision))
     return result({ full: await readWorkspace(owner) });
-  const db = env.DB!;
-  const rows = await db
-    .prepare(
-      "SELECT entry_key AS key,version,data FROM workspace_entries w WHERE owner=? AND NOT EXISTS (SELECT 1 FROM json_each(?) j WHERE j.key=w.entry_key AND j.value=w.version) ORDER BY updated",
-    )
-    .bind(owner, JSON.stringify(known.versions))
-    .all<{ key: string; version: number; data: string | null }>();
-  const plan = await db
-    .prepare("SELECT data,revision FROM plans WHERE owner=? AND revision!=?")
-    .bind(owner, known.revision)
-    .first<{ data: string; revision: number }>();
-  if (!rows.results.length && !plan)
+  const db = getDb();
+  const { rows } = await db.execute<{ key: string; version: number; data: string | null }>(sql`
+    SELECT entry_key AS key,version,data FROM summit.workspace_entries w WHERE owner=${owner}
+      AND NOT EXISTS (SELECT 1 FROM jsonb_each(${JSON.stringify(known.versions)}::jsonb) j
+        WHERE j.key=w.entry_key AND j.value=to_jsonb(w.version))
+    ORDER BY updated, entry_key
+  `);
+  const { rows: [plan] } = await db.execute<{ data: string; revision: number }>(sql`
+    SELECT data,revision FROM summit.plans WHERE owner=${owner} AND revision<>${known.revision}
+  `);
+  if (!rows.length && !plan)
     return new Response(null, {
       status: 204,
       headers: { "Cache-Control": "no-store" },
     });
   return result({
-    rows: rows.results.map((r) => ({
+    rows: rows.map((r) => ({
       ...r,
       data: r.data ? JSON.parse(r.data) : null,
     })),
@@ -55,9 +59,10 @@ export async function POST(req: Request) {
 }
 export async function PUT(req: Request) {
   const owner = await identity();
-  if (!owner) return result({ error: "Влез отново с ChatGPT." }, 401);
+  if (!owner) return result({ error: "Влез отново в Summit." }, 401);
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
+    (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req)) ||
     ["cross-site", "same-site"].includes(req.headers.get("sec-fetch-site") || "")
   )
     return result({ error: "Заявката е отказана." }, 403);
@@ -78,7 +83,7 @@ export async function PUT(req: Request) {
   if (parsed?.op === "removeLab") {
     const checked = removeLabSchema.safeParse(parsed);
     if (!checked.success) return result({ error: "Невалидни данни." }, 400);
-    const versions = await removeLabTree(env.DB!, owner, checked.data.key, checked.data.expected);
+    const versions = await removeLabTree(getDb(), owner, checked.data.key, checked.data.expected);
     return versions
       ? result({ versions })
       : result(
@@ -91,7 +96,7 @@ export async function PUT(req: Request) {
   const payload = requestSchema.safeParse(parsed);
   if (!payload.success) return result({ error: "Провери полетата и адресите и опитай пак." }, 400);
   const { key, version, entry } = payload.data;
-  const out = await saveEntry(env.DB!, owner, key, version, entry);
+  const out = await saveEntry(getDb(), owner, key, version, entry);
   return out
     ? result({ version: out.version, entry })
     : result(

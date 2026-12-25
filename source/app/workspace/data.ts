@@ -1,7 +1,8 @@
+import "server-only";
 import { eq, asc } from "drizzle-orm";
-import { getDb } from "../../db";
-import { workspaceEntries } from "../../db/schema";
-import { getChatGPTUser } from "../chatgpt-auth";
+import { getDb } from "../../server/db";
+import { workspaceEntries } from "../../server/db/schema";
+import { getWorkspaceUser } from "../../server/auth";
 import { readPlan } from "../store";
 import { materialize, type Workspace } from "./model";
 
@@ -14,7 +15,7 @@ export async function partition(owner: string) {
 }
 export async function readWorkspace(owner: string): Promise<Workspace> {
   const [user, snapshot, rows] = await Promise.all([
-    getChatGPTUser(),
+    getWorkspaceUser(),
     readPlan(owner),
     getDb()
       .select({
@@ -24,15 +25,14 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
       })
       .from(workspaceEntries)
       .where(eq(workspaceEntries.owner, owner))
-      .orderBy(asc(workspaceEntries.updated))
-      .all(),
+      .orderBy(asc(workspaceEntries.updated), asc(workspaceEntries.key)),
   ]);
   const candidate = user?.fullName?.trim().split(/\s+/)[0] || "";
   const firstName = /^(miro(slav)?|миро(слав)?)$/i.test(candidate) ? "Миро" : candidate;
   return {
     account: await partition(owner),
     library: materialize(
-      firstName.slice(0, 40) || (process.env.NODE_ENV === "development" ? "Миро" : ""),
+      firstName.slice(0, 40),
       rows,
     ),
     snapshot,

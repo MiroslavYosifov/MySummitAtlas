@@ -132,7 +132,7 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
           r.status === 409
             ? uiText("Има промяна в друг раздел. Обнови данните и повтори редакцията.")
             : r.status === 401
-              ? uiText("Сесията е изтекла. Влез отново с ChatGPT.")
+              ? uiText("Сесията е изтекла. Влез отново в Summit.")
               : r.status === 413
                 ? uiText("Твърде голям запис. Съкрати текста и опитай отново.")
                 : uiText("Записът не успя. Провери данните и опитай отново."),

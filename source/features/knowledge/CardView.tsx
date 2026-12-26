@@ -1,0 +1,154 @@
+"use client";
+
+import { lazy, useState, Suspense } from "react";
+import { PinOff, Pin, Pencil, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
+import { type Card, parent, labels, statuses } from "@/domain/workspace/catalog";
+import { cardIcons } from "../shared/icons";
+import { type Lesson, displayDate } from "@/domain/workspace/model";
+import { t as uiText } from "@/i18n";
+import { projectRecordOwner, projectRecordPath } from "@/domain/workspace/projectRecords";
+import { ButtonIcon } from "../shared/ButtonIcon";
+import { LessonLink } from "../learning/Study";
+import { visit } from "../workspace/navigation";
+import { supportsStudio } from "@/domain/labs/labTree";
+import { StudioEntry } from "../labs/studio/StudioEntry";
+import { Practice, QuestionActions } from "../learning/Questions";
+import { Experiment } from "./Experiments";
+import { Steps } from "../shared/Steps";
+import { Connections } from "../shared/Connections";
+import type { Context } from "../workspace/context";
+
+const Notes = lazy(() => import("./Writing"));
+
+type Ctx = { ctx: Context };
+
+export function CardView({ ctx, c }: Ctx & { c: Card }) {
+  const Icon = cardIcons[c.type];
+  const [copied, mark] = useState(false);
+  const store = (steps: Lesson[]) =>
+    ctx.api.store(
+      {
+        ...c,
+        steps,
+        ...(steps.length && ["goal", "plan", "exercise"].includes(c.type)
+          ? { status: steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0 }
+          : {}),
+      },
+      "",
+    );
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(c.extra);
+      mark(true);
+      setTimeout(() => mark(false), 2000);
+    } catch {
+      ctx.api.setError(uiText("Избери командите и ги копирай с Ctrl+C."));
+    }
+  };
+  return (
+    <>
+      <div className="x-detail s-panel">
+        <div className="x-line">
+          <span className={"s-symbol " + c.tone}>
+            <Icon />
+          </span>
+          {parent(c.type) === "labs" ? (
+            <span className="u-muted">{uiText(labels[c.type][1])}</span>
+          ) : (
+            <button className="s-link" onClick={() => {
+              if (c.type === "doc" || c.type === "decision") {
+                const p = projectRecordOwner(c, ctx.projects, ctx.graph);
+                ctx.go("engineering", p ? projectRecordPath(p.id, c.type) : "");
+              } else ctx.go(parent(c.type), c.type);
+            }}>
+              {uiText(labels[c.type][0])}
+            </button>
+          )}
+          <div className="x-actions">
+            <ButtonIcon
+              label={c.pin ? uiText("Откачи") : uiText("Закачи")}
+              click={() => ctx.api.store({ ...c, pin: !c.pin })}
+            >
+              {c.pin ? <PinOff size={17} /> : <Pin size={17} />}
+            </ButtonIcon>
+            <button className="s-btn" onClick={() => ctx.open({ type: "record", entry: c })}>
+              <Pencil size={16} />
+              {uiText("Редактирай")}
+            </button>
+          </div>
+        </div>
+        <h1>{c.name}</h1>
+        <div className="x-meta">
+          {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}
+          {c.date && (
+            <span>
+              <CalendarDays size={16} />
+              {displayDate(c.date)}
+            </span>
+          )}
+        </div>
+        {parent(c.type) !== "labs" && <LessonLink ctx={ctx} id={c.lessonRef} />}
+        {c.requires &&
+          ctx.cards
+            .filter((x) => x.id === c.requires)
+            .map((x) => (
+              <button key={x.id} className="s-link" onClick={() => visit(ctx, x)}>
+                {uiText("Предходен етап ·")}{" "}{x.name}
+              </button>
+            ))}
+        {["knowledge", "engineering"].includes(parent(c.type)) ? (
+          <Suspense fallback={<p>{uiText("Зареждане…")}</p>}>
+            <Notes ctx={ctx} c={c} />
+          </Suspense>
+        ) : (
+          <>
+            {c.type !== "exercise" && c.details && <p>{c.details}</p>}
+            {c.type === "sheet" && c.extra ? (
+              <div className="x-snippet">
+                <button className="s-btn" onClick={copy}>
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                  {copied ? uiText("Копирано") : uiText("Копирай")}
+                </button>
+                <pre>{c.extra}</pre>
+              </div>
+            ) : (
+              c.type !== "exercise" &&
+              c.extra && (
+                <>
+                  <h3>
+                    {c.type === "decision"
+                      ? uiText("Решение и последствия")
+                      : c.type === "doc"
+                        ? uiText("Описание")
+                        : c.type === "application"
+                          ? uiText("Програма и изисквания")
+                          : c.type === "goal"
+                            ? uiText("Критерий за успех")
+                            : uiText("Бележки")}
+                  </h3>
+                  <p>{c.extra}</p>
+                </>
+              )
+            )}
+          </>
+        )}
+        {c.url && (
+          <a
+            href={c.url}
+            className="s-btn"
+            target={ctx.prefs.external ? "_blank" : "_self"}
+            rel="noreferrer"
+          >
+            <ExternalLink size={16} />
+            {uiText("Отвори ресурса")}
+          </a>
+        )}
+        {supportsStudio(c) && <StudioEntry ctx={ctx} card={c} />}
+        {c.type === "exercise" ? <Practice card={c} /> : supportsStudio(c) && <Experiment c={c} />}
+        <Steps items={c.steps} disabled={ctx.api.saving} tone={c.tone} change={store} />
+        {c.type === "exercise" && <QuestionActions ctx={ctx} card={c} />}
+      </div>
+      <Connections id={c.id} ctx={ctx} />
+    </>
+  );
+}

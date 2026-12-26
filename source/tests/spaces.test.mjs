@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-const { SpaceView } = await import("../features/knowledge/Spaces.tsx");
+const { SpaceView } = await import("../features/workspace/SpaceView.tsx");
 const { defaults, materialize, totals } = await import("../domain/workspace/model.ts");
 const { linked, replaceLinks, move, arrange, widget, widgetTypes, output, gateNames, kinds, card, spaces, parent } = await import("../domain/workspace/catalog.ts");
 const { requestSchema } = await import("../server/workspace/validation.ts");
@@ -169,7 +169,7 @@ test("theory and exercises persist without revealing the answer or losing the ol
   assert.equal(check({ ...updated, type: "note" }), false);
 });
 test("simulation links open studio directly, exercise links retain their question view", async () => {
-  const { visit } = await import("../features/shared/Shared.tsx");
+  const { visit } = await import("../features/workspace/navigation.ts");
   const routes = [];
   const ctx = { go: (...args) => routes.push(args) };
   visit(ctx, get("card-gates"));

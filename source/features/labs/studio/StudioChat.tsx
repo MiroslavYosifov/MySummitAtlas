@@ -26,7 +26,8 @@ import {
   type ModelCheck,
 } from "@/domain/labs/types";
 import type { Card } from "@/domain/workspace/catalog";
-import { ButtonIcon, Dialog } from "../../shared/parts";
+import { ButtonIcon } from "../../shared/ButtonIcon";
+import { Dialog } from "../../shared/Dialog";
 
 type CheckState = ModelCheck | "checking";
 const checks: Record<CheckState, string> = {

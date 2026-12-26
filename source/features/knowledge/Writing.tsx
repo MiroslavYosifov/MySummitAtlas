@@ -7,7 +7,7 @@ import highlight from "rehype-highlight";
 import gfm from "remark-gfm";
 import type { Context } from "../workspace/context";
 import { type Card, parent } from "@/domain/workspace/catalog";
-import { visit } from "../shared/Shared";
+import { visit } from "../workspace/navigation";
 import { Recovery } from "../recovery/Recovery";
 import "highlight.js/styles/github-dark.css";
 function Copy({ text }: { text: string }) {

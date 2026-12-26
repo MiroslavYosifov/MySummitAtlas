@@ -6,10 +6,11 @@ import type { Context } from "../workspace/context";
 import { type Course, type Lesson, idFor } from "@/domain/workspace/model";
 import { t as uiText } from "@/i18n";
 import { keyFor, lessonLinkIds, updateLessonLinks } from "@/domain/workspace/lessons";
-import { visit, cardIcons } from "../shared/Shared";
+import { visit } from "../workspace/navigation";
+import { cardIcons } from "../shared/icons";
 import { parent, labels, card } from "@/domain/workspace/catalog";
 import { newTopic, newLab } from "@/domain/labs/labTree";
-import { Dialog } from "../shared/parts";
+import { Dialog } from "../shared/Dialog";
 
 function save(ctx: Context, c: Course, l: Lesson) {
   return ctx.api.store(

@@ -1,86 +1,45 @@
 "use client";
-import { t as uiText, languageNames, languages, type Language } from "@/i18n";
 
-import { plannerPath } from "@/domain/routes";
-import { PickLesson } from "../learning/Study";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, Trash2, X, Plus, ExternalLink, Pin, Star } from "lucide-react";
-import { levels, stages, areas, covers } from "@/domain/plan/model";
+import { useState, useRef, type FormEvent, type ReactNode } from "react";
+import { X, Plus, Trash2 } from "lucide-react";
 import {
   type AppLink,
   type Course,
-  type WorkTask,
   type Project,
-  type Modal,
+  type WorkTask,
   type Preferences,
+  type Modal,
   simID,
   simAppID,
   normalizeLink,
   stageBG,
   priorityBG,
-  symbols,
-  tones,
-  idFor,
   groupNames,
-  type Tone,
+  symbols,
+  idFor,
 } from "@/domain/workspace/model";
-import { Dialog, Notice, ButtonIcon, Sign, symbolsMap } from "../shared/parts";
+import { type ExtraModal, taskId, linked } from "@/domain/workspace/catalog";
 import type { Context } from "../workspace/context";
+import { t as uiText, type Language, languages, languageNames } from "@/i18n";
+import { useDraft } from "../recovery/useDraft";
+import { plannerPath } from "@/domain/routes";
+import { Dialog } from "../shared/Dialog";
+import { Notice } from "../shared/Notice";
+import { Label, CheckField, Shade } from "../shared/fields";
+import { stages, levels, areas, covers } from "@/domain/plan/model";
+import { PickLesson } from "../learning/Study";
+import { ButtonIcon } from "../shared/ButtonIcon";
+import { Recovery } from "../recovery/Recovery";
+import { symbolsMap } from "../shared/Sign";
+import { LinkList } from "../shared/Connections";
 
 type Draft = AppLink | Course | Project | WorkTask | Preferences;
-import type { ExtraModal } from "@/domain/workspace/catalog";
-import { linked, taskId } from "@/domain/workspace/catalog";
-import { LinkList } from "../shared/Shared";
+
 type Edits = Exclude<
   Modal,
   ExtraModal | { type: "planning" } | { type: "search" } | { type: "favorites" } | { type: "pins" }
 >;
-export function Label({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <label className="s-field">
-      <span>{title}</span>
-      {children}
-    </label>
-  );
-}
-export function CheckField({
-  title,
-  value,
-  toggle,
-}: {
-  title: string;
-  value: boolean;
-  toggle: () => void;
-}) {
-  return (
-    <label className="s-check-label">
-      <input type="checkbox" checked={value} onChange={toggle} />
-      {title}
-    </label>
-  );
-}
-const descriptions = ["Лилаво", "Зелено", "Оранжево", "Синьо", "Розово", "Сиво"];
-export function Shade({ value, choose }: { value: Tone; choose: (v: Tone) => void }) {
-  return (
-    <div className="s-colors">
-      {tones.map((tone, i) => (
-        <button
-          type="button"
-          className={tone}
-          key={tone}
-          aria-label={uiText(descriptions[i])}
-          title={uiText(descriptions[i])}
-          aria-pressed={tone === value}
-          onClick={() => choose(tone)}
-        >
-          {tone === value && <Check size={16} />}
-        </button>
-      ))}
-    </div>
-  );
-}
-import { Recovery } from "../recovery/Recovery";
-import { useDraft } from "../recovery/useDraft";
+
 export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
   const initial =
     m.type === "settings"
@@ -774,57 +733,6 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
         </div>
       </form>
       {m.type === "settings" && <form id="summit-sign-out" action="/auth/sign-out" method="post" />}
-    </Dialog>
-  );
-}
-export function PickList({ ctx, pins = false }: { ctx: Context; pins?: boolean }) {
-  const items = pins ? [...ctx.projects, ...ctx.courses, ...ctx.cards, ...ctx.boards] : ctx.apps;
-  const close = () => ctx.open(null);
-  return (
-    <Dialog title={pins ? uiText("Закачени връзки") : uiText("Любими приложения")} close={close} compact>
-      <div className="s-choices">
-        {items.map((it) => {
-          const chosen = it.kind === "app" ? it.star : it.pin;
-          const Icon = it.kind === "app" ? Star : Pin;
-          return (
-            <button
-              key={it.id}
-              aria-pressed={chosen}
-              disabled={ctx.api.saving}
-              onClick={() =>
-                ctx.api.store(
-                  it.kind === "app"
-                    ? { ...it, star: !chosen }
-                    : it.id === simID
-                      ? { ...ctx.prefs, simPin: !chosen }
-                      : { ...it, pin: !chosen },
-                  "",
-                )
-              }
-            >
-              <Sign item={it} />
-              <span>{it.name}</span>
-              <Icon
-                className={chosen ? (pins ? "pinned" : "gold") : ""}
-                fill={chosen ? "currentColor" : "none"}
-                size={18}
-              />
-            </button>
-          );
-        })}
-      </div>
-      <Notice inline api={ctx.api} />
-      <div className="s-modal-actions">
-        {!pins && (
-          <button className="s-link" style={{ marginRight: "auto" }} onClick={ctx.addApp}>
-            <Plus size={16} />
-            {uiText("Ново приложение")}
-          </button>
-        )}
-        <button className="s-btn accent" onClick={close}>
-          {uiText("Готово")}
-        </button>
-      </div>
     </Dialog>
   );
 }

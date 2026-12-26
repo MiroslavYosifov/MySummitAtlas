@@ -1,55 +1,61 @@
 "use client";
-import { t as uiText, uiLocale } from "@/i18n";
 
-import { useDraft } from "../../recovery/useDraft";
-import { useOptions } from "./ModelPicker";
-import { lazy, Suspense } from "react";
-const CodeTools = lazy(() => import("./CodeTools"));
-const Compare = lazy(() => import("./Compare"));
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, type ReactNode, useState, useRef, useEffect, Suspense } from "react";
 import {
-  Check,
-  CodeXml,
   Eye,
-  Plus,
-  RotateCcw,
-  Save,
+  CodeXml,
+  History as HistoryIcon,
+  AlertCircle,
+  X,
+  PanelsTopLeft,
+  Check,
+  Link2,
   Pencil,
   Trash2,
-  History as HistoryIcon,
-  Maximize2,
+  Plus,
+  RotateCcw,
   Minimize2,
+  Maximize2,
   Copy,
-  Link2,
-  X,
-  Undo2,
   Download,
-  AlertCircle,
-  PanelsTopLeft,
+  Undo2,
+  Save,
 } from "lucide-react";
-import { ButtonIcon, Dialog } from "../../shared/parts";
-import type { Card } from "@/domain/workspace/catalog";
-
-import { studioPath } from "@/domain/labs/paths";
 import {
   type LabState,
-  type Mode,
-  MAX_SOURCE,
-  MAX_VERSIONS,
   activeVersion,
-  preview,
+  type Mode,
   size,
+  MAX_SOURCE,
+  preview,
+  MAX_VERSIONS,
 } from "@/domain/labs/types";
+import { uiLocale, t as uiText } from "@/i18n";
+import type { Card } from "@/domain/workspace/catalog";
+import { useOptions } from "./ModelPicker";
+import { useDraft } from "../../recovery/useDraft";
+import { request, message } from "./client";
+import { studioPath } from "@/domain/labs/paths";
+import { ButtonIcon } from "../../shared/ButtonIcon";
 import { StudioChat } from "./StudioChat";
+import { Dialog } from "../../shared/Dialog";
+
+const CodeTools = lazy(() => import("./CodeTools"));
+
+const Compare = lazy(() => import("./Compare"));
 
 type Panel = "preview" | "code" | "versions";
+
 type Modal = "create" | "rename" | "remove" | null;
+
 const tabs: [Panel, string, ReactNode][] = [
   ["preview", "Преглед", <Eye key="eye" size={16} />],
   ["code", "Код", <CodeXml key="code" size={16} />],
   ["versions", "Версии", <HistoryIcon key="versions" size={16} />],
 ];
+
 const sourceOf = (s: LabState | null) => activeVersion(s?.active)?.source || "";
+
 const date = (t: number) =>
   new Date(t).toLocaleString(uiLocale(), {
     day: "2-digit",
@@ -57,53 +63,6 @@ const date = (t: number) =>
     hour: "2-digit",
     minute: "2-digit",
   });
-const message = (e: unknown) =>
-  e instanceof Error ? uiText(e.message) : uiText("Неуспешна връзка с Labs.");
-async function request(
-  url: string,
-  body?: object,
-  signal?: AbortSignal,
-  stream?: (text: string) => void,
-): Promise<LabState> {
-  const resp = await fetch(url, {
-    cache: "no-store",
-    signal,
-    ...(body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
-  });
-  if (
-    resp.body &&
-    resp.headers.get("content-type")?.includes("text/event-stream")
-  ) {
-    const reader = resp.body.pipeThrough(new TextDecoderStream()).getReader();
-    let rest = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      const lines = (rest + value).split("\n");
-      rest = lines.pop() || "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        const d = JSON.parse(line.slice(5));
-        if (d.text) stream?.(d.text);
-        if (d.result?.card) return d.result;
-        if (d.result?.error) throw Error(d.result.error);
-      }
-    }
-    throw Error(uiText("Непълен отговор. Обнови платното."));
-  }
-  const data = (await resp.json().catch(() => null)) as
-    | (LabState & { error?: string })
-    | null;
-  if (!resp.ok || !data?.card)
-    throw Error(data?.error || uiText("Няма връзка с Labs. Обнови платното."));
-  return data;
-}
 
 export default function LabStudio({
   card,

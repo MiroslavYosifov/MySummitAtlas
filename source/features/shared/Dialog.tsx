@@ -1,0 +1,55 @@
+"use client";
+
+import { type ReactNode, useRef, useEffect } from "react";
+import { X } from "lucide-react";
+import { ButtonIcon } from "./ButtonIcon";
+import { t as uiText } from "@/i18n";
+
+export function Dialog({
+  title,
+  children,
+  close,
+  compact = false,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+  compact?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!,
+      previous = document.body.style.overflow;
+    d.showModal();
+    d.querySelector<HTMLElement>("[data-start]")?.focus({ preventScroll: true });
+    document.body.style.overflow = "hidden";
+    return () => {
+      d.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      className={"s-dialog" + (compact ? " compact" : "")}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="s-modal">
+        <div className="s-dialog-head">
+          <h2>{title}</h2>
+          <ButtonIcon label={uiText("Затвори")} click={close}>
+            <X size={20} />
+          </ButtonIcon>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}

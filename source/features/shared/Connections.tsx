@@ -1,0 +1,141 @@
+"use client";
+
+import { Link2, Plus, Search, Check } from "lucide-react";
+import { useState } from "react";
+import { t as uiText } from "@/i18n";
+import type { Context } from "../workspace/context";
+import { targets } from "../workspace/navigation";
+import { linked, replaceLinks } from "@/domain/workspace/catalog";
+import { Empty } from "./Empty";
+import { Dialog } from "./Dialog";
+import { Notice } from "./Notice";
+
+export function LinkList({
+  ctx,
+  ids,
+  empty = uiText("Няма записи."),
+}: {
+  ctx: Context;
+  ids: string[];
+  empty?: string;
+}) {
+  const data = new Map(targets(ctx).map((t) => [t.id, t]));
+  const list = ids.flatMap((id) => data.get(id) || []);
+  return list.length ? (
+    <div className="x-links">
+      {list.map((t) => (
+        <button type="button" className="x-ref" key={t.id} onClick={t.run}>
+          <span className={"s-symbol " + t.tone}>
+            <t.icon />
+          </span>
+          <span>
+            {t.name}
+            <small>{t.label}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+  ) : (
+    <p className="x-muted">{empty}</p>
+  );
+}
+
+export function Connections({ ctx, id }: { ctx: Context; id: string }) {
+  const ids = linked(ctx.graph, id);
+  return (
+    <section className="s-panel x-related">
+      <div className="x-line">
+        <h2>
+          <Link2 size={19} />
+          {uiText("Свързани записи")}
+        </h2>
+        <button className="s-link" type="button" onClick={() => ctx.open({ type: "connect", id })}>
+          <Plus size={16} />
+          {ids.length ? uiText("Промени връзките") : uiText("Свържи")}
+        </button>
+      </div>
+      <LinkList ctx={ctx} ids={ids} empty={uiText("Свържи със задача, проект, учебна тема или друг запис.")} />
+    </section>
+  );
+}
+
+export function Choose({
+  ctx,
+  ids,
+  set,
+  exclude,
+}: {
+  ctx: Context;
+  ids: string[];
+  set: (ids: string[]) => void;
+  exclude: string;
+}) {
+  const [q, query] = useState("");
+  const list = targets(ctx).filter(
+    (t) => t.id !== exclude && (t.name + " " + t.label).toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  return (
+    <div className="x-pick">
+      <div className="s-inline-search">
+        <Search size={16} />
+        <input
+          aria-label={uiText("Филтрирай записите")}
+          placeholder={uiText("Търси във всички раздели…")}
+          value={q}
+          onChange={(e) => query(e.target.value)}
+        />
+      </div>
+      <div>
+        {list.map((t) => (
+          <button
+            className="x-ref"
+            type="button"
+            key={t.id}
+            aria-pressed={ids.includes(t.id)}
+            onClick={() => set(ids.includes(t.id) ? ids.filter((i) => i !== t.id) : [...ids, t.id])}
+          >
+            <span className={"s-symbol " + t.tone}>
+              <t.icon />
+            </span>
+            <span>
+              {t.name}
+              <small>{t.label}</small>
+            </span>
+            {ids.includes(t.id) && <Check size={18} />}
+          </button>
+        ))}
+        {!list.length && <Empty>{uiText("Няма съвпадения.")}</Empty>}
+      </div>
+    </div>
+  );
+}
+
+export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
+  const list = targets(ctx);
+  const [ids, set] = useState(() => linked(ctx.graph, id).filter((k) => list.some((x) => x.id === k)));
+  const close = () => ctx.open(null);
+  return (
+    <Dialog title={uiText("Свържи записи")} close={close}>
+      <div className="s-fields">
+        <b>{list.find((t) => t.id === id)?.name}</b>
+        <Choose ctx={ctx} ids={ids} set={set} exclude={id} />
+        <Notice inline api={ctx.api} />
+      </div>
+      <div className="s-modal-actions">
+        <span className="x-muted">{uiText("Избрани ·")}{" "}{ids.length}</span>
+        <button className="s-btn" onClick={close}>
+          {uiText("Отказ")}
+        </button>
+        <button
+          className="s-btn accent"
+          disabled={ctx.api.saving}
+          onClick={async () => {
+            if (await ctx.api.store(replaceLinks(ctx.graph, id, ids), uiText("Връзките са запазени"))) close();
+          }}
+        >
+          {uiText("Запази")}
+        </button>
+      </div>
+    </Dialog>
+  );
+}

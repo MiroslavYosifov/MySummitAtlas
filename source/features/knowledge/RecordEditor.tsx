@@ -1,163 +1,22 @@
 "use client";
+
+import { lazy, useState, Suspense } from "react";
+import type { Context } from "../workspace/context";
+import { type Extra, labels, questionTextLimit, parent, statuses } from "@/domain/workspace/catalog";
+import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "@/i18n";
+import { groupNames, normalizeLink } from "@/domain/workspace/model";
+import { clean, StepFields } from "../shared/StepFields";
+import { projectRecordOwner, projectRecordPath } from "@/domain/workspace/projectRecords";
+import { visit } from "../workspace/navigation";
+import { looseTopic, topicPath, activityTab } from "@/domain/labs/labTree";
+import { Form } from "../shared/RecordForm";
+import { Label, Shade, CheckField } from "../shared/fields";
+import { QuestionEditor } from "../learning/Questions";
+import { PickLesson } from "../learning/Study";
 
 const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));
-import { projectRecordOwner, projectRecordPath } from "@/domain/workspace/projectRecords";
-import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
-import { PickLesson } from "../learning/Study";
-import { useDraft } from "../recovery/useDraft";
-import { Trash2, Plus, X } from "lucide-react";
-import type { Context } from "../workspace/context";
-import { ButtonIcon, Dialog, Notice } from "../shared/parts";
-import { Label, Shade, CheckField } from "../editors/Editors";
-import { type Extra, labels, statuses, parent } from "@/domain/workspace/catalog";
-import { type Lesson, groupNames, normalizeLink, idFor } from "@/domain/workspace/model";
-import { visit } from "../shared/Shared";
-import { looseTopic, activityTab, topicPath } from "@/domain/labs/labTree";
-import { questionTextLimit } from "@/domain/workspace/catalog";
-import { QuestionEditor } from "../learning/Questions";
-export function StepFields({ items, update }: { items: Lesson[]; update: (a: Lesson[]) => void }) {
-  function patch(i: number, values: Partial<Lesson>) {
-    update(items.map((l, n) => (n === i ? { ...l, ...values } : l)));
-  }
-  function more() {
-    const id = idFor("step");
-    update([...items, { id, name: "", done: false }]);
-    requestAnimationFrame(() => document.getElementById(id)?.focus());
-  }
-  return (
-    <div className="s-steps">
-      <b>{uiText("Стъпки")}</b>
-      {items.map((l, i) => (
-        <div className="s-step" key={l.id}>
-          <input
-            type="checkbox"
-            aria-label={uiText("Готова стъпка ") + (i + 1)}
-            checked={l.done}
-            onChange={() => patch(i, { done: !l.done })}
-          />
-          <input
-            aria-label={uiText("Стъпка ") + (i + 1)}
-            id={l.id}
-            value={l.name}
-            onChange={(e) => patch(i, { name: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && items.length < 200) {
-                e.preventDefault();
-                more();
-              }
-            }}
-            maxLength={250}
-            placeholder={uiText("Какво предстои?")}
-          />
-          <ButtonIcon
-            label={uiText("Изтрий стъпка ") + (i + 1)}
-            click={() => update(items.filter((x) => x.id !== l.id))}
-          >
-            <X size={15} />
-          </ButtonIcon>
-        </div>
-      ))}
-      <button type="button" className="s-link" disabled={items.length >= 200} onClick={more}>
-        <Plus size={16} />
-        {uiText("Добави стъпка")}
-      </button>
-    </div>
-  );
-}
-export const clean = (items: Lesson[]) =>
-  items.map((s) => ({ ...s, name: s.name.trim() })).filter((s) => s.name);
-export function Form({
-  ctx,
-  title,
-  children,
-  dirty,
-  existing,
-  save,
-  remove,
-  info,
-  discard,
-  confirmRemove = false,
-  preventRemove = false,
-}: {
-  ctx: Context;
-  title: string;
-  children: ReactNode;
-  dirty: boolean;
-  existing: boolean;
-  save: () => Promise<void>;
-  remove: () => Promise<void>;
-  info: string;
-  discard?: () => void;
-  confirmRemove?: boolean;
-  preventRemove?: boolean;
-}) {
-  const [confirm, ask] = useState<"remove" | "discard" | null>(
-    confirmRemove && existing ? "remove" : null,
-  );
-  const { open, api } = ctx;
-  function close() {
-    if (api.saving) return;
-    if (confirmRemove) open(null);
-    else if (confirm) ask(null);
-    else if (dirty) ask("discard");
-    else open(null);
-  }
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!api.saving) void save();
-  };
-  return (
-    <Dialog
-      title={confirm === "remove" ? uiText("Потвърди изтриването") : confirm ? uiText("Незапазени промени") : title}
-      close={close}
-    >
-      {confirm ? (
-        <>
-          <div className="s-fields">
-            <p>{confirm === "remove" ? info : uiText("Да отхвърля ли незапазените промени?")}</p>
-            <Notice inline api={api} />
-          </div>
-          <div className="s-modal-actions">
-            <button className="s-btn" onClick={close}>
-              {confirmRemove ? uiText("Отказ") : uiText("Назад")}
-            </button>
-            <button
-              className="s-btn danger"
-              disabled={api.saving}
-              onClick={() => (confirm === "remove" ? remove() : (discard?.(), open(null)))}
-            >
-              {confirm === "remove" ? uiText("Изтрий") : uiText("Отхвърли")}
-            </button>
-          </div>
-        </>
-      ) : (
-        <form onSubmit={submit}>
-          <div className="s-fields">{children}</div>
-          <Notice inline api={api} />
-          <div className="s-modal-actions">
-            {existing && !preventRemove && (
-              <ButtonIcon
-                extra="s-delete"
-                label={uiText("Изтрий")}
-                disabled={api.saving}
-                click={() => ask("remove")}
-              >
-                <Trash2 size={17} />
-              </ButtonIcon>
-            )}
-            <button type="button" className="s-btn" disabled={api.saving} onClick={close}>
-              {uiText("Отказ")}
-            </button>
-            <button className="s-btn accent" disabled={api.saving} type="submit">
-              {api.saving ? uiText("Запазване…") : existing ? uiText("Запази") : uiText("Добави")}
-            </button>
-          </div>
-        </form>
-      )}
-    </Dialog>
-  );
-}
+
 export function RecordEditor({
   ctx,
   entry,

@@ -7,7 +7,7 @@ import type { Context } from "../workspace/context";
 import { savedQuestions, questionFields, questions, correctAnswer } from "@/domain/workspace/questions";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "@/i18n";
-import { Notice } from "../shared/parts";
+import { Notice } from "../shared/Notice";
 
 const blank: Question = { question: "", answer: "" };
 

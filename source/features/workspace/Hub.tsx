@@ -2,9 +2,9 @@
 import { t as uiText, setUiLanguage, languages, languageNames, type Language } from "@/i18n";
 
 import { useEffect, useState, useMemo } from "react";
-import { PlanEditor } from "../projects/ProjectPlan";
+import { PlanEditor } from "../projects/PlanEditor";
 import { buildLabs, labLocation } from "@/domain/labs/labTree";
-import { LabNodeEditor } from "../labs/LabLibrary";
+import { LabNodeEditor } from "../labs/LabNodeEditor";
 import {
   ArrowLeft,
   House,
@@ -42,17 +42,31 @@ import {
   pageNames,
   idFor,
 } from "@/domain/workspace/model";
-import { Sign, Menu, ButtonIcon, Notice } from "../shared/parts";
+import { Sign } from "../shared/Sign";
+import { Menu } from "../shared/Menu";
+import { ButtonIcon } from "../shared/ButtonIcon";
+import { Notice } from "../shared/Notice";
 import type { Context } from "./context";
 import { useWorkspace } from "./useWorkspace";
-import { Editor, PickList } from "../editors/Editors";
-import { Finder, Home, Apps, Projects, Learning, Tasks } from "./Views";
+import { Editor } from "../editors/Editor";
+import { PickList } from "../editors/PickList";
+import { Finder } from "./Finder";
+import { Home } from "./Home";
+import { Apps } from "./Apps";
+import { Projects } from "../projects/Projects";
+import { Learning } from "../learning/Learning";
+import { Tasks } from "../projects/Tasks";
 
 import { spaces, arrange, type Graph } from "@/domain/workspace/catalog";
-import { ConnectDialog, OrderButton, OrderDialog, visit, add, spaceIcons } from "../shared/Shared";
+import { ConnectDialog } from "../shared/Connections";
+import { OrderButton, OrderDialog } from "../shared/ordering";
+import { visit, add } from "./navigation";
+import { spaceIcons } from "../shared/icons";
 import { RecordEditor } from "../knowledge/RecordEditor";
-import { SpaceView, Categories } from "../knowledge/Spaces";
-import { Boards, WidgetEditor } from "../boards/Boards";
+import { SpaceView } from "./SpaceView";
+import { Categories } from "./Categories";
+import { Boards } from "../boards/Boards";
+import { WidgetEditor } from "../boards/WidgetEditor";
 const icons = {
   home: House,
   apps: LayoutGrid,

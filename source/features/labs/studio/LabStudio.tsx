@@ -6,20 +6,13 @@ import {
   CodeXml,
   History as HistoryIcon,
   AlertCircle,
-  X,
-  PanelsTopLeft,
-  Check,
-  Link2,
-  Pencil,
-  Trash2,
-  Plus,
-  RotateCcw,
+  X, Check, RotateCcw,
   Minimize2,
   Maximize2,
   Copy,
   Download,
   Undo2,
-  Save,
+  Save
 } from "lucide-react";
 import {
   type LabState,
@@ -27,10 +20,9 @@ import {
   type Mode,
   size,
   MAX_SOURCE,
-  preview,
-  MAX_VERSIONS,
+  preview
 } from "@/domain/labs/types";
-import { uiLocale, t as uiText } from "@/i18n";
+import { t as uiText } from "@/i18n";
 import type { Card } from "@/domain/workspace/catalog";
 import { useOptions } from "./ModelPicker";
 import { useDraft } from "../../recovery/useDraft";
@@ -38,11 +30,12 @@ import { request, message } from "./client";
 import { studioPath } from "@/domain/labs/paths";
 import { ButtonIcon } from "../../shared/ButtonIcon";
 import { StudioChat } from "./StudioChat";
-import { Dialog } from "../../shared/Dialog";
+import { CanvasDialog } from "./CanvasDialog";
+import { CanvasPicker } from "./CanvasPicker";
+import { VersionsPanel } from "./VersionsPanel";
+import { formatDate } from "./formatDate";
 
 const CodeTools = lazy(() => import("./CodeTools"));
-
-const Compare = lazy(() => import("./Compare"));
 
 type Panel = "preview" | "code" | "versions";
 
@@ -55,14 +48,6 @@ const tabs: [Panel, string, ReactNode][] = [
 ];
 
 const sourceOf = (s: LabState | null) => activeVersion(s?.active)?.source || "";
-
-const date = (t: number) =>
-  new Date(t).toLocaleString(uiLocale(), {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export default function LabStudio({
   card,
@@ -393,66 +378,14 @@ export default function LabStudio({
       {!state && busy && <p role="status">{uiText("Зареждане на платната…")}</p>}
       {state && (
         <>
-          <div className="ls-row ls-chooser">
-            {active && (
-              <>
-                <div className="ls-canvases" role="group" aria-label={uiText("Платна")}>
-                  {state.items.map((item) => (
-                    <button
-                      key={item.canvas}
-                      aria-pressed={item.canvas === active.canvas}
-                      disabled={busy}
-                      onClick={() => {
-                        if (item.canvas !== active.canvas) load(item.canvas);
-                      }}
-                    >
-                      <PanelsTopLeft size={16} />
-                      {item.title}
-                    </button>
-                  ))}
-                </div>
-                <ButtonIcon
-                  label={
-                    linked === active.canvas
-                      ? uiText("Връзката е копирана")
-                      : uiText("Копирай връзка към моето платно")
-                  }
-                  disabled={busy}
-                  click={copyAddress}
-                >
-                  {linked === active.canvas ? (
-                    <Check size={16} />
-                  ) : (
-                    <Link2 size={16} />
-                  )}
-                </ButtonIcon>
-                <ButtonIcon
-                  label={uiText("Преименувай платното")}
-                  disabled={busy}
-                  click={() => settings("rename")}
-                >
-                  <Pencil size={16} />
-                </ButtonIcon>
-                <ButtonIcon
-                  label={uiText("Изтрий платното")}
-                  disabled={busy}
-                  click={() => settings("remove")}
-                >
-                  <Trash2 size={16} />
-                </ButtonIcon>
-              </>
-            )}
-            <button
-              type="button"
-              className="s-btn accent ls-new-canvas"
-              disabled={busy || state.items.length >= 12}
-              title={uiText("До 12 платна на задача")}
-              onClick={() => settings("create")}
-            >
-              <Plus size={17} />
-              {uiText("Ново платно")}
-            </button>
-          </div>
+          <CanvasPicker
+            state={state}
+            busy={busy}
+            linked={linked}
+            load={load}
+            copyAddress={copyAddress}
+            settings={settings}
+          />
           <div className="ls-grid">
             <section
               ref={stage}
@@ -550,59 +483,13 @@ export default function LabStudio({
                   </Suspense>
                 </>
               ) : (
-                <div className="ls-history">
-                  <h3>
-                    {uiText("Версии")}{" "}{active?.versions.length || 0}/{MAX_VERSIONS}
-                  </h3>
-                  <p>
-                    {uiText("Избирай текущата версия без създаване на копие. Нови версии се добавят само при промяна на кода.")}
-                  </p>
-                  {!version && (
-                    <p>{uiText("Запази първата си промяна, за да се появи тук.")}</p>
-                  )}
-                  {active?.versions
-                    .slice()
-                    .reverse()
-                    .map((v) => (
-                      <div key={v.n} className="ls-row">
-                        <b className="ls-tag">v{v.n}</b>
-                        <div>
-                          <strong>{v.label}</strong>
-                          <p>{date(v.time)}</p>
-                          {version && version.n !== v.n && (
-                            <Suspense>
-                              <Compare
-                                before={v.source}
-                                after={version.source}
-                              />
-                            </Suspense>
-                          )}
-                        </div>
-                        {version?.n === v.n ? (
-                          <span className="ls-push ls-current">
-                            <Check size={15} />{" "}{uiText("Текуща")}
-                          </span>
-                        ) : (
-                          <div className="ls-version-actions ls-push">
-                            <button
-                              className="s-btn"
-                              disabled={busy}
-                              onClick={() => selectVersion(v.n)}
-                            >
-                              {uiText("Избери")}
-                            </button>
-                            <ButtonIcon
-                              label={uiText("Изтрий версия v") + v.n}
-                              disabled={busy}
-                              click={() => deleteVersion(v.n)}
-                            >
-                              <Trash2 size={16} />
-                            </ButtonIcon>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                </div>
+                <VersionsPanel
+                  active={active}
+                  version={version}
+                  busy={busy}
+                  selectVersion={selectVersion}
+                  deleteVersion={deleteVersion}
+                />
               )}
               {backup.bar}
               <footer className="ls-row ls-foot">
@@ -640,7 +527,7 @@ export default function LabStudio({
                   </button>
                 )}
                 {!dirty && panel !== "code" && version && (
-                  <span className="ls-push">{date(version.time)}</span>
+                  <span className="ls-push">{formatDate(version.time)}</span>
                 )}
               </footer>
             </section>
@@ -665,76 +552,19 @@ export default function LabStudio({
         </>
       )}
       {modal && (
-        <Dialog
-          compact
-          title={
-            modal === "create"
-              ? uiText("Ново платно")
-              : modal === "rename"
-                ? uiText("Преименувай платното")
-                : uiText("Изтриване на платно")
-          }
+        <CanvasDialog
+          modal={modal}
+          title={active?.title}
+          name={name}
+          rename={rename}
+          busy={busy}
+          notice={notice}
+          submit={() => void submit()}
           close={() => {
-            if (!busy) {
-              open(null);
-              warn("");
-            }
+            open(null);
+            warn("");
           }}
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!busy) void submit();
-            }}
-          >
-            <div className="s-fields">
-              {modal === "remove" ? (
-                <p>
-                  {uiText("Да изтрия ли „")}{active?.title}{uiText("“ заедно с разговора и версиите? Задачата ще остане. Можеш да върнеш платното от Настройки → Кошче.")}
-                </p>
-              ) : (
-                <label className="s-field">
-                  {uiText("Име на платното")}
-                  <input
-                    data-start
-                    required
-                    value={name}
-                    onFocus={(e) => e.target.select()}
-                    onChange={(e) => rename(e.target.value)}
-                    maxLength={64}
-                  />
-                </label>
-              )}
-              {notice}
-            </div>
-            <div className="s-modal-actions">
-              <button
-                className="s-btn"
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  open(null);
-                  warn("");
-                }}
-              >
-                {uiText("Отказ")}
-              </button>
-              <button
-                className={
-                  "s-btn " + (modal === "remove" ? "danger" : "accent")
-                }
-                type="submit"
-                disabled={busy || (!name.trim() && modal !== "remove")}
-              >
-                {modal === "create"
-                  ? uiText("Създай")
-                  : modal === "remove"
-                    ? uiText("Изтрий")
-                    : uiText("Запази")}
-              </button>
-            </div>
-          </form>
-        </Dialog>
+        />
       )}
     </section>
   );

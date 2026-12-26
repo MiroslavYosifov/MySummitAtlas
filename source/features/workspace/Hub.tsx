@@ -1,33 +1,10 @@
 "use client";
-import { t as uiText, setUiLanguage, languages, languageNames, type Language } from "@/i18n";
+import { t as uiText, setUiLanguage, type Language } from "@/i18n";
 
 import { useEffect, useState, useMemo } from "react";
-import { PlanEditor } from "../projects/PlanEditor";
 import { buildLabs, labLocation } from "@/domain/labs/labTree";
-import { LabNodeEditor } from "../labs/LabNodeEditor";
 import {
-  ArrowLeft,
-  House,
-  LayoutDashboard,
-  Tags,
-  NotebookPen,
-  LayoutGrid,
-  ListChecks,
-  GraduationCap,
-  FolderKanban,
-  Search,
-  Settings,
-  Plus,
-  ChevronRight,
-  ChevronDown,
-  PanelLeft,
-  Menu as MenuIcon,
-  X,
-  Ellipsis,
-  CheckCircle2,
-  UserRound,
-  CloudUpload,
-  Globe2,
+  CheckCircle2
 } from "lucide-react";
 import {
   type Page,
@@ -42,15 +19,13 @@ import {
   pageNames,
   idFor,
 } from "@/domain/workspace/model";
-import { Sign } from "../shared/Sign";
-import { Menu } from "../shared/Menu";
-import { ButtonIcon } from "../shared/ButtonIcon";
 import { Notice } from "../shared/Notice";
 import type { Context } from "./context";
+import { Header } from "./Header";
+import { ModalHost } from "./ModalHost";
+import { menuPages } from "./pages";
+import { Sidebar } from "./Sidebar";
 import { useWorkspace } from "./useWorkspace";
-import { Editor } from "../editors/Editor";
-import { PickList } from "../editors/PickList";
-import { Finder } from "./Finder";
 import { Home } from "./Home";
 import { Apps } from "./Apps";
 import { Projects } from "../projects/Projects";
@@ -58,25 +33,10 @@ import { Learning } from "../learning/Learning";
 import { Tasks } from "../projects/Tasks";
 
 import { spaces, arrange, type Graph } from "@/domain/workspace/catalog";
-import { ConnectDialog } from "../shared/Connections";
-import { OrderButton, OrderDialog } from "../shared/ordering";
-import { visit, add } from "./navigation";
-import { spaceIcons } from "../shared/icons";
-import { RecordEditor } from "../knowledge/RecordEditor";
+import { add } from "./navigation";
 import { SpaceView } from "./SpaceView";
 import { Categories } from "./Categories";
 import { Boards } from "../boards/Boards";
-import { WidgetEditor } from "../boards/WidgetEditor";
-const icons = {
-  home: House,
-  apps: LayoutGrid,
-  projects: FolderKanban,
-  tasks: ListChecks,
-  boards: LayoutDashboard,
-  categories: Tags,
-  ...spaceIcons,
-};
-const menuPages = Object.keys(icons) as Page[];
 export default function Hub({ initial }: { initial: Workspace }) {
   const [page, setPage] = useState<Page>("home"),
     [detail, setDetail] = useState("");
@@ -85,7 +45,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
   const [modal, show] = useState<Modal | null>(null);
   const [mac, detect] = useState(false);
   const api = useWorkspace(initial, !!modal);
-  const { data, saving } = api;
+  const { data } = api;
   const entries = data.library.items;
 
   const prefs = entries.find((e): e is Preferences => e.kind === "profile")!;
@@ -129,7 +89,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     order.spaces,
   );
   const start = boards.find((b) => b.id === prefs.start)?.id || "";
-  const general: Page[] = ["home", "apps", "boards"];
   const projects = arrange(
     [
       simProject(data.snapshot, prefs.simPin),
@@ -299,7 +258,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     course ||
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
-  const count = tasks.filter((t) => t.status === "In progress").length;
   const [night, darken] = useState(false);
   useEffect(() => {
     const q = window.matchMedia("(prefers-color-scheme: dark)");
@@ -342,7 +300,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     document.addEventListener("keydown", quick);
     return () => document.removeEventListener("keydown", quick);
   });
-  const settings = () => open({ type: "settings" });
   return (
     <div
       key={language}
@@ -357,272 +314,31 @@ export default function Hub({ initial }: { initial: Workspace }) {
       {drawer && (
         <button aria-label={uiText("Затвори менюто")} className="s-shade" onClick={() => slide(false)} />
       )}
-      <aside className="s-rail">
-        <div className="s-brandline">
-          <a
-            href="#home"
-            className="s-brand"
-            onClick={(e) => {
-              e.preventDefault();
-              go("home");
-            }}
-            aria-label="Summit"
-          >
-            <img src="/hub/peak.svg" alt="" width="36" height="34" />
-            <span>Summit</span>
-          </a>
-          <ButtonIcon label={uiText("Затвори навигацията")} extra="s-mobile" click={() => slide(false)}>
-            <X size={20} />
-          </ButtonIcon>
-        </div>
-        <div className="s-rail-content">
-          <nav className="s-nav" aria-label={uiText("Навигация")}>
-            {[...general, ...ordered.map((o) => o.id)].map((k, index) => {
-              const Icon = icons[k];
-              return (
-                <div key={k} className="x-nav-item">
-                  {index === general.length && (
-                    <div className="s-pin-head x-section">
-                      <b>{uiText("Пространства")}</b>
-                      <OrderButton ctx={ctx} scope="spaces" title={uiText("Пространства")} list={ordered} />
-                    </div>
-                  )}
-                  <a
-                    key={k}
-                    href={"#" + k}
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                        e.preventDefault();
-                        go(k);
-                      }
-                    }}
-                    aria-current={
-                      page === k || (k === "engineering" && page === "projects") ? "page" : undefined
-                    }
-                    title={uiText(pageNames[k])}
-                  >
-                    <Icon size={20} />
-                    <span>{uiText(pageNames[k])}</span>
-                    {k === "tasks" && count > 0 && <small title={uiText("В ход")}>{count}</small>}
-                  </a>
-                </div>
-              );
-            })}
-          </nav>
-          <div className="s-pins">
-            <div className="s-pin-head">
-              <b>{uiText("Закачени")}</b>
-              <OrderButton ctx={ctx} scope="pins" list={pinned} title={uiText("Закачени")} />
-              <ButtonIcon label={uiText("Управлявай закачените връзки")} click={() => open({ type: "pins" })}>
-                <Plus size={17} />
-              </ButtonIcon>
-            </div>
-            {pinned.map((item) => (
-              <button
-                key={item.id}
-                className={"s-pin" + (item.id === current?.id ? " selected" : "")}
-                onClick={() => visit(ctx, item)}
-                title={item.name}
-                aria-label={item.name}
-              >
-                <Sign item={item} />
-                <span className="s-pin-title">
-                  {item.name === "Алгоритми и структури от данни" ? uiText("Алгоритми") : item.name}
-                </span>
-              </button>
-            ))}
-            {!pinned.length && (
-              <button className="s-link" onClick={() => open({ type: "pins" })}>
-                {uiText("Закачи проект или пътека")}
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="s-bottom">
-          <button className="s-config" title={uiText("Настройки")} aria-label={uiText("Настройки")} onClick={settings}>
-            <Settings size={19} />
-            <span>{uiText("Настройки")}</span>
-          </button>
-          <button className="s-user" title={uiText("Личен профил")} aria-label={uiText("Личен профил")} onClick={settings}>
-            <span className="s-avatar">
-              {prefs.name ? prefs.name.charAt(0).toUpperCase() : <UserRound size={18} />}
-            </span>
-            <span>
-              <b>{prefs.name || uiText("Моят профил")}</b>
-              <small>{uiText("Личен профил")}</small>
-            </span>
-            <Ellipsis size={18} />
-          </button>
-        </div>
-      </aside>
+      <Sidebar
+        ctx={ctx}
+        page={page}
+        currentId={current?.id}
+        ordered={ordered}
+        pinned={pinned}
+        close={() => slide(false)}
+      />
       <div className="s-content" inert={drawer}>
-        <header className="s-top">
-          <div className="s-topline">
-            <div className="s-crumbs">
-              <ButtonIcon
-                extra="s-desktop"
-                label={collapsed ? uiText("Разгъни менюто") : uiText("Свий менюто")}
-                click={() => {
-                  fold(!collapsed);
-                  try {
-                    localStorage.setItem("summit-folded", collapsed ? "0" : "1");
-                  } catch {}
-                }}
-              >
-                <PanelLeft size={20} />
-              </ButtonIcon>
-              <ButtonIcon extra="s-mobile" label={uiText("Отвори менюто")} click={() => slide(true)}>
-                <MenuIcon size={22} />
-              </ButtonIcon>
-              {current && page !== "labs" && (
-                <>
-                  <button className="s-desktop" onClick={() => go("home")}>
-                    {uiText("Начало")}
-                  </button>
-                  <ChevronRight className="s-desktop" size={14} />
-                </>
-              )}
-              {labPage ? (
-                <button
-                  type="button"
-                  className="s-btn lb-back"
-                  title={uiText("Назад към ") + labPage.label}
-                  onClick={() => go("labs", labPage.back)}
-                >
-                  <ArrowLeft size={18} aria-hidden="true" />
-                  {uiText("Назад")}
-                </button>
-              ) : current && page !== "labs" ? (
-                <>
-                  <button
-                    onClick={() =>
-                      current.kind === "card"
-                        ? go(page, current.type)
-                        : go(page === "projects" ? "engineering" : page)
-                    }
-                  >
-                    {uiText(pageNames[page])}
-                  </button>
-                  <ChevronRight size={14} />
-                  <b>{current.name}</b>
-                </>
-              ) : page === "home" ? (
-                <>
-                  <b className="s-desktop">{uiText("Начало")}</b>
-                  <span className="s-mobile s-brand">
-                    <img src="/hub/peak.svg" alt="" />
-                    Summit
-                  </span>
-                </>
-              ) : (
-                <b>{uiText(pageNames[page])}</b>
-              )}
-            </div>
-            <button
-              className="s-global"
-              onClick={() => open({ type: "search" })}
-              aria-label={uiText("Търси навсякъде")}
-            >
-              <Search size={18} />
-              <span>{uiText("Търси навсякъде…")}</span>
-              <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
-            </button>
-            <div className="s-create">
-              {saving && <CloudUpload size={19} aria-label={uiText("Запазване")} />}
-              {page !== "labs" && (
-                <Menu
-                  label={uiText("Добави")}
-                  className="s-btn accent"
-                  button={
-                    <>
-                      <Plus size={19} />
-                      <span>{uiText("Добави")}</span>
-                      <ChevronDown size={16} />
-                    </>
-                  }
-                >
-                  {(close) => (
-                    <>
-                      <button
-                        onClick={() => {
-                          close();
-                          ctx.addTask();
-                        }}
-                      >
-                        <ListChecks />
-                        {uiText("Задача")}
-                      </button>
-                      <button
-                        onClick={() => {
-                          close();
-                          ctx.addProject();
-                        }}
-                      >
-                        <FolderKanban />
-                        {uiText("Проект")}
-                      </button>
-                      <button
-                        onClick={() => {
-                          close();
-                          ctx.addApp();
-                        }}
-                      >
-                        <LayoutGrid />
-                        {uiText("Приложение")}
-                      </button>
-                      <button
-                        onClick={() => {
-                          close();
-                          ctx.addCourse();
-                        }}
-                      >
-                        <GraduationCap />
-                        {uiText("Учебна пътека")}
-                      </button>
-                      <button
-                        onClick={() => {
-                          close();
-                          add(ctx, "note");
-                        }}
-                      >
-                        <NotebookPen />
-                        {uiText("Бележка")}
-                      </button>
-                      <button
-                        onClick={() => {
-                          close();
-                          add(ctx, "board");
-                        }}
-                      >
-                        <LayoutDashboard />
-                        {uiText("Табло")}
-                      </button>
-                    </>
-                  )}
-                </Menu>
-              )}
-              <label className="s-language" title={uiText("Език")}>
-                <Globe2 size={18} aria-hidden="true" />
-                <span aria-hidden="true">{language.toUpperCase()}</span>
-                <ChevronDown size={14} aria-hidden="true" />
-                <select
-                  aria-label={uiText("Език")}
-                  value={prefs.language || "bg"}
-                  disabled={saving}
-                  onChange={(event) => {
-                    const next = event.target.value as Language;
-                    if (languages.includes(next) && next !== (prefs.language || "bg"))
-                      void api.store({ ...prefs, language: next });
-                  }}
-                >
-                  {languages.map((option) => (
-                    <option key={option} value={option} lang={option}>{languageNames[option]}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
-        </header>
+        <Header
+          ctx={ctx}
+          page={page}
+          current={current}
+          labPage={labPage}
+          language={language}
+          mac={mac}
+          collapsed={collapsed}
+          toggleCollapsed={() => {
+            fold(!collapsed);
+            try {
+              localStorage.setItem("summit-folded", collapsed ? "0" : "1");
+            } catch {}
+          }}
+          openMenu={() => slide(true)}
+        />
         <main className="s-page">
           {!modal && <Notice api={api} />}
           {page === "home" ? (
@@ -653,31 +369,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           )}
         </main>
       </div>
-      {modal &&
-        (modal.type === "search" ? (
-          <Finder ctx={ctx} go={go} />
-        ) : modal.type === "favorites" || modal.type === "pins" ? (
-          <PickList ctx={ctx} pins={modal.type === "pins"} />
-        ) : modal.type === "planning" ? (
-          <PlanEditor ctx={ctx} modal={modal} />
-        ) : modal.type === "labNode" ? (
-          <LabNodeEditor
-            key={modal.entry.id}
-            ctx={ctx}
-            entry={modal.entry}
-            pendingTopic={modal.pendingTopic}
-          />
-        ) : modal.type === "record" ? (
-          <RecordEditor ctx={ctx} entry={modal.entry} confirmRemove={modal.confirmRemove} />
-        ) : modal.type === "connect" ? (
-          <ConnectDialog ctx={ctx} id={modal.id} />
-        ) : modal.type === "order" ? (
-          <OrderDialog ctx={ctx} m={modal} />
-        ) : modal.type === "widget" ? (
-          <WidgetEditor ctx={ctx} board={modal.board} initial={modal.widget} />
-        ) : (
-          <Editor modal={modal} ctx={ctx} />
-        ))}
+      {modal && <ModalHost ctx={ctx} modal={modal} />}
       {api.notice && !modal && (
         <div className="s-toast" role="status">
           <CheckCircle2 size={18} />

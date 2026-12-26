@@ -6,9 +6,12 @@ import type { Topic } from "@/shared/labs/labTree";
 import { useDraft } from "../recovery/useDraft";
 import { t } from "../i18n";
 import type { Context } from "../workspace/context";
-import { topicPath } from "./paths";
+import { card } from "@/shared/workspace/catalog";
+import { idFor } from "@/shared/workspace/model";
 import { blocks, heading, joinBlocks, quickCheck } from "./theoryBlocks";
 import { move } from "@/shared/workspace/catalog";
+import { useLessonAI } from "./LessonAI";
+import { lessonTasks, type BlockTask } from "@/shared/labs/lesson";
 import { TheoryPlan } from "./TheoryPlan";
 
 const Writer = lazy(() => import("../knowledge/Writing").then((m) => ({ default: m.Writer })));
@@ -46,7 +49,12 @@ export function Theory({
   const [at, select] = useState<number | null>(original.trim() ? null : 0),
     [plan, show] = useState(false),
     [error, warn] = useState("");
+  const assistant = useLessonAI();
   const [proposal, suggest] = useState("");
+  async function assist(task: BlockTask, source: string) {
+    const result = await assistant.run({ task, source });
+    if (result && "markdown" in result) suggest(result.markdown);
+  }
   const text = draft?.value ?? original,
     parts = draft?.parts ?? blocks(original);
   const dirty = text !== original,
@@ -73,6 +81,7 @@ export function Theory({
     true,
   );
   function edit(i: number | null) {
+    assistant.cancel();
     suggest("");
     select(i);
   }
@@ -89,7 +98,7 @@ export function Theory({
     update(list, i);
   }
   async function save() {
-    if (ctx.api.saving || !dirty || changed) return;
+    if (ctx.api.saving || !dirty || changed || assistant.busy) return;
     if (original.trim() && !text.trim() && !window.confirm(t("Да изтрия ли текста на теорията?")))
       return;
     if (await ctx.api.store({ ...topic, theory: text }, t("Теорията е запазена"))) {
@@ -164,7 +173,14 @@ export function Theory({
                   </button>
                 ))}
               </div>
-              <button className="s-btn ex-soft" disabled={ctx.api.saving} onClick={() => show(true)}>
+              <button
+                className="s-btn ex-soft"
+                disabled={ctx.api.saving}
+                onClick={() => {
+                  assistant.cancel();
+                  show(true);
+                }}
+              >
                 <Sparkles size={16} />
                 {t("Създай план")}
               </button>
@@ -176,7 +192,7 @@ export function Theory({
               <button
                 className="s-btn accent"
                 onClick={save}
-                disabled={!dirty || changed || ctx.api.saving}
+                disabled={!dirty || changed || ctx.api.saving || assistant.busy}
               >
                 {t(ctx.api.saving ? "Запазване…" : dirty || !original ? "Запази" : "Запазено")}
               </button>
@@ -269,6 +285,7 @@ export function Theory({
                               </div>
                             </div>
                             <textarea
+                              readOnly={assistant.busy}
                               aria-label={t("Текст на темата")}
                               rows={Math.min(16, Math.max(3, part.split("\n").length))}
                               placeholder={t("Започни да пишеш…")}
@@ -279,7 +296,28 @@ export function Theory({
                                 change(joinBlocks(updated), updated);
                               }}
                             />
-                            {part.trim() && (
+                            {part.trim() && assistant.controls}
+                            {part.trim() && assistant.ai && (
+                              <div className="ex-flex">
+                                {lessonTasks.map((task, j) => (
+                                  <button
+                                    disabled={assistant.busy}
+                                    className="s-btn ex-soft"
+                                    key={task}
+                                    onClick={() => assist(task, part)}
+                                  >
+                                    <Sparkles size={14} />
+                                    {t(
+                                      ["Опрости", "Добави пример", "Покажи като схема", "Бърз въпрос"][
+                                        j
+                                      ],
+                                    )}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            {assistant.status}
+                            {part.trim() && !assistant.ai && (
                               <div className="ex-flex">
                                 <Sparkles size={16} />
                                 <button
@@ -317,7 +355,7 @@ export function Theory({
                                 </button>
                               </div>
                             )}
-                            {proposal && (
+                            {proposal && !assistant.busy && (
                               <div className="ex-hint ex-stack">
                                 <b>{t("Предложен вариант")}</b>
                                 <textarea
@@ -336,6 +374,9 @@ export function Theory({
                                     }
                                   >
                                     {t("Замени")}
+                                  </button>
+                                  <button className="s-btn" onClick={() => add(i + 1, proposal)}>
+                                    {t("Добави отдолу")}
                                   </button>
                                   <button className="s-btn" onClick={() => suggest("")}>
                                     {t("Отхвърли")}
@@ -404,11 +445,22 @@ export function Theory({
                     <p>{t("Превърни теорията във въпроси.")}</p>
                     <button
                       className="s-btn"
-                      disabled={ctx.api.saving}
-                      onClick={() => ctx.go("labs", topicPath(topic.id, "exercise"))}
+                      disabled={ctx.api.saving || dirty || !original.trim()}
+                      onClick={() =>
+                        ctx.open({
+                          type: "record",
+                          entry: {
+                            ...card(idFor("card"), "exercise"),
+                            topicId: topic.id,
+                            lessonRef: topic.lessonRef,
+                          },
+                          generate: true,
+                        })
+                      }
                     >
-                      {t("Упражнение")}
+                      {t("Генерирай въпроси")}
                     </button>
+                    {dirty && <small>{t("Запази теорията, за да използваш последните промени.")}</small>}
                   </aside>
                 )}
               </div>

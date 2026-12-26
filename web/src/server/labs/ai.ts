@@ -1,11 +1,4 @@
-import {
-  rates,
-  models,
-  efforts,
-  type Model,
-  type Options,
-  standard,
-} from "@/shared/labs/models";
+import { rates, models, efforts, type Model, type Options, standard } from "@/shared/labs/models";
 import { z } from "zod";
 import {
   MAX_PROMPT,
@@ -239,14 +232,8 @@ const response = z.object({
     )
     .optional(),
 });
-export function parseGeneration(
-  raw: unknown,
-  h: History,
-  prompt: string,
-  mode: Mode,
-  options: Options = standard,
-) {
-  const r = rates[options.model];
+export function readReply(raw: unknown, model: Model) {
+  const r = rates[model];
   const result = response.safeParse(raw);
   if (!result.success)
     return { cost: null, error: "Непознат отговор от OpenAI. Платното остана непроменено." };
@@ -273,6 +260,18 @@ export function parseGeneration(
     .filter((p) => p.type === "output_text")
     .map((p) => p.text)
     .join("");
+  return { cost, text, refusal, error: null };
+}
+export function parseGeneration(
+  raw: unknown,
+  h: History,
+  prompt: string,
+  mode: Mode,
+  options: Options = standard,
+) {
+  const reply = readReply(raw, options.model);
+  if (reply.error !== null) return { cost: reply.cost, error: reply.error };
+  const { cost, text, refusal } = reply;
   let json: unknown;
   try {
     json = refusal ? { reply: refusal, source: "" } : JSON.parse(text);
@@ -339,8 +338,7 @@ export function apiError(status: number, code?: string) {
     code?.endsWith("spend_limit_exceeded")
   )
     return "Провери наличните API кредити и лимитите за разход в OpenAI Platform.";
-  if (status === 429)
-    return "Достигнат е лимит на заявките. Изчакай и провери лимитите на API проекта.";
+  if (status === 429) return "Достигнат е лимит на заявките. Изчакай и провери лимитите на API проекта.";
   if (status === 404) return "Избраният модел не е достъпен за този API проект.";
   return "OpenAI не изпълни заявката. Запазеният код е непроменен.";
 }

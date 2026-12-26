@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import { ArrowUp, ArrowDown, Copy, Trash2, Sparkles, X } from "lucide-react";
 import {
   move,
@@ -58,6 +58,11 @@ export function Builder({
     [creating, generateMore] = useState(!!generate),
     [preview, tryIt] = useState(false),
     [error, warn] = useState("");
+  const screen = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const dialog = screen.current?.closest("dialog");
+    if (dialog) dialog.scrollTop = 0;
+  }, [creating, picker, selected]);
   const at = Math.min(selected, rows.length - 1),
     q = rows[at];
   const empty = rows.length === 1 && !q.question && !q.answer && !q.format && !q.hint && !q.explanation;
@@ -104,6 +109,7 @@ export function Builder({
   return (
     <Dialog fullscreen title={card.name || t("Ново упражнение")} close={close}>
       <div
+        ref={screen}
         className="lesson ex-builder"
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {

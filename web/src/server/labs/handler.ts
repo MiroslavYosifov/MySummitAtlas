@@ -1,3 +1,4 @@
+import { lessonAction, lessonPayload, parseLesson } from "./lesson";
 import { requestOrigin } from "../request-origin";
 import { sql } from "drizzle-orm";
 import { writeWorkspace, type Database, type Session as SqlSession } from "../db/transaction";
@@ -44,7 +45,9 @@ const fail = (error: string, status = 400) => result({ error }, status);
 const conflict = () => fail("Платното е променено в друг раздел. Обнови го, преди да продължиш.", 409);
 const recent = 180_000;
 async function getCard(db: SqlSession, owner: string, id: string) {
-  const { rows: [found] } = await db.execute<{ data: string | null }>(sql`
+  const {
+    rows: [found],
+  } = await db.execute<{ data: string | null }>(sql`
     SELECT data FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${id}
   `);
   const card = found
@@ -52,9 +55,7 @@ async function getCard(db: SqlSession, owner: string, id: string) {
       ? JSON.parse(found.data)
       : null
     : defaults("").find((item) => item.id === id);
-  return card?.kind === "card" && card.id === id && parent(card.type) === "labs"
-    ? (card as Card)
-    : null;
+  return card?.kind === "card" && card.id === id && parent(card.type) === "labs" ? (card as Card) : null;
 }
 
 export async function handleLab(
@@ -70,7 +71,9 @@ export async function handleLab(
   const access = accessFor(user.email, settings.LABS_OWNER_EMAIL, !!settings.OPENAI_API_KEY?.trim());
   const month = new Date().toISOString().slice(0, 7);
   const usage = async (): Promise<Usage> => {
-    const { rows: [totals] } = await db.execute<{ spent: string; held: string }>(sql`
+    const {
+      rows: [totals],
+    } = await db.execute<{ spent: string; held: string }>(sql`
       SELECT COALESCE(SUM(cost) FILTER (WHERE state='done'),0)::text AS spent,
         COALESCE(SUM(cost) FILTER (WHERE state<>'done'),0)::text AS held
       FROM summit.lab_usage WHERE owner=${owner} AND month=${month}
@@ -78,7 +81,9 @@ export async function handleLab(
     return { month, spent: Number(totals.spent), held: Number(totals.held) };
   };
   const load = async (card: string, id: string) => {
-    const { rows: [row] } = await db.execute<Row>(sql`
+    const {
+      rows: [row],
+    } = await db.execute<Row>(sql`
       SELECT canvas,title,revision,data FROM summit.lab_canvases WHERE owner=${owner} AND card=${card} AND canvas=${id}
     `);
     return row;
@@ -105,6 +110,8 @@ export async function handleLab(
   };
   const url = new URL(req.url);
   if (req.method === "GET") {
+    if (url.searchParams.get("lesson") === "access")
+      return result({ access, model: standard.model, usage: access === "ready" ? await usage() : null });
     const id = cardKey.safeParse(url.searchParams.get("card"));
     if (!id.success || !(await getCard(db, owner, id.data)))
       return fail("Задачата не е намерена в Labs.", 404);
@@ -127,10 +134,10 @@ export async function handleLab(
   } catch {
     return fail("Невалидни данни.");
   }
-  const check = action.safeParse(input);
+  const check = action.or(lessonAction).safeParse(input);
   if (!check.success) return fail("Провери името, текста и размера на кода.");
   const a = check.data;
-  if ((a.op === "send" || a.op === "check") && access !== "ready")
+  if ((a.op === "send" || a.op === "check" || a.op === "lesson") && access !== "ready")
     return fail(
       access === "no-key"
         ? "Свържи проекта с OpenAI, за да използваш чата."
@@ -141,10 +148,95 @@ export async function handleLab(
     const status = await checkModel(settings.OPENAI_API_KEY!, send, a.model);
     return result({ status });
   }
+  const now = Date.now();
+  const idle = sql`NOT EXISTS (SELECT 1 FROM summit.lab_usage WHERE owner=${owner} AND state='pending' AND started>${now - recent})`;
+  // All AI actions share the same per-account reservation and idempotency checks.
+  const paid = async (
+    request: string,
+    { body, reserve }: { body: string; reserve: number },
+    stream: boolean,
+    eligible: ReturnType<typeof sql>,
+    finish: (
+      data: unknown,
+      settle: (tx: SqlSession, cost: number | null) => Promise<unknown>,
+    ) => Promise<Response>,
+  ) => {
+    const hold = await writeWorkspace(db, owner, (tx) =>
+      tx.execute(sql`
+    INSERT INTO summit.lab_usage (owner,month,request,started,state,cost)
+    SELECT ${owner},${month},${request},${now},'pending',${reserve}
+    WHERE (SELECT COALESCE(SUM(cost),0) FROM summit.lab_usage WHERE owner=${owner} AND month=${month}) + ${reserve}::integer <= ${LIMIT}
+      AND ${idle} AND ${eligible}
+    ON CONFLICT (owner,month,request) DO NOTHING
+  `),
+    );
+    if (!hold.rowCount) {
+      const u = await usage();
+      if (u.held + u.spent + reserve > LIMIT)
+        return fail(
+          "Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.",
+          429,
+        );
+      return fail(
+        "Има активна заявка, повторно изпращане или по-нова версия. Изчакай и обнови платното.",
+        409,
+      );
+    }
+    const settle = (tx: SqlSession, cost: number | null) =>
+      tx.execute(sql`
+    UPDATE summit.lab_usage SET state=${cost === null ? "unknown" : "done"},cost=${cost ?? reserve}
+    WHERE owner=${owner} AND month=${month} AND request=${request}
+  `);
+    const generate = async (push: (s: string) => void, signal: AbortSignal) => {
+      let response: Response, data: unknown;
+      try {
+        response = await send("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + settings.OPENAI_API_KEY!.trim(),
+            "X-Client-Request-Id": request,
+          },
+          body,
+          signal: AbortSignal.any([signal, req.signal, AbortSignal.timeout(145_000)]),
+          redirect: "error",
+        });
+        data =
+          response.ok && stream && response.headers.get("content-type")?.includes("text/event-stream")
+            ? await collect(response, push)
+            : await response.json().catch(() => null);
+      } catch {
+        // The provider may already have processed the call. Don't retry or assume zero cost.
+        await settle(db, null);
+        return fail(
+          "Връзката с OpenAI прекъсна. Заделеният разход остава в лимита до края на месеца. Провери API Usage.",
+          504,
+        );
+      }
+      if (!response.ok) {
+        const code = (data as { error?: { code?: unknown } } | null)?.error?.code;
+        await settle(db, response.status >= 500 || response.status === 408 ? null : 0);
+        return fail(
+          apiError(response.status, typeof code === "string" ? code : undefined),
+          response.status === 429 ? 429 : 502,
+        );
+      }
+
+      return finish(data, settle);
+    };
+    return stream ? eventStream(generate) : generate(() => {}, req.signal);
+  };
+  if (a.op === "lesson") {
+    return paid(a.request, lessonPayload(a), false, sql`TRUE`, async (data, settle) => {
+      const parsed = parseLesson(data, a);
+      await settle(db, parsed.cost);
+      return parsed.result ? result(parsed.result) : fail(parsed.error!, 502);
+    });
+  }
   const card = await getCard(db, owner, a.card);
   if (!card) return fail("Задачата не е намерена в Labs.", 404);
   const canvasKey = sql`owner=${owner} AND card=${a.card} AND canvas=${a.canvas}`;
-  const now = Date.now();
+
   if (a.op === "create") {
     if (a.revision !== 0) return conflict();
     const initial: History = { turns: [], versions: [] };
@@ -165,14 +257,19 @@ export async function handleLab(
   const row = await load(a.card, a.canvas);
   if (!row || row.revision !== a.revision) return conflict();
   const h: History = JSON.parse(row.data);
-  const idle = sql`NOT EXISTS (SELECT 1 FROM summit.lab_usage WHERE owner=${owner} AND state='pending' AND started>${now - recent})`;
+
   if (a.op === "remove") {
     const removed = await writeWorkspace(db, owner, async (tx) => {
       const { rowCount } = await tx.execute(sql`
         DELETE FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision} AND ${idle}
       `);
       if (!rowCount) return false;
-      await remember(tx, owner, "canvas", a.card, row.title, { card: a.card, canvas: a.canvas, title: row.title, ...h });
+      await remember(tx, owner, "canvas", a.card, row.title, {
+        card: a.card,
+        canvas: a.canvas,
+        title: row.title,
+        ...h,
+      });
       return true;
     });
     return removed ? view(a.card) : conflict();
@@ -193,7 +290,8 @@ export async function handleLab(
     }
   }
   // Optimistic version checks and an atomic spend reservation also cover parallel browser tabs.
-  const save = (tx: SqlSession, requireIdle: boolean) => tx.execute(sql`
+  const save = (tx: SqlSession, requireIdle: boolean) =>
+    tx.execute(sql`
     UPDATE summit.lab_canvases SET data=${JSON.stringify(h)},title=${a.op === "rename" ? a.title : row.title},
       revision=revision+1,updated=${Date.now()}
     WHERE ${canvasKey} AND revision=${a.revision} ${requireIdle ? sql`AND ${idle}` : sql.empty()}
@@ -217,74 +315,23 @@ export async function handleLab(
   )
     return fail("Избери уникален откъс от запазения код.");
   const { body, reserve } = makePayload(card, row.title, h, a.prompt, a.mode, options);
-  const hold = await writeWorkspace(db, owner, (tx) => tx.execute(sql`
-    INSERT INTO summit.lab_usage (owner,month,request,started,state,cost)
-    SELECT ${owner},${month},${a.request},${now},'pending',${reserve}
-    WHERE (SELECT COALESCE(SUM(cost),0) FROM summit.lab_usage WHERE owner=${owner} AND month=${month}) + ${reserve}::integer <= ${LIMIT}
-      AND ${idle} AND EXISTS (SELECT 1 FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision})
-    ON CONFLICT (owner,month,request) DO NOTHING
-  `));
-  if (!hold.rowCount) {
-    const u = await usage();
-    if (u.held + u.spent + reserve > LIMIT)
-      return fail(
-        "Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.",
-        429,
-      );
-    return fail(
-      "Има активна заявка, повторно изпращане или по-нова версия. Изчакай и обнови платното.",
-      409,
-    );
-  }
-  const settle = (tx: SqlSession, cost: number | null) => tx.execute(sql`
-    UPDATE summit.lab_usage SET state=${cost === null ? "unknown" : "done"},cost=${cost ?? reserve}
-    WHERE owner=${owner} AND month=${month} AND request=${a.request}
-  `);
-  const generate = async (push: (s: string) => void, signal: AbortSignal) => {
-    let response: Response, data: unknown;
-    try {
-      response = await send("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + settings.OPENAI_API_KEY!.trim(),
-          "X-Client-Request-Id": a.request,
-        },
-        body,
-        signal: AbortSignal.any([signal, req.signal, AbortSignal.timeout(145_000)]),
-        redirect: "error",
+  return paid(
+    a.request,
+    { body, reserve },
+    !!a.stream,
+    sql`EXISTS (SELECT 1 FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision})`,
+    async (data, settle) => {
+      const { cost, error } = parseGeneration(data, h, a.prompt, a.mode, options);
+      if (error) {
+        await settle(db, cost);
+        return fail(error, 502);
+      }
+      const { rowCount } = await writeWorkspace(db, owner, async (tx) => {
+        const saved = await save(tx, false);
+        await settle(tx, cost);
+        return saved;
       });
-      data =
-        response.ok && a.stream && response.headers.get("content-type")?.includes("text/event-stream")
-          ? await collect(response, push)
-          : await response.json().catch(() => null);
-    } catch {
-      // The provider may already have processed the call. Don't retry or assume zero cost.
-      await settle(db, null);
-      return fail(
-        "Връзката с OpenAI прекъсна. Заделеният разход остава в лимита до края на месеца. Провери API Usage.",
-        504,
-      );
-    }
-    if (!response.ok) {
-      const code = (data as { error?: { code?: unknown } } | null)?.error?.code;
-      await settle(db, response.status >= 500 || response.status === 408 ? null : 0);
-      return fail(
-        apiError(response.status, typeof code === "string" ? code : undefined),
-        response.status === 429 ? 429 : 502,
-      );
-    }
-    const { cost, error } = parseGeneration(data, h, a.prompt, a.mode, options);
-    if (error) {
-      await settle(db, cost);
-      return fail(error, 502);
-    }
-    const { rowCount } = await writeWorkspace(db, owner, async (tx) => {
-      const saved = await save(tx, false);
-      await settle(tx, cost);
-      return saved;
-    });
-    return rowCount ? view(a.card, a.canvas) : conflict();
-  };
-  return a.stream ? eventStream(generate) : generate(() => {}, req.signal);
+      return rowCount ? view(a.card, a.canvas) : conflict();
+    },
+  );
 }

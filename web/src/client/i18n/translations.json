@@ -4102,5 +4102,81 @@
   "Добави още текст или намали броя на типовете въпроси.": [
     "Add more text or choose fewer question types.",
     "텍스트를 더 추가하거나 문제 유형을 줄이세요."
+  ],
+  "Генерирането не успя. Опитай отново.": [
+    "Generation failed. Please try again.",
+    "생성에 실패했습니다. 다시 시도하세요."
+  ],
+  "Обработка": [
+    "Processing",
+    "처리 방식"
+  ],
+  "Локално": [
+    "Local",
+    "로컬"
+  ],
+  "Остават": [
+    "Remaining",
+    "남은 금액"
+  ],
+  "При генериране избраният текст се изпраща на OpenAI.": [
+    "Generating sends the selected text to OpenAI.",
+    "생성할 때 선택한 텍스트를 OpenAI로 전송합니다."
+  ],
+  "Локален режим. Липсва OpenAI ключ за тази среда.": [
+    "Local mode. This environment has no OpenAI key.",
+    "로컬 모드입니다. 이 환경에 OpenAI 키가 없습니다."
+  ],
+  "Генериране…": [
+    "Generating…",
+    "생성 중…"
+  ],
+  "AI не върна подходящ резултат. Промени източника или избери по-малко въпроси.": [
+    "AI could not produce a usable result. Change the source or request fewer questions.",
+    "AI가 유효한 결과를 만들지 못했습니다. 자료를 변경하거나 문제 수를 줄이세요."
+  ],
+  "Опрости": [
+    "Simplify",
+    "쉽게 설명"
+  ],
+  "Добави пример": [
+    "Add example",
+    "예시 추가"
+  ],
+  "Добави отдолу": [
+    "Insert below",
+    "아래에 추가"
+  ],
+  "Запази теорията, за да използваш последните промени.": [
+    "Save the theory to use your latest changes.",
+    "최신 변경 사항을 사용하려면 이론을 저장하세요."
+  ],
+  "За AI избери тема или бележки. Връзките не се отварят.": [
+    "For AI, choose a topic or notes. Links are not opened.",
+    "AI를 사용하려면 주제나 메모를 선택하세요. 링크는 열지 않습니다."
+  ],
+  "Създай чернова с AI": [
+    "Draft with AI",
+    "AI로 초안 작성"
+  ],
+  "Какво да проверяват": [
+    "What to test",
+    "평가 목표"
+  ],
+  "Знания": [
+    "Recall",
+    "기억"
+  ],
+  "Допълнителни насоки": [
+    "Additional instructions",
+    "추가 지침"
+  ],
+  "Лимит на заявка": [
+    "Limit per request",
+    "요청당 한도"
+  ],
+  "Избери материал и типове въпроси. Прегледай предложенията на AI преди добавяне.": [
+    "Choose the source and question types. Review AI suggestions before adding them.",
+    "자료와 문제 유형을 선택한 후 AI 제안을 검토하고 추가하세요."
   ]
 }

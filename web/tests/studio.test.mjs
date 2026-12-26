@@ -302,3 +302,98 @@ test("switch and delete canvas versions without creating copies or reusing versi
   assert.equal(parsed.nextVersion, 4);
   assert.equal(canvasSchema.safeParse({ ...parsed, currentVersion: 2 }).success, false);
 });
+
+function lesson(input) {
+  return { op: "lesson", request: crypto.randomUUID(), language: "bg", input };
+}
+function lessonResponse(value) {
+  const data = completion();
+  data.output[1].content[0].text = JSON.stringify(value);
+  return Response.json(data);
+}
+const quizInput = {
+  task: "questions",
+  source: "HTTP 404 means Not Found.",
+  formats: ["single"],
+  focus: "",
+  goal: "mixed",
+};
+const quizRow = {
+  format: "single",
+  question: "Missing page?",
+  answer: "404",
+  options: ["404", "401", "500"],
+  hint: "Client error",
+  explanation: "HTTP 404 Not Found",
+};
+test("lesson actions require the authorized account and share canvas cost limits without creating a canvas", async (t) => {
+  const { call, settings, simulate, count, conn } = await setup(t);
+  const request = lesson(quizInput);
+  const access = async (user) => {
+    const res = await handleLab(new Request(endpoint + "?lesson=access"), user, settings);
+    return res.json();
+  };
+  assert.equal((await access(owner)).access, "ready");
+  assert.equal((await access(visitor)).access, "restricted");
+  assert.equal((await access(visitor)).usage, null);
+  assert.equal((await call(request, null)).status, 401);
+  assert.equal((await call(request, visitor)).status, 403);
+  assert.equal((await call(request, owner, "https://other.invalid")).status, 403);
+  settings.OPENAI_API_KEY = "";
+  assert.equal((await access(owner)).access, "no-key");
+  assert.equal((await call(request)).status, 403);
+  settings.OPENAI_API_KEY = "testing-only";
+  assert.equal((await call(lesson({ ...quizInput, formats: Array(11).fill("code") }))).status, 400);
+  assert.equal((await call(lesson({ ...quizInput, source: "" }))).status, 400);
+  assert.equal(count(), 0);
+  let payload;
+  simulate(async (_url, init) => {
+    payload = JSON.parse(init.body);
+    return lessonResponse({ questions: [quizRow] });
+  });
+  const result = await call(request);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.questions, [quizRow]);
+  assert.equal(payload.store, false);
+  assert.equal(payload.text.format.strict, true);
+  assert.deepEqual(JSON.parse(payload.input), quizInput);
+  assert.equal((await call(request)).status, 409);
+  assert.equal((await access(owner)).usage.spent > 0, true);
+  assert.equal((await conn.query("SELECT COUNT(*)::integer AS n FROM lab_canvases")).rows[0].n, 0);
+  await conn.query("UPDATE lab_usage SET cost=$1", [LIMIT]);
+  assert.equal((await call(lesson(quizInput))).status, 429);
+  assert.equal(count(), 1);
+});
+test("lesson reviews reject malformed, unsafe or incomplete suggestions and preserve the original source", async (t) => {
+  const { call, simulate } = await setup(t);
+  for (const questions of [
+    [],
+    [{ ...quizRow, answer: "403" }],
+    [{ ...quizRow, format: "open" }],
+    [quizRow, quizRow],
+  ]) {
+    simulate(async () => lessonResponse({ questions }));
+    assert.equal((await call(lesson(quizInput))).status, 502);
+  }
+  for (const markdown of ["", "![remote](https://example.com/image)", "<script>alert(1)</script>"]) {
+    simulate(async () => lessonResponse({ markdown }));
+    assert.equal((await call(lesson({ task: "example", source: "HTTP" }))).status, 502);
+  }
+  simulate(async () => Response.json(completion("incomplete")));
+  assert.equal((await call(lesson(quizInput))).status, 502);
+  for (const [task, markdown] of [
+    ["simplify", "HTTP"],
+    ["quiz", "?? Port?\n443"],
+    ["diagram", "```flow\nClient → Server\n```"],
+    ["example", "An example"],
+    ["page", "## HTTP\nA lesson"],
+  ]) {
+    simulate(async () => lessonResponse({ markdown }));
+    const input = {
+      task,
+      source: "HTTP",
+      ...(task === "page" ? { sections: ["HTTP"], length: "short", shape: "process", include: [] } : {}),
+    };
+    assert.deepEqual(await call(lesson(input)), { status: 200, markdown });
+  }
+});

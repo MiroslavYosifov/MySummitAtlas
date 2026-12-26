@@ -10,11 +10,13 @@ export function Dialog({
   children,
   close,
   compact = false,
+  fullscreen = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   compact?: boolean;
+  fullscreen?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -32,7 +34,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
-      className={"s-dialog" + (compact ? " compact" : "")}
+      className={"s-dialog" + (fullscreen ? " fullscreen" : compact ? " compact" : "")}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -42,12 +44,14 @@ export function Dialog({
       }}
     >
       <div className="s-modal">
-        <div className="s-dialog-head">
-          <h2>{title}</h2>
-          <ButtonIcon label={uiText("Затвори")} click={close}>
-            <X size={20} />
-          </ButtonIcon>
-        </div>
+        {!fullscreen && (
+          <div className="s-dialog-head">
+            <h2>{title}</h2>
+            <ButtonIcon label={uiText("Затвори")} click={close}>
+              <X size={20} />
+            </ButtonIcon>
+          </div>
+        )}
         {children}
       </div>
     </dialog>

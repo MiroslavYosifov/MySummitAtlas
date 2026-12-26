@@ -49,12 +49,35 @@ export const statuses: Partial<Record<Kind, string[]>> = {
   application: ["Подготовка", "В ход", "Подадена", "Приета", "Приключена"],
   exercise: ["Предстои", "В ход", "Готово"],
 };
-export type Question = { question: string; answer: string };
+export const questionTypes = ["single", "multiple", "boolean", "open", "gaps", "number", "code", "pairs", "order", "flash"] as const;
+export type QuestionType = typeof questionTypes[number];
+export type QuestionOptions = {
+  format?: QuestionType;
+  options?: string[];
+  hint?: string;
+  explanation?: string;
+  tolerance?: number;
+  unit?: string;
+};
+export type Question = { question: string; answer: string } & QuestionOptions;
+export const exerciseModes = ["practice", "test", "cards"] as const;
 export const questionLimit = 100;
 export const questionTextLimit = 120000;
+export function questionTextSize(rows: Question[]) {
+  return rows.reduce(
+    (sum, q) =>
+      sum + q.question.length + q.answer.length + (q.hint?.length ?? 0) +
+      (q.explanation?.length ?? 0) + (q.options?.join("").length ?? 0),
+    0,
+  );
+}
 export type Card = {
   projectId?: string;
   moreQuestions?: Question[];
+  firstQuestion?: QuestionOptions;
+  exerciseMode?: typeof exerciseModes[number];
+  shuffle?: boolean;
+  results?: ("correct" | "wrong" | "answered" | null)[];
   topicId?: string;
   tags?: string[];
   lessonRef?: string;

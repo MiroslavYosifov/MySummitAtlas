@@ -2,7 +2,14 @@
 
 import { lazy, useState, Suspense } from "react";
 import type { Context } from "../workspace/context";
-import { type Extra, labels, questionTextLimit, parent, statuses } from "@/shared/workspace/catalog";
+import {
+  type Extra,
+  labels,
+  questionTextSize,
+  questionTextLimit,
+  parent,
+  statuses,
+} from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";
 import { groupNames, normalizeLink } from "@/shared/workspace/model";
@@ -13,7 +20,7 @@ import { looseTopic } from "@/shared/labs/labTree";
 import { topicPath, activityTab } from "../labs/paths";
 import { Form } from "../ui/RecordForm";
 import { Label, Shade, CheckField } from "../ui/fields";
-import { QuestionEditor } from "../learning/Questions";
+import { Builder } from "../labs/exercises/Builder";
 import { PickLesson } from "../learning/Study";
 import { studyPath } from "../learning/lessons";
 
@@ -23,11 +30,13 @@ export function RecordEditor({
   ctx,
   entry,
   confirmRemove,
+  generate,
   study,
 }: {
   ctx: Context;
   entry: Extra;
   confirmRemove?: boolean;
+  generate?: boolean;
   study?: { courseId: string; lessonId: string };
 }) {
   const [v, set] = useState(entry),
@@ -42,7 +51,9 @@ export function RecordEditor({
       ? entry.id
       : "new-" +
           (entry.kind === "card"
-            ? entry.type + (entry.topicId ? "-" + entry.topicId : "") + (entry.projectId ? "-" + entry.projectId : "") +
+            ? entry.type +
+              (entry.topicId ? "-" + entry.topicId : "") +
+              (entry.projectId ? "-" + entry.projectId : "") +
               (study ? `-${study.courseId}:${study.lessonId}` : "")
             : entry.kind),
     entry,
@@ -87,10 +98,7 @@ export function RecordEditor({
       if (v.type === "exercise" && v.moreQuestions?.length) {
         if (!v.details.trim() || v.moreQuestions.some((q) => !q.question.trim()))
           return warn(uiText("Попълни всеки въпрос или премахни празните полета."));
-        if (
-          v.moreQuestions.reduce((n, q) => n + q.question.length + q.answer.length, 0) >
-          questionTextLimit
-        )
+        if (questionTextSize(v.moreQuestions) > questionTextLimit)
           return warn(uiText("Текстът е прекалено дълъг. Раздели въпросите в две упражнения."));
       }
       const steps = clean(v.steps);
@@ -114,6 +122,8 @@ export function RecordEditor({
     if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
       backup.clear();
       if (study) ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
+      else if (record.kind === "card" && record.type === "exercise" && record.topicId)
+        ctx.go("labs", topicPath(record.topicId, "exercise"));
       else visit(ctx, record);
     }
   }
@@ -172,6 +182,131 @@ export function RecordEditor({
         goal: uiText("Критерий за успех"),
       } as Partial<Record<string, string>>
     )[c.type];
+  const topicPicker = c && parent(c.type) === "labs" && (
+    <Label title={uiText("Лаб и тема")}>
+      <select
+        required
+        value={ctx.labs.topicOf(c)?.id || ""}
+        onChange={(e) => {
+          const t = ctx.labs.byTopic.get(e.target.value);
+          patch({ topicId: e.target.value, lessonRef: t?.lessonRef || c.lessonRef });
+        }}
+      >
+        {!ctx.labs.topicOf(c) && <option value="">{uiText("Избери тема")}</option>}
+        {ctx.labs.labs.map((l) =>
+          ctx.labs.children(l.id).length ? (
+            <optgroup key={l.id} label={l.name}>
+              {ctx.labs.children(l.id).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {l.name} / {t.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null,
+        )}
+      </select>
+    </Label>
+  );
+  const tagField = c && (
+    <Label title={uiText("Етикети · раздели със запетая")}>
+      <input
+        defaultValue={c.tags?.join(", ")}
+        maxLength={600}
+        onChange={(e) =>
+          patch({
+            tags: Array.from(
+              new Set(
+                e.target.value
+                  .split(",")
+                  .map((x) => x.trim().slice(0, 40))
+                  .filter(Boolean),
+              ),
+            ).slice(0, 16),
+          })
+        }
+      />
+    </Label>
+  );
+  const extras = (
+    <>
+      {c && (
+        <>
+          {["labs", "knowledge"].includes(parent(c.type)) && (
+            <PickLesson ctx={ctx} value={c.lessonRef} change={(lessonRef) => patch({ lessonRef })} />
+          )}
+          {parent(c.type) === "personal" && (
+            <Label title={uiText("Предходна цел или етап")}>
+              <select
+                value={c.requires || ""}
+                onChange={(e) => patch({ requires: e.target.value || undefined })}
+              >
+                <option value="">{uiText("Без зависимост")}</option>
+                {ctx.cards
+                  .filter((x) => x.id !== c.id && parent(x.type) === "personal" && x.requires !== c.id)
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+              </select>
+            </Label>
+          )}
+          <Label
+            title={c.type === "resource" ? uiText("Адрес на ресурса") : uiText("Връзка (по избор)")}
+          >
+            <input
+              inputMode="url"
+              required={c.type === "resource"}
+              maxLength={2500}
+              value={c.url}
+              placeholder="https://"
+              onChange={(e) => patch({ url: e.target.value })}
+            />
+          </Label>
+          {c.steps.length > 0 && ["goal", "plan", "exercise"].includes(c.type) && (
+            <p className="x-muted">{uiText("Статусът се определя от отметките по стъпките.")}</p>
+          )}
+          {(parent(c.type) === "personal" || c.type === "exercise" || c.type === "book") && (
+            <StepFields items={c.steps} update={(steps) => patch({ steps })} />
+          )}
+        </>
+      )}
+      <Shade value={v.tone} choose={(tone) => patch({ tone })} />
+      {v.kind !== "category" && (
+        <CheckField
+          title={uiText("Закачи в страничното меню")}
+          value={v.pin}
+          toggle={() => patch({ pin: !v.pin })}
+        />
+      )}
+    </>
+  );
+  if (c?.type === "exercise" && !confirmRemove)
+    return (
+      <Builder
+        ctx={ctx}
+        card={c}
+        patch={patch}
+        generate={generate}
+        topicPicker={topicPicker}
+        extras={
+          <>
+            {tagField}
+            <details>
+              <summary>{uiText("Настройки")}</summary>
+              <div className="ex-stack">{extras}</div>
+            </details>
+          </>
+        }
+        backup={backup.bar}
+        issue={issue}
+        existing={existing}
+        save={save}
+        remove={remove}
+        discard={backup.clear}
+        dirty={JSON.stringify(v) !== JSON.stringify(entry)}
+      />
+    );
   return (
     <Form
       ctx={ctx}
@@ -196,31 +331,7 @@ export function RecordEditor({
       }
     >
       {backup.bar}
-      {c && parent(c.type) === "labs" && (
-        <Label title={uiText("Лаб и тема")}>
-          <select
-            required
-            value={ctx.labs.topicOf(c)?.id || ""}
-            onChange={(e) => {
-              const t = ctx.labs.byTopic.get(e.target.value);
-              patch({ topicId: e.target.value, lessonRef: t?.lessonRef || c.lessonRef });
-            }}
-          >
-            {!ctx.labs.topicOf(c) && <option value="">{uiText("Избери тема")}</option>}
-            {ctx.labs.labs.map((l) =>
-              ctx.labs.children(l.id).length ? (
-                <optgroup key={l.id} label={l.name}>
-                  {ctx.labs.children(l.id).map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {l.name} / {t.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null,
-            )}
-          </select>
-        </Label>
-      )}
+      {topicPicker}
       {c && !existing && (c.type === "simulator" || c.type === "experiment") && (
         <Label title={uiText("Вид")}>
           <select
@@ -263,11 +374,20 @@ export function RecordEditor({
       )}
       {c && (
         <>
-          {(c.type === "decision" || c.type === "doc") && <Label title={uiText("Проект")}>
-            <select value={projectRecordOwner(c, ctx.projects, ctx.graph)?.id || ""} onChange={(e) => patch({ projectId: e.target.value })}>
-              {ctx.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </Label>}
+          {(c.type === "decision" || c.type === "doc") && (
+            <Label title={uiText("Проект")}>
+              <select
+                value={projectRecordOwner(c, ctx.projects, ctx.graph)?.id || ""}
+                onChange={(e) => patch({ projectId: e.target.value })}
+              >
+                {ctx.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </Label>
+          )}
           <div className="s-pair">
             {state && !(c.steps.length && ["goal", "plan", "exercise"].includes(c.type)) && (
               <Label title={uiText("Статус")}>
@@ -292,15 +412,19 @@ export function RecordEditor({
               </Label>
             )}
           </div>
-          {c.type === "exercise" ? (
-            <QuestionEditor card={c} patch={patch} />
-          ) : c.type === "note" ? (
+          {c.type === "note" ? (
             <Suspense>
               <Writer value={c.details} change={(details) => patch({ details })} ctx={ctx} />
             </Suspense>
           ) : (
             <Label
-              title={c.type === "book" ? uiText("Автор") : c.type === "decision" ? uiText("Контекст") : uiText("Описание")}
+              title={
+                c.type === "book"
+                  ? uiText("Автор")
+                  : c.type === "decision"
+                    ? uiText("Контекст")
+                    : uiText("Описание")
+              }
             >
               <textarea
                 value={c.details}
@@ -330,70 +454,10 @@ export function RecordEditor({
               </Label>
             )
           )}
-          <Label title={uiText("Етикети · раздели със запетая")}>
-            <input
-              defaultValue={c.tags?.join(", ")}
-              maxLength={600}
-              onChange={(e) =>
-                patch({
-                  tags: Array.from(
-                    new Set(
-                      e.target.value
-                        .split(",")
-                        .map((x) => x.trim().slice(0, 40))
-                        .filter(Boolean),
-                    ),
-                  ).slice(0, 16),
-                })
-              }
-            />
-          </Label>
-          {["labs", "knowledge"].includes(parent(c.type)) && (
-            <PickLesson ctx={ctx} value={c.lessonRef} change={(lessonRef) => patch({ lessonRef })} />
-          )}
-          {parent(c.type) === "personal" && (
-            <Label title={uiText("Предходна цел или етап")}>
-              <select
-                value={c.requires || ""}
-                onChange={(e) => patch({ requires: e.target.value || undefined })}
-              >
-                <option value="">{uiText("Без зависимост")}</option>
-                {ctx.cards
-                  .filter((x) => x.id !== c.id && parent(x.type) === "personal" && x.requires !== c.id)
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-              </select>
-            </Label>
-          )}
-          <Label title={c.type === "resource" ? uiText("Адрес на ресурса") : uiText("Връзка (по избор)")}>
-            <input
-              inputMode="url"
-              required={c.type === "resource"}
-              maxLength={2500}
-              value={c.url}
-              placeholder="https://"
-              onChange={(e) => patch({ url: e.target.value })}
-            />
-          </Label>
-          {c.steps.length > 0 && ["goal", "plan", "exercise"].includes(c.type) && (
-            <p className="x-muted">{uiText("Статусът се определя от отметките по стъпките.")}</p>
-          )}
-          {(parent(c.type) === "personal" || c.type === "exercise" || c.type === "book") && (
-            <StepFields items={c.steps} update={(steps) => patch({ steps })} />
-          )}
         </>
       )}
-      <Shade value={v.tone} choose={(tone) => patch({ tone })} />
-      {v.kind !== "category" && (
-        <CheckField
-          title={uiText("Закачи в страничното меню")}
-          value={v.pin}
-          toggle={() => patch({ pin: !v.pin })}
-        />
-      )}
+      {tagField}
+      {extras}
       {issue && (
         <div role="alert" className="s-error">
           {issue}

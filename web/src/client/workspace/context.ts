@@ -6,7 +6,7 @@ import type { StoreApi } from "./useWorkspace";
 
 export type ExtraModal =
   | { type: "labNode"; entry: LabNode; pendingTopic?: Topic }
-  | { type: "record"; entry: Extra; confirmRemove?: boolean; study?: { courseId: string; lessonId: string } }
+  | { type: "record"; entry: Extra; generate?: boolean; confirmRemove?: boolean; study?: { courseId: string; lessonId: string } }
   | { type: "connect"; id: string }
   | { type: "widget"; board: Board; widget?: Widget }
   | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };

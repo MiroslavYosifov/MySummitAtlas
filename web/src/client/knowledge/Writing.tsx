@@ -74,7 +74,7 @@ function diagram(raw: string) {
     </div>
   );
 }
-function Body({ text, ctx }: { text: string; ctx: Context }) {
+export function Body({ text, ctx }: { text: string; ctx: Context }) {
   const blocks = text.split(/(^```flow\s*\n[\s\S]*?^```[ \t]*$)/gm);
   return (
     <>

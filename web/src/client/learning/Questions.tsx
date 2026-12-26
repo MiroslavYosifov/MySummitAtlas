@@ -2,11 +2,18 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { type Question, type Card, questionLimit, questionTextLimit } from "@/shared/workspace/catalog";
+import {
+  type Question,
+  type Card,
+  questionLimit,
+  questionTextSize,
+  questionTextLimit,
+} from "@/shared/workspace/catalog";
 import type { Context } from "../workspace/context";
-import { savedQuestions, questionFields, questions, correctAnswer } from "./questionRules";
+import { savedQuestions, correctAnswer, questionFields } from "./questionRules";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";
+import { Player } from "../labs/exercises/Player";
 import { Notice } from "../ui/Notice";
 
 const blank: Question = { question: "", answer: "" };
@@ -59,14 +66,11 @@ export function QuestionActions({ card, ctx }: { card: Card; ctx: Context }) {
     if (next.length > 1 && next.some((q) => !q.question.trim()))
       return warn(uiText("Първо попълни празния въпрос чрез „Редактирай“."));
     const fields = questionFields(next);
-    if (
-      fields.moreQuestions.reduce((n, q) => n + q.question.length + q.answer.length, 0) >
-      questionTextLimit
-    )
+    if (questionTextSize(fields.moreQuestions) > questionTextLimit)
       return warn(uiText("Раздели въпросите в две упражнения. Текстът е прекалено дълъг."));
     if (
       await api.store(
-        { ...card, ...fields },
+        { ...card, ...fields, status: card.results && !card.steps.length ? 0 : card.status },
         mode === "add" ? uiText("Въпросът е добавен") : uiText("Въпросът е премахнат"),
       )
     )
@@ -101,7 +105,9 @@ export function QuestionActions({ card, ctx }: { card: Card; ctx: Context }) {
             </button>
           )}
           {rows.length >= questionLimit && (
-            <small>{uiText("Достигнат е лимитът от")}{" "}{questionLimit}{" "}{uiText("въпроса.")}</small>
+            <small>
+              {uiText("Достигнат е лимитът от")} {questionLimit} {uiText("въпроса.")}
+            </small>
           )}
         </div>
       ) : (
@@ -114,7 +120,9 @@ export function QuestionActions({ card, ctx }: { card: Card; ctx: Context }) {
         >
           {mode === "add" ? (
             <>
-              <label htmlFor="lb-new-question">{uiText("Въпрос")}{" "}{rows.length + 1}</label>
+              <label htmlFor="lb-new-question">
+                {uiText("Въпрос")} {rows.length + 1}
+              </label>
               <textarea
                 id="lb-new-question"
                 rows={3}
@@ -164,7 +172,9 @@ export function QuestionActions({ card, ctx }: { card: Card; ctx: Context }) {
                   </option>
                 ))}
               </select>
-              {target && <p className="lb-removal-preview">{target.row.question || uiText("Без условие")}</p>}
+              {target && (
+                <p className="lb-removal-preview">{target.row.question || uiText("Без условие")}</p>
+              )}
               <small className="u-muted">
                 {uiText("Ще премахнеш въпроса заедно с отговора му. Упражнението ще остане.")}
               </small>
@@ -197,77 +207,6 @@ export function QuestionActions({ card, ctx }: { card: Card; ctx: Context }) {
   );
 }
 
-export function QuestionEditor({ card, patch }: { card: Card; patch: (p: Partial<Card>) => void }) {
-  const rows = questions(card);
-  function change(i: number, field: keyof Question, value: string) {
-    const updated = rows.map((r, j) => (i === j ? { ...r, [field]: value } : r));
-    patch(questionFields(updated));
-  }
-  function focus(index: number) {
-    requestAnimationFrame(() => document.getElementById("lb-question-" + index)?.focus());
-  }
-  return (
-    <div className="lb-questions">
-      {rows.map((q, i) => (
-        <div className="lb-pair" key={i}>
-          <div className="lb-row">
-            <label htmlFor={"lb-question-" + i}>{uiText("Въпрос")}{" "}{i + 1}</label>
-            {rows.length > 1 && (
-              <button
-                type="button"
-                className="s-ib"
-                aria-label={uiText("Премахни въпрос ") + (i + 1)}
-                onClick={() => {
-                  patch(questionFields(rows.filter((_, j) => i !== j)));
-                  focus(Math.min(i, rows.length - 2));
-                }}
-              >
-                <Trash2 size={16} />
-              </button>
-            )}
-          </div>
-          <textarea
-            id={"lb-question-" + i}
-            value={q.question}
-            rows={3}
-            maxLength={32000}
-            placeholder={uiText("Условие или въпрос")}
-            required={rows.length > 1}
-            onChange={(e) => change(i, "question", e.target.value)}
-          />
-          <label htmlFor={"lb-answer-" + i}>
-            {uiText("Отговор")}{" "}{i + 1} <span className="u-muted">{uiText("(по избор)")}</span>
-          </label>
-          <textarea
-            id={"lb-answer-" + i}
-            aria-label={uiText("Отговор ") + (i + 1)}
-            rows={2}
-            placeholder={uiText("Верен отговор за проверка")}
-            maxLength={32000}
-            value={q.answer}
-            onChange={(e) => change(i, "answer", e.target.value)}
-          />
-        </div>
-      ))}
-      {rows.length < questionLimit ? (
-        <button
-          className="s-btn"
-          type="button"
-          onClick={() => {
-            patch(questionFields([...rows, { question: "", answer: "" }]));
-            focus(rows.length);
-          }}
-        >
-          <Plus size={16} />
-          {uiText("Добави въпрос")}
-        </button>
-      ) : (
-        <small>{uiText("Достигнат е лимитът от")}{" "}{questionLimit}{" "}{uiText("въпроса.")}</small>
-      )}
-    </div>
-  );
-}
-
 function Answer({ row, n, xor }: { row: Question; n: number; xor: boolean }) {
   const [value, set] = useState(""),
     [checked, check] = useState(false),
@@ -276,7 +215,9 @@ function Answer({ row, n, xor }: { row: Question; n: number; xor: boolean }) {
   const correct = correctAnswer(row.answer, value);
   return (
     <section className="x-lab lb-answer" aria-label={uiText("Въпрос ") + n}>
-      <strong>{uiText("Въпрос")}{" "}{n}</strong>
+      <strong>
+        {uiText("Въпрос")} {n}
+      </strong>
       {row.question && <p>{row.question}</p>}
       <form
         className="lb-check"
@@ -331,7 +272,7 @@ function Answer({ row, n, xor }: { row: Question; n: number; xor: boolean }) {
   );
 }
 
-export function Practice({ card }: { card: Card }) {
+function QuickPractice({ card }: { card: Card }) {
   const rows = savedQuestions(card);
   if (!rows.length) return null;
   const counts = new Map<string, number>();
@@ -347,5 +288,23 @@ export function Practice({ card }: { card: Card }) {
         <Answer key={keys[i]} row={row} n={i + 1} xor={card.id === "card-xor" && i === 0} />
       ))}
     </div>
+  );
+}
+
+export function Practice({ card, ctx }: { card: Card; ctx: Context }) {
+  const [active, play] = useState(false);
+  const rows = savedQuestions(card);
+  if (!rows.length) return null;
+  return (
+    <>
+      <div className="ex-flex">
+        <button className="s-btn accent" onClick={() => play(true)}>
+          {uiText("Започни")} · {rows.length}
+        </button>
+        {active && <Player card={card} ctx={ctx} close={() => play(false)} />}
+      </div>
+      {(!card.exerciseMode || card.exerciseMode === "practice") &&
+        rows.every((q) => !q.format || q.format === "open") && <QuickPractice card={card} />}
+    </>
   );
 }

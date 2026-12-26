@@ -34,7 +34,7 @@ node --test 'tests/*.test.mjs'
 npm run build
 ```
 
-The tests apply the PostgreSQL migration to a disposable database using PGlite. GitHub Actions runs these checks against `main` and pull requests targeting it.
+The tests apply the PostgreSQL migration to a disposable database using PGlite. GitHub Actions runs these checks for pull requests targeting `main` and before publishing a push to `main` in staging.
 
 ## Hosting
 
@@ -46,11 +46,16 @@ For hosted PostgreSQL TLS verification, set `DATABASE_SSL_CA` to the PEM certifi
 
 Summit accepts archive imports up to 32 MiB. Large files upload directly to the private `summit-recovery` bucket created by the Supabase migrations. Archive downloads stream through Vercel. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
 
-### Production release
+### Deploy staging and promote to production
 
-1. Apply the migrations to the dedicated production Supabase project. Verify the Auth Site URL, redirect allowlist, and confirmation email settings before testing registration.
-2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, and `DATABASE_SSL_CA` in the production Vercel project. Keep the Git integration disconnected when deploying through the workflow below.
-3. Configure the GitHub `production` environment to allow deployments from `main` and set `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as environment variables. The Vercel CLI OIDC policy grants deploy access to `.github/workflows/production.yml` on `main` for the production project. Run **Deploy Summit production** from **Actions** on `main`. It validates the release commit and obtains a short-lived credential before deploying. Apply any new production database migrations before running the workflow.
-4. Verify sign-in, save and reload, and archive recovery on the production `.vercel.app` URL. Add `mysummitatlas.com` to that Vercel project, use Vercel's exact DNS values in Cloudflare, then set the Supabase Auth Site URL to `https://mysummitatlas.com`. Verify sign-in and persistence again on the final domain.
+1. Develop on a feature branch and open a pull request to `main`. If it includes a new SQL migration, apply it to the staging Supabase project before merging.
+2. A push or merge to `main` triggers **Deploy Summit staging**. It runs the checks, publishes to [staging](https://mysummitatlas-staging.vercel.app), and records the commit and run ID in the Actions summary. Copy the run ID from the deployment you test. Verify the new behavior and any affected sign-in, persistence, or archive flows.
+3. If the selected release includes new SQL migrations, apply them to the production Supabase project before approving the deployment.
+4. Open **Deploy Summit production** in GitHub Actions and select **Run workflow** on `main`. Enter the staging run ID and check **Approve deployment to mysummitatlas.com**. Leave approval unchecked to verify the run without publishing.
+5. After a successful deployment, check the change at [mysummitatlas.com](https://mysummitatlas.com).
+
+Production checks out the commit recorded by the selected staging run. Later pushes to `main` can publish new staging versions while the selected release is being reviewed. Each Vercel project builds that source with its own environment settings.
+
+Keep the Vercel Git integrations disconnected. The GitHub `staging` and `production` environments allow deployments from `main` and each holds its own `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID`. A separate Vercel CLI OIDC policy authorizes each workflow for its Vercel project. Store Supabase and OpenAI credentials in the corresponding Vercel project.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder structure and import rules, and [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) for environment variables.

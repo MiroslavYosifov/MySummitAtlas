@@ -13,4 +13,4 @@ Copy `.env.example` to `web/.env.local` for development. Set the same names in V
 
 Configure both Labs variables separately for each deployment and redeploy after changes. Without a key, exercises and theory use local tools. Selecting AI and requesting a suggestion sends the chosen material to OpenAI and uses the same monthly allowance as the Labs studio. Review suggestions before applying them.
 
-The production workflow uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the GitHub production environment and authenticates to Vercel using OIDC.
+The staging and production workflows each use `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from their matching GitHub environment and authenticate to their Vercel project using OIDC.

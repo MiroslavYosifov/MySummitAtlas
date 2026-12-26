@@ -1,47 +1,32 @@
 "use client";
-import { t as uiText } from "./i18n";
 
-import { useEffect, useState } from "react";
-import { FlaskConical, Link2, Plus, Search, X } from "lucide-react";
-import { idFor, type Course, type Lesson } from "./model";
-import { newLab, newTopic } from "./labTree";
-import { card, parent, labels } from "./catalog";
-import { Dialog, type Context } from "./parts";
-import { cardIcons, visit } from "./Shared";
-export const keyFor = (c: Course, l: Lesson) => c.id + ":" + l.id;
-export function record(l: Lesson, result: string, success?: boolean) {
-  const time = Date.now(),
-    level = success === false ? 0 : Math.min((l.level || 0) + 1, 6);
-  const next = time + [1, 1, 3, 7, 14, 30, 60][level] * 86400000;
-  return {
-    ...l,
-    ...(success === undefined ? {} : { next, level }),
-    history: [{ time, result }, ...(l.history || [])].slice(0, 25),
-  };
-}
-function save(ctx: Context, c: Course, l: Lesson) {
-  return ctx.api.store(
-    { ...c, lessons: c.lessons.map((x) => (x.id === l.id ? l : x)) },
-    uiText("Прогресът е запазен"),
-  );
-}
+import { Check, ChevronDown, FlaskConical, Link2, Plus, Search, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import type { Context } from "./parts";
+import { displayDate, idFor, type Course, type Lesson } from "./model";
+import { t as uiText } from "./i18n";
+import { keyFor, lessonLinkIds, studyPath, updateLessonLinks, type StudyLocation } from "./lessons";
+import { visit } from "./Shared";
+import { cardIcons } from "./Shared";
+import { parent, labels, card } from "./catalog";
+import { newTopic, newLab } from "./labTree";
+import { CardView } from "./Spaces";
+import { Dialog } from "./parts";
+
+export { keyFor, record, lessonLinkIds, updateLessonLinks } from "./lessons";
+
 export function LessonLink({ ctx, id }: { ctx: Context; id?: string }) {
-  const c = ctx.courses.find((x) => id?.startsWith(x.id + ":")),
-    l = c?.lessons.find((x) => keyFor(c, x) === id);
+  const c = ctx.courses.find((x) => id?.startsWith(x.id + ":"));
+  const l = c?.lessons.find((x) => keyFor(c, x) === id);
   if (!c || !l) return null;
   return (
-    <div className="u-line u-hint">
-      <button type="button" className="s-link" onClick={() => ctx.visitCourse(c)}>
-        {c.name} / {l.name}
-      </button>
-    </div>
+    <button type="button" className="s-link study-lesson-link" onClick={() => ctx.go("learning", studyPath(c.id, l.id))}>
+      {c.name} / {l.name}
+    </button>
   );
 }
-export function PickLesson({
-  ctx,
-  value,
-  change,
-}: {
+
+export function PickLesson({ ctx, value, change }: {
   ctx: Context;
   value?: string;
   change: (s?: string) => void;
@@ -53,141 +38,239 @@ export function PickLesson({
         <option value="">{uiText("Без връзка с тема")}</option>
         {ctx.courses.map((c) => (
           <optgroup key={c.id} label={c.name}>
-            {c.lessons.map((l) => (
-              <option key={l.id} value={keyFor(c, l)}>
-                {l.name}
-              </option>
-            ))}
+            {c.lessons.map((l) => <option key={l.id} value={keyFor(c, l)}>{l.name}</option>)}
           </optgroup>
         ))}
       </select>
     </label>
   );
 }
-export function lessonLinkIds(l: Lesson, automatic: string[]) {
-  return [...new Set([...(l.links || []), ...automatic.filter((id) => !l.hiddenLinks?.includes(id))])];
-}
-export function updateLessonLinks(l: Lesson, selected: string[], automatic: string[]) {
-  return {
-    ...l,
-    links: [...new Set(selected.filter((id) => !automatic.includes(id)))],
-    hiddenLinks: [...new Set(automatic.filter((id) => !selected.includes(id)))],
-  };
-}
-function linkedTargets(ctx: Context, ref: string) {
+
+function studyTargets(ctx: Context) {
   return [
     ...ctx.labs.labs.map((x) => ({
-      id: x.id, name: x.name, label: uiText("Лаб"), icon: FlaskConical,
-      automatic: false, run: () => visit(ctx, x),
+      id: x.id, name: x.name, label: uiText("Лаб"), icon: FlaskConical, kind: "lab",
+      selectable: true, lessonRef: undefined, date: "", run: () => visit(ctx, x),
     })),
     ...ctx.labs.topics.map((x) => ({
       id: x.id, name: x.name, label: uiText("Тема в Labs · ") + (ctx.labs.labOf(x)?.name || ""),
-      icon: FlaskConical, automatic: x.lessonRef === ref, run: () => visit(ctx, x),
+      icon: FlaskConical, kind: "lab", selectable: true, lessonRef: x.lessonRef, date: "", run: () => visit(ctx, x),
     })),
-    ...ctx.cards.filter((x) => parent(x.type) === "knowledge" || x.lessonRef === ref).map((x) => ({
+    ...ctx.cards.map((x) => ({
       id: x.id, name: x.name, label: uiText(labels[x.type][1]), icon: cardIcons[x.type],
-      automatic: x.lessonRef === ref, run: () => visit(ctx, x),
+      kind: x.type === "note" ? "note" : parent(x.type) === "labs" ? "lab" : "record",
+      selectable: parent(x.type) === "knowledge", lessonRef: x.lessonRef, date: x.date, run: () => visit(ctx, x),
     })),
   ];
 }
+
+type Target = ReturnType<typeof studyTargets>[number];
+
 const priorities = { Low: "Нисък", Medium: "Среден", High: "Висок" } as const;
-function Topic({ ctx, c, l }: { ctx: Context; c: Course; l: Lesson }) {
-  const ref = keyFor(c, l);
-  const [description, setDescription] = useState(l.description || "");
-  const [selected, setSelected] = useState<string[] | null>(null);
+
+function Topic({ ctx, course, lesson, targets, records, automatic, description, changeDescription, clearDescription }: {
+  ctx: Context;
+  course: Course;
+  lesson: Lesson;
+  targets: Target[];
+  records: Target[];
+  automatic: string[];
+  description: string;
+  changeDescription: (value: string) => void;
+  clearDescription: () => void;
+}) {
+  const ref = keyFor(course, lesson);
+  const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
-  useEffect(() => setDescription(l.description || ""), [l.description]);
-  const all = linkedTargets(ctx, ref);
-  const automatic = all.filter((x) => x.automatic).map((x) => x.id);
-  const ids = lessonLinkIds(l, automatic);
-  const visible = all.filter((x) => ids.includes(x.id));
-  const ok = (v: Lesson) => save(ctx, c, v);
-  const addNote = () =>
-    ctx.open({
-      type: "record",
-      entry: { ...card(idFor("card"), "note", l.name.slice(0, 120)), lessonRef: ref },
-    });
+  const ids = lessonLinkIds(lesson, automatic);
+  const matches = targets.filter((item) => (item.name + " " + item.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const save = (next: Lesson) => ctx.api.store(
+    { ...course, lessons: course.lessons.map((item) => item.id === lesson.id ? next : item) },
+    uiText("Прогресът е запазен"),
+  );
+  const addNote = () => ctx.open({
+    type: "record",
+    entry: { ...card(idFor("card"), "note", lesson.name.slice(0, 120)), lessonRef: ref },
+    study: { courseId: course.id, lessonId: lesson.id },
+  });
   const addLab = () => {
     const first = ctx.labs.labs[0];
-    const topic = newTopic(first?.id || "", l.name, ref);
+    const topic = newTopic(first?.id || "", lesson.name, ref);
     if (first) ctx.open({ type: "labNode", entry: topic });
-    else ctx.open({ type: "labNode", entry: { ...newLab(), name: c.name }, pendingTopic: topic });
+    else ctx.open({ type: "labNode", entry: { ...newLab(), name: course.name }, pendingTopic: topic });
   };
+
   return (
-    <details className="u-topic">
-      <summary>
-        <span>{l.name}</span>
-        <small>{l.done ? uiText("Готово") : uiText("Предстои")} · {uiText(priorities[l.priority || "Medium"])}</small>
-      </summary>
-      <div className="u-stack">
-        <form className="study-description" onSubmit={(e) => {
-          e.preventDefault();
-          void ok({ ...l, description: description.trim() });
-        }}>
-          <textarea className="u-input" aria-label={uiText("Описание на темата")} placeholder={uiText("Описание на темата…")}
-            rows={3} maxLength={8000} value={description} onChange={(e) => setDescription(e.target.value)} />
-          {description !== (l.description || "") && <button className="s-btn accent" disabled={ctx.api.saving}>{uiText("Запази описание")}</button>}
-        </form>
-        <div className="u-line study-controls">
-          <label className="u-pill">
-            <input type="checkbox" checked={l.done} disabled={ctx.api.saving} onChange={(e) => {
-              const done = e.target.checked;
-              void ok({ ...l, done, progress: [done, done, done] });
-            }} />{" "}{uiText("Изпълнено")}
-          </label>
-          <label className="u-line">
-            {uiText("Приоритет")}
-            <select value={l.priority || "Medium"} disabled={ctx.api.saving}
-              onChange={(e) => void ok({ ...l, priority: e.target.value as Lesson["priority"] })}>
-              {Object.entries(priorities).map(([v, name]) => <option key={v} value={v}>{uiText(name)}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="study-links">
-          <div className="study-link-head">
-            <b>{uiText("Връзки към темата")}</b>
-            <button type="button" className="s-link" onClick={() => { setSelected(ids); setQuery(""); }}>
-              <Link2 size={16}/>{" "}{uiText("Свържи")}
-            </button>
-          </div>
-          {visible.length ? <div className="study-link-chips">{visible.map((x) => <div className="study-link-row" key={x.id}>
-            <button className="study-link-target" onClick={x.run} title={x.name + " · " + x.label} aria-label={x.name + " · " + x.label}>
-              <x.icon size={16}/><span>{x.name}</span>
-            </button>
-            <button type="button" className="s-ib" title={uiText("Премахни връзката")}
-              aria-label={uiText("Премахни връзката към ") + x.name} disabled={ctx.api.saving}
-              onClick={() => void ok(updateLessonLinks(l, ids.filter((id) => id !== x.id), automatic))}><X size={15}/></button>
-          </div>)}</div> : <small className="u-hint">{uiText("Няма свързани записи.")}</small>}
-        </div>
-        <div className="u-line">
-          <button className="s-btn" onClick={addNote}><Plus size={15}/>{" "}{uiText("Бележка")}</button>
-          <button className="s-btn" onClick={addLab}><Plus size={15}/>{" "}{uiText("Лаб")}</button>
-        </div>
+    <article className="s-panel study-document">
+      <h1>{lesson.name}</h1>
+      <div className="study-controls">
+        <label>
+          <input type="checkbox" checked={lesson.done} disabled={ctx.api.saving} onChange={(e) => {
+            const done = e.target.checked;
+            void save({ ...lesson, done, progress: [done, done, done] });
+          }} />
+          {uiText("Изпълнено")}
+        </label>
+        <label>
+          {uiText("Приоритет")}
+          <select value={lesson.priority || "Medium"} disabled={ctx.api.saving}
+            onChange={(e) => void save({ ...lesson, priority: e.target.value as Lesson["priority"] })}>
+            {Object.entries(priorities).map(([value, name]) => <option key={value} value={value}>{uiText(name)}</option>)}
+          </select>
+        </label>
       </div>
-      {selected !== null && <Dialog title={uiText("Свържи с учебната тема")} close={() => setSelected(null)} compact>
-        <div className="u-stack study-picker">
-          <div className="s-inline-search"><Search size={17}/><input data-start aria-label={uiText("Търси връзки")} placeholder={uiText("Търси лаб, тема, бележка или ресурс…")} value={query} onChange={(e) => setQuery(e.target.value)}/></div>
-          <div className="study-picker-list">
-            {all.filter((x) => (x.name + " " + x.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map((x) => (
-              <label className="study-link-row" key={x.id}>
-                <input type="checkbox" checked={selected.includes(x.id)}
-                  onChange={() => setSelected(selected.includes(x.id) ? selected.filter((id) => id !== x.id) : [...selected, x.id])}/>
-                <x.icon size={17}/><span><b>{x.name}</b><small>{x.label}</small></span>
-              </label>
+      <form className="study-description" onSubmit={async (e) => {
+        e.preventDefault();
+        if (await save({ ...lesson, description: description.trim() })) clearDescription();
+      }}>
+        <textarea className="u-input" aria-label={uiText("Описание на темата")} placeholder={uiText("Описание на темата…")}
+          rows={3} maxLength={8000} value={description} disabled={ctx.api.saving} onChange={(e) => changeDescription(e.target.value)} />
+        {description !== (lesson.description || "") && <button className="s-btn accent" disabled={ctx.api.saving}>{uiText("Запази описание")}</button>}
+      </form>
+      <section className="study-records" aria-label={uiText("Бележки и лабове")}>
+        <h2>{uiText("Бележки и лабове")}</h2>
+        {records.length ? (
+          <ul className="study-record-list">
+            {records.map((item) => (
+              <li className="study-record" key={item.id}>
+                <button type="button" className="study-record-target" onClick={() => {
+                  if (item.kind === "note") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
+                  else item.run();
+                }}>
+                  <span className={"study-record-icon study-" + item.kind}><item.icon size={17} aria-hidden="true" /></span>
+                  <span className="study-record-label">
+                    <strong>{item.name}</strong>
+                    <small>{item.label}{item.date ? " · " + displayDate(item.date) : ""}</small>
+                  </span>
+                </button>
+                <button type="button" className="s-ib" title={uiText("Премахни връзката")}
+                  aria-label={uiText("Премахни връзката към ") + item.name} disabled={ctx.api.saving}
+                  onClick={() => void save(updateLessonLinks(lesson, ids.filter((id) => id !== item.id), automatic))}>
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </li>
             ))}
-            {!all.some((x) => (x.name + " " + x.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && <p className="u-hint">{uiText("Няма съвпадения.")}</p>}
-          </div>
-          <div className="study-link-head">
-            <small>{selected.length}{" "}{uiText("избрани")}</small>
-            <button className="s-btn accent" disabled={ctx.api.saving || selected.length > 250} onClick={async () => {
-              if (await ok(updateLessonLinks(l, selected, automatic))) setSelected(null);
-            }}>{uiText("Запази връзките")}</button>
-          </div>
+          </ul>
+        ) : <p className="u-hint">{uiText("Няма свързани записи.")}</p>}
+        <div className="study-record-actions">
+          <button type="button" className="s-btn" onClick={addNote}><Plus size={16} />{uiText("Бележка")}</button>
+          <button type="button" className="s-btn" onClick={addLab}><Plus size={16} />{uiText("Лаб")}</button>
+          <button type="button" className="s-link" onClick={() => { setPicked(ids); setQuery(""); }}>
+            <Link2 size={16} />{uiText("Свържи съществуващ запис")}
+          </button>
         </div>
-      </Dialog>}
-    </details>
+      </section>
+      {picked !== null && (
+        <Dialog title={uiText("Свържи с учебната тема")} close={() => setPicked(null)} compact>
+          <div className="u-stack study-picker">
+            <div className="s-inline-search">
+              <Search size={17} />
+              <input data-start aria-label={uiText("Търси връзки")} placeholder={uiText("Търси лаб, тема, бележка или ресурс…")}
+                value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
+            <div className="study-picker-list">
+              {matches.map((item) => (
+                <label className="study-link-row" key={item.id}>
+                  <input type="checkbox" checked={picked.includes(item.id)}
+                    onChange={(e) => setPicked(e.target.checked ? [...picked, item.id] : picked.filter((id) => id !== item.id))} />
+                  <item.icon size={17} aria-hidden="true" /><span><b>{item.name}</b><small>{item.label}</small></span>
+                </label>
+              ))}
+              {!matches.length && <p className="u-hint">{uiText("Няма съвпадения.")}</p>}
+            </div>
+            <div className="study-link-head">
+              <small>{picked.length} {uiText("избрани")}</small>
+              <button type="button" className="s-btn accent" disabled={ctx.api.saving || picked.length > 250} onClick={async () => {
+                if (await save(updateLessonLinks(lesson, picked, automatic))) setPicked(null);
+              }}>{uiText("Запази връзките")}</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </article>
   );
 }
-export function Study({ ctx, c }: { ctx: Context; c: Course }) {
-  return <>{c.lessons.map((l) => <Topic key={l.id} l={l} ctx={ctx} c={c}/>)}</>;
+
+function recordSummary(records: Target[]) {
+  const notes = records.filter((item) => item.kind === "note").length;
+  const labs = records.filter((item) => item.kind === "lab").length;
+  const others = records.length - notes - labs;
+  return [
+    notes && `${notes} ${uiText(notes === 1 ? "бележка" : "бележки")}`,
+    labs && `${labs} ${uiText(labs === 1 ? "лаб" : "лаба")}`,
+    others && `${others} ${uiText(others === 1 ? "запис" : "записа")}`,
+  ].filter(Boolean).join(" · ") || uiText("Няма записи");
+}
+
+export function Study({ ctx, study, header, footer }: {
+  ctx: Context;
+  study: StudyLocation;
+  header: ReactNode;
+  footer: ReactNode;
+}) {
+  const { course, lesson, note } = study;
+  const [showTopics, setShowTopics] = useState(!course.lessons.length);
+  const [drafts, setDrafts] = useState(() => new Map<string, string>());
+  const targets = studyTargets(ctx);
+  const byId = new Map(targets.map((item) => [item.id, item]));
+  const automatic = new Map<string, string[]>();
+  for (const item of targets) {
+    if (!item.lessonRef) continue;
+    const assigned = automatic.get(item.lessonRef);
+    if (assigned) assigned.push(item.id);
+    else automatic.set(item.lessonRef, [item.id]);
+  }
+  const topics = course.lessons.map((item) => {
+    const ref = keyFor(course, item);
+    const assigned = automatic.get(ref) ?? [];
+    const records = lessonLinkIds(item, assigned).flatMap((id) => {
+      const target = byId.get(id);
+      return target && (target.selectable || target.lessonRef === ref) ? [target] : [];
+    });
+    return { lesson: item, ref, records, assigned };
+  });
+  const current = topics.find((item) => item.lesson.id === lesson?.id);
+
+  return (
+    <div className="study-layout">
+      <aside className="study-sidebar" aria-label={uiText("Учебни теми")}>
+        <button type="button" className="s-btn study-mobile-toggle" aria-expanded={showTopics} aria-controls="study-topics"
+          onClick={() => setShowTopics(!showTopics)}>
+          <span>{course.name}</span><ChevronDown size={16} aria-hidden="true" />
+        </button>
+        <div id="study-topics" className="study-sidebar-body" data-open={showTopics}>
+          {header}
+          {!!topics.length && (
+            <nav aria-label={uiText("Учебни теми")} className="study-topic-list">
+              {topics.map(({ lesson: item, records }) => (
+                <button type="button" className="study-topic-item" key={item.id}
+                  aria-current={item.id === lesson?.id ? "true" : undefined}
+                  onClick={() => { setShowTopics(false); ctx.go("learning", studyPath(course.id, item.id)); }}>
+                  <span className="study-topic-status" data-done={item.done} title={uiText(item.done ? "Готово" : "Предстои")}>
+                    {item.done && <Check size={11} aria-hidden="true" />}
+                  </span>
+                  <span className="study-topic-label"><strong>{item.name}</strong><small>{recordSummary(records)}</small></span>
+                </button>
+              ))}
+            </nav>
+          )}
+          {footer}
+        </div>
+      </aside>
+      <div className="study-main">
+        {note ? <CardView key={note.id} ctx={ctx} c={note} study={study} /> : current ? (
+          <Topic key={current.lesson.id} ctx={ctx} course={course} lesson={current.lesson}
+            targets={targets.filter((item) => item.selectable || item.lessonRef === current.ref)}
+            automatic={current.assigned} records={current.records}
+            description={drafts.get(current.lesson.id) ?? current.lesson.description ?? ""}
+            changeDescription={(value) => setDrafts((previous) => new Map(previous).set(current.lesson.id, value))}
+            clearDescription={() => setDrafts((previous) => {
+              const next = new Map(previous);
+              next.delete(current.lesson.id);
+              return next;
+            })} />
+        ) : <div className="s-panel study-document"><h1>{course.name}</h1><p>{uiText("Добави първата си тема")}</p></div>}
+      </div>
+    </div>
+  );
 }

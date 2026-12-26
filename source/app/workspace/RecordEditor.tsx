@@ -4,6 +4,7 @@ import { t as uiText } from "./i18n";
 const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));
 import { projectRecordOwner, projectRecordPath } from "./projectRecords";
 import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
+import { studyPath } from "./lessons";
 import { PickLesson } from "./Study";
 import { useDraft } from "./Recovery";
 import { Trash2, Plus, X } from "lucide-react";
@@ -161,10 +162,12 @@ export function RecordEditor({
   ctx,
   entry,
   confirmRemove,
+  study,
 }: {
   ctx: Context;
   entry: Extra;
   confirmRemove?: boolean;
+  study?: { courseId: string; lessonId: string };
 }) {
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
@@ -178,7 +181,8 @@ export function RecordEditor({
       ? entry.id
       : "new-" +
           (entry.kind === "card"
-            ? entry.type + (entry.topicId ? "-" + entry.topicId : "") + (entry.projectId ? "-" + entry.projectId : "")
+            ? entry.type + (entry.topicId ? "-" + entry.topicId : "") + (entry.projectId ? "-" + entry.projectId : "") +
+              (study ? `-${study.courseId}:${study.lessonId}` : "")
             : entry.kind),
     entry,
     v,
@@ -248,12 +252,14 @@ export function RecordEditor({
     }
     if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
       backup.clear();
-      visit(ctx, record);
+      if (study) ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
+      else visit(ctx, record);
     }
   }
   const remove = async () => {
     if (await ctx.api.remove(entry.id)) {
       backup.clear();
+      if (study) return ctx.go("learning", studyPath(study.courseId, study.lessonId));
       if (entry.kind === "card" && parent(entry.type) === "labs") {
         const t = ctx.labs.topicOf(entry);
         if (

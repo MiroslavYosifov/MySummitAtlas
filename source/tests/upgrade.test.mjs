@@ -222,6 +222,26 @@ test("learning topics can link existing labs and notes without moving or deletin
   ]);
 });
 
+test("learning note links return to the exact topic and respect removed links", async () => {
+  const { studyLocation, studyPath, keyFor } = await import("../app/workspace/lessons.ts");
+  const { workspaceReturnTo } = await import("../app/routes.ts");
+  const { card } = await import("../app/workspace/catalog.ts");
+  const first = { id: "topic-first", name: "Transactions", done: true };
+  const second = { id: "topic-second", name: "Caching", done: false, links: ["card-manual"] };
+  const course = { id: "course-system", lessons: [first, second] };
+  const automatic = { ...card("card-automatic", "note"), lessonRef: keyFor(course, second) };
+  const manual = card("card-manual", "note");
+  const cards = [automatic, manual];
+  const path = studyPath(course.id, second.id, automatic.id);
+  assert.equal(workspaceReturnTo("/#learning/" + path), "/#learning/" + path);
+  assert.equal(studyLocation([course], cards, course.id).lesson, first);
+  assert.equal(studyLocation([course], cards, path).note, automatic);
+  assert.equal(studyLocation([course], cards, studyPath(course.id, second.id, manual.id)).note, manual);
+  assert.equal(studyLocation([course], cards, studyPath(course.id, first.id, automatic.id)).note, undefined);
+  const hidden = { ...course, lessons: [first, { ...second, hiddenLinks: [automatic.id] }] };
+  assert.equal(studyLocation([hidden], cards, path).note, undefined);
+});
+
 test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen children", async (t) => {
   const { removeLabTree } = await import("../app/api/recovery/storage.ts");
   const { newLab, newTopic, buildLabs } = await import("../app/workspace/labTree.ts");

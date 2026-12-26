@@ -5,6 +5,7 @@ import { collectDecisions, getPlanning } from "./planning";
 import { ProjectTabs } from "./ProjectPlan";
 import { ProjectRecords } from "./Spaces";
 import { Kanban } from "./Schedule";
+import { studyPath, type StudyLocation } from "./lessons";
 import { Study } from "./Study";
 import Fuse from "fuse.js";
 import { useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
@@ -822,10 +823,10 @@ export function Tasks({
     </section>
   );
 }
-export function Learning({ ctx, course: c }: { ctx: Context; course?: Course }) {
+export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }) {
   const [topic, add] = useState("");
   const [confirm, reset] = useState(false);
-  if (!c)
+  if (!study)
     return (
       <>
         <Head name="Learning" button={uiText("Нова пътека")} action={ctx.addCourse} />
@@ -870,81 +871,36 @@ export function Learning({ ctx, course: c }: { ctx: Context; course?: Course }) 
         </div>
       </>
     );
+  const c = study.course;
   const hardwareLab =
     c.id === "course-hardware" ? ctx.apps.find((a) => a.id === "app-hardware-lab") : undefined;
   const stats = totals(c.lessons);
   const change = (lessons: Course["lessons"]) => ctx.api.store({ ...c, lessons }, "");
   return (
     <>
-      <div className="s-panel s-open-path">
-        <div className="s-project-head">
-          <div className="s-ident">
-            <Sign item={c} />
-            <span>
-              <b>{c.name}</b>
+      <Study ctx={ctx} study={study} header={
+        <div className="study-course-head">
+          <div className="study-course-title">
+              <h2>{c.name}</h2>
               <small>
                 {stats.done}{" "}{uiText("от")}{" "}{stats.total} {stats.total === 1 ? uiText("тема") : uiText("теми")}
               </small>
-            </span>
           </div>
-          <div className="s-actions">
-            <ButtonIcon
-              label={uiText("Редактирай пътеката")}
-              click={() => ctx.open({ type: "course", entry: c })}
-            >
-              <Pencil size={17} />
-            </ButtonIcon>
-            <ButtonIcon
-              label={c.pin ? uiText("Откачи") : uiText("Закачи")}
-              click={() => {
-                void ctx.api.store({ ...c, pin: !c.pin });
-              }}
-            >
-              {c.pin ? <PinOff size={17} /> : <Pin size={17} />}
-            </ButtonIcon>
-          </div>
-        </div>
-        <div className="s-progress-line">
           <Meter value={stats.percent} tone={c.tone} />
-          <strong>{stats.percent}%</strong>
         </div>
-        {c.details && <p>{c.details}</p>}
-        <div className="s-inline-actions">
-          {hardwareLab && (
-            <a
-              href={hardwareLab.url}
-              target={ctx.prefs.external ? "_blank" : "_self"}
-              rel="noreferrer"
-              className="s-link"
-            >
-              <ExternalLink size={16} />
-              {hardwareLab.name}
-            </a>
-          )}
-          {c.url && c.url !== hardwareLab?.url && (
-            <a href={c.url} target="_blank" rel="noreferrer" className="s-link">
-              <ExternalLink size={16} />
-              {uiText("Учебен ресурс")}
-            </a>
-          )}
-          {!!stats.done && (
-            <button className="s-link" onClick={() => reset(true)}>
-              {uiText("Изчисти отметките")}
-            </button>
-          )}
-        </div>
-        <div className="s-divider" />
-        <Study ctx={ctx} c={c} />
+      } footer={<>
         {c.lessons.length < 500 ? (
           <form
-            className="s-topic-add"
+            className="study-add-topic"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (
-                topic.trim() &&
-                (await change([...c.lessons, { id: idFor("topic"), name: topic.trim(), done: false }]))
-              )
+              const name = topic.trim();
+              if (!name) return;
+              const lesson = { id: idFor("topic"), name, done: false };
+              if (await change([...c.lessons, lesson])) {
                 add("");
+                ctx.go("learning", studyPath(c.id, lesson.id));
+              }
             }}
           >
             <input
@@ -955,15 +911,41 @@ export function Learning({ ctx, course: c }: { ctx: Context; course?: Course }) 
               required
               onChange={(e) => add(e.target.value)}
             />
-            <button className="s-btn" disabled={!topic.trim() || ctx.api.saving}>
-              <Plus size={16} />
-              {uiText("Добави")}
+            <button className="s-btn" aria-label={uiText("Нова тема")} title={uiText("Добави")} disabled={!topic.trim() || ctx.api.saving}>
+              <Plus size={16} aria-hidden="true" />
             </button>
           </form>
         ) : (
           <p>{uiText("Пътеката съдържа максималните 500 теми. За още теми създай нова пътека.")}</p>
         )}
-        {confirm && (
+        <details className="study-course-details">
+          <summary>{uiText("За пътеката")}</summary>
+          {c.details && <p>{c.details}</p>}
+          <div className="study-course-actions">
+            <button type="button" className="s-link" onClick={() => ctx.open({ type: "course", entry: c })}>
+              <Pencil size={15} />{uiText("Редактирай пътеката")}
+            </button>
+            <button type="button" className="s-link" onClick={() => void ctx.api.store({ ...c, pin: !c.pin })}>
+              {c.pin ? <PinOff size={15} /> : <Pin size={15} />}
+              {uiText(c.pin ? "Откачи" : "Закачи")}
+            </button>
+            {hardwareLab && (
+              <a href={hardwareLab.url} target={ctx.prefs.external ? "_blank" : "_self"} rel="noreferrer" className="s-link">
+                <ExternalLink size={15} />{hardwareLab.name}
+              </a>
+            )}
+            {c.url && c.url !== hardwareLab?.url && (
+              <a href={c.url} target="_blank" rel="noreferrer" className="s-link">
+                <ExternalLink size={15} />{uiText("Учебен ресурс")}
+              </a>
+            )}
+            {!!stats.done && (
+              <button type="button" className="s-link" onClick={() => reset(true)}>{uiText("Изчисти отметките")}</button>
+            )}
+          </div>
+        </details>
+      </>} />
+      {confirm && (
           <Dialog compact title={uiText("Изчистване на отметките")} close={() => reset(false)}>
             <div className="s-fields">
               <Notice inline api={ctx.api} />
@@ -994,9 +976,8 @@ export function Learning({ ctx, course: c }: { ctx: Context; course?: Course }) 
               </button>
             </div>
           </Dialog>
-        )}
-      </div>
-      <Connections ctx={ctx} id={c.id} />
+      )}
+      {!study.note && <Connections ctx={ctx} id={c.id} />}
     </>
   );
 }

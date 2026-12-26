@@ -62,39 +62,41 @@ jobs:
           audience: https://vercel.com/miroslavs-projects-d1de8ad8/mysummitatlas-staging
 
       - name: Deploy to Vercel staging
-        id: vercel
         if: steps.current.outputs.deploy == 'true'
         env:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
-          set -o pipefail
           : "${VERCEL_PROJECT_ID:?Set the staging Vercel project ID}"
-          deployment=$(npx --yes vercel@69.10.0 deploy --prod --yes --json --meta "summitCommit=$GITHUB_SHA" |
-            jq -er '.deployment.url | select(type == "string" and endswith(".vercel.app"))')
-          echo "url=https://${deployment#https://}" >> "$GITHUB_OUTPUT"
+          npx --yes vercel@69.10.0 deploy --prod --yes \
+            --meta "summitCommit=$GITHUB_SHA" \
+            --meta "stagingRunId=$GITHUB_RUN_ID" \
+            --meta "stagingRunAttempt=$GITHUB_RUN_ATTEMPT"
 
       - name: Verify staging deployment
         if: steps.current.outputs.deploy == 'true'
-        env:
-          DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
         run: |
           set -o pipefail
-          deployed_id=$(npx --yes vercel@69.10.0 inspect "$DEPLOYMENT_URL" --json |
-            jq -er 'select(.name == "mysummitatlas-staging" and .readyState == "READY") | .id')
+          verified=false
           for attempt in 1 2 3 4 5; do
-            if active_id=$(npx --yes vercel@69.10.0 inspect "$STAGING_URL" --json | jq -er '.id') &&
-              [[ "$active_id" == "$deployed_id" ]]; then
+            if deployment_url=$(npx --yes vercel@69.10.0 api "/v13/deployments/${STAGING_URL#https://}" --raw |
+              jq -er --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '
+                select(.name == "mysummitatlas-staging" and .readyState == "READY" and
+                  .meta.summitCommit == $commit and .meta.stagingRunId == $run and
+                  .meta.stagingRunAttempt == $attempt) | .url |
+                select(type == "string" and endswith(".vercel.app"))
+              '); then
+              verified=true
               break
             fi
             sleep 3
           done
-          if [[ "${active_id:-}" != "$deployed_id" ]]; then
+          if [[ "$verified" != true ]]; then
             echo "::error::The staging domain does not point to this deployment."
             exit 1
           fi
           curl --fail --silent --show-error --retry 3 --max-time 15 --output /dev/null "$STAGING_URL/"
           {
-            echo "Staging deployment: $DEPLOYMENT_URL"
+            echo "Staging deployment: https://$deployment_url"
             echo
             echo "Test $STAGING_URL before promoting commit \`$GITHUB_SHA\`."
             echo

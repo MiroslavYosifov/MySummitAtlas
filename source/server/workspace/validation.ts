@@ -1,9 +1,10 @@
-import { schema } from "@/domain/plan/schema";
-import { plannerPath } from "@/domain/routes";
-import { questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/domain/workspace/catalog";
+import { languages } from "@/shared/languages";
+import { schema } from "../plan/schema";
+import { plannerPath } from "@/shared/routes";
+import { questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
-import { levels, stages } from "@/domain/plan/model";
-import { canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/domain/workspace/model";
+import { levels, stages } from "@/shared/plan/model";
+import { canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
 const key = z.string().regex(/^[a-z][a-z0-9-]{0,80}$/);
 const name = z.string().trim().min(1).max(120);
 const tone = z.enum(tones);
@@ -239,7 +240,7 @@ const profile = z.object({
   simPin: z.boolean(),
   external: z.boolean(),
   theme: z.enum(["light", "dark", "auto"]).optional(),
-  language: z.enum(["bg", "en", "ko"]).optional(),
+  language: z.enum(languages).optional(),
   compact: z.boolean().optional(),
   hideHero: z.boolean().optional(),
   accent: tone.optional(),

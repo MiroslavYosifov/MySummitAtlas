@@ -2,11 +2,11 @@ import { requestOrigin } from "../request-origin";
 import { sql } from "drizzle-orm";
 import { writeWorkspace, type Database, type Session as SqlSession } from "../db/transaction";
 import { eventStream, collect } from "./stream";
-import { standard, allows } from "@/domain/labs/models";
+import { standard, allows } from "@/shared/labs/models";
 import { remember } from "../recovery/storage";
-import { sample } from "@/domain/labs/sample";
-import { defaults } from "@/domain/workspace/model";
-import { parent, type Card } from "@/domain/workspace/catalog";
+import { sample } from "./sample";
+import { defaults } from "@/shared/workspace/model";
+import { parent, type Card } from "@/shared/workspace/catalog";
 import {
   LIMIT,
   activeVersion,
@@ -16,7 +16,7 @@ import {
   type History,
   type Usage,
   type LabState,
-} from "@/domain/labs/types";
+} from "@/shared/labs/types";
 import {
   action,
   accessFor,

@@ -1,9 +1,9 @@
 import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { testDatabase } from "./postgres.mjs";
+import { testDatabase } from "../tests/postgres.mjs";
 const { handleLab } = await import("../server/labs/handler.ts");
-const { MAX_VERSIONS, LIMIT, preview, activeVersion } = await import("../domain/labs/types.ts");
+const { MAX_VERSIONS, LIMIT, preview, activeVersion } = await import("../shared/labs/types.ts");
 const { append, accessFor, makePayload, parseGeneration } = await import("../server/labs/ai.ts");
 const owner = { userId: "one", email: "account@example.invalid" };
 const visitor = { userId: "two", email: "visitor@example.invalid" };

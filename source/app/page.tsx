@@ -1,22 +1,15 @@
-import type { Metadata } from "next";
-import { identity } from "@/server/workspace/store";
+import { identity } from "@/server/auth/session";
 import { readWorkspace } from "@/server/workspace/read-workspace";
-import Hub from "@/features/workspace/Hub";
-import { WorkspaceSignIn } from "@/features/workspace/WorkspaceSignIn";
-import "@/styles/hub.css";
-import "@/styles/spaces.css";
-import "@/styles/studio.css";
-import "@/styles/upgrade.css";
-import "@/styles/library.css";
-import "@/styles/project.css";
-import "@/styles/study.css";
+import Hub from "@/client/workspace/Hub";
+import { WorkspaceSignIn } from "@/client/auth/WorkspaceSignIn";
+import "@/client/styles/hub.css";
+import "@/client/styles/spaces.css";
+import "@/client/styles/studio.css";
+import "@/client/styles/upgrade.css";
+import "@/client/styles/library.css";
+import "@/client/styles/project.css";
+import "@/client/styles/study.css";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Summit · Лично работно пространство",
-  description: "Проекти, обучение, знания, експерименти и лични планове в Summit.",
-  icons: { icon: "/hub/peak.svg", shortcut: "/hub/peak.svg" },
-  robots: { index: false, follow: false },
-};
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string; registration?: string }> }) {
   const owner = await identity();
   if (!owner) {

@@ -23,10 +23,9 @@ const boundary = (layer, forbidden) => ({
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  boundary("domain", ["app", "features", "server"]),
-  boundary("features", ["app", "server"]),
-  boundary("server", ["app", "features"]),
-  boundary("i18n", ["app", "domain", "features", "server"]),
+  boundary("client", ["app", "server", "proxy"]),
+  boundary("server", ["app", "client", "proxy"]),
+  boundary("shared", ["app", "client", "server", "proxy"]),
   globalIgnores([".next/**", ".sites-runtime/**", "public/monaco/**", "next-env.d.ts"]),
 ]);
 

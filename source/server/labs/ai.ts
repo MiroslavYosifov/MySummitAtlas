@@ -5,7 +5,7 @@ import {
   type Model,
   type Options,
   standard,
-} from "@/domain/labs/models";
+} from "@/shared/labs/models";
 import { z } from "zod";
 import {
   MAX_PROMPT,
@@ -20,7 +20,7 @@ import {
   type History,
   type Mode,
   type ModelCheck,
-} from "@/domain/labs/types";
+} from "@/shared/labs/types";
 
 const name = z.string().trim().min(1).max(64);
 export const cardKey = z.string().regex(/^[a-z][a-z0-9-]{0,80}$/);

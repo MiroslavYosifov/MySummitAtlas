@@ -2,9 +2,9 @@ import "server-only";
 import { eq, asc } from "drizzle-orm";
 import { getDb } from "../db";
 import { workspaceEntries } from "../db/schema";
-import { getWorkspaceUser } from "../auth";
-import { readPlan } from "./store";
-import { materialize, type Workspace } from "@/domain/workspace/model";
+import { getWorkspaceUser } from "../auth/session";
+import { readPlan } from "../plan/store";
+import { materialize, type Workspace } from "@/shared/workspace/model";
 
 export async function partition(owner: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(owner));

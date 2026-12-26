@@ -1,16 +1,16 @@
 import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { testDatabase } from "./postgres.mjs";
+import { testDatabase } from "../tests/postgres.mjs";
 const { saveEntry, savePlan } = await import("../server/recovery/storage.ts");
 const { restore, stamp, archive } = await import("../server/recovery/archive.ts");
-const { defaults } = await import("../domain/workspace/model.ts");
-const { seed } = await import("../domain/plan/seed.ts");
-const { card } = await import("../domain/workspace/catalog.ts");
+const { defaults } = await import("../shared/workspace/model.ts");
+const { seed } = await import("../server/plan/seed.ts");
+const { card } = await import("../shared/workspace/catalog.ts");
 const { makePayload, parseGeneration } = await import("../server/labs/ai.ts");
 const { collect } = await import("../server/labs/stream.ts");
-const { nextDate } = await import("../domain/workspace/dates.ts");
-const { record } = await import("../domain/workspace/lessons.ts");
+const { nextDate } = await import("../client/workspace/dates.ts");
+const { record } = await import("../client/learning/lessons.ts");
 test("history is scoped, versioned and captured only for successful writes", async (t) => {
   const d = await testDatabase(t),
     note = card("card-test", "note", "My note", "before");
@@ -119,7 +119,7 @@ test("month ends, leap years and spaced repetitions", () => {
   assert.equal(record(second, "again", false).level, 0);
 });
 test("lab hierarchy survives backup and moves without re-keying the canvas; no cross-user writes or non-empty deletes", async (t) => {
-  const { newLab, newTopic } = await import("../domain/labs/labTree.ts");
+  const { newLab, newTopic } = await import("../shared/labs/labTree.ts");
   const d = await testDatabase(t),
     lab = { ...newLab(), name: "System Design" },
     first = newTopic(lab.id, "Routing"),
@@ -156,7 +156,7 @@ test("lab hierarchy survives backup and moves without re-keying the canvas; no c
   );
 });
 test("archive and version history retain topic theory and independent question pairs", async (t) => {
-  const { newLab, newTopic } = await import("../domain/labs/labTree.ts");
+  const { newLab, newTopic } = await import("../shared/labs/labTree.ts");
   const d = await testDatabase(t),
     lab = { ...newLab(), name: "System design" },
     topic = { ...newTopic(lab.id, "Caching"), theory: "## LRU\nKeep recent keys." };
@@ -187,7 +187,7 @@ test("archive and version history retain topic theory and independent question p
 });
 
 test("learning topics can link existing labs and notes without moving or deleting records", async () => {
-  const { lessonLinkIds, updateLessonLinks } = await import("../domain/workspace/lessons.ts");
+  const { lessonLinkIds, updateLessonLinks } = await import("../client/learning/lessons.ts");
   const { requestSchema } = await import("../server/workspace/validation.ts");
   const lesson = {
     id: "topic-learning",
@@ -223,9 +223,9 @@ test("learning topics can link existing labs and notes without moving or deletin
 });
 
 test("learning note links return to the exact topic and respect removed links", async () => {
-  const { studyLocation, studyPath, keyFor } = await import("../domain/workspace/lessons.ts");
-  const { workspaceReturnTo } = await import("../domain/routes.ts");
-  const { card } = await import("../domain/workspace/catalog.ts");
+  const { studyLocation, studyPath, keyFor } = await import("../client/learning/lessons.ts");
+  const { workspaceReturnTo } = await import("../shared/routes.ts");
+  const { card } = await import("../shared/workspace/catalog.ts");
   const first = { id: "topic-first", name: "Transactions", done: true };
   const second = { id: "topic-second", name: "Caching", done: false, links: ["card-manual"] };
   const course = { id: "course-system", lessons: [first, second] };
@@ -244,8 +244,8 @@ test("learning note links return to the exact topic and respect removed links", 
 
 test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen children", async (t) => {
   const { removeLabTree } = await import("../server/recovery/storage.ts");
-  const { newLab, newTopic, buildLabs } = await import("../domain/labs/labTree.ts");
-  const { materialize } = await import("../domain/workspace/model.ts");
+  const { newLab, newTopic, buildLabs } = await import("../shared/labs/labTree.ts");
+  const { materialize } = await import("../shared/workspace/model.ts");
   const d = await testDatabase(t),
     lab = { ...newLab(), name: "One" },
     other = { ...newLab(), name: "Two" },
@@ -314,8 +314,8 @@ test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen 
 });
 test("virtual legacy lab can be deleted without leaving its default activities behind", async (t) => {
   const { removeLabTree } = await import("../server/recovery/storage.ts");
-  const { looseLab, buildLabs } = await import("../domain/labs/labTree.ts");
-  const { materialize } = await import("../domain/workspace/model.ts");
+  const { looseLab, buildLabs } = await import("../shared/labs/labTree.ts");
+  const { materialize } = await import("../shared/workspace/model.ts");
   const d = await testDatabase(t);
   assert.ok(
     await removeLabTree(d, "a", looseLab, { "card-gates": 0, "card-bits": 0, "card-xor": 0 }),

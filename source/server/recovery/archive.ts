@@ -2,8 +2,8 @@ import { sql } from "drizzle-orm";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 import { z } from "zod";
 import { requestSchema } from "../workspace/validation";
-import { schema } from "@/domain/plan/schema";
-import { size, MAX_SOURCE, MAX_TURNS, MAX_VERSIONS } from "@/domain/labs/types";
+import { schema } from "../plan/schema";
+import { size, MAX_SOURCE, MAX_TURNS, MAX_VERSIONS } from "@/shared/labs/types";
 const integer = z.number().int().nonnegative().safe();
 export const canvasSchema = z
   .object({

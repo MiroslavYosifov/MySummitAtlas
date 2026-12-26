@@ -3,13 +3,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-const { SpaceView } = await import("../features/workspace/SpaceView.tsx");
-const { defaults, materialize, totals } = await import("../domain/workspace/model.ts");
-const { linked, replaceLinks, move, arrange, widget, widgetTypes, output, gateNames, kinds, card, spaces, parent } = await import("../domain/workspace/catalog.ts");
+const { SpaceView } = await import("../client/workspace/SpaceView.tsx");
+const { defaults, materialize, totals } = await import("../shared/workspace/model.ts");
+const { linked, replaceLinks, move, arrange, widget, widgetTypes, output, gateNames, kinds, card, spaces, parent } = await import("../shared/workspace/catalog.ts");
 const { requestSchema } = await import("../server/workspace/validation.ts");
 const check = (entry, key = entry.id) => requestSchema.safeParse({ entry, key, version: 1 }).success;
 const get = (k) => defaults("M").find((x) => x.id === k);
-const { buildLabs, newLab, newTopic, looseLab, looseTopic } = await import("../domain/labs/labTree.ts");
+const { buildLabs, newLab, newTopic, looseLab, looseTopic } = await import("../shared/labs/labTree.ts");
 const gone = ["card-gates", "card-bits", "card-xor"].map((key) => ({ key, data: null, version: 1 }));
 function labsMarkup(extra = [], detail = "", remove = gone) {
   const { items } = materialize("M", [
@@ -99,7 +99,7 @@ test("exercise details retain question checks but have no simulation or studio a
   assert.doesNotMatch(html, /AI студио|Платна и чат|Нова симулация|ls-invite/);
 });
 test("back resolves the parent tab for cards, direct canvas URLs, and older unfiled content", async () => {
-  const { labLocation, labActivity, supportsStudio } = await import("../domain/labs/labTree.ts");
+  const { labLocation, labActivity, supportsStudio } = await import("../client/labs/paths.ts");
   const lab = newLab(),
     t = newTopic(lab.id, "Routing");
   const cards = ["exercise", "simulator", "experiment"].map((type) => ({
@@ -147,8 +147,8 @@ test("pre-hierarchy lab cards have an editable fallback only until the last acti
   assert.doesNotMatch(labsMarkup([], looseTopic), /Логически елементи|Предишни записи/);
 });
 test("theory and exercises persist without revealing the answer or losing the old pair", async () => {
-  const { Practice } = await import("../features/learning/Questions.tsx"),
-  { questions, questionFields, correctAnswer } = await import("../domain/workspace/questions.ts");
+  const { Practice } = await import("../client/learning/Questions.tsx"),
+  { questions, questionFields, correctAnswer } = await import("../client/learning/questionRules.ts");
   const topic = { ...newTopic("lab-a", "Hashing"), theory: "## Обяснение\nРазпределение" };
   const roundtrip = (entry) => requestSchema.parse({ key: entry.id, entry, version: 1 }).entry;
   assert.deepEqual(roundtrip(topic).theory, topic.theory);
@@ -169,7 +169,7 @@ test("theory and exercises persist without revealing the answer or losing the ol
   assert.equal(check({ ...updated, type: "note" }), false);
 });
 test("simulation links open studio directly, exercise links retain their question view", async () => {
-  const { visit } = await import("../features/workspace/navigation.ts");
+  const { visit } = await import("../client/workspace/navigation.ts");
   const routes = [];
   const ctx = { go: (...args) => routes.push(args) };
   visit(ctx, get("card-gates"));
@@ -305,7 +305,7 @@ test("exercise footer manages questions independently of course progress", () =>
   assert.doesNotMatch(html, /Упражних|Реших сам|Транзакции и изолация/);
 });
 test("removing any question including the last keeps the exercise reusable", async () => {
-  const { savedQuestions, questionFields } = await import("../domain/workspace/questions.ts");
+  const { savedQuestions, questionFields } = await import("../client/learning/questionRules.ts");
   const save = (c, rows) =>
     requestSchema.parse({ key: c.id, version: 1, entry: { ...c, ...questionFields(rows) } }).entry;
   const rows = ["A", "B", "C"].map((question) => ({ question, answer: question.toLowerCase() }));

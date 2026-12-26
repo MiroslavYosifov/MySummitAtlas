@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
-import { buildLabs, labRemoval, looseLab, looseTopic } from "@/domain/labs/labTree";
-import { defaults, materialize, type Entry } from "@/domain/workspace/model";
-import type { Plan } from "@/domain/plan/model";
-import { seed } from "@/domain/plan/seed";
+import { buildLabs, labRemoval, looseLab, looseTopic } from "@/shared/labs/labTree";
+import { defaults, materialize, type Entry } from "@/shared/workspace/model";
+import type { Plan } from "@/shared/plan/model";
+import { seed } from "../plan/seed";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 
 export function remember(

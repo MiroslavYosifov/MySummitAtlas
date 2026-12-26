@@ -11,4 +11,4 @@ Copy `.env.example` to `source/.env.local` for development. Set the same names i
 | `OPENAI_API_KEY` | No | Enables AI generation in Labs. Ignored in development mode. |
 | `LABS_OWNER_EMAIL` | No | The only account allowed to make paid Labs requests. |
 
-The production workflow also needs `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as GitHub environment variables and `VERCEL_TOKEN` as an environment secret.
+The production workflow uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the GitHub production environment and authenticates to Vercel using OIDC.

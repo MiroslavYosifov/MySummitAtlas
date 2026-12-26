@@ -16,17 +16,19 @@ export const metadata: Metadata = {
   icons: { icon: "/hub/peak.svg", shortcut: "/hub/peak.svg" },
   robots: { index: false, follow: false },
 };
-export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string }> }) {
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string; registration?: string }> }) {
   const owner = await identity();
-  if (!owner)
+  if (!owner) {
+    const { signIn, registration } = await searchParams;
     return (
       <main className="summit login-gate" lang="bg">
         <div>
           <img src="/hub/peak.svg" width="46" height="44" alt="" />
           <h1>Summit</h1>
-          <WorkspaceSignIn status={(await searchParams).signIn} />
+          <WorkspaceSignIn status={signIn} registration={registration} />
         </div>
       </main>
     );
+  }
   return <Hub initial={await readWorkspace(owner)} />;
 }

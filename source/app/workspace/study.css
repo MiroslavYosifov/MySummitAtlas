@@ -69,6 +69,7 @@
 }
 .study-topic-item {
   display: flex;
+  justify-content: flex-start;
   align-items: flex-start;
   gap: 10px;
   width: 100%;
@@ -199,15 +200,16 @@
 }
 .study-record-list {
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .study-record {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  min-width: 0;
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 .study-record:is(:hover, :focus-within) {
@@ -216,10 +218,11 @@
 .study-record-target {
   display: flex;
   flex: 1 1 auto;
+  justify-content: flex-start;
   align-items: center;
   min-width: 0;
   gap: 11px;
-  padding: 8px 9px;
+  padding: 12px;
   text-align: left;
 }
 .study-record-target strong {
@@ -249,7 +252,8 @@
 }
 .study-record > .s-ib {
   flex: 0 0 34px;
-  margin-right: 4px;
+  align-self: flex-start;
+  margin: 4px 4px 0 0;
   color: var(--muted);
 }
 .study-record-actions {

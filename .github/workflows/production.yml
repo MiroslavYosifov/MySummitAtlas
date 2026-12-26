@@ -1,10 +1,20 @@
 name: Deploy Summit production
+run-name: ${{ inputs.deploy_to_production && 'Promote' || 'Validate' }} staging run ${{ inputs.staging_run_id }}
 
 on:
   workflow_dispatch:
+    inputs:
+      staging_run_id:
+        description: Run ID from a successful Deploy Summit staging run
+        required: true
+        type: string
+      deploy_to_production:
+        description: Approve deployment to mysummitatlas.com
+        default: false
+        type: boolean
 
 permissions:
-  contents: read
+  actions: read
 
 concurrency:
   group: summit-production
@@ -13,20 +23,62 @@ concurrency:
 jobs:
   validate:
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/ci.yml
+    name: Verify the selected staging run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+    steps:
+      - name: Resolve the staged commit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_RUN_ID: ${{ inputs.staging_run_id }}
+        run: |
+          if [[ ! "$STAGING_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Enter the numeric GitHub Actions run ID from the staging run."
+            exit 1
+          fi
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/staging.yml" --jq '.id')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN_ID")
+          if ! jq -e --arg workflow "$workflow_id" --arg repo "$GITHUB_REPOSITORY" '
+            (.workflow_id | tostring) == $workflow and
+            .head_repository.full_name == $repo and
+            .event == "push" and .head_branch == "main" and
+            .status == "completed" and .conclusion == "success"
+          ' <<< "$run" >/dev/null; then
+            echo "::error::This run is not a successful staging workflow triggered by a push to main."
+            exit 1
+          fi
+          attempt=$(jq -er '.run_attempt' <<< "$run")
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN_ID/attempts/$attempt/jobs")
+          if ! jq -e '.jobs | any(
+            .name == "Deploy staging" and .conclusion == "success" and
+            (.steps | any(.name == "Verify staging deployment" and .conclusion == "success"))
+          )' <<< "$jobs" >/dev/null; then
+            echo "::error::The selected run did not publish and verify a staging deployment."
+            exit 1
+          fi
+          commit=$(jq -er '.head_sha | select(test("^[a-f0-9]{40}$"))' <<< "$run")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Verified staging run $STAGING_RUN_ID for commit \`$commit\`." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
+    if: inputs.deploy_to_production
     needs: validate
-    environment: production
+    environment:
+      name: production
+      url: https://mysummitatlas.com
     permissions:
       contents: read
       id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Check out validated commit
+      - name: Check out the commit deployed to staging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.validate.outputs.commit }}
           persist-credentials: false
 
       - name: Set up Node.js
@@ -44,6 +96,9 @@ jobs:
         env:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: '1'
+          RELEASE_COMMIT: ${{ needs.validate.outputs.commit }}
         run: |
           : "${VERCEL_PROJECT_ID:?Set the production Vercel project ID}"
-          npx --yes vercel@69.10.0 deploy --prod --yes --meta "summitCommit=$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          npx --yes vercel@69.10.0 deploy --prod --yes --meta "summitCommit=$RELEASE_COMMIT"
+          echo "Published commit \`$RELEASE_COMMIT\` to https://mysummitatlas.com." >> "$GITHUB_STEP_SUMMARY"

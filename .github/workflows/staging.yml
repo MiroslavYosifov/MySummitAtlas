@@ -1,0 +1,102 @@
+name: Deploy Summit staging
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: summit-staging
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy staging
+    needs: validate
+    environment:
+      name: staging
+      url: https://mysummitatlas-staging.vercel.app
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERCEL_TELEMETRY_DISABLED: '1'
+      STAGING_URL: https://mysummitatlas-staging.vercel.app
+    steps:
+      - name: Check whether this commit is still at the tip of main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$main_sha" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'A newer commit is on main. This run cannot be promoted.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check out validated commit
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Authenticate to Vercel staging
+        if: steps.current.outputs.deploy == 'true'
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: https://vercel.com/miroslavs-projects-d1de8ad8/mysummitatlas-staging
+
+      - name: Deploy to Vercel staging
+        id: vercel
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          set -o pipefail
+          : "${VERCEL_PROJECT_ID:?Set the staging Vercel project ID}"
+          deployment=$(npx --yes vercel@69.10.0 deploy --prod --yes --json --meta "summitCommit=$GITHUB_SHA" |
+            jq -er '.deployment.url | select(type == "string" and endswith(".vercel.app"))')
+          echo "url=https://${deployment#https://}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify staging deployment
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
+        run: |
+          set -o pipefail
+          deployed_id=$(npx --yes vercel@69.10.0 inspect "$DEPLOYMENT_URL" --json |
+            jq -er 'select(.name == "mysummitatlas-staging" and .readyState == "READY") | .id')
+          for attempt in 1 2 3 4 5; do
+            if active_id=$(npx --yes vercel@69.10.0 inspect "$STAGING_URL" --json | jq -er '.id') &&
+              [[ "$active_id" == "$deployed_id" ]]; then
+              break
+            fi
+            sleep 3
+          done
+          if [[ "${active_id:-}" != "$deployed_id" ]]; then
+            echo "::error::The staging domain does not point to this deployment."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --max-time 15 --output /dev/null "$STAGING_URL/"
+          {
+            echo "Staging deployment: $DEPLOYMENT_URL"
+            echo
+            echo "Test $STAGING_URL before promoting commit \`$GITHUB_SHA\`."
+            echo
+            echo "Use staging run ID \`$GITHUB_RUN_ID\` in **Deploy Summit production**."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,14 +1,14 @@
-# Environment variables and bindings
+# Environment variables
 
-Production environment revision 4, verified via Sites metadata. Only key names and flags are included.
+Copy `.env.example` to `source/.env.local` for development. Set the same names in Vercel for deployed environments. All of them are read on the server only; do not add a `NEXT_PUBLIC_` prefix.
 
-| Name | Type | Purpose |
+| Name | Required | Purpose |
 |---|---|---|
-| `OPENAI_API_KEY` | Secret runtime string | Server-side authorization for OpenAI Models and Responses requests. Never client-side. |
-| `LABS_OWNER_EMAIL` | Secret runtime string | Case-insensitive allowlist for paid Labs access; not the durable data identity. |
-| `DB` | D1 database binding | Required for all persistent storage. Not a string env var. |
-| `BUCKET` | Optional R2 binding | Type declaration only; manifest `r2: null`. No active R2 bucket declared. |
-| `CONNECTORS` | Request-scoped platform binding | Starter connector middleware and local preview simulation; no declared app connector in current manifest. |
-| `NODE_ENV` | Framework variable | Development identity behavior; paid generation explicitly disabled in development route. |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. Use the pooled connection when deployed. |
+| `DATABASE_SSL_CA` | Hosted only | PEM certificate used to verify the database's TLS certificate and hostname. |
+| `SUPABASE_URL` | Yes | Supabase API URL, used for authentication and large archive uploads. |
+| `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key. |
+| `OPENAI_API_KEY` | No | Enables AI generation in Labs. Ignored in development mode. |
+| `LABS_OWNER_EMAIL` | No | The only account allowed to make paid Labs requests. |
 
-Future standalone-only names (proposed, not present in the current production list): `DATABASE_URL` (if Postgres), `AUTH_SECRET`, `APP_ORIGIN` and OIDC provider credentials if chosen, and object storage credentials only if durable files are implemented. Use an untracked `.env.local` / `.dev.vars` for local secrets depending on runtime. Do not put keys in `NEXT_PUBLIC_*`, logs, ZIP, browser local storage, Git or source. Runtime build helpers have optional `SITES_*`, proxy, npm and Wrangler settings; these are tooling controls, not secrets needed by product features.
+The production workflow also needs `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as GitHub environment variables and `VERCEL_TOKEN` as an environment secret.

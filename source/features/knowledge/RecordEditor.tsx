@@ -14,6 +14,7 @@ import { Form } from "../shared/RecordForm";
 import { Label, Shade, CheckField } from "../shared/fields";
 import { QuestionEditor } from "../learning/Questions";
 import { PickLesson } from "../learning/Study";
+import { studyPath } from "@/domain/workspace/lessons";
 
 const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));
 
@@ -21,10 +22,12 @@ export function RecordEditor({
   ctx,
   entry,
   confirmRemove,
+  study,
 }: {
   ctx: Context;
   entry: Extra;
   confirmRemove?: boolean;
+  study?: { courseId: string; lessonId: string };
 }) {
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
@@ -38,7 +41,8 @@ export function RecordEditor({
       ? entry.id
       : "new-" +
           (entry.kind === "card"
-            ? entry.type + (entry.topicId ? "-" + entry.topicId : "") + (entry.projectId ? "-" + entry.projectId : "")
+            ? entry.type + (entry.topicId ? "-" + entry.topicId : "") + (entry.projectId ? "-" + entry.projectId : "") +
+              (study ? `-${study.courseId}:${study.lessonId}` : "")
             : entry.kind),
     entry,
     v,
@@ -108,12 +112,14 @@ export function RecordEditor({
     }
     if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
       backup.clear();
-      visit(ctx, record);
+      if (study) ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
+      else visit(ctx, record);
     }
   }
   const remove = async () => {
     if (await ctx.api.remove(entry.id)) {
       backup.clear();
+      if (study) return ctx.go("learning", studyPath(study.courseId, study.lessonId));
       if (entry.kind === "card" && parent(entry.type) === "labs") {
         const t = ctx.labs.topicOf(entry);
         if (

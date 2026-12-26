@@ -136,7 +136,7 @@ export type OrderKey =
   | "projects";
 export type ExtraModal =
   | { type: "labNode"; entry: import("../labs/labTree").LabNode; pendingTopic?: import("../labs/labTree").Topic }
-  | { type: "record"; entry: Extra; confirmRemove?: boolean }
+  | { type: "record"; entry: Extra; confirmRemove?: boolean; study?: { courseId: string; lessonId: string } }
   | { type: "connect"; id: string }
   | { type: "widget"; board: Board; widget?: Widget }
   | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };

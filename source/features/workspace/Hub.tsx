@@ -3,6 +3,7 @@ import { t as uiText, setUiLanguage, type Language } from "@/i18n";
 
 import { useEffect, useState, useMemo } from "react";
 import { buildLabs, labLocation } from "@/domain/labs/labTree";
+import { studyLocation } from "@/domain/workspace/lessons";
 import {
   CheckCircle2
 } from "lucide-react";
@@ -100,7 +101,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     page === "projects" || page === "engineering"
       ? projects.find((p) => p.id === detail.split("~")[0])
       : undefined;
-  const course = page === "learning" ? courses.find((c) => c.id === detail) : undefined;
+  const study = page === "learning" ? studyLocation(courses, cards, detail) : undefined;
   const tasks = projects
     .filter((p) => !p.archived || p === project)
     .flatMap((p) => p.todos.map((t) => ({ ...t, project: p.id })));
@@ -255,7 +256,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
   const labPage = page === "labs" && detail ? labLocation(labs, detail) : undefined;
   const current =
     project ||
-    course ||
+    study?.note ||
+    study?.course ||
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
   const [night, darken] = useState(false);
@@ -317,7 +319,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
       <Sidebar
         ctx={ctx}
         page={page}
-        currentId={current?.id}
+        currentId={study?.course.id ?? current?.id}
         ordered={ordered}
         pinned={pinned}
         close={() => slide(false)}
@@ -328,6 +330,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           page={page}
           current={current}
           labPage={labPage}
+          study={study}
           language={language}
           mac={mac}
           collapsed={collapsed}
@@ -348,7 +351,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           ) : project ? (
             <Projects key={project.id} detail={detail} ctx={ctx} project={project} />
           ) : page === "learning" ? (
-            <Learning ctx={ctx} key={detail} course={course} />
+            <Learning ctx={ctx} key={study?.course.id ?? "learning"} study={study} />
           ) : page === "boards" ? (
             <Boards ctx={ctx} detail={detail} />
           ) : page === "categories" ? (

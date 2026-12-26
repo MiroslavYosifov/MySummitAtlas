@@ -7,7 +7,8 @@ export function workspaceReturnTo(path: string | null) {
   const project = /^#engineering\/project-[a-z0-9-]{1,73}~(?:tasks|roadmap|decisions|architecture|documentation)(?:~[a-z0-9-]{1,81})?$/;
   const topic = /^#labs\/topic-[a-z0-9-]{1,75}~(?:simulation|exercise)$/;
   const canvas = /^#labs\/studio-[a-z0-9-]{1,81}~[a-f0-9-]{36}$/;
-  return [workspace, project, topic, canvas].some((route) => route.test(hash)) ? path : "/";
+  const study = /^#learning\/[a-z][a-z0-9-]{0,80}~[a-z][a-z0-9-]{0,80}(?:~[a-z][a-z0-9-]{0,80})?$/;
+  return [workspace, project, topic, canvas, study].some((route) => route.test(hash)) ? path : "/";
 }
 
 export function legacyLocation(request: Request) {

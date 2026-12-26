@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { Extra } from "@/domain/workspace/catalog";
 import type { LabNode, labLocation } from "@/domain/labs/labTree";
+import { studyPath, type StudyLocation } from "@/domain/workspace/lessons";
 import { pageNames, type Course, type Page, type Project } from "@/domain/workspace/model";
 import { languageNames, languages, t as uiText, type Language } from "@/i18n";
 import { ButtonIcon } from "../shared/ButtonIcon";
@@ -31,6 +32,7 @@ export function Header({
   page,
   current,
   labPage,
+  study,
   language,
   mac,
   collapsed,
@@ -41,6 +43,7 @@ export function Header({
   page: Page;
   current?: Project | Course | Extra | LabNode;
   labPage?: ReturnType<typeof labLocation>;
+  study?: StudyLocation;
   language: Language;
   mac: boolean;
   collapsed: boolean;
@@ -49,10 +52,11 @@ export function Header({
 }) {
   const { api, go, open, prefs } = ctx;
   const { saving } = api;
+  const lesson = study?.lesson;
   return (
     <header className="s-top">
       <div className="s-topline">
-        <div className="s-crumbs">
+        <div className={"s-crumbs" + (lesson ? " study-crumbs" : "")}>
           <ButtonIcon
             extra="s-desktop"
             label={collapsed ? uiText("Разгъни менюто") : uiText("Свий менюто")}
@@ -63,7 +67,7 @@ export function Header({
           <ButtonIcon extra="s-mobile" label={uiText("Отвори менюто")} click={() => openMenu()}>
             <MenuIcon size={22} />
           </ButtonIcon>
-          {current && page !== "labs" && (
+          {current && page !== "labs" && !lesson && (
             <>
               <button className="s-desktop" onClick={() => go("home")}>
                 {uiText("Начало")}
@@ -81,6 +85,26 @@ export function Header({
               <ArrowLeft size={18} aria-hidden="true" />
               {uiText("Назад")}
             </button>
+          ) : study && lesson ? (
+            <nav className="study-trail" aria-label={uiText("Учебна тема")}>
+              <button type="button" className="s-desktop" onClick={() => go("learning")}>
+                {uiText("Learning")}
+              </button>
+              <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+              <button type="button" className="s-desktop" onClick={() => go("learning", study.course.id)}>
+                {study.course.name}
+              </button>
+              <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+              {study.note ? (
+                <>
+                  <button type="button" className="s-desktop" onClick={() => go("learning", studyPath(study.course.id, lesson.id))}>
+                    {lesson.name}
+                  </button>
+                  <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+                  <b aria-current="page">{study.note.name}</b>
+                </>
+              ) : <b aria-current="page">{lesson.name}</b>}
+            </nav>
           ) : current && page !== "labs" ? (
             <>
               <button

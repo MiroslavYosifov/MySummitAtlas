@@ -9,6 +9,7 @@ import "@/styles/studio.css";
 import "@/styles/upgrade.css";
 import "@/styles/library.css";
 import "@/styles/project.css";
+import "@/styles/study.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Summit · Лично работно пространство",

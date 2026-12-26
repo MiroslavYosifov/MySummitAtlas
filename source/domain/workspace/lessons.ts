@@ -1,6 +1,27 @@
 import type { Course, Lesson } from "./model";
+import type { Card } from "./catalog";
 
 export const keyFor = (c: Course, l: Lesson) => c.id + ":" + l.id;
+
+export function studyPath(courseId: string, lessonId: string, noteId?: string) {
+  return noteId ? `${courseId}~${lessonId}~${noteId}` : `${courseId}~${lessonId}`;
+}
+
+export function studyLocation(courses: Course[], cards: Card[], detail: string) {
+  const [courseId, lessonId, noteId] = detail.split("~");
+  const course = courses.find((item) => item.id === courseId);
+  if (!course) return;
+  const selectedLesson = course.lessons.find((item) => item.id === lessonId);
+  const lesson = selectedLesson ?? course.lessons[0];
+  const note = cards.find((item) => item.id === noteId && item.type === "note");
+  const linkedNote = selectedLesson && note && lessonLinkIds(
+    selectedLesson,
+    note.lessonRef === keyFor(course, selectedLesson) ? [note.id] : [],
+  ).includes(note.id) ? note : undefined;
+  return { course, lesson, note: linkedNote };
+}
+
+export type StudyLocation = NonNullable<ReturnType<typeof studyLocation>>;
 
 export function record(l: Lesson, result: string, success?: boolean) {
   const time = Date.now(),

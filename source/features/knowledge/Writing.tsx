@@ -304,7 +304,10 @@ export default function Notes({ ctx, c }: { ctx: Context; c: Card }) {
       (x.details + "\n" + x.extra).toLowerCase().includes("[[" + c.name.toLowerCase() + "]]"),
   );
   return (
-    <div className="u-stack">
+    <div className={"u-stack" + (c.type === "note" ? " note-content" : "")}>
+      {c.type === "note" && !c.details.trim() && !c.extra.trim() && (
+        <p className="u-muted">{uiText("Тази бележка е празна.")}</p>
+      )}
       {c.details && <Reader text={c.details} ctx={ctx} />}
       {c.extra &&
         (c.type === "sheet" ? <Sheet text={c.extra} ctx={ctx} /> : <Reader text={c.extra} ctx={ctx} />)}

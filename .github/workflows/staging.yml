@@ -76,19 +76,21 @@ jobs:
         if: steps.current.outputs.deploy == 'true'
         run: |
           set -o pipefail
-          deployment_url=''
+          verified=false
           for attempt in 1 2 3 4 5; do
             if deployment_url=$(npx --yes vercel@69.10.0 api "/v13/deployments/${STAGING_URL#https://}" --raw |
               jq -er --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '
                 select(.name == "mysummitatlas-staging" and .readyState == "READY" and
                   .meta.summitCommit == $commit and .meta.stagingRunId == $run and
-                  .meta.stagingRunAttempt == $attempt) | .url
+                  .meta.stagingRunAttempt == $attempt) | .url |
+                select(type == "string" and endswith(".vercel.app"))
               '); then
+              verified=true
               break
             fi
             sleep 3
           done
-          if [[ -z "$deployment_url" ]]; then
+          if [[ "$verified" != true ]]; then
             echo "::error::The staging domain does not point to this deployment."
             exit 1
           fi

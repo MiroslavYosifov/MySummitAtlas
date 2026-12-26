@@ -14,7 +14,7 @@ Copy-Item .env.example source/.env.local
 
 In `source/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
 
-Create a confirmed test account with email and password in local Supabase Studio under **Authentication → Users**. Summit uses administrator-provisioned accounts. Set the user's `full_name` metadata if you want a name in the workspace greeting.
+Register with an email address and password. Open the confirmation email in local Supabase Mailpit and follow the link in the browser you used to register. You can also create a confirmed test account in local Supabase Studio under **Authentication → Users**.
 
 ```powershell
 cd source
@@ -38,7 +38,9 @@ The tests apply the PostgreSQL migration to a disposable database using PGlite. 
 
 ## Hosting
 
-The planned Vercel project root is `source/`. Use separate Supabase projects for preview and production, each with its own Vercel environment variables. In each hosted project, enable email sign-in and disable public signup in Supabase Auth. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production is planned for `https://mysummitatlas.com` with DNS at Cloudflare.
+The Vercel project root is `source/`. Use separate Supabase projects for staging and production, each with its own Vercel environment variables. Enable email signup with email confirmation in Supabase Auth, set the Site URL to the deployment’s public origin, and allow that origin’s `/auth/confirm` URL under Redirect URLs. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production runs at `https://mysummitatlas.com` with DNS at Cloudflare.
+
+Supabase’s built-in email service limits confirmation delivery to project team addresses. Configure custom SMTP in each hosted project that needs to serve other addresses. [Supabase Auth SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp)
 
 For hosted PostgreSQL TLS verification, set `DATABASE_SSL_CA` to the PEM certificate downloaded from Supabase **Database → Settings → SSL Configuration**. Summit uses that CA to verify the pooler's certificate and hostname. [Supabase SSL configuration](https://supabase.com/docs/guides/platform/ssl-enforcement)
 
@@ -46,7 +48,7 @@ Summit accepts archive imports up to 32 MiB. Large files upload directly to the 
 
 ### Production release
 
-1. Apply the migrations to the dedicated production Supabase project. Set the production Auth Site URL to the Vercel project URL for the first smoke test. Disable public signup and create the initial confirmed user in Supabase Auth.
+1. Apply the migrations to the dedicated production Supabase project. Verify the Auth Site URL, redirect allowlist, and confirmation email settings before testing registration.
 2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, and `DATABASE_SSL_CA` in the production Vercel project. Keep the Git integration disconnected when deploying through the workflow below.
 3. Configure the GitHub `production` environment to allow deployments from `main` and set `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as environment variables. The Vercel CLI OIDC policy grants deploy access to `.github/workflows/production.yml` on `main` for the production project. Run **Deploy Summit production** from **Actions** on `main`. It validates the release commit and obtains a short-lived credential before deploying. Apply any new production database migrations before running the workflow.
 4. Verify sign-in, save and reload, and archive recovery on the production `.vercel.app` URL. Add `mysummitatlas.com` to that Vercel project, use Vercel's exact DNS values in Cloudflare, then set the Supabase Auth Site URL to `https://mysummitatlas.com`. Verify sign-in and persistence again on the final domain.

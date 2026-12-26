@@ -9,6 +9,8 @@ Copy `.env.example` to `web/.env.local` for development. Set the same names in V
 | `SUPABASE_URL` | Yes | Supabase API URL, used for authentication and large archive uploads. |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key. |
 | `OPENAI_API_KEY` | No | Enables AI generation in Labs. Ignored in development mode. |
-| `LABS_OWNER_EMAIL` | No | The only account allowed to make paid Labs requests. |
+| `LABS_OWNER_EMAIL` | No | The only verified account allowed to make paid Labs requests. |
+
+Configure both Labs variables separately for each deployment and redeploy after changes. Without a key, exercises and theory use local tools. Selecting AI and requesting a suggestion sends the chosen material to OpenAI and uses the same monthly allowance as the Labs studio. Review suggestions before applying them.
 
 The production workflow uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from the GitHub production environment and authenticates to Vercel using OIDC.

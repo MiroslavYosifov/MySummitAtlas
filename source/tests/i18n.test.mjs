@@ -3,11 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-const { translate, setUiLanguage, uiLocale } = await import("../app/workspace/i18n.ts");
-const { requestSchema } = await import("../app/workspace/validation.ts");
-const { defaults, materialize } = await import("../app/workspace/model.ts");
-const { buildLabs, newLab, newTopic } = await import("../app/workspace/labTree.ts");
-const { LabLibrary } = await import("../app/workspace/LabLibrary.tsx");
+const { translate, setUiLanguage, uiLocale } = await import("../i18n/index.ts");
+const { requestSchema } = await import("../server/workspace/validation.ts");
+const { defaults, materialize } = await import("../domain/workspace/model.ts");
+const { buildLabs, newLab, newTopic } = await import("../domain/labs/labTree.ts");
+const { LabLibrary } = await import("../features/labs/LabLibrary.tsx");
 test("language preference round-trips and does not change content or enum values", () => {
   const profile = defaults("Miro").find(x => x.kind === "profile");
   for (const language of ["bg","en","ko"]) {

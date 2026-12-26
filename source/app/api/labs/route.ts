@@ -1,6 +1,6 @@
-import { getWorkspaceUser } from "../../../server/auth";
-import { getDb } from "../../../server/db";
-import { handleLab } from "./handler";
+import { getWorkspaceUser } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { handleLab } from "@/server/labs/handler";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 160;

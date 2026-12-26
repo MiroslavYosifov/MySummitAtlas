@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { authClient } from "../../../server/auth";
-import { requestOrigin } from "../../../server/request-origin";
-import { workspaceReturnTo } from "../../routes";
+import { authClient } from "@/server/auth";
+import { requestOrigin } from "@/server/request-origin";
+import { workspaceReturnTo } from "@/domain/routes";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);

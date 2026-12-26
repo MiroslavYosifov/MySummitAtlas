@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { legacyLocation } from "./app/routes";
-import { authConfig } from "./server/auth";
-import { requestOrigin } from "./server/request-origin";
+import { legacyLocation } from "@/domain/routes";
+import { authConfig } from "@/server/auth";
+import { requestOrigin } from "@/server/request-origin";
 
 export async function proxy(request: NextRequest) {
   const location = legacyLocation(request);

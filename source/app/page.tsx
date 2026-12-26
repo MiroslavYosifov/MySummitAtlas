@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { identity } from "./store";
-import { readWorkspace } from "./workspace/data";
-import Hub from "./workspace/Hub";
-import { WorkspaceSignIn } from "./workspace/WorkspaceSignIn";
-import "./workspace/hub.css";
-import "./workspace/spaces.css";
-import "./workspace/studio/studio.css";
-import "./workspace/upgrade.css";
-import "./workspace/library.css";
-import "./workspace/project.css";
+import { identity } from "@/server/workspace/store";
+import { readWorkspace } from "@/server/workspace/read-workspace";
+import Hub from "@/features/workspace/Hub";
+import { WorkspaceSignIn } from "@/features/workspace/WorkspaceSignIn";
+import "@/styles/hub.css";
+import "@/styles/spaces.css";
+import "@/styles/studio.css";
+import "@/styles/upgrade.css";
+import "@/styles/library.css";
+import "@/styles/project.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Summit · Лично работно пространство",

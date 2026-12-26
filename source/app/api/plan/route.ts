@@ -1,8 +1,8 @@
-import { requestOrigin } from "../../../server/request-origin";
-import { identity, readPlan } from "../../store";
-import { schema } from "../../planSchema";
-import { savePlan } from "../recovery/storage";
-import { getDb } from "../../../server/db";
+import { requestOrigin } from "@/server/request-origin";
+import { identity, readPlan } from "@/server/workspace/store";
+import { schema } from "@/domain/plan/schema";
+import { savePlan } from "@/server/recovery/storage";
+import { getDb } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 const json = (data: unknown, status = 200) =>

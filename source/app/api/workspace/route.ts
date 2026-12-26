@@ -1,10 +1,10 @@
-import { requestOrigin } from "../../../server/request-origin";
+import { requestOrigin } from "@/server/request-origin";
 import { sql } from "drizzle-orm";
-import { identity } from "../../store";
-import { readWorkspace, partition } from "../../workspace/data";
-import { removeLabSchema, requestSchema } from "../../workspace/validation";
-import { getDb } from "../../../server/db";
-import { removeLabTree, saveEntry } from "../recovery/storage";
+import { identity } from "@/server/workspace/store";
+import { readWorkspace, partition } from "@/server/workspace/read-workspace";
+import { removeLabSchema, requestSchema } from "@/server/workspace/validation";
+import { getDb } from "@/server/db";
+import { removeLabTree, saveEntry } from "@/server/recovery/storage";
 export const dynamic = "force-dynamic";
 const result = (data: unknown, status = 200) =>
   Response.json(data, {

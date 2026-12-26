@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { authClient } from "../../../server/auth";
-import { requestOrigin } from "../../../server/request-origin";
+import { authClient } from "@/server/auth";
+import { requestOrigin } from "@/server/request-origin";
 
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== requestOrigin(request)) return new Response(null, { status: 403 });

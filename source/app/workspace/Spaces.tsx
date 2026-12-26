@@ -2,10 +2,12 @@
 import { t as uiText } from "./i18n";
 
 import { projectRecordOwner, projectRecordPath, projectRecords, type ProjectRecordKind } from "./projectRecords";
+import { keyFor, studyPath, type StudyLocation } from "./lessons";
 import { LessonLink } from "./Study";
 const Notes = lazy(() => import("./Writing"));
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
+  ArrowLeft,
   Plus,
   Sparkles,
   Pin,
@@ -193,9 +195,26 @@ function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
     </Tile>
   );
 }
-function CardView({ ctx, c }: Ctx & { c: Card }) {
+export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocation }) {
   const Icon = cardIcons[c.type];
   const [copied, mark] = useState(false);
+  const note = c.type === "note";
+  const topic = study?.lesson;
+  const studyContext = study && topic ? { courseId: study.course.id, lessonId: topic.id } : undefined;
+  const actions = (
+    <div className="x-actions">
+      <ButtonIcon
+        label={c.pin ? uiText("Откачи") : uiText("Закачи")}
+        click={() => ctx.api.store({ ...c, pin: !c.pin })}
+      >
+        {c.pin ? <PinOff size={17} /> : <Pin size={17} />}
+      </ButtonIcon>
+      <button className="s-btn" onClick={() => ctx.open({ type: "record", entry: c, study: studyContext })}>
+        <Pencil size={16} />
+        {uiText("Редактирай")}
+      </button>
+    </div>
+  );
   const store = (steps: Lesson[]) =>
     ctx.api.store(
       {
@@ -218,47 +237,62 @@ function CardView({ ctx, c }: Ctx & { c: Card }) {
   };
   return (
     <>
-      <div className="x-detail s-panel">
-        <div className="x-line">
-          <span className={"s-symbol " + c.tone}>
-            <Icon />
-          </span>
-          {parent(c.type) === "labs" ? (
-            <span className="u-muted">{uiText(labels[c.type][1])}</span>
-          ) : (
-            <button className="s-link" onClick={() => {
-              if (c.type === "doc" || c.type === "decision") {
-                const p = projectRecordOwner(c, ctx.projects, ctx.graph);
-                ctx.go("engineering", p ? projectRecordPath(p.id, c.type) : "");
-              } else ctx.go(parent(c.type), c.type);
-            }}>
-              {uiText(labels[c.type][0])}
-            </button>
-          )}
-          <div className="x-actions">
-            <ButtonIcon
-              label={c.pin ? uiText("Откачи") : uiText("Закачи")}
-              click={() => ctx.api.store({ ...c, pin: !c.pin })}
-            >
-              {c.pin ? <PinOff size={17} /> : <Pin size={17} />}
-            </ButtonIcon>
-            <button className="s-btn" onClick={() => ctx.open({ type: "record", entry: c })}>
-              <Pencil size={16} />
-              {uiText("Редактирай")}
-            </button>
-          </div>
-        </div>
-        <h1>{c.name}</h1>
-        <div className="x-meta">
-          {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}
-          {c.date && (
-            <span>
-              <CalendarDays size={16} />
-              {displayDate(c.date)}
+      <div className={"x-detail s-panel" + (note ? " note-document" : "")}>
+        {studyContext && (
+          <button type="button" className="s-link note-back" onClick={() => ctx.go("learning", studyPath(studyContext.courseId, studyContext.lessonId))}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            {uiText("Към темата")}
+          </button>
+        )}
+        {note ? (
+          <header className="note-header">
+            <div className="note-heading">
+              <span className={"s-symbol " + c.tone}><Icon aria-hidden="true" /></span>
+              <h1>{c.name}</h1>
+            </div>
+            {actions}
+          </header>
+        ) : (
+          <div className="x-line">
+            <span className={"s-symbol " + c.tone}>
+              <Icon />
             </span>
-          )}
-        </div>
-        {parent(c.type) !== "labs" && <LessonLink ctx={ctx} id={c.lessonRef} />}
+            {parent(c.type) === "labs" ? (
+              <span className="u-muted">{uiText(labels[c.type][1])}</span>
+            ) : (
+              <button className="s-link" onClick={() => {
+                if (c.type === "doc" || c.type === "decision") {
+                  const p = projectRecordOwner(c, ctx.projects, ctx.graph);
+                  ctx.go("engineering", p ? projectRecordPath(p.id, c.type) : "");
+                } else ctx.go(parent(c.type), c.type);
+              }}>
+                {uiText(labels[c.type][0])}
+              </button>
+            )}
+            {actions}
+          </div>
+        )}
+        {!note && <h1>{c.name}</h1>}
+        {note ? (
+          <div className="note-metadata">
+            <span>{uiText("Бележка")}</span>
+            {c.date && <span><CalendarDays size={14} aria-hidden="true" />{displayDate(c.date)}</span>}
+            <LessonLink ctx={ctx} id={study && topic ? keyFor(study.course, topic) : c.lessonRef} />
+          </div>
+        ) : (
+          <>
+            <div className="x-meta">
+              {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}
+              {c.date && (
+                <span>
+                  <CalendarDays size={16} />
+                  {displayDate(c.date)}
+                </span>
+              )}
+            </div>
+            {parent(c.type) !== "labs" && <LessonLink ctx={ctx} id={c.lessonRef} />}
+          </>
+        )}
         {c.requires &&
           ctx.cards
             .filter((x) => x.id === c.requires)
@@ -323,6 +357,7 @@ function CardView({ ctx, c }: Ctx & { c: Card }) {
     </>
   );
 }
+
 export function Categories({ ctx, detail }: Ctx & { detail: string }) {
   const category = ctx.categories.find((c) => c.id === detail);
   const list = targets(ctx);

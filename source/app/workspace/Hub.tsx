@@ -45,6 +45,7 @@ import {
 import { Sign, Menu, ButtonIcon, Notice, type Context } from "./parts";
 import { useWorkspace } from "./useWorkspace";
 import { Editor, PickList } from "./Editors";
+import { studyLocation, studyPath } from "./lessons";
 import { Finder, Home, Apps, Projects, Learning, Tasks } from "./Views";
 
 import { spaces, arrange, type Graph } from "./catalog";
@@ -126,7 +127,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
     page === "projects" || page === "engineering"
       ? projects.find((p) => p.id === detail.split("~")[0])
       : undefined;
-  const course = page === "learning" ? courses.find((c) => c.id === detail) : undefined;
+  const study = page === "learning" ? studyLocation(courses, cards, detail) : undefined;
+  const lesson = study?.lesson;
   const tasks = projects
     .filter((p) => !p.archived || p === project)
     .flatMap((p) => p.todos.map((t) => ({ ...t, project: p.id })));
@@ -281,7 +283,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
   const labPage = page === "labs" && detail ? labLocation(labs, detail) : undefined;
   const current =
     project ||
-    course ||
+    study?.note ||
+    study?.course ||
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
   const count = tasks.filter((t) => t.status === "In progress").length;
@@ -405,7 +408,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
             {pinned.map((item) => (
               <button
                 key={item.id}
-                className={"s-pin" + (item.id === current?.id ? " selected" : "")}
+                className={"s-pin" + (item.id === (study?.course.id ?? current?.id) ? " selected" : "")}
                 onClick={() => visit(ctx, item)}
                 title={item.name}
                 aria-label={item.name}
@@ -443,7 +446,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
       <div className="s-content" inert={drawer}>
         <header className="s-top">
           <div className="s-topline">
-            <div className="s-crumbs">
+            <div className={"s-crumbs" + (lesson ? " study-crumbs" : "")}>
               <ButtonIcon
                 extra="s-desktop"
                 label={collapsed ? uiText("Разгъни менюто") : uiText("Свий менюто")}
@@ -459,7 +462,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
               <ButtonIcon extra="s-mobile" label={uiText("Отвори менюто")} click={() => slide(true)}>
                 <MenuIcon size={22} />
               </ButtonIcon>
-              {current && page !== "labs" && (
+              {current && page !== "labs" && !lesson && (
                 <>
                   <button className="s-desktop" onClick={() => go("home")}>
                     {uiText("Начало")}
@@ -477,6 +480,26 @@ export default function Hub({ initial }: { initial: Workspace }) {
                   <ArrowLeft size={18} aria-hidden="true" />
                   {uiText("Назад")}
                 </button>
+              ) : study && lesson ? (
+                <nav className="study-trail" aria-label={uiText("Учебна тема")}>
+                  <button type="button" className="s-desktop" onClick={() => go("learning")}>
+                    {uiText("Learning")}
+                  </button>
+                  <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+                  <button type="button" className="s-desktop" onClick={() => go("learning", study.course.id)}>
+                    {study.course.name}
+                  </button>
+                  <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+                  {study.note ? (
+                    <>
+                      <button type="button" className="s-desktop" onClick={() => go("learning", studyPath(study.course.id, lesson.id))}>
+                        {lesson.name}
+                      </button>
+                      <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
+                      <b aria-current="page">{study.note.name}</b>
+                    </>
+                  ) : <b aria-current="page">{lesson.name}</b>}
+                </nav>
               ) : current && page !== "labs" ? (
                 <>
                   <button
@@ -617,7 +640,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           ) : project ? (
             <Projects key={project.id} detail={detail} ctx={ctx} project={project} />
           ) : page === "learning" ? (
-            <Learning ctx={ctx} key={detail} course={course} />
+            <Learning ctx={ctx} key={study?.course.id ?? "learning"} study={study} />
           ) : page === "boards" ? (
             <Boards ctx={ctx} detail={detail} />
           ) : page === "categories" ? (
@@ -653,7 +676,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
             pendingTopic={modal.pendingTopic}
           />
         ) : modal.type === "record" ? (
-          <RecordEditor ctx={ctx} entry={modal.entry} confirmRemove={modal.confirmRemove} />
+          <RecordEditor ctx={ctx} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
         ) : modal.type === "connect" ? (
           <ConnectDialog ctx={ctx} id={modal.id} />
         ) : modal.type === "order" ? (

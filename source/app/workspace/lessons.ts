@@ -1,0 +1,47 @@
+import type { Course, Lesson } from "./model";
+import type { Card } from "./catalog";
+
+export const keyFor = (c: Course, l: Lesson) => c.id + ":" + l.id;
+
+export function studyPath(courseId: string, lessonId: string, noteId?: string) {
+  return noteId ? `${courseId}~${lessonId}~${noteId}` : `${courseId}~${lessonId}`;
+}
+
+export function studyLocation(courses: Course[], cards: Card[], detail: string) {
+  const [courseId, lessonId, noteId] = detail.split("~");
+  const course = courses.find((item) => item.id === courseId);
+  if (!course) return;
+  const selectedLesson = course.lessons.find((item) => item.id === lessonId);
+  const lesson = selectedLesson ?? course.lessons[0];
+  const note = cards.find((item) => item.id === noteId && item.type === "note");
+  const linkedNote = selectedLesson && note && lessonLinkIds(
+    selectedLesson,
+    note.lessonRef === keyFor(course, selectedLesson) ? [note.id] : [],
+  ).includes(note.id) ? note : undefined;
+  return { course, lesson, note: linkedNote };
+}
+
+export type StudyLocation = NonNullable<ReturnType<typeof studyLocation>>;
+
+export function record(l: Lesson, result: string, success?: boolean) {
+  const time = Date.now(),
+    level = success === false ? 0 : Math.min((l.level || 0) + 1, 6);
+  const next = time + [1, 1, 3, 7, 14, 30, 60][level] * 86400000;
+  return {
+    ...l,
+    ...(success === undefined ? {} : { next, level }),
+    history: [{ time, result }, ...(l.history || [])].slice(0, 25),
+  };
+}
+
+export function lessonLinkIds(l: Lesson, automatic: string[]) {
+  return [...new Set([...(l.links || []), ...automatic.filter((id) => !l.hiddenLinks?.includes(id))])];
+}
+
+export function updateLessonLinks(l: Lesson, selected: string[], automatic: string[]) {
+  return {
+    ...l,
+    links: [...new Set(selected.filter((id) => !automatic.includes(id)))],
+    hiddenLinks: [...new Set(automatic.filter((id) => !selected.includes(id)))],
+  };
+}

@@ -1,6 +1,6 @@
 # MySummitAtlas
 
-Summit is a Next.js App Router application with Supabase Auth and PostgreSQL. The application lives in `source/`. Supabase CLI configuration and versioned SQL migrations live in `supabase/`.
+Summit is a Next.js App Router application with Supabase Auth and PostgreSQL. The Next.js project lives in `web/` and its application code lives in `web/src/`. Supabase CLI configuration and versioned SQL migrations live in `supabase/`.
 
 ## Local development
 
@@ -9,15 +9,15 @@ Use Node.js 24, npm, and Docker. From the repository root, start the local Supab
 ```powershell
 npx supabase start
 npx supabase status
-Copy-Item .env.example source/.env.local
+Copy-Item .env.example web/.env.local
 ```
 
-In `source/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
+In `web/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
 
 Register with an email address and password. Open the confirmation email in local Supabase Mailpit and follow the link in the browser you used to register. You can also create a confirmed test account in local Supabase Studio under **Authentication → Users**.
 
 ```powershell
-cd source
+cd web
 npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
@@ -26,7 +26,7 @@ Open `http://127.0.0.1:3000`. Sign in with the local account. Summit loads its s
 
 ## Validation
 
-From `source/`:
+Run these commands from `web/`.
 
 ```powershell
 node ./node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
@@ -38,7 +38,7 @@ The tests apply the PostgreSQL migration to a disposable database using PGlite. 
 
 ## Hosting
 
-The Vercel project root is `source/`. Use separate Supabase projects for staging and production, each with its own Vercel environment variables. Enable email signup with email confirmation in Supabase Auth, set the Site URL to the deployment’s public origin, and allow that origin’s `/auth/confirm` URL under Redirect URLs. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production runs at `https://mysummitatlas.com` with DNS at Cloudflare.
+Set **Root Directory** to `web` in both Vercel projects. Use separate Supabase projects for staging and production, each with its own Vercel environment variables. Enable email signup with email confirmation in Supabase Auth, set the Site URL to the deployment’s public origin, and allow that origin’s `/auth/confirm` URL under Redirect URLs. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production runs at `https://mysummitatlas.com` with DNS at Cloudflare.
 
 Supabase’s built-in email service limits confirmation delivery to project team addresses. Configure custom SMTP in each hosted project that needs to serve other addresses. [Supabase Auth SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp)
 

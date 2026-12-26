@@ -4,7 +4,7 @@ import nextTs from "eslint-config-next/typescript";
 
 // Folders each layer must not import from. See docs/ARCHITECTURE.md.
 const boundary = (layer, forbidden) => ({
-  files: [`${layer}/**/*.{ts,tsx}`],
+  files: [`src/${layer}/**/*.{ts,tsx}`],
   rules: {
     "no-restricted-imports": [
       "error",

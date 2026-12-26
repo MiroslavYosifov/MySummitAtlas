@@ -1,15 +1,15 @@
 # Architecture
 
-Summit is one Next.js App Router application in `source/`, backed by Supabase Auth and PostgreSQL. The browser loads a single server-rendered page (`/`) and navigates with hash routes such as `#engineering/project-sim~roadmap`.
+Summit is one Next.js App Router application in `web/`, backed by Supabase Auth and PostgreSQL. The browser loads a single server-rendered page (`/`) and navigates with hash routes such as `#engineering/project-sim~roadmap`.
 
 ## Folders
 
-| Folder in `source/` | Contents |
+| Folder in `web/` | Contents |
 |---|---|
-| `client/` | React components, hooks and browser requests grouped by feature. The workspace shell lives in `workspace/`, reusable components in `ui/`, translations in `i18n/` and CSS in `styles/` |
-| `server/` | Request handlers, authentication, validation, database access, Labs AI and recovery. Each API has a corresponding `server/<area>/api.ts` |
-| `shared/` | Data models, defaults, limits, supported languages and routing rules used by both the browser and the server |
-| `app/` | Next.js layout, server-rendered page and route entry points. Route files export handlers and declare Next.js options |
+| `src/client/` | React components, hooks and browser requests grouped by feature. The workspace shell lives in `workspace/`, reusable components in `ui/`, translations in `i18n/` and CSS in `styles/` |
+| `src/server/` | Request handlers, authentication, validation, database access, Labs AI and recovery. Each API has a corresponding `src/server/<area>/api.ts` |
+| `src/shared/` | Data models, defaults, limits, supported languages and routing rules used by both the browser and the server |
+| `src/app/` | Next.js layout, server-rendered page and route entry points. Route files export handlers and declare Next.js options |
 | `public/` | Fonts, icons, images and generated Monaco assets |
 | `tests/` | Node test suites with PGlite for database tests |
 | `scripts/` | Copies Monaco into `public/monaco` before `dev` and `build` |
@@ -18,17 +18,17 @@ Supabase configuration and SQL migrations are in `supabase/` at the repository r
 
 ## Import rules
 
-ESLint checks imports in `source/eslint.config.mjs`.
+ESLint checks imports in `web/eslint.config.mjs`.
 
-- `app` connects the client and server. The root `proxy.ts` exports the session proxy and its matcher.
+- `app` connects the client and server. The file `src/proxy.ts` exports the session proxy and its matcher.
 - `client` and `server` may each import from their own layer and `shared`.
 - `shared` stays independent of React, browser storage, Next.js handlers and the database.
 
-Use `@/` between top-level folders and relative paths inside one.
+The `@/` alias resolves to `web/src/`. Use it between layers and use relative imports inside each layer.
 
-For example, `client/workspace/useWorkspace.ts` calls `/api/workspace`. Next.js exposes the handlers through `app/api/workspace/route.ts`. The implementation in `server/workspace/api.ts` checks the session and validates writes. Both layers use the record types in `shared/workspace/`.
+For example, `src/client/workspace/useWorkspace.ts` calls `/api/workspace`. Next.js exposes the handlers through `src/app/api/workspace/route.ts`. The implementation in `src/server/workspace/api.ts` checks the session and validates writes. Both layers use the record types in `src/shared/workspace/`.
 
-Stylesheet order in `app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
+Stylesheet order in `src/app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
 
 ## Requests
 
@@ -42,7 +42,7 @@ Stylesheet order in `app/page.tsx` matters because later files override earlier 
 | `/api/labs` | Lab canvases, versions, AI generation and usage |
 | `/api/recovery` | Archives, trash, record versions and drafts |
 
-`proxy.ts` refreshes the session and redirects old `/workspace` and `/simulator-editor` links.
+`src/proxy.ts` refreshes the session and redirects old `/workspace` and `/simulator-editor` links.
 
 ## Data
 
@@ -56,11 +56,11 @@ Tables live in the PostgreSQL schema `summit`, which the Supabase Data API does 
 | `lab_usage` | AI spending per request |
 | `workspace_recovery` | Trash, earlier versions and drafts |
 
-Default records come from `shared/workspace` and `server/plan/seed.ts` and are merged with saved rows when read.
+Default records come from `src/shared/workspace` and `src/server/plan/seed.ts` and are merged with saved rows when read.
 
 Keep these guarantees when changing writes:
 
 - Every write checks a `version` or `revision` and returns 409 on conflict.
-- Multi-record writes go through `writeWorkspace` in `server/db/transaction.ts`, which locks per owner.
+- Multi-record writes go through `writeWorkspace` in `src/server/db/transaction.ts`, which locks per owner.
 - Mutations reject cross-origin requests and pass Zod validation.
 - Labs previews run in a sandboxed iframe without network access. Do not loosen its sandbox or content security policy.

@@ -1,7 +1,7 @@
 import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initialLab, estimate, bytesLabel } from "../shared/plan/model.ts";
+import { initialLab, estimate, bytesLabel } from "../src/shared/plan/model.ts";
 
 test("packed XY positions are 6.48 decimal GB with the starter input", () => {
   const sizes = estimate(initialLab);

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { materialize, defaults, normalizeLink, simID, simAppID, simProject, projectStats, totals } = await import("../shared/workspace/model.ts");
+const { materialize, defaults, normalizeLink, simID, simAppID, simProject, projectStats, totals } = await import("../src/shared/workspace/model.ts");
 import "tsx/esm";
-const { requestSchema } = await import("../server/workspace/validation.ts");
-const { seed } = await import("../server/plan/seed.ts");
+const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { seed } = await import("../src/server/plan/seed.ts");
 const updated = (entry, key = entry.id) => requestSchema.safeParse({ entry, key, version: 0 }).success;
 
 test("every starter entry round-trips through the write schema", () => {
@@ -88,7 +88,7 @@ test("Hardware Lab is a removable learning favorite with the English hash route 
 });
 
 test("Summit owns the root and old workspace links redirect without swallowing the fragment", async () => {
-  const { legacyLocation } = await import("../server/legacy-location.ts");
+  const { legacyLocation } = await import("../src/server/legacy-location.ts");
   const route = (path, method = "GET") =>
     legacyLocation(new Request("https://example.test" + path, { method }));
   assert.equal(route("/"), null);
@@ -102,7 +102,7 @@ test("Summit owns the root and old workspace links redirect without swallowing t
   assert.equal(route("/simulator-editor"), "/#engineering/project-sim");
 });
 test("old planner bookmarks open only the appropriate project tabs in Summit", async () => {
-  const { legacyLocation } = await import("../server/legacy-location.ts");
+  const { legacyLocation } = await import("../src/server/legacy-location.ts");
   const route = (path) => legacyLocation(new Request("https://example.test" + path));
   for (const [q, detail] of [
     ["task=6", "~tasks~6"],
@@ -129,7 +129,7 @@ test("new workspaces and old favorites never show a separate planner", () => {
   }
   assert.ok(!updated({ ...old, url: "//example.com" }));
 });
-const { getPlanning, saveItem, dropItem, shiftPhase, withPlanning, withSimulationPlanning, collectDecisions } = await import("../client/projects/planning.ts");
+const { getPlanning, saveItem, dropItem, shiftPhase, withPlanning, withSimulationPlanning, collectDecisions } = await import("../src/client/projects/planning.ts");
 test("independent projects can use the same local IDs and keep links through a save, reorder and removal", async () => {
   const base = {
     kind: "project",
@@ -187,12 +187,12 @@ test("independent projects can use the same local IDs and keep links through a s
   assert.ok(!updated({ ...next, todos: [task] }));
   assert.equal(second.planning.decisions[0].state, "Open");
   assert.equal(getPlanning(base).milestones.length, 0);
-  const { archive } = await import("../server/recovery/archive.ts");
+  const { archive } = await import("../src/server/recovery/archive.ts");
   const restored = archive.parse({ workspace: [saved, second] });
   assert.deepEqual(restored.workspace, [saved, second]);
 });
 test("existing simulation project preserves original task details and storage settings", async () => {
-  const { schema } = await import("../server/plan/schema.ts");
+  const { schema } = await import("../src/server/plan/schema.ts");
   const planning = getPlanning(simProject({ plan: seed, revision: 0 }, true));
   assert.deepEqual(planning.milestones, seed.milestones);
   assert.deepEqual(planning.decisions, seed.decisions);
@@ -203,9 +203,9 @@ test("existing simulation project preserves original task details and storage se
 });
 
 test("engineering library records resolve to their own project and preserve legacy links", async () => {
-  const { projectRecordOwner, projectRecordPath, projectRecords } = await import("../client/projects/recordLinks.ts");
-  const { card } = await import("../shared/workspace/catalog.ts");
-  const { requestSchema } = await import("../server/workspace/validation.ts");
+  const { projectRecordOwner, projectRecordPath, projectRecords } = await import("../src/client/projects/recordLinks.ts");
+  const { card } = await import("../src/shared/workspace/catalog.ts");
+  const { requestSchema } = await import("../src/server/workspace/validation.ts");
   const sim = { id: "project-sim" }, other = { id: "project-hardware" };
   const projects = [sim, other];
   const old = card("card-format", "decision", "Record format");

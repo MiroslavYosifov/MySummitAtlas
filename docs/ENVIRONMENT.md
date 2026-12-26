@@ -1,6 +1,6 @@
 # Environment variables
 
-Copy `.env.example` to `source/.env.local` for development. Set the same names in Vercel for deployed environments. All of them are read on the server only; do not add a `NEXT_PUBLIC_` prefix.
+Copy `.env.example` to `web/.env.local` for development. Set the same names in Vercel for deployed environments. All of them are read on the server only; do not add a `NEXT_PUBLIC_` prefix.
 
 | Name | Required | Purpose |
 |---|---|---|

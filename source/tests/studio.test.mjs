@@ -1,8 +1,7 @@
 import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
-import { readFileSync, readdirSync } from "node:fs";
+import { testDatabase } from "./postgres.mjs";
 const { handleLab } = await import("../app/api/labs/handler.ts");
 const { MAX_VERSIONS, LIMIT, preview, activeVersion } = await import("../app/workspace/studio/types.ts");
 const { append, accessFor, makePayload, parseGeneration } = await import("../app/api/labs/ai.ts");
@@ -39,30 +38,8 @@ function completion(status = "completed", src = simulation) {
     ],
   };
 }
-function setup() {
-  const sqlite = new DatabaseSync(":memory:");
-  for (const file of readdirSync("drizzle")
-    .filter((f) => f.endsWith(".sql"))
-    .sort()) {
-    sqlite.exec(readFileSync("drizzle/" + file, "utf8"));
-  }
-  const DB = {
-    prepare(sql) {
-      const stmt = sqlite.prepare(sql);
-      return {
-        bind(...args) {
-          return {
-            first: () => stmt.get(...args) ?? null,
-            all: () => ({ results: stmt.all(...args) }),
-            run: () => ({ meta: stmt.run(...args) }),
-          };
-        },
-      };
-    },
-    batch(items) {
-      return items.map((s) => s.run());
-    },
-  };
+async function setup(t) {
+  const DB = await testDatabase(t);
   let count = 0;
   const settings = { DB, OPENAI_API_KEY: "testing-only", LABS_OWNER_EMAIL: owner.email };
   let mock = async () => Response.json(completion());
@@ -84,7 +61,7 @@ function setup() {
   return {
     settings,
     call,
-    sqlite,
+    conn: DB.conn,
     simulate: (fn) => {
       mock = fn;
     },
@@ -92,8 +69,8 @@ function setup() {
   };
 }
 
-test("only the designated signed-in account can call the paid provider", async () => {
-  const { call, settings, count } = setup();
+test("only the designated signed-in account can call the paid provider", async (t) => {
+  const { call, settings, count } = await setup(t);
   assert.equal((await call(create, null)).status, 401);
   assert.equal((await call(create, owner, "https://other.invalid")).status, 403);
   assert.equal((await call({ ...create, card: "card-masters" })).status, 404);
@@ -113,8 +90,8 @@ test("only the designated signed-in account can call the paid provider", async (
   assert.equal(count(), 0);
   assert.equal(accessFor("Account@EXAMPLE.invalid", owner.email, true), "ready");
 });
-test("the model check requires same-origin owner access, sends no content and never generates", async () => {
-  const { call, settings, simulate, count, sqlite } = setup();
+test("the model check requires same-origin owner access, sends no content and never generates", async (t) => {
+  const { call, settings, simulate, count, conn } = await setup(t);
   const check = { op: "check" };
   assert.equal((await call(check, null)).status, 401);
   assert.equal((await call(check, visitor)).status, 403);
@@ -149,10 +126,10 @@ test("the model check requires same-origin owner access, sends no content and ne
     throw Error("testing-only");
   });
   assert.deepEqual(await call(check), { status: "unreachable" });
-  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM lab_usage").get().n, 0);
+  assert.equal((await conn.query("SELECT COUNT(*)::integer AS n FROM lab_usage")).rows[0].n, 0);
 });
-test("a link to a specific canvas cannot silently target another canvas", async () => {
-  const { call, count } = setup();
+test("a link to a specific canvas cannot silently target another canvas", async (t) => {
+  const { call, count } = await setup(t);
   await call(create);
   const second = crypto.randomUUID();
   await call({ ...create, canvas: second, title: "Demo", example: true });
@@ -166,8 +143,8 @@ test("a link to a specific canvas cannot silently target another canvas", async 
   assert.equal((await call(create.card)).active.canvas, second);
   assert.equal(count(), 0);
 });
-test("manual saves, conflict, selection, rename and deletion are scoped to one owner and canvas", async () => {
-  const { call, count } = setup();
+test("manual saves, conflict, selection, rename and deletion are scoped to one owner and canvas", async (t) => {
+  const { call, count } = await setup(t);
   await call(create);
   const two = await call({ ...create, canvas: crypto.randomUUID(), example: true });
   assert.match(two.active.versions[0].source, /4-битов/);
@@ -189,8 +166,8 @@ test("manual saves, conflict, selection, rename and deletion are scoped to one o
   assert.equal((await call("card-bits")).items.length, 0);
   assert.equal(count(), 0);
 });
-test("a paid turn sends only its own task, prompt and current code, and does not expose secrets", async () => {
-  const { call, simulate, count, settings } = setup();
+test("a paid turn sends only its own task, prompt and current code, and does not expose secrets", async (t) => {
+  const { call, simulate, count, settings } = await setup(t);
   await call(create);
   await call(save);
   simulate(async (url, init) => {
@@ -220,8 +197,8 @@ test("a paid turn sends only its own task, prompt and current code, and does not
   assert.equal(chat.active.versions.at(-1).source, simulation);
   assert.equal(chat.usage.spent, 13720);
 });
-test("a reservation blocks concurrent calls, stale writes and requests above the monthly limit", async () => {
-  const { call, simulate, count, sqlite } = setup();
+test("a reservation blocks concurrent calls, stale writes and requests above the monthly limit", async (t) => {
+  const { call, simulate, count, conn } = await setup(t);
   await call(create);
   let release, signal;
   const started = new Promise((resolve) => {
@@ -240,12 +217,12 @@ test("a reservation blocks concurrent calls, stale writes and requests above the
   assert.equal((await call(save)).status, 409);
   release(Response.json(completion()));
   await first;
-  sqlite.prepare("UPDATE lab_usage SET cost=?").run(LIMIT - 1);
+  await conn.query("UPDATE lab_usage SET cost=$1", [LIMIT - 1]);
   assert.equal((await call({ ...ask, revision: 2, request: crypto.randomUUID() })).status, 429);
   assert.equal(count(), 1);
 });
-test("refusals, incomplete generations, errors and timeouts preserve the canvas and account for usage", async () => {
-  const { call, simulate, count } = setup();
+test("refusals, incomplete generations, errors and timeouts preserve the canvas and account for usage", async (t) => {
+  const { call, simulate, count } = await setup(t);
   await call(create);
   await call(save);
   const send = () => call({ ...ask, revision: 2, request: crypto.randomUUID() });
@@ -294,8 +271,8 @@ test("version bounds, question mode and preview policy", () => {
 });
 
 
-test("switch and delete canvas versions without creating copies or reusing version numbers", async () => {
-  const { call, count, simulate } = setup();
+test("switch and delete canvas versions without creating copies or reusing version numbers", async (t) => {
+  const { call, count, simulate } = await setup(t);
   await call(create);
   await call(save);
   await call({ ...save, revision: 2, source: simulation });

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { identity } from "./store";
-import { chatGPTSignInPath } from "./chatgpt-auth";
 import { readWorkspace } from "./workspace/data";
 import Hub from "./workspace/Hub";
 import { WorkspaceSignIn } from "./workspace/WorkspaceSignIn";
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
   icons: { icon: "/hub/peak.svg", shortcut: "/hub/peak.svg" },
   robots: { index: false, follow: false },
 };
-export default async function WorkspacePage() {
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string }> }) {
   const owner = await identity();
   if (!owner)
     return (
@@ -25,7 +24,7 @@ export default async function WorkspacePage() {
         <div>
           <img src="/hub/peak.svg" width="46" height="44" alt="" />
           <h1>Summit</h1>
-            <WorkspaceSignIn path={chatGPTSignInPath("/")} />
+          <WorkspaceSignIn status={(await searchParams).signIn} />
         </div>
       </main>
     );

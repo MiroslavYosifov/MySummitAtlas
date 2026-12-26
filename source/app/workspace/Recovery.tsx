@@ -7,12 +7,13 @@ import type { Context } from "./parts";
 import type { Entry } from "./model";
 import { looseLab, looseTopic } from "./labTree";
 import type { Plan } from "../model";
+import { INLINE_ARCHIVE_BYTES, MAX_ARCHIVE_BYTES } from "./archive-transfer";
 const endpoint = "/api/recovery";
-async function call(query = "", body?: object): Promise<any> {
+async function call(query = "", body?: object | string): Promise<any> {
   const r = await fetch(
     endpoint + query,
     body
-      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) }
       : { cache: "no-store" },
   );
   if (!r.ok)
@@ -123,6 +124,27 @@ export function useDraft<T>(
 }
 type Row = { id: string; ref: string; kind: string; title: string; created: number };
 type Bundle = { workspace: Entry[]; simPlan?: Plan; canvases?: { canvas: string }[]; stamp?: string };
+async function restoreFile(file: File, archive: Bundle, stamp: string | undefined, replace: boolean) {
+  if (file.size <= INLINE_ARCHIVE_BYTES) {
+    const body = JSON.stringify({ op: "restore", archive, replace, stamp });
+    if (new Blob([body]).size <= INLINE_ARCHIVE_BYTES) return call("", body);
+  }
+  const { id, url } = await call("", { op: "stageArchive" });
+  try {
+    const upload = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: file,
+    });
+    if (upload.status === 413) throw Error(uiText("Файлът е твърде голям."));
+    if (!upload.ok) throw Error(uiText("Неуспешна връзка. Опитай пак."));
+    return await call("", { op: "restoreArchive", id, replace, stamp });
+  } catch (error) {
+    await call("", { op: "discardArchive", id }).catch(() => {});
+    throw error;
+  }
+}
+
 function download(b: Bundle) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: "application/json" }));
@@ -132,11 +154,12 @@ function download(b: Bundle) {
 }
 export function Recovery({ ctx, versions }: { ctx: Context; versions?: string }) {
   const [rows, list] = useState<Row[] | null>(null),
-    [file, set] = useState<Bundle | null>(null),
+    [selected, set] = useState<{ file: File; bundle: Bundle } | null>(null),
     [msg, tell] = useState(""),
     [busy, wait] = useState(false),
     [replace, mode] = useState(false);
   const [before, snapshot] = useState<Bundle | null>(null);
+  const file = selected?.bundle;
   const { api } = ctx;
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
@@ -256,7 +279,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
                     void run(async () => {
                       set(null);
                       mode(false);
-                      if (f.size > 32 * 1024 * 1024) throw Error(uiText("Максимум 32 MB."));
+                      if (f.size > MAX_ARCHIVE_BYTES) throw Error(uiText("Максимум 32 MB."));
                       const b = JSON.parse(await f.text());
                       if (
                         !Array.isArray(b?.workspace) ||
@@ -266,7 +289,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
                       )
                         throw Error(uiText("Невалиден архив на Summit."));
                       snapshot(await call("?backup"));
-                      set(b);
+                      set({ file: f, bundle: b });
                     });
                 }}
               />
@@ -283,7 +306,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
           {versions ? uiText("История на версиите") : uiText("Кошче")}
         </button>
       </div>
-      {file && before && (
+      {selected && file && before && (
         <div className="u-stack u-hint">
           <b>{uiText("Преглед на архива")}</b>
           <span>
@@ -311,12 +334,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
               onClick={() =>
                 run(async () => {
                   if (replace) download(before);
-                  const r = await call("", {
-                    op: "restore",
-                    archive: file,
-                    replace,
-                    stamp: before.stamp,
-                  });
+                  const r = await restoreFile(selected.file, file, before.stamp, replace);
                   if (!r.count) {
                     tell(uiText("Няма нови записи."));
                     return;

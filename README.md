@@ -1,34 +1,54 @@
-# Summit — migration snapshot (2026-12-25)
+# MySummitAtlas
 
-Read-only export of saved version 21 of **Simulation Editor Planner / Summit**, whose latest source is commit `b16cbb026246827f8a5dfe3d6c9fb05cab31fd18`. The live Site remains unchanged. This package is a source snapshot and migration handoff, not an already-converted independent app.
+Summit is a Next.js App Router application with Supabase Auth and PostgreSQL. The application lives in `source/`. Supabase CLI configuration and versioned SQL migrations live in `supabase/`.
 
-## Contents
+## Local development
 
-- `source/`: all 213 tracked files, exactly as in the verified Git commit, including original README, package lock, application, CSS, SQL migrations, tests, and 22 tracked assets under `public/`. No Git credentials or ignored build/install state.
-- `database/schema.sql`: five tables, reconstructed losslessly by concatenating the four committed migrations in order. The original migration SQL and Drizzle metadata are also present. This is the committed schema, not a direct inspection of the live D1 database.
-- `database/EXPORT_STATUS.md`: limits and steps for obtaining the user data. **No production rows were retrieved**; there is deliberately no empty dump pretending to be a backup.
-- `docs/`: architecture, dependencies, runtime coupling, env names, migration plan, assets and verification.
-- `tools/backup_to_sqlite.py`: optional local conversion of an authenticated Summit-2 export into a new SQLite database. It does NOT connect to live Sites or perform deployment.
+Use Node.js 24, npm, and Docker. From the repository root, start the local Supabase stack and copy the template:
 
-## Run the original locally (portable Cloudflare Workers emulator)
-
-1. Install Node.js >=22.13.0 and npm. From this archive enter `source/`.
-2. Install exact locked dependencies: `npm run install:ci` (uses npm ci). If unavailable, try `npm ci --workspaces=false` with the original lockfile. Do not silently downgrade prerelease or unavailable packages.
-3. Run `npm run build` to generate `dist/server/wrangler.json`.
-4. Apply **each** committed migration once, in order, against the local binding (not production). Example Bash loop:
-
-```bash
-for f in drizzle/0000_*.sql drizzle/0001_*.sql drizzle/0002_*.sql drizzle/0003_*.sql; do
-  node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file "$f" || exit 1
-done
+```powershell
+npx supabase start
+npx supabase status
+Copy-Item .env.example source/.env.local
 ```
 
-   Windows users can run the same command individually for each of the four files. Do not replay an already applied migration.
-5. Run `npm run dev`, open `http://127.0.0.1:5173`. The portable profile is the default in a clean clone. The development identity fallback is `local-preview`; simulated sign-in is available via `/signin-with-chatgpt?return_to=/` with `local_seedy`. Pick one identity consistently, as data are owner-scoped. The Labs development route explicitly uses `local-preview` and disables paid calls regardless of secrets; when testing Labs, avoid mixing identity namespaces.
-6. Import the authenticated backup using Settings → Trash and archive → Import JSON, if available, after selecting the desired local owner (archive format details in `database/EXPORT_STATUS.md`). Use only a disposable local DB for initial tests. The built-in restore is merge/upsert based, not a byte-for-byte reconstruction. The optional helper outputs an ordinary SQLite DB for migration work, not the internal Miniflare file layout.
+In `source/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
 
-Original instructions: `source/README.md`. `npm start` starts the built Wrangler Worker locally but does not supply production sign-in. Do not run deployment commands. Package installation, compilation, and live UI were not executed as part of this read-only export; the above is the original source's documented workflow, not a tested independent deployment.
+Create a confirmed test account with email and password in local Supabase Studio under **Authentication → Users**. Summit uses administrator-provisioned accounts. Set the user's `full_name` metadata if you want a name in the workspace greeting.
 
-## Independent hosting (next phase)
+```powershell
+cd source
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
 
-Keep the original code snapshot intact. Create a separate working branch/repository and follow `docs/MIGRATION.md`. You can keep Vinext/Workers + D1 outside ChatGPT Sites with your own bindings and auth, or move to Next.js/Node plus SQLite/Postgres and replace Cloudflare-specific persistence and auth. In both paths use a server-verified identity and own secrets. Do not expose the source's legacy ChatGPT identity headers as trusted public request headers. No changes were made to the Site or remote Git branch.
+Open `http://127.0.0.1:3000`. Sign in with the local account. Summit loads its starter workspace on first sign-in. The dev script copies the pinned Monaco assets for same-origin serving. Labs saves and previews canvases locally. Live OpenAI calls are disabled in Next.js development mode.
+
+## Validation
+
+From `source/`:
+
+```powershell
+node ./node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
+node --test 'tests/*.test.mjs'
+npm run build
+```
+
+The tests apply the PostgreSQL migration to a disposable database using PGlite. GitHub Actions runs these checks against `main` and pull requests targeting it.
+
+## Hosting
+
+The planned Vercel project root is `source/`. Use separate Supabase projects for preview and production, each with its own Vercel environment variables. In each hosted project, enable email sign-in and disable public signup in Supabase Auth. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production is planned for `https://mysummitatlas.com` with DNS at Cloudflare.
+
+For hosted PostgreSQL TLS verification, set `DATABASE_SSL_CA` to the PEM certificate downloaded from Supabase **Database → Settings → SSL Configuration**. Summit uses that CA to verify the pooler's certificate and hostname. [Supabase SSL configuration](https://supabase.com/docs/guides/platform/ssl-enforcement)
+
+Summit accepts archive imports up to 32 MiB. Large files upload directly to the private `summit-recovery` bucket created by the Supabase migrations. Archive downloads stream through Vercel. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+
+### Production release
+
+1. Apply the migrations to the dedicated production Supabase project. Set the production Auth Site URL to the Vercel project URL for the first smoke test. Disable public signup and create the initial confirmed user in Supabase Auth.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, and `DATABASE_SSL_CA` in the production Vercel project. Keep the Git integration disconnected when deploying through the workflow below.
+3. Configure the GitHub `production` environment to allow deployments from `main`. Set `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as environment variables and `VERCEL_TOKEN` as an environment secret. After merging, run **Deploy Summit production** from **Actions** on `main`. It validates the release commit before deploying it. Apply any new production database migrations before running the workflow.
+4. Verify sign-in, save and reload, and archive recovery on the production `.vercel.app` URL. Add `mysummitatlas.com` to that Vercel project, use Vercel's exact DNS values in Cloudflare, then set the Supabase Auth Site URL to `https://mysummitatlas.com`. Verify sign-in and persistence again on the final domain.
+
+The original Sites v21 export is preserved at Git commit `83f6dcf`. The `database/` SQL and the export notes under `docs/` describe that historical snapshot. For the Supabase deployment, use the PostgreSQL migrations under `supabase/migrations/`.

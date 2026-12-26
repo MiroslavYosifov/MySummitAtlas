@@ -42,6 +42,13 @@ The planned Vercel project root is `source/`. Use separate Supabase projects for
 
 For hosted PostgreSQL TLS verification, set `DATABASE_SSL_CA` to the PEM certificate downloaded from Supabase **Database → Settings → SSL Configuration**. Summit uses that CA to verify the pooler's certificate and hostname. [Supabase SSL configuration](https://supabase.com/docs/guides/platform/ssl-enforcement)
 
-Large archive transfers need a hosted transfer path before release. Summit accepts archive imports up to 32 MiB locally. For Vercel, use a private Supabase Storage upload for large imports and stream archive downloads so the existing size limits can be preserved. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+Summit accepts archive imports up to 32 MiB. Large files upload directly to the private `summit-recovery` bucket created by the Supabase migrations. Archive downloads stream through Vercel. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+
+### Production release
+
+1. Apply the migrations to the dedicated production Supabase project. Set the production Auth Site URL to the Vercel project URL for the first smoke test. Disable public signup and create the initial confirmed user in Supabase Auth.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, and `DATABASE_SSL_CA` in the production Vercel project. Keep the Git integration disconnected when deploying through the workflow below.
+3. Configure the GitHub `production` environment to allow deployments from `main`. Set `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as environment variables and `VERCEL_TOKEN` as an environment secret. After merging, run **Deploy Summit production** from **Actions** on `main`. It validates the release commit before deploying it. Apply any new production database migrations before running the workflow.
+4. Verify sign-in, save and reload, and archive recovery on the production `.vercel.app` URL. Add `mysummitatlas.com` to that Vercel project, use Vercel's exact DNS values in Cloudflare, then set the Supabase Auth Site URL to `https://mysummitatlas.com`. Verify sign-in and persistence again on the final domain.
 
 The original Sites v21 export is preserved at Git commit `83f6dcf`. The `database/` SQL and the export notes under `docs/` describe that historical snapshot. For the Supabase deployment, use the PostgreSQL migrations under `supabase/migrations/`.

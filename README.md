@@ -40,6 +40,8 @@ The tests apply the PostgreSQL migration to a disposable database using PGlite. 
 
 The planned Vercel project root is `source/`. Use separate Supabase projects for preview and production, each with its own Vercel environment variables. In each hosted project, enable email sign-in and disable public signup in Supabase Auth. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production is planned for `https://mysummitatlas.com` with DNS at Cloudflare.
 
+For hosted PostgreSQL TLS verification, set `DATABASE_SSL_CA` to the PEM certificate downloaded from Supabase **Database → Settings → SSL Configuration**. Summit uses that CA to verify the pooler's certificate and hostname. [Supabase SSL configuration](https://supabase.com/docs/guides/platform/ssl-enforcement)
+
 Large archive transfers need a hosted transfer path before release. Summit accepts archive imports up to 32 MiB locally. For Vercel, use a private Supabase Storage upload for large imports and stream archive downloads so the existing size limits can be preserved. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
 
 The original Sites v21 export is preserved at Git commit `83f6dcf`. The `database/` SQL and the export notes under `docs/` describe that historical snapshot. For the Supabase deployment, use the PostgreSQL migrations under `supabase/migrations/`.

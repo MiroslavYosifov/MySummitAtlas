@@ -1,5 +1,0 @@
-# Assets and uploaded files
-
-All tracked assets are included at their original paths in `source/public/` (22 files). This includes bundled Geist, Inter and Manrope fonts/license files, Summit peak/favicon/wave SVGs, icon SVGs and ridge WebP artwork. Vendor CSS and its license are included under `source/vendor/`. Monaco assets are generated on startup/build by `vite.config.ts` copying `node_modules/monaco-editor/min/vs` into ignored `public/monaco/vs`; the locked dependency and copy logic are included, not generated output. No `node_modules`, build dist or Git history/metadata exported.
-
-`.openai/hosting.json` declares `r2: null`, so no active R2 upload storage is visible in the source configuration. The app allows AI chat file/image attachment input (FileReader, data URL), and canvas source may embed data; the archive carries saved source/history where available but cannot reconstruct transient uploaded bytes not persisted in that JSON. External resource URLs remain links, not copied external websites/files. Database contents and browser-local objects have not been obtained.

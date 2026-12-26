@@ -1,0 +1,28 @@
+import { identity } from "@/server/auth/session";
+import { readWorkspace } from "@/server/workspace/read-workspace";
+import Hub from "@/client/workspace/Hub";
+import { WorkspaceSignIn } from "@/client/auth/WorkspaceSignIn";
+import "@/client/styles/hub.css";
+import "@/client/styles/spaces.css";
+import "@/client/styles/studio.css";
+import "@/client/styles/upgrade.css";
+import "@/client/styles/library.css";
+import "@/client/styles/project.css";
+import "@/client/styles/study.css";
+export const dynamic = "force-dynamic";
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string; registration?: string }> }) {
+  const owner = await identity();
+  if (!owner) {
+    const { signIn, registration } = await searchParams;
+    return (
+      <main className="summit login-gate" lang="bg">
+        <div>
+          <img src="/hub/peak.svg" width="46" height="44" alt="" />
+          <h1>Summit</h1>
+          <WorkspaceSignIn status={signIn} registration={registration} />
+        </div>
+      </main>
+    );
+  }
+  return <Hub initial={await readWorkspace(owner)} />;
+}

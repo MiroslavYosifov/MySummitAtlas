@@ -1,6 +1,6 @@
 # MySummitAtlas
 
-Summit is a Next.js App Router application with Supabase Auth and PostgreSQL. The application lives in `source/`. Supabase CLI configuration and versioned SQL migrations live in `supabase/`.
+Summit is a Next.js App Router application with Supabase Auth and PostgreSQL. The Next.js project lives in `web/` and its application code lives in `web/src/`. Supabase CLI configuration and versioned SQL migrations live in `supabase/`.
 
 ## Local development
 
@@ -9,15 +9,15 @@ Use Node.js 24, npm, and Docker. From the repository root, start the local Supab
 ```powershell
 npx supabase start
 npx supabase status
-Copy-Item .env.example source/.env.local
+Copy-Item .env.example web/.env.local
 ```
 
-In `source/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
+In `web/.env.local`, set `DATABASE_URL` to the local database connection string, `SUPABASE_URL` to the local API URL, and `SUPABASE_PUBLISHABLE_KEY` to the local publishable key. Supabase applies the migrations when it starts a fresh local database. Application tables live in the `summit` schema, outside the schemas exposed by the Supabase Data API.
 
 Register with an email address and password. Open the confirmation email in local Supabase Mailpit and follow the link in the browser you used to register. You can also create a confirmed test account in local Supabase Studio under **Authentication → Users**.
 
 ```powershell
-cd source
+cd web
 npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
@@ -26,7 +26,7 @@ Open `http://127.0.0.1:3000`. Sign in with the local account. Summit loads its s
 
 ## Validation
 
-From `source/`:
+Run these commands from `web/`.
 
 ```powershell
 node ./node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
@@ -38,7 +38,7 @@ The tests apply the PostgreSQL migration to a disposable database using PGlite. 
 
 ## Hosting
 
-The Vercel project root is `source/`. Use separate Supabase projects for staging and production, each with its own Vercel environment variables. Enable email signup with email confirmation in Supabase Auth, set the Site URL to the deployment’s public origin, and allow that origin’s `/auth/confirm` URL under Redirect URLs. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production runs at `https://mysummitatlas.com` with DNS at Cloudflare.
+Set **Root Directory** to `web` in both Vercel projects. Use separate Supabase projects for staging and production, each with its own Vercel environment variables. Enable email signup with email confirmation in Supabase Auth, set the Site URL to the deployment’s public origin, and allow that origin’s `/auth/confirm` URL under Redirect URLs. Use the pooled PostgreSQL connection for deployed requests and the Supabase migration tooling for schema changes. Keep database and provider credentials on the server. Production runs at `https://mysummitatlas.com` with DNS at Cloudflare.
 
 Supabase’s built-in email service limits confirmation delivery to project team addresses. Configure custom SMTP in each hosted project that needs to serve other addresses. [Supabase Auth SMTP settings](https://supabase.com/docs/guides/auth/auth-smtp)
 
@@ -53,4 +53,4 @@ Summit accepts archive imports up to 32 MiB. Large files upload directly to the 
 3. Configure the GitHub `production` environment to allow deployments from `main` and set `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as environment variables. The Vercel CLI OIDC policy grants deploy access to `.github/workflows/production.yml` on `main` for the production project. Run **Deploy Summit production** from **Actions** on `main`. It validates the release commit and obtains a short-lived credential before deploying. Apply any new production database migrations before running the workflow.
 4. Verify sign-in, save and reload, and archive recovery on the production `.vercel.app` URL. Add `mysummitatlas.com` to that Vercel project, use Vercel's exact DNS values in Cloudflare, then set the Supabase Auth Site URL to `https://mysummitatlas.com`. Verify sign-in and persistence again on the final domain.
 
-The original Sites v21 export is preserved at Git commit `83f6dcf`. The `database/` SQL and the export notes under `docs/` describe that historical snapshot. For the Supabase deployment, use the PostgreSQL migrations under `supabase/migrations/`.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder structure and import rules, and [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) for environment variables.

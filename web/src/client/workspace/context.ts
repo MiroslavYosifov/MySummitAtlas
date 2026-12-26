@@ -1,0 +1,47 @@
+import type { AppLink, Project, WorkTask, Course, Preferences } from "@/shared/workspace/model";
+import type { Page } from "./pages";
+import type { LabIndex, LabNode, Topic } from "@/shared/labs/labTree";
+import type { Widget, Extra, OrderKey, Card, Category, Board, Graph, Space } from "@/shared/workspace/catalog";
+import type { StoreApi } from "./useWorkspace";
+
+export type ExtraModal =
+  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic }
+  | { type: "record"; entry: Extra; confirmRemove?: boolean; study?: { courseId: string; lessonId: string } }
+  | { type: "connect"; id: string }
+  | { type: "widget"; board: Board; widget?: Widget }
+  | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };
+
+export type Modal =
+  | ExtraModal
+  | { type: "app"; entry: AppLink }
+  | { type: "planning"; project: Project; kind: "milestone" | "decision" | "title"; id?: number }
+  | { type: "project"; entry: Project }
+  | { type: "course"; entry: Course }
+  | { type: "task"; entry: WorkTask }
+  | { type: "settings" }
+  | { type: "search" }
+  | { type: "favorites" }
+  | { type: "pins" };
+
+export type Context = {
+  labs: LabIndex;
+  apps: AppLink[];
+  cards: Card[];
+  categories: Category[];
+  boards: Board[];
+  graph: Graph;
+  spaces: Space[];
+  go: (page: Page, id?: string, keepScroll?: boolean) => void;
+  projects: Project[];
+  tasks: WorkTask[];
+  courses: Course[];
+  prefs: Preferences;
+  api: StoreApi;
+  open: (modal: Modal | null) => void;
+  visitProject: (p: Project) => void;
+  visitCourse: (c: Course) => void;
+  addTask: (pid?: string, links?: { milestone?: number; decision?: number }) => void;
+  addProject: () => void;
+  addCourse: () => void;
+  addApp: () => void;
+};

@@ -2,12 +2,19 @@ import type { Card, Question } from "@/shared/workspace/catalog";
 
 // The first pair stays in the original fields for old exercises, links and exports.
 export function questions(c: Card): Question[] {
-  return [{ question: c.details, answer: c.extra }, ...(c.moreQuestions || [])];
+  return [{ ...c.firstQuestion, question: c.details, answer: c.extra }, ...(c.moreQuestions || [])];
 }
 
 export function questionFields(rows: Question[]) {
   const [first = { question: "", answer: "" }, ...moreQuestions] = rows;
-  return { details: first.question, extra: first.answer, moreQuestions };
+  const { question: details, answer: extra, ...settings } = first;
+  return {
+    details,
+    extra,
+    moreQuestions,
+    firstQuestion: Object.keys(settings).length ? settings : undefined,
+    results: undefined,
+  };
 }
 
 export function savedQuestions(card: Card) {

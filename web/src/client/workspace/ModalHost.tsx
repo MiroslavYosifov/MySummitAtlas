@@ -26,7 +26,7 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
       pendingTopic={modal.pendingTopic}
     />
   ) : modal.type === "record" ? (
-    <RecordEditor ctx={ctx} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
+    <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
   ) : modal.type === "connect" ? (
     <ConnectDialog ctx={ctx} id={modal.id} />
   ) : modal.type === "order" ? (

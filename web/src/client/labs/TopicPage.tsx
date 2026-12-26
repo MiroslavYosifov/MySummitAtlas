@@ -9,6 +9,7 @@ import { LabTrail } from "./LabTrail";
 import { Title } from "../ui/Title";
 import { Edit } from "./common";
 import { t as uiText } from "../i18n";
+import { Exercises } from "./exercises/Exercises";
 import { Theory } from "./Theory";
 import { cardIcons } from "../ui/icons";
 import { idFor } from "@/shared/workspace/model";
@@ -41,32 +42,32 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
     }
     ctx.go("labs", topicPath(topic.id, next), true);
   }
+  const navigation = (
+    <nav className="lb-tabs" aria-label={uiText("Раздели на темата")}>
+      {tabs.map(({ id, name, Icon }) => {
+        const count =
+          id === "theory" ? 0 : id === "simulation" ? sims.length : items.length - sims.length;
+        return (
+          <button key={id} onClick={() => select(id)} aria-current={tab === id ? "page" : undefined}>
+            <Icon size={17} />
+            {uiText(name)}
+            {count > 0 && <small aria-hidden="true">{count}</small>}
+          </button>
+        );
+      })}
+    </nav>
+  );
   return (
-    <section className="lb-page">
+    <section className="lb-page lb-topic-page">
       <LabTrail ctx={ctx} topic={topic} />
       <Title extra={<Edit ctx={ctx} node={topic} />}>{topic.name}</Title>
       {topic.details && <p className="lb-description">{topic.details}</p>}
-
-      <nav className="lb-tabs" aria-label={uiText("Раздели на темата")}>
-        {tabs.map(({ id, name, Icon }) => {
-          const count =
-            id === "theory" ? 0 : id === "simulation" ? sims.length : items.length - sims.length;
-          return (
-            <button
-              key={id}
-              onClick={() => select(id)}
-              aria-current={tab === id ? "page" : undefined}
-            >
-              <Icon size={17} />
-              {uiText(name)}
-              {count > 0 && <small aria-hidden="true">{count}</small>}
-            </button>
-          );
-        })}
-      </nav>
+      {tab !== "theory" && navigation}
       {children ??
         (tab === "theory" ? (
-          <Theory ctx={ctx} topic={topic} />
+          <Theory ctx={ctx} topic={topic} navigation={navigation} />
+        ) : tab === "exercise" ? (
+          <Exercises ctx={ctx} topic={topic} />
         ) : (
           <Activities key={tab} ctx={ctx} topic={topic} tab={tab} tile={tile} />
         ))}
@@ -78,9 +79,9 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
   const [q, set] = useState(""),
     [max, more] = useState(36);
   const all = ctx.labs.items(topic.id).filter((c) => activityTab(c) === tab);
-  const type = tab === "simulation" ? "simulator" : "exercise";
+  const type = "simulator";
   const Icon = cardIcons[type];
-  const title = type === "simulator" ? uiText("Симулации") : uiText("Упражнения");
+  const title = uiText("Симулации");
   const create = () =>
     ctx.open({
       type: "record",
@@ -95,7 +96,7 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
       x.name,
       x.details,
       uiText(labels[x.type][1]),
-      x.type === "exercise" ? x.moreQuestions?.map((row) => row.question).join(" ") : x.extra,
+      x.extra,
       ...x.steps.map((s) => s.name),
       ctx.categories.find((c) => c.id === x.group)?.name,
       ...(x.tags || []),
@@ -116,12 +117,8 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
         <div className="lb-emblem">
           <Icon />
         </div>
-        <h2>{type === "simulator" ? uiText("Все още няма симулации") : uiText("Все още няма упражнения")}</h2>
-        <p>
-          {type === "simulator"
-            ? uiText("Създай симулация и отвори платното ѝ в AI студиото.")
-            : uiText("Събери въпросите и отговорите по темата в едно упражнение.")}
-        </p>
+        <h2>{uiText("Все още няма симулации")}</h2>
+        <p>{uiText("Създай симулация и отвори платното ѝ в AI студиото.")}</p>
         {button}
       </div>
     );

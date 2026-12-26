@@ -50,6 +50,8 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
         else if (
           prev.kind === "card" && entry.kind === "card" &&
           (prev.name !== entry.name || prev.details !== entry.details || prev.extra !== entry.extra ||
+            JSON.stringify(prev.firstQuestion) !== JSON.stringify(entry.firstQuestion) ||
+            prev.exerciseMode !== entry.exerciseMode || prev.shuffle !== entry.shuffle ||
             JSON.stringify(prev.moreQuestions || []) !== JSON.stringify(entry.moreQuestions || []) ||
             prev.url !== entry.url)
         ) {

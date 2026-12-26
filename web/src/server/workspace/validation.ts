@@ -1,7 +1,7 @@
 import { languages } from "@/shared/languages";
 import { schema } from "../plan/schema";
 import { plannerPath } from "@/shared/routes";
-import { questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
+import { questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
 import { canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
@@ -170,12 +170,24 @@ const topic = z.object({
     .max(170)
     .optional(),
 });
+const questionOptions = z.object({
+  format: z.enum(questionTypes).optional(),
+  options: z.array(z.string().max(500)).max(12).optional(),
+  hint: z.string().max(2000).optional(),
+  explanation: z.string().max(2000).optional(),
+  tolerance: z.number().nonnegative().finite().optional(),
+  unit: z.string().max(50).optional(),
+});
 const card = z.object({
+  firstQuestion: questionOptions.optional(),
+  exerciseMode: z.enum(exerciseModes).optional(),
+  shuffle: z.boolean().optional(),
+  results: z.array(z.enum(["correct","wrong","answered"]).nullable()).max(questionLimit).optional(),
   projectId: key.regex(/^project-[a-z0-9][a-z0-9-]*$/).optional(),
   topicId: topicId.optional(),
   moreQuestions: z
     .array(
-      z.object({
+      questionOptions.extend({
         question: z
           .string()
           .max(32000)
@@ -292,10 +304,12 @@ export const requestSchema = z
         : !!e.url && normalizeLink(e.url) === e.url && e.icon !== "sim";
     if (e.kind === "card")
       return (
+        (e.type === "exercise" || !(e.firstQuestion || e.exerciseMode || e.shuffle !== undefined || e.results)) &&
+        (!e.results || e.results.length === 1 + (e.moreQuestions?.length ?? 0)) &&
         (!e.moreQuestions ||
           (e.type === "exercise" &&
             (!e.moreQuestions.length || !!e.details.trim()) &&
-            e.moreQuestions.reduce((n, q) => n + q.question.length + q.answer.length, 0) <=
+            questionTextSize(e.moreQuestions) <=
               questionTextLimit)) &&
         (!e.topicId || parent(e.type) === "labs") &&
         (!e.projectId || parent(e.type) === "engineering") &&

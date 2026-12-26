@@ -178,7 +178,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
           </a>
         )}
         {supportsStudio(c) && <StudioEntry ctx={ctx} card={c} />}
-        {c.type === "exercise" ? <Practice card={c} /> : supportsStudio(c) && <Experiment c={c} />}
+        {c.type === "exercise" ? <Practice card={c} ctx={ctx} /> : supportsStudio(c) && <Experiment c={c} />}
         <Steps items={c.steps} disabled={ctx.api.saving} tone={c.tone} change={store} />
         {c.type === "exercise" && <QuestionActions ctx={ctx} card={c} />}
       </div>

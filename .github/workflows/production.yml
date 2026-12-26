@@ -18,6 +18,9 @@ jobs:
   deploy:
     needs: validate
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,14 +34,16 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Authenticate to Vercel
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: https://vercel.com/miroslavs-projects-d1de8ad8/mysummitatlas
+
       - name: Deploy to Vercel production
         env:
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TELEMETRY_DISABLED: '1'
         run: |
-          : "${VERCEL_ORG_ID:?Set the production Vercel organization ID}"
           : "${VERCEL_PROJECT_ID:?Set the production Vercel project ID}"
-          : "${VERCEL_TOKEN:?Set the production Vercel token}"
-          npx --yes vercel@69.10.0 deploy --prod --yes --token "$VERCEL_TOKEN" --meta "summitCommit=$GITHUB_SHA"
+          npx --yes vercel@69.10.0 deploy --prod --yes --meta "summitCommit=$GITHUB_SHA"

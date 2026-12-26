@@ -3371,6 +3371,54 @@
     "Sign-in is temporarily unavailable.",
     "현재 로그인할 수 없습니다."
   ],
+  "Създай акаунт с имейл и парола.": [
+    "Create an account with an email address and password.",
+    "이메일과 비밀번호로 계정을 만드세요."
+  ],
+  "Регистрация": [
+    "Register",
+    "가입"
+  ],
+  "Създай акаунт": [
+    "Create an account",
+    "계정 만들기"
+  ],
+  "Върни се към входа": [
+    "Back to sign-in",
+    "로그인으로 돌아가기"
+  ],
+  "Повтори паролата": [
+    "Confirm password",
+    "비밀번호 확인"
+  ],
+  "Въведи валиден имейл и парола с поне 8 символа.": [
+    "Enter a valid email address and a password with at least 8 characters.",
+    "유효한 이메일과 8자 이상의 비밀번호를 입력하세요."
+  ],
+  "Паролите не съвпадат.": [
+    "The passwords do not match.",
+    "비밀번호가 일치하지 않습니다."
+  ],
+  "В момента не можем да изпратим потвърждение до този имейл.": [
+    "We can’t send a confirmation email to this address right now.",
+    "현재 이 주소로 확인 이메일을 보낼 수 없습니다."
+  ],
+  "Твърде много опити. Опитай отново по-късно.": [
+    "Too many attempts. Try again later.",
+    "시도 횟수가 너무 많습니다. 나중에 다시 시도하세요."
+  ],
+  "Регистрацията временно не е достъпна.": [
+    "Registration is temporarily unavailable.",
+    "현재 가입할 수 없습니다."
+  ],
+  "Провери имейла си за връзка за потвърждение и я отвори в този браузър. Ако вече имаш акаунт, влез.": [
+    "Check your email for a confirmation link and open it in this browser. If you already have an account, sign in.",
+    "이메일에 있는 확인 링크를 이 브라우저에서 여세요. 이미 계정이 있다면 로그인하세요."
+  ],
+  "Ако вече потвърди имейла си, влез с паролата си. Иначе опитай да се регистрираш отново.": [
+    "If you already confirmed your email, sign in with your password. Otherwise, try registering again.",
+    "이메일을 이미 확인했다면 비밀번호로 로그인하세요. 아직 확인하지 않았다면 다시 가입해 보세요."
+  ],
   "Сесията е изтекла. Влез отново в Summit.": [
     "Your session expired. Sign in to Summit again.",
     "세션이 만료되었습니다. Summit에 다시 로그인하세요."

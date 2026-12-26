@@ -2,7 +2,6 @@ import type { Card, Graph } from "./catalog";
 import { simID, type Project } from "./model";
 
 export type ProjectRecordKind = "decision" | "doc";
-export const isProjectRecord = (c: Card) => c.type === "decision" || c.type === "doc";
 export function projectRecordOwner(c: Card, projects: Project[], graph: Graph) {
   // Existing library records did not have an owner field. Recover their project
   // from the existing graph, keeping unassigned records accessible in SimPlan.

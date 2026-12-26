@@ -76,23 +76,6 @@ export type Snapshot = { plan: Plan; revision: number };
 export function code(n: number) {
   return "SIM-" + String(n).padStart(3, "0");
 }
-export function day(date: string) {
-  return date
-    ? new Date(date + "T12:00:00").toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "No date";
-}
-export function completion(tasks: Task[]) {
-  const count = tasks.filter((t) => t.status === "Done").length;
-  return {
-    count,
-    total: tasks.length,
-    pct: tasks.length ? Math.round((count * 100) / tasks.length) : 0,
-  };
-}
 export function emptyTask(id: number, status: Stage, milestone: number): Task {
   return {
     id,
@@ -108,14 +91,6 @@ export function emptyTask(id: number, status: Stage, milestone: number): Task {
     decision: 0,
     cover: "None",
   };
-}
-export function moveTask(tasks: Task[], id: number, status: Stage, before?: number) {
-  const selected = tasks.find((t) => t.id === id);
-  if (!selected || before === id) return tasks;
-  const list = tasks.filter((t) => t.id !== id);
-  const target = list.findIndex((t) => t.id === before && t.status === status);
-  list.splice(target < 0 ? list.length : target, 0, { ...selected, status });
-  return list;
 }
 export function estimate(l: Lab) {
   const seconds = l.minutes * 60;
@@ -145,56 +120,4 @@ export function bytesLabel(n: number) {
     " " +
     ["B", "KB", "MB", "GB", "TB", "PB"][group]
   );
-}
-export function asMarkdown(p: Plan) {
-  const parts = [
-    "# " + p.name,
-    p.summary,
-    "## Milestones",
-    ...p.milestones.map((m, i) =>
-      [String(i + 1) + ". **" + m.title + "**" + (m.date ? " · " + m.date : ""), m.summary].join(
-        "  \n",
-      ),
-    ),
-  ];
-  for (const s of stages) {
-    parts.push("## " + s);
-    for (const t of p.tasks.filter((t) => t.status === s)) {
-      parts.push(
-        [
-          "### " + code(t.id) + " · " + t.title,
-          [
-            t.area,
-            t.priority + " priority",
-            p.milestones.find((m) => m.id === t.milestone)?.title,
-            t.date,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          t.summary,
-          t.notes,
-          t.decision ? "Decision · " + p.decisions.find((d) => d.id === t.decision)?.title : "",
-          t.steps.map((step) => "- [" + (step.done ? "x" : " ") + "] " + step.text).join("\n"),
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-      );
-    }
-  }
-  parts.push(
-    "## Decisions",
-    ...p.decisions.map((d) =>
-      ["### " + d.title + " (" + d.state + ")", d.summary, d.rationale].join("\n\n"),
-    ),
-  );
-  const stats = estimate(p.lab);
-  parts.push(
-    "## Recording estimate",
-    Object.entries(p.lab)
-      .map(([k, v]) => k + " = " + v)
-      .join(", "),
-    "Positions only · " + bytesLabel(stats.position),
-    "Checkpoints, events and video · " + bytesLabel(stats.hybrid),
-  );
-  return parts.join("\n\n");
 }

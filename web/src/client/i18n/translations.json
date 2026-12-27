@@ -1,4 +1,7 @@
 {
+  "Системна": ["System","시스템"],
+  "Тема и език": ["Theme and language","테마 및 언어"],
+  "Избери до три записа, за да ги виждаш тук.": ["Choose up to three items to keep here.","여기에 표시할 항목을 최대 3개 선택하세요."],
   "Попитай AI": ["Ask AI", "AI에게 물어보기"],
   "Добави схема": ["Add a diagram", "다이어그램 추가"],
   "Начертай схема": ["Draw a diagram", "다이어그램 그리기"],
@@ -36,7 +39,6 @@
   "теми са изкачени": ["topics completed","개 주제 완료"],
   "тема е изкачена": ["topic completed","개 주제 완료"],
   "Карта на обучението": ["Learning map","학습 지도"],
-  "Последно записано": ["Recently saved","최근 저장한 항목"],
   "Завършени теми без запис": ["Completed topics without records","기록이 없는 완료 주제"],
   "Допълни": ["Add a record","기록 추가"],
   "Предишна пътека": ["Previous path","이전 경로"],
@@ -720,18 +722,6 @@
   "Компактен изглед": [
     "Compact view",
     "간결한 보기"
-  ],
-  "Показвай бърз бутон за нова бележка": [
-    "Show the quick note button",
-    "빠른 메모 버튼 표시"
-  ],
-  "Превключи към тъмна тема": [
-    "Switch to dark theme",
-    "다크 모드로 전환"
-  ],
-  "Превключи към светла тема": [
-    "Switch to light theme",
-    "라이트 모드로 전환"
   ],
   "Скрий поздрава и панорамата": [
     "Hide greeting and panorama",
@@ -2180,10 +2170,6 @@
   "Нова задача · Alt T": [
     "New task · Alt T",
     "새 작업 · Alt T"
-  ],
-  "Нова бележка · Alt N": [
-    "New note · Alt N",
-    "새 메모 · Alt N"
   ],
   "Добави приложение": [
     "Add application",

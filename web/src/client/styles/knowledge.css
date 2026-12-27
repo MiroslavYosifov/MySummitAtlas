@@ -56,21 +56,22 @@
 .library-card {
   position: relative;
   min-width: 0;
-  color-scheme: light;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.summit[data-theme="light"] .library-card {
   --surface: #fff;
   --ink: #142c44;
   --muted: #526179;
   --accent: #4b3ad6;
   --border: #dfe6ee;
   --faint: #f1f3fc;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
 }
 .library-card:focus-within,
 .library-card:hover {
-  border-color: #9badd0;
+  border-color: light-dark(#9badd0, #63769a);
   box-shadow: 0 6px 16px #132f4d0d;
 }
 .library-card .library-open {
@@ -87,16 +88,16 @@
   overflow: hidden;
 }
 .library-sheet {
-  --head: #e6f4eb;
-  --symbol: #087442;
+  --head: light-dark(#e6f4eb, #173b35);
+  --symbol: light-dark(#087442, #79e4b2);
 }
 .library-note {
-  --head: #fdf0e1;
-  --symbol: #ac500c;
+  --head: light-dark(#fdf0e1, #422e24);
+  --symbol: light-dark(#ac500c, #ffb477);
 }
 .library-resource {
-  --head: #e6effa;
-  --symbol: #145bc3;
+  --head: light-dark(#e6effa, #203858);
+  --symbol: light-dark(#145bc3, #91bdff);
 }
 .entry-heading,
 .book-jacket {
@@ -311,8 +312,8 @@
   color: var(--symbol);
 }
 [data-library-size="small"] :is(.library-resource, .library-sheet) .entry-heading svg {
-  background: var(--symbol);
-  color: white;
+  background: light-dark(var(--symbol), var(--head));
+  color: light-dark(white, var(--symbol));
 }
 [data-library-size="small"] .library-open strong {
   -webkit-line-clamp: 1;

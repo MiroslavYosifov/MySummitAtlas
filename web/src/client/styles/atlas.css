@@ -106,7 +106,7 @@
   gap: 20px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.home-blocks > :is(.home-labs, .home-saved, .home-tasks) {
+.home-blocks > :is(.home-labs, .home-focus, .home-tasks) {
   grid-column: span 1;
   min-height: 285px;
   padding: 22px;
@@ -114,7 +114,7 @@
   box-shadow: none;
   gap: 0;
 }
-.home-blocks > :is(.home-saved, .home-tasks) > h2 {
+.home-blocks > .home-tasks > h2 {
   font-size: 20px;
   margin: 0 0 12px;
 }
@@ -153,40 +153,17 @@
 .home-tasks .x-scroll {
   gap: 0;
 }
-.saved-record,
-.saved-gap {
-  display: block;
-  width: 100%;
-  padding: 16px 0;
-  text-align: left;
-  border-top: 1px solid var(--border);
-  overflow-wrap: anywhere;
+.home-focus > .x-line {
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
-.saved-record b {
-  font-size: 16px;
-  display: block;
-  font-weight: 580;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.saved-record > span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
+.home-focus > .x-line h2 { font-size: 20px; }
+.focus-empty {
+  margin-block: auto;
   color: var(--muted);
-}
-.saved-gap {
-  color: light-dark(#a84310, #ffc089);
+  text-align: center;
   font-size: 14px;
-  padding-bottom: 0;
-}
-.saved-record:hover b,
-.saved-gap u,
-.home-saved h2 button:hover {
-  color: var(--accent);
+  padding-block: 18px;
 }
 .home-favorites .s-favorites,
 .home-favorites .s-section-title {
@@ -616,6 +593,7 @@
   .atlas-hero {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     padding: 18px;
   }
   .atlas-terrain {
@@ -645,11 +623,11 @@
   .atlas-map[data-peaks] .atlas-peak[aria-pressed="true"] {
     display: flex;
     width: 100%;
-    height: clamp(202px, 68cqw, 285px);
+    height: clamp(138px, 43cqw, 215px);
   }
   .atlas-map[data-peaks] .atlas-peak[aria-pressed="true"] .contours {
-    width: 98%;
-    max-width: 360px;
+    width: 67%;
+    max-width: 310px;
     height: 96%;
     max-height: none;
   }
@@ -674,7 +652,7 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .home-blocks > :is(.home-tasks, .home-saved) {
+  .home-blocks > :is(.home-tasks, .home-focus) {
     background: none;
     padding: 4px;
     border: none;
@@ -703,11 +681,13 @@
   }
   .atlas-day {
     display: block;
-    min-height: 34px;
+    min-height: 29px;
     font-size: 15px;
   }
+  .atlas-map { margin-top: -5px; }
+  .atlas-climb .climb-action { margin-top: 12px; }
   .atlas-climb {
-    padding: 16px;
+    padding: 14px 16px;
   }
   .lab-spotlight {
     padding-inline: 17px;

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { type Card } from "@/shared/workspace/catalog";
-import { parseTopic, labActivity, activityTab } from "./paths";
+import { parseTopic, labActivity, activityTab, labLocation } from "./paths";
 import { Topics } from "./Topics";
 import { StudioPage } from "./studio/StudioEntry";
 import { TopicPage } from "./TopicPage";
@@ -35,6 +35,7 @@ export function LabLibrary({
     return (
       <TopicPage
         key={topic.id}
+        location={labLocation(ctx.labs, detail)}
         tab={card ? activityTab(card) : tab}
         ctx={ctx}
         topic={topic}

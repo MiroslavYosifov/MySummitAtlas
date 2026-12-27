@@ -75,7 +75,7 @@ export function Header({
               <ChevronRight className="s-desktop" size={14} />
             </>
           )}
-          {labPage ? (
+          {labPage?.current?.kind === "lab" ? (
             <button
               type="button"
               className="s-btn lb-back"

@@ -276,8 +276,13 @@
   opacity: 0.85;
 }
 @media (max-width: 960px) {
+  .summit .s-dialog:has(.note-quick) .s-modal {
+    max-height: inherit;
+  }
   .summit .s-dialog:has(.note-quick) {
-    inset: auto 12px calc(12px + env(safe-area-inset-bottom)) auto;
+    --note-top: calc(var(--header) + 10px + env(safe-area-inset-top));
+    inset: calc(var(--note-offset, 0px) + var(--note-top)) 12px auto auto;
+    max-height: calc(var(--note-height, 100dvh) - var(--note-top) - 10px);
     width: min(400px, calc(100vw - 24px));
   }
 }

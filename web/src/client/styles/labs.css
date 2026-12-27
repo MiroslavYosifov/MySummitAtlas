@@ -119,7 +119,7 @@
   font-size: 12px;
 }
 .lab-head {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 .lab-title {
@@ -144,7 +144,7 @@
   margin-right: 10px;
 }
 .lab-nav button {
-  padding: 11px 15px;
+  padding: 8px 12px;
   border-radius: 10px;
   justify-content: center;
   gap: 7px;
@@ -174,11 +174,11 @@
   margin-bottom: 12px;
 }
 .lb-page .th-grid.read {
-  grid-template-columns: 23% minmax(0, 1fr);
+  grid-template-columns: clamp(150px, 15%, 230px) minmax(0, 1fr);
 }
 .lb-page .th-outline {
-  padding: 28px 8px;
-  gap: 13px;
+  padding: 12px 4px;
+  gap: 7px;
 }
 .lb-page .th-grid:not(.read) {
   display: block;
@@ -188,17 +188,17 @@
 }
 .lb-page .th-paper {
   background: var(--surface);
-  padding: clamp(16px, 2.4vw, 36px);
+  padding: clamp(12px, 1.4vw, 22px);
   border: 1px solid var(--border);
   border-radius: 20px;
 }
 .lb-page .th-paper > .th-part {
-  margin-top: 14px;
+  margin-top: 7px;
 }
 .lb-page .th-paper .th-part :is(h1, h2, h3) {
-  margin: 24px 0 0;
+  margin: 14px 0 0;
   font:
-    800 23px/1.35 Hubmanrope,
+    800 20px/1.3 Hubmanrope,
     sans-serif;
 }
 .lb-page .th-paper .th-part:nth-child(2) :is(h1, h2, h3) {
@@ -210,7 +210,33 @@
 }
 .lb-page .th-paper :is(th, td) {
   text-align: center;
-  padding: 11px 5px;
+  padding: 5px 8px;
+}
+.lb-page .read .th-paper {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lb-page .read .lab-edit-tools {
+  float: right;
+  margin: 0 0 4px 10px;
+  position: relative;
+  z-index: 1;
+}
+.lb-page .read .lab-edit-tools + .th-part:not(:has(:is(h1,h2,h3))) {
+  clear: both;
+}
+.lb-page .read .s-btn {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.lb-page .read .u-diagram {
+  margin: 6px 0;
+}
+.lb-page .read .u-diagram em {
+  padding: 5px 10px;
+}
+.lb-page .read .u-snippet pre {
+  padding: 12px 100px 12px 12px;
 }
 .lab-edit-tools {
   justify-content: flex-end;
@@ -410,30 +436,81 @@
   width: fit-content;
   margin-bottom: 14px;
 }
-.lab-canvases {
-  flex: 1;
-  min-width: 115px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.lab-canvases summary {
-  overflow-wrap: anywhere;
-}
-.lab-canvases[open] {
-  flex-basis: 100%;
-}
-.lab-canvases .ls-chooser {
-  flex-wrap: wrap;
-  padding: 10px 0;
-}
 .lb-page .ls-view .ls-bar {
-  padding: 12px 18px;
+  container: canvas-bar / inline-size;
+  min-height: 52px;
+  padding: 6px 9px;
 }
 .lb-page .ls-tabs {
   background: none;
+  padding: 0;
 }
 .lb-page .ls-tabs button {
   font-size: 13px;
+  padding: 6px 8px;
+}
+.ls-bar .ls-new-canvas {
+  margin: 0;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.ls-bar .ls-chooser {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+.ls-bar .ls-canvases {
+  flex: 0 1 auto;
+  gap: 4px;
+}
+.ls-bar .ls-canvases button {
+  max-width: min(185px, 100%);
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.ls-canvases span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@container canvas-bar (max-width: 720px) {
+  .ls-bar .ls-chooser {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .ls-bar .ls-canvases {
+    flex-grow: 1;
+  }
+}
+@container canvas-bar (max-width: 470px) {
+  .lb-page .ls-tabs button, .ls-bar .ls-new-canvas {
+    font-size: 12px;
+    padding: 7px 5px;
+    gap: 3px;
+  }
+  .ls-bar .ls-tabs svg {
+    display: none;
+  }
+}
+@container canvas-bar (max-width: 355px) {
+  .lb-page .ls-tabs button:not(:last-child) {
+    font-size: 0;
+    gap: 0;
+    width: 32px;
+  }
+  .ls-bar .ls-tabs button:not(:last-child) svg {
+    display: block;
+  }
+}
+@container canvas-bar (max-width: 305px) {
+  .lb-page .ls-tabs button {
+    font-size: 0;
+    gap: 0;
+    width: 32px;
+  }
+  .ls-bar .ls-tabs svg {
+    display: block;
+  }
 }
 .lb-page .ls-tabs button[aria-pressed="true"] {
   display: none;

@@ -4,7 +4,7 @@ import { defaults, type Entry } from "@/shared/workspace/model";
 import { parent } from "@/shared/workspace/catalog";
 import { writeWorkspace, type Database } from "../db/transaction";
 import { remember } from "../recovery/storage";
-import { retiredTutorialIds, tutorial, tutorialReleaseMarker } from "./tutorial";
+import { retiredTutorialIds, tutorialId, tutorial, tutorialReleaseMarker } from "./tutorial";
 
 export function initializeTutorial(
   db: Database,
@@ -31,6 +31,14 @@ export function initializeTutorial(
     const { entries, canvases } = tutorial("en", now);
 
     const records = new Map<string, Entry | null>(entries.map((entry) => [entry.id, entry]));
+    const lessonRef = tutorialId + ":intro";
+    records.set("project-octopus-fieldwork", {
+      kind: "project", id: "project-octopus-fieldwork", name: "Octopus field notes",
+      details: "", date: "", url: "", tone: "teal", archived: false, pin: false, createdAt: now,
+      todos: [{ id: "explore-anatomy", title: "Identify three external features of an octopus",
+        summary: "Open the Outside view and select three labels.", status: "In progress",
+        priority: "Medium", date: "", lessonRef }],
+    });
     records.set(tutorialReleaseMarker, null);
 
     // Defaults are virtual. Null overrides also hide them from ownership checks and recovery.
@@ -56,6 +64,7 @@ export function initializeTutorial(
         records.set(entry.id, {
           ...entry,
           language,
+          focus: [lessonRef],
           order: { ...entry.order, courses: entries.filter((e) => e.kind === "course").map((c) => c.id) },
         });
     }

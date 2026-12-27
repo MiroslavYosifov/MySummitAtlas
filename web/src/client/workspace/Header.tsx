@@ -139,17 +139,13 @@ export function Header({
         </button>
         <div className="s-create">
           {saving && <CloudUpload size={19} aria-label={uiText("Запазване")} />}
-          <button
-            type="button"
-            className="s-btn accent quick-create"
-            aria-label={uiText("Нова бележка")}
-            title={uiText("Нова бележка") + " · Alt+N"}
-            aria-keyshortcuts="Alt+N"
-            onClick={() => add(ctx, "note")}
-          >
-            <NotebookPen className="header-note-icon" size={18} aria-hidden="true" />
-            <span>{uiText("Нова бележка")}</span>
-          </button>
+          <Menu label={uiText("Бележки")} className="s-btn accent quick-create"
+            button={<><NotebookPen className="header-note-icon" size={18} /><span>{uiText("Бележки")}</span></>}>
+            {(close) => <>
+              <a href="#knowledge/note" onClick={close}>{uiText("Бележки")}</a>
+              <button onClick={() => { close(); add(ctx, "note"); }}>{uiText("Нова бележка")}</button>
+            </>}
+          </Menu>
           <button
             type="button"
             className="s-btn accent quick-create"

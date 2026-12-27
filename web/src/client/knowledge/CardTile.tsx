@@ -33,6 +33,7 @@ export function CardTile({
       <LibraryCard
         item={c}
         link={link}
+        remove={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
         togglePin={() => ctx.api.store({ ...c, pin: !c.pin })}
         category={category?.name}
         open={() => visit(ctx, c)}

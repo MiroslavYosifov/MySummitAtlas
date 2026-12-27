@@ -2,7 +2,9 @@ import { memoryArt, octopusArt } from "@/shared/labs/tutorialArt";
 
 export function LabThumbnail({ binary, topicId }: { binary: boolean; topicId?: string }) {
   const art =
-    topicId === "topic-summit-octopus" ? octopusArt : topicId === "topic-summit-memory" ? memoryArt : null;
+    topicId === "topic-summit-octopus-anatomy" || topicId === "topic-summit-octopus"
+      ? octopusArt
+      : topicId === "topic-summit-memory" ? memoryArt : null;
   if (art)
     return (
       <span

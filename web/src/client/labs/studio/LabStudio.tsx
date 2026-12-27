@@ -108,7 +108,10 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     reset((x) => x + 1);
     mark(false);
   }
-  const loadInitial = useEffectEvent((data: LabState) => adopt(data));
+  const loadInitial = useEffectEvent((data: LabState) => {
+    adopt(data);
+    setChatOpen(!sourceOf(data));
+  });
   useEffect(() => {
     const abort = new AbortController();
     request(firstUrl, undefined, abort.signal)

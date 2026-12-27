@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, type ReactNode, useState, useRef, useEffect, Suspense } from "react";
+import { lazy, type ReactNode, useState, useRef, useEffect, useEffectEvent, Suspense } from "react";
 import {
   Eye,
   MessageCircle,
@@ -63,15 +63,20 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     [copied, mark] = useState(false);
   const pendingAction = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(true);
   const chatToggle = useRef<HTMLButtonElement>(null);
   function closeChat() {
     setChatOpen(false);
-    chatToggle.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => chatToggle.current?.focus({ preventScroll: true }));
   }
   function openChat() {
     setChatOpen(true);
-    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      field.current?.focus({ preventScroll: true });
+      if (!full && window.matchMedia("(max-width: 960px)").matches) {
+        field.current?.scrollIntoView({ block: "center" });
+      }
+    });
   }
   const stage = useRef<HTMLElement>(null);
   const active = state?.active,
@@ -108,11 +113,12 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     reset((x) => x + 1);
     mark(false);
   }
+  const loadInitial = useEffectEvent((data: LabState) => adopt(data));
   useEffect(() => {
     const abort = new AbortController();
     request(firstUrl, undefined, abort.signal)
       .then((data) => {
-        if (!abort.signal.aborted) adopt(data);
+        if (!abort.signal.aborted) loadInitial(data);
       })
       .catch((e) => {
         if (!abort.signal.aborted) warn(message(e));
@@ -375,16 +381,6 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                     </button>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  className="s-btn accent ls-new-canvas"
-                  disabled={busy || state.items.length >= 12}
-                  title={uiText("До 12 платна на задача")}
-                  onClick={() => settings("create")}
-                >
-                  <Plus size={17} />
-                  {uiText("Ново платно")}
-                </button>
                 <CanvasPicker
                   state={state}
                   busy={busy}
@@ -406,6 +402,16 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                     {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
                   </ButtonIcon>
                 </div>
+                <button
+                  type="button"
+                  className="s-btn accent ls-new-canvas"
+                  disabled={busy || state.items.length >= 12}
+                  title={uiText("До 12 платна на задача")}
+                  onClick={() => settings("create")}
+                >
+                  <Plus size={17} />
+                  {uiText("Ново платно")}
+                </button>
               </header>
               {panel === "preview" ? (
                 live.trim() && !oversized ? (

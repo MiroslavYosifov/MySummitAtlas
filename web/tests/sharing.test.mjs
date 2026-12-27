@@ -78,17 +78,17 @@ test("Project links are explicit, owner-only snapshots. Anonymous reads are scop
 test("A shared lab includes selected canvas versions, never exercises, chat, results or sibling records", async (t) => {
   const db = await testDatabase(t);
   await initializeTutorial(db, "one", "en", true, "PRIVATE");
-  const key = "topic-summit-bits";
+  const key = "topic-summit-octopus";
   const {
     rows: [row],
-  } = await db.conn.query("select data from summit.lab_canvases");
+  } = await db.conn.query("select data from summit.lab_canvases where card='card-summit-octopus'");
   const history = JSON.parse(row.data);
   history.turns = [{ prompt: "PRIVATE conversation" }];
   history.currentVersion = 1;
   history.versions.push({ n: 2, source: "PRIVATE source" });
-  await db.conn.query("update summit.lab_canvases set data=$1", [JSON.stringify(history)]);
+  await db.conn.query("update summit.lab_canvases set data=$1 where card='card-summit-octopus'", [JSON.stringify(history)]);
   await db.conn.query(
-    "update summit.workspace_entries set data=jsonb_set(data::jsonb,'{results}','[\"wrong\"]'::jsonb)::text where entry_key='card-summit-practice'",
+    "update summit.workspace_entries set data=jsonb_set(data::jsonb,'{results}','[\"wrong\"]'::jsonb)::text where entry_key='card-summit-octopus-practice'",
   );
   await initializeTutorial(db, "two", "ko", true, "");
   const { token } = await call(db, "one", publish(key));
@@ -98,14 +98,14 @@ test("A shared lab includes selected canvas versions, never exercises, chat, res
   assert.equal(item.simulations[0].canvases.length, 1);
   assert.equal(item.simulations[0].canvases[0].source, history.versions[0].source);
   assert.equal(item.exercises, undefined);
-  assert.doesNotMatch(JSON.stringify(item), /PRIVATE|results|turns|lessonRef|My observations/);
-  await removeLabTree(db, "one", key, { [key]: 1, "card-summit-switches": 1 });
+  assert.doesNotMatch(JSON.stringify(item), /PRIVATE|results|turns|lessonRef|Four word pairs|What did the arms sense/);
+  await removeLabTree(db, "one", key, { [key]: 1, "card-summit-octopus": 1 });
   assert.equal((await call(db, null, view(token))).status, 404);
 });
 test("Only authenticated viewers spend their own budget, and shared edits are transient", async (t) => {
   const db = await testDatabase(t);
   await initializeTutorial(db, "one", "en", true, "");
-  const target = "topic-summit-bits";
+  const target = "topic-summit-octopus";
   const { token } = await call(db, "one", publish(target));
   const source = await call(db, null, view(token));
   const settings = { DB: db, OPENAI_API_KEY: "testing", LABS_OWNER_EMAIL: "owner@example.test" };

@@ -41,6 +41,37 @@ test("learning trail follows actual progress and opens the first incomplete topi
   assert.match(partial, /Step 499/);
 });
 
+test("adding a topic stays accessible when the mobile lesson list is collapsed", async () => {
+  const { Learning } = await import("../src/client/learning/Learning.tsx");
+  const { buildLabs } = await import("../src/shared/labs/labTree.ts");
+  const course = {
+    id: "course-many",
+    kind: "course",
+    name: "Course",
+    tone: "teal",
+    lessons: Array.from({ length: 18 }, (_, i) => ({ id: "topic-" + i, name: "Step " + i, done: false })),
+  };
+  const ctx = {
+    courses: [course],
+    cards: [],
+    projects: [],
+    tasks: [],
+    boards: [],
+    apps: [],
+    prefs: {},
+    labs: buildLabs([], []),
+    graph: { pairs: [] },
+    api: { saving: false },
+  };
+  const html = render(Learning, { ctx, study: { course, lesson: course.lessons[12] } });
+  const [controls, list] = html.split('id="study-topics"');
+  assert.match(controls, /study-start-topic/);
+  assert.match(controls, /aria-expanded="false"/);
+  assert.match(list, /data-open="false"/);
+  assert.match(list, /Step 17/);
+  assert.doesNotMatch(list, /study-start-topic/);
+});
+
 test("project cards fill their trail from completed tasks and keep project actions", async () => {
   const { Projects } = await import("../src/client/projects/Projects.tsx");
   const project = {
@@ -76,21 +107,27 @@ test("recovery requires a verified session before showing new password fields", 
   assert.match(render(WorkspaceSignIn, { registration: "form" }), /action="\/auth\/sign-up"/);
 });
 
-test("home presents the tutorial switches and prioritizes a focused lab", async () => {
+test("home starts with the octopus then opens the most recently created lab", async () => {
   const { LabSpotlight } = await import("../src/client/workspace/LabSpotlight.tsx");
   const { tutorial } = await import("../src/server/workspace/tutorial.ts");
   const { buildLabs, newTopic } = await import("../src/shared/labs/labTree.ts");
-  const entries = tutorial("bg", Date.now()).entries;
-  const topic = newTopic(entries.find((e) => e.kind === "lab").id, "Caching");
-  const labs = buildLabs(
-    [...entries, topic],
-    entries.filter((e) => e.kind === "card"),
-  );
-  const home = (focus) => render(LabSpotlight, { ctx: { labs, prefs: { focus } } });
-  assert.match(home([]), /bit-demo/);
-  assert.match(home([topic.id]), /Caching/);
-  assert.doesNotMatch(home([topic.id]), /bit-demo/);
-  assert.match(home(["missing"]), /bit-demo/);
+  const { entries } = tutorial("bg", 100);
+  const folder = entries.find((e) => e.kind === "lab");
+  const home = (extra = []) =>
+    render(LabSpotlight, {
+      ctx: {
+        labs: buildLabs(
+          [...entries, ...extra],
+          entries.filter((e) => e.kind === "card"),
+        ),
+        prefs: { focus: ["topic-summit-memory"] },
+      },
+    });
+  assert.match(home(), /Как мисли октоподът/);
+  const first = { ...newTopic(folder.id, "Caching"), created: 101, pin: true };
+  const latest = { ...newTopic(folder.id, "Routing"), created: 102 };
+  assert.match(home([latest, first]), /Routing/);
+  assert.match(home([first]), /Caching/);
 });
 
 test("home map uses real completion, opens a leaf and honors the focused lesson", async () => {

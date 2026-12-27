@@ -2,177 +2,231 @@ import type { Language } from "@/shared/languages";
 import { card } from "@/shared/workspace/catalog";
 import type { Entry } from "@/shared/workspace/model";
 import type { History } from "@/shared/labs/types";
+import { memoryCanvas, octopusCanvas, type Translate } from "./tutorial-canvases";
 
+// Keep the primary path ID stable for existing bookmarks.
 export const tutorialId = "course-summit-tutorial";
 const labId = "lab-summit-tutorial";
-const topicId = "topic-summit-bits";
-const lessonRef = tutorialId + ":bits";
-const simulationId = "card-summit-switches";
+
+function octopus(t: Translate) {
+  return {
+    title: t("Как мисли октоподът?", "How does an octopus think?", "문어는 어떻게 생각할까요?"),
+    intro: t(
+      "Биология, анатомия и интелигентност. Как осем гъвкави рамена действат като едно цяло?",
+      "Biology, anatomy and intelligence. How do eight flexible arms act as a team?",
+      "생물학, 해부학과 지능. 유연한 팔 여덟 개는 어떻게 함께 움직일까요?",
+    ),
+    lessons: [
+      [
+        t("Осем рамена и един мозък", "Eight arms and one brain", "여덟 팔과 하나의 뇌"),
+        t(
+          "Представи си, че хващаш камък, без да го виждаш. Как усещаш формата му? При октопода смукателата по рамената регистрират допир. Всяко рамо има нервна връв с участъци, свързани с близките мускули. Така част от управлението става там, където е нужен захватът.\n\nОтвори лаба и избери **Допир**. Кое рамо реагира?",
+          "Imagine holding a stone without seeing it. How do you sense its shape? An octopus detects touch with its suckers. The nerve cord in each arm has segments connected to nearby muscles. Some control happens close to the point of contact.\n\nOpen the lab and choose **Touch**. Move the stone from left to right. Which arm responds? Switch **Signals** off to study the shape of the arm, then turn it on to follow the local response.",
+          "보지 않고 돌을 쥔다고 상상해 보세요. 문어는 흡반으로 접촉을 감지해요. 각 팔의 신경삭은 여러 마디로 나뉘어 주변 근육과 연결돼요. 그래서 접촉 부위 가까이에서 움직임을 조절할 수 있어요.\n\n랩에서 **촉각**을 선택하세요. 어느 팔이 반응하나요?",
+        ),
+      ],
+      [
+        t("От сигнал до движение", "From signal to movement", "신호에서 움직임까지"),
+        t(
+          "Зрението помага на октопода да насочи движение към плячката. Когато рамената я обхванат, локалните нервни вериги помагат за прецизното движение на мускулите.\n\nВ лаба сравни **Зрение** и **Координация**. Запиши в бележката кое действие изисква информация от няколко рамена.",
+          "Vision helps an octopus reach toward prey. When the arms close around it, local circuits help control precise muscle movements.\n\nCompare **Vision** and **Coordination** in the lab. Note which action needs information from several arms.",
+          "시각은 문어가 먹이를 향해 팔을 뻗도록 도와요. 먹이를 감쌀 때 각 팔의 신경 회로가 근육을 정밀하게 조절해요.\n\n랩에서 **시각**과 **협응**을 비교하고 여러 팔의 정보가 필요한 동작을 기록하세요.",
+        ),
+      ],
+      [
+        t("Как би проектирал робот?", "How would you design a robot?", "로봇을 어떻게 설계할까요?"),
+        t(
+          "Пренеси идеята в роботиката. Робот с осем меки рамена трябва да вдигне яйце. Къде би поставил датчици за натиск? Кой определя посоката на движение и кой променя силата на захвата?\n\nОпиши решението си и провери разбирането си с упражнението.",
+          "Apply the idea to robotics. A robot with eight soft arms must pick up an egg. Where would you put pressure sensors? What sets the direction and what adjusts grip strength?\n\nSketch your solution in the note, then try the exercise.",
+          "부드러운 팔 여덟 개를 가진 로봇이 달걀을 들어야 해요. 압력 센서를 어디에 둘까요? 방향과 잡는 힘을 각각 어디에서 조절할까요?\n\n해결책을 쓰고 연습 문제를 풀어 보세요.",
+        ),
+      ],
+    ],
+    canvas: t("Пътят на сигнала", "Follow the signal", "신호 따라가기"),
+    draw: octopusCanvas,
+    note: t("Какво усетиха рамената?", "What did the arms sense?", "팔은 무엇을 느꼈나요?"),
+    prompt: t(
+      "При допир забелязах…\n\nКогато няколко рамена работят заедно…\n\nМоят робот би…",
+      "On contact I noticed…\n\nWhen several arms work together…\n\nMy robot would…",
+      "접촉했을 때…\n\n여러 팔이 함께 움직이면…\n\n내 로봇은…",
+    ),
+    exercise: t("Провери как работят рамената", "Check how the arms work", "팔의 작동 원리 확인"),
+    questions: [
+      [
+        t(
+          "Коя структура по рамената усеща допир?",
+          "What detects touch along the arms?",
+          "팔에서 접촉을 감지하는 부위는?",
+        ),
+        t("Смукателата", "Suckers", "흡반"),
+        t("Очите", "Eyes", "눈"),
+        t("Хрилете", "Gills", "아가미"),
+      ],
+      [
+        t(
+          "Какво правят местните нервни вериги?",
+          "What do local nerve circuits do?",
+          "각 팔의 신경 회로는 무엇을 하나요?",
+        ),
+        t("Регулират захвата", "Adjust the grip", "잡는 힘을 조절해요"),
+        t("Избират целта на цялото животно", "Choose the whole animal’s goal", "동물 전체의 목표를 정해요"),
+        t("Пренасят кислород", "Carry oxygen", "산소를 운반해요"),
+      ],
+      [
+        t(
+          "Как роботът да държи яйце, без да го счупи?",
+          "How could a robot grip an egg without breaking it?",
+          "로봇이 달걀을 깨지 않고 잡으려면?",
+        ),
+        t(
+          "Да променя захвата според натиска",
+          "Adjust grip using pressure feedback",
+          "압력에 따라 힘을 조절해요",
+        ),
+        t("Да стиска с максимална сила", "Use maximum force", "최대한 세게 잡아요"),
+        t("Да изключи датчиците", "Switch off its sensors", "센서를 꺼요"),
+      ],
+    ],
+  };
+}
+
+function memory(t: Translate) {
+  return {
+    title: t(
+      "Как мозъкът изгражда знания?",
+      "How does the brain build knowledge?",
+      "뇌는 어떻게 지식을 쌓을까요?",
+    ),
+    intro: t(
+      "Памет, учене, асоциации и когнитивни модели. Изпробвай как една дума може да ти припомни друга.",
+      "Memory, learning, associations and mental models. Explore how one word can bring another to mind.",
+      "기억, 학습, 연상과 인지 모형. 한 단어로 다른 단어를 떠올려 보세요.",
+    ),
+    lessons: [
+      [
+        t("Асоциации и памет", "Associations and memory", "연상과 기억"),
+        t(
+          "Представи си ключ, потъващ в морето. Сега думата „море“ може да ти подскаже „ключ“. Свързването на две идеи създава възможен път за припомняне.\n\nОтвори лаба. За всяка двойка думи измисли кратка сцена и скрий списъка.",
+          "Picture a key sinking into the sea. The word “sea” may now cue “key”. Connecting two ideas gives you a possible route to recall.\n\nOpen the lab and select **Study the pairs**. Picture a scene for each pair, then select **Hide and recall**.",
+          "바다에 열쇠가 가라앉는 장면을 떠올려 보세요. 이제 ‘바다’가 ‘열쇠’를 떠올릴 단서가 될 수 있어요.\n\n랩에서 각 단어 쌍을 장면으로 상상한 뒤 목록을 숨기세요.",
+        ),
+      ],
+      [
+        t("Припомняне без подсказка", "Recall without a hint", "힌트 없이 떠올리기"),
+        t(
+          "Преди да погледнеш вариантите, опитай да кажеш отговора на глас. После го провери. Извличането от паметта е упражнение само по себе си.\n\nЗапиши кои двойки си спомни веднага и за кои ти трябваше първата буква.",
+          "Say the answer aloud before you select **Show choices**. Check your answer, then try the next pair. Retrieving a memory is itself a form of practice.\n\nNote which pairs you recalled immediately and when you needed the first letter.",
+          "선택지를 읽기 전에 답을 말하고 확인하세요. 기억을 꺼내는 과정도 연습이에요.\n\n바로 떠올린 단어 쌍과 첫 글자가 필요했던 쌍을 기록하세요.",
+        ),
+      ],
+      [
+        t("От връзка към модел", "From a link to a model", "연결에서 모형으로"),
+        t(
+          "Мисленият модел ти помага да предвиждаш. Например при октопода допирът дава информация, а рамената регулират захвата. Какво би се случило без тази обратна връзка?\n\nНаправи упражнението. Утре опитай отново лаба без преглед на двойките. Разпределеното във времето упражняване подпомага трайното запомняне.",
+          "A mental model helps you predict. For example, touch gives an octopus information to adjust its grip. What might happen without that feedback?\n\nTake the exercise. Tomorrow, open the lab and select **Recall without review**. Spacing practice over time helps long-term retention.",
+          "머릿속 모형으로 결과를 예측할 수 있어요. 문어가 촉각 정보를 받지 못하면 잡는 힘에 어떤 변화가 생길까요?\n\n연습 문제를 풀고 내일 단어 쌍을 보지 않고 다시 도전하세요. 간격을 둔 연습은 장기 기억에 도움이 돼요.",
+        ),
+      ],
+    ],
+    canvas: t("Четири двойки думи", "Four word pairs", "단어 네 쌍"),
+    draw: memoryCanvas,
+    note: t("Моят дневник на паметта", "My memory log", "나의 기억 일지"),
+    prompt: t(
+      "Днес си припомних…\n\nНай-полезната асоциация беше…\n\nНа следващия ден…",
+      "Today I recalled…\n\nThe most useful association was…\n\nThe next day…",
+      "오늘 떠올린 것은…\n\n가장 유용한 연상은…\n\n다음 날에는…",
+    ),
+    exercise: t("Стратегии за учене", "Learning strategies", "학습 전략"),
+    questions: [
+      [
+        t("Какво е асоциация?", "What is an association?", "연상이란 무엇인가요?"),
+        t("Връзка между идеи", "A link between ideas", "생각 사이의 연결"),
+        t("Време за почивка", "A rest period", "휴식 시간"),
+        t("Брой повторения", "A repetition count", "반복 횟수"),
+      ],
+      [
+        t(
+          "Как упражняваш извличането от паметта?",
+          "How do you practise retrieval?",
+          "기억 인출을 연습하는 방법은?",
+        ),
+        t("Отговарям, преди да проверя", "Answer before checking", "확인하기 전에 답하기"),
+        t("Преписвам отговора", "Copy the answer", "답을 베껴 쓰기"),
+        t("Подчертавам заглавието", "Underline the title", "제목에 밑줄 긋기"),
+      ],
+      [
+        t(
+          "Кой план разпределя практиката във времето?",
+          "Which plan spaces out practice?",
+          "간격을 둔 연습 계획은?",
+        ),
+        t("Днес, утре и след седмица", "Today, tomorrow and in a week", "오늘, 내일, 일주일 후"),
+        t("Три пъти за една минута", "Three times in one minute", "1분 동안 세 번"),
+        t("Един дълъг прочит", "One long reading", "한 번 길게 읽기"),
+      ],
+    ],
+  };
+}
 
 export function tutorial(language: Language, created: number) {
-  const t = (bg: string, en: string, ko: string) => ({ bg, en, ko })[language];
-  const title = t(
-    "Първи стъпки в MySummitAtlas",
-    "Getting started with MySummitAtlas",
-    "MySummitAtlas 시작하기",
-  );
-  const lesson = t("Три бита, осем числа", "Three bits, eight numbers", "비트 세 개로 만드는 여덟 숫자");
-  const switches = t("Двоични превключватели", "Binary switches", "이진 스위치");
-  const intro = t(
-    "Отвори лаба, за да разбереш как три превключвателя могат да покажат числото 5.",
-    "Open the lab to see how three switches can display the number 5.",
-    "랩을 열고 스위치 세 개로 숫자 5를 표시하는 방법을 알아보세요.",
-  );
-  const steps = t(
-    "Отвори лаба и получи 5, после 6. Върни се тук, реши упражнението и допълни бележката.",
-    "Open the lab and make 5, then 6. Return here to try the exercise and edit the note.",
-    "랩에서 5와 6을 차례로 만들어 보세요. 여기로 돌아와 연습 문제를 풀고 노트를 수정하세요.",
-  );
-  const theory =
-    t(
-      "## Как се чете двоично число?\n\nЕдин бит има две състояния. **0** означава изключено, **1** означава включено. Отдясно наляво стойността на всяка следваща позиция се удвоява.\n\n## Пример с 101\n\nСъбери само стойностите на включените позиции.",
-      "## How do you read a binary number?\n\nA bit has two states. **0** means off and **1** means on. Moving from right to left, each position is worth twice as much as the previous one.\n\n## Reading 101\n\nAdd only the values of the positions that are on.",
-      "## 이진수는 어떻게 읽을까요?\n\n비트에는 두 가지 상태가 있습니다. **0**은 꺼짐, **1**은 켜짐입니다. 오른쪽에서 왼쪽으로 한 자리씩 이동할 때마다 자릿값이 두 배가 됩니다.\n\n## 101 읽기\n\n켜진 자리의 값만 더하세요.",
-    ) +
-    "\n\n| 4 | 2 | 1 |\n| --- | --- | --- |\n| 1 | 0 | 1 |\n\n**101₂ = 4 + 0 + 1 = 5**\n\n" +
-    t(
-      "Трите бита дават 2 × 2 × 2 = **8 комбинации** от 000 до 111. Във визуализацията започни от 101, изключи 1 и включи 2. Как се променя сборът?",
-      "Three bits give 2 × 2 × 2 = **8 combinations** from 000 to 111. In the visualization, start at 101, turn off 1 and turn on 2. How does the sum change?",
-      "비트 세 개로 000부터 111까지 2 × 2 × 2 = **8가지 조합**을 만들 수 있습니다. 시각화에서 101을 만든 후 1을 끄고 2를 켜면 합이 어떻게 바뀔까요?",
-    );
+  const t: Translate = (bg, en, ko) => ({ bg, en, ko })[language];
   const entries: Entry[] = [
-    {
-      kind: "course",
-      createdAt: created,
-      id: tutorialId,
-      name: title,
-      details: intro,
-      symbol: "book",
-      tone: "violet",
-      url: "",
-      pin: false,
-      lessons: [{ id: "bits", name: lesson, description: intro + "\n\n" + theory + "\n\n" + steps, done: false }],
-    },
-    { kind: "lab", id: labId, name: title, details: "", created },
-    {
-      kind: "topic",
-      id: topicId,
-      labId,
-      lessonRef,
-      created,
-      name: t("Лаб за двоични числа", "Binary numbers lab", "이진수 랩"),
-      details: intro,
-    },
-    {
-      createdAt: created,
-      ...card(
-        "card-summit-note",
-        "note",
-        t("Моите наблюдения", "My observations", "관찰 노트"),
-        t(
-          "## Как получих 5?\n\nВключих **4** и **1**. Получих `101`.\n\n## Опитай сам\n\nРедактирай тази бележка. Кои превключватели включи за **6**? Как изглежда числото в двоичен запис?",
-          "## How did I make 5?\n\nI turned on **4** and **1** to get `101`.\n\n## Your turn\n\nEdit this note. Which switches did you turn on for **6**? What does it look like in binary?",
-          "## 5를 어떻게 만들었나요?\n\n**4**와 **1**을 켜서 `101`을 만들었습니다.\n\n## 직접 해 보기\n\n이 노트를 수정해 보세요. **6**을 만들기 위해 어떤 스위치를 켰나요? 이진수로 어떻게 쓸까요?",
-        ),
-      ),
-      lessonRef,
-    },
-    {
-      createdAt: created,
-      ...card(
-        simulationId,
-        "simulator",
-        switches,
-        t(
-          "Включи и изключи битовете, за да получиш 5 и 6.",
-          "Toggle the bits to make 5 and 6.",
-          "비트를 켜고 끄며 5와 6을 만들어 보세요.",
-        ),
-      ),
-      topicId,
-    },
-    {
-      createdAt: created,
-      ...card(
-        "card-summit-practice",
-        "exercise",
-        t("Провери какво научи", "Check your understanding", "이해도 확인"),
-        t(
-          "Кой двоичен запис показва 5?",
-          "Which binary number represents 5?",
-          "5를 나타내는 이진수는 무엇인가요?",
-        ),
-        "101",
-      ),
-      topicId,
-      lessonRef,
-      exerciseMode: "practice",
-      firstQuestion: { format: "single", options: ["011", "101", "110"], explanation: "101₂ = 4 + 1 = 5" },
-      moreQuestions: [
-        {
-          format: "number",
-          question: t(
-            "Колко е 110₂ в десетичен запис?",
-            "What is 110₂ in decimal?",
-            "110₂를 십진수로 바꾸면 얼마인가요?",
-          ),
-          answer: "6",
-          explanation: "110₂ = 4 + 2 = 6",
-        },
-        {
-          format: "boolean",
-          question: t(
-            "С три бита можеш да получиш числото 8.",
-            "Three bits can represent the number 8.",
-            "비트 세 개로 숫자 8을 나타낼 수 있습니다.",
-          ),
-          answer: "false",
-          explanation: t(
-            "Най-голямото число е 111₂ = 7. Нулата също заема една комбинация.",
-            "The maximum is 111₂ = 7. Zero uses one of the eight combinations.",
-            "최댓값은 111₂ = 7입니다. 0도 여덟 가지 조합 중 하나입니다.",
-          ),
-        },
-      ],
-    },
+    { kind: "lab", id: labId, created, name: t("Първи стъпки", "Getting started", "시작하기"), details: "" },
   ];
-  const source = `<main lang="${language}">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#142940;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
-main{width:min(94vw,420px);text-align:center;padding:22px 0}
-h1{font-size:clamp(20px,4vw,27px);margin:0}p{line-height:1.55;color:#ccd8e5;margin:6px 0 22px}
-section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:365px;margin:auto}
-button{border:2px solid #425973;border-radius:20px;background:#0d1e30;padding:20px 6px;color:white;font:600 16px system-ui;cursor:pointer}
-button:focus-visible{outline:3px solid #70dfcf;outline-offset:3px}
-button[aria-pressed=true]{color:#102239;background:#ff9855;border-color:#ff9855}
-strong{font:700 clamp(32px,8vw,52px) system-ui;display:block}
-output{display:block;font:600 clamp(18px,4vw,28px) system-ui;margin:22px 0 8px}
-#status{color:#70dfcf;margin:0}#reset{padding:6px 12px;font-size:13px;border:0;background:none;color:#ccd8e5}
-</style>
-<h1>${switches}</h1>
-<p>${t("Натисни бутоните, за да получиш 5, после 6.", "Tap the switches to make 5, then 6.", "스위치를 눌러 5와 6을 차례로 만들어 보세요.")}</p>
-<section>${[4, 2, 1].map((n) => '<button value="' + n + '" aria-pressed="false">' + n + "<strong>0</strong></button>").join("")}</section>
-<output></output>
-<p id="status" role="status"></p>
-<button id="reset">${t("Отначало", "Reset", "초기화")}</button>
-<script>
-const bits = Array.from(document.querySelectorAll("section button"));
-const statusLine = document.getElementById("status");
-function render(value) {
-  bits.forEach(button => {
-    const on = (value & Number(button.value)) !== 0;
-    button.setAttribute("aria-pressed", String(on));
-    button.querySelector("strong").textContent = on ? "1" : "0";
-    button.onclick = () => render(value ^ Number(button.value));
+  const canvases = [octopus(t), memory(t)].map((data, index) => {
+    const key = index ? "memory" : "octopus";
+    const courseId = index ? "course-summit-memory" : tutorialId;
+    const topicId = "topic-summit-" + key;
+    const simulationId = "card-summit-" + key;
+    const exerciseId = simulationId + "-practice";
+    const noteId = simulationId + "-note";
+    const lessonRef = courseId + ":intro";
+    const questions = data.questions.map(([question, answer, b, c], i) => ({
+      question,
+      answer,
+      format: "single" as const,
+      options: [
+        [b, answer, c],
+        [c, b, answer],
+        [answer, c, b],
+      ][i],
+    }));
+    const [first, ...moreQuestions] = questions;
+    const source = data.draw(t, data.canvas);
+    const history: History = { turns: [], versions: [{ n: 1, time: created, label: data.canvas, source }] };
+    entries.push(
+      {
+        kind: "course",
+        createdAt: created,
+        id: courseId,
+        name: data.title,
+        details: data.intro,
+        symbol: "book",
+        tone: index ? "violet" : "teal",
+        url: "",
+        pin: false,
+        lessons: data.lessons.map(([name, description], i) => ({
+          id: ["intro", "explore", "apply"][i],
+          name,
+          description,
+          done: false,
+          links: [[], [topicId, noteId], [topicId, noteId, exerciseId]][i],
+        })),
+      },
+      { kind: "topic", id: topicId, labId, lessonRef, created, name: data.title, details: data.intro },
+      { ...card(noteId, "note", data.note, data.prompt), createdAt: created, lessonRef },
+      { ...card(simulationId, "simulator", data.canvas, data.intro), createdAt: created, topicId },
+      {
+        ...card(exerciseId, "exercise", data.exercise, first.question, first.answer),
+        createdAt: created,
+        topicId,
+        lessonRef,
+        exerciseMode: "practice",
+        firstQuestion: { format: first.format, options: first.options },
+        moreQuestions,
+      },
+    );
+    return { card: simulationId, title: data.canvas, history };
   });
-  const sum = bits.map(b => value & Number(b.value)).join(" + ");
-  document.querySelector("output").textContent = sum + " = " + value;
-  statusLine.textContent = value === 5 || value === 6 ? "✓ " + value.toString(2) + "₂ = " + value : "";
-}
-document.getElementById("reset").onclick = () => render(0);
-render(0);
-</script>
-</main>`;
-  const history: History = { versions: [{ n: 1, time: created, label: switches, source }], turns: [] };
-  return { entries, canvas: { card: simulationId, title: switches, history } };
+  return { entries, canvases };
 }

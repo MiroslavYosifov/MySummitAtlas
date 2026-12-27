@@ -188,7 +188,9 @@
 }
 
 .lab-thumbnail { flex: none; background: #183451; width: 74px; border-radius: 9px; }
-.lab-graphic .lab-thumbnail { width: 138px; }
+.lab-graphic .lab-cover { width:100%; border-radius:14px; }
+.lab-spotlight .lab-graphic { width:min(100%, 300px); margin:auto; padding: 8px 0; }
+.lab-cover.tutorial-cover { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .lb-topic-page > .x-head { gap: 5px; }
 .lb-topic-page > .x-head > .s-ib { margin-right: 0; }
 .lb-topic-page > .x-head > .s-menu { margin-left: auto; }
@@ -396,9 +398,9 @@
 .lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
 .lb-page > .card-time { display: flex; margin: -12px 0 18px; }
 .summit .s-btn.quick-create:has(.header-note-icon) {
-  --create-bg: light-dark(#dce9ff, #214573);
-  --create-hover: light-dark(#c9ddff, #2b568b);
-  --create-ink: light-dark(#17478f, #c0d8ff);
+  --create-bg: light-dark(#fff0dc, #50321e);
+  --create-hover: light-dark(#ffe1ba, #674127);
+  --create-ink: light-dark(#914000, #ffc58d);
 }
 .summit .s-btn.quick-create:has(.header-lab-icon) {
   --create-bg: light-dark(#d5f3e5, #174d40);

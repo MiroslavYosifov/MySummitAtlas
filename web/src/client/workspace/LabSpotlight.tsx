@@ -41,12 +41,14 @@ function Switches() {
 export function LabSpotlight({ ctx }: { ctx: Context }) {
   const { labs, go } = ctx;
   const demo = labs.activities.find((c) => c.id === "card-summit-switches");
-  const focused = ctx.prefs.focus?.map((id) => labs.byTopic.get(id)).find(Boolean);
-  const topic =
-    focused ??
-    (demo && labs.topicOf(demo)) ??
-    labs.topics.find((l) => labs.items(l.id).some((c) => c.type === "simulator")) ??
-    labs.topics[0];
+  const latest = labs.topics
+    .filter(
+      (topic) =>
+        topic.created &&
+        !["topic-summit-octopus", "topic-summit-memory", "topic-summit-bits"].includes(topic.id),
+    )
+    .at(-1);
+  const topic = latest ?? labs.byTopic.get("topic-summit-octopus") ?? labs.topics.at(-1);
   return (
     <section className="lab-spotlight summit-scene">
       <MountainScene />
@@ -80,7 +82,7 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
           aria-label={t("AI визуализация")}
           onClick={() => go("labs", topic?.id)}
         >
-          <LabThumbnail binary={false} />
+          <LabThumbnail binary={false} topicId={topic?.id} />
         </button>
       )}
     </section>

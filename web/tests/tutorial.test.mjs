@@ -18,19 +18,26 @@ const { registrationLanguage } = await import("../src/shared/registration.ts");
 test("All tutorial languages support editing, grading and archive export", () => {
   assert.equal(registrationLanguage("other"), "bg");
   for (const language of ["bg", "en", "ko"]) {
-    const { entries, canvas } = tutorial(language, 100);
-    const { history, ...record } = canvas;
+    const { entries, canvases } = tutorial(language, 100);
+    assert.equal(canvases.length, 2);
     const data = archive.parse({
       workspace: entries,
-      canvases: [{ ...record, ...history, canvas: crypto.randomUUID() }],
+      canvases: canvases.map(({ history, ...record }) => ({
+        ...record,
+        ...history,
+        canvas: crypto.randomUUID(),
+      })),
     });
     assert.equal(checkReferences(data.workspace, undefined, linkIndex(data.workspace)).invalid, false);
-    const exercise = data.workspace.find((e) => e.type === "exercise");
-    const questions = savedQuestions(exercise);
-    assert.equal(questions.length, 3);
-    for (const question of questions) {
-      assert.ok(!validate(question));
-      assert.ok(isCorrect(question, question.answer));
+    const exercises = data.workspace.filter((e) => e.type === "exercise");
+    assert.equal(exercises.length, 2);
+    for (const exercise of exercises) {
+      const questions = savedQuestions(exercise);
+      assert.equal(questions.length, 3);
+      for (const question of questions) {
+        assert.ok(!validate(question));
+        assert.ok(isCorrect(question, question.answer));
+      }
     }
   }
 });
@@ -47,32 +54,46 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
         )
       ).rows,
     );
-  const start = () => initializeTutorial(db, "new", "en", true, "Alex");
+  const start = () => initializeTutorial(db, "new", "bg", true, "Alex");
   await Promise.all([start(), start()]);
   const { items, versions } = await read("new");
   const courses = items.filter((e) => e.kind === "course");
   const cards = items.filter((e) => e.kind === "card");
   const graph = items.find((e) => e.kind === "graph");
   const { labs } = linkIndex(items);
-  assert.equal(courses.length, 1);
-  assert.equal(courses[0].lessons.length, 1);
+  assert.equal(courses.length, 2);
+  const starter = items.filter((e) => e.id.includes("-summit-"));
+  assert.doesNotMatch(JSON.stringify(starter), /[а-яА-Я가-힣]/);
+  const records = (await db.conn.query("SELECT data FROM lab_canvases WHERE owner='new'")).rows;
+  assert.equal(records.length, 2);
+  for (const row of records) assert.doesNotMatch(row.data, /[а-яА-Я가-힣]/);
+  assert.equal(courses[0].lessons.length, 3);
   assert.equal(courses[0].lessons[0].done, false);
-  assert.equal(items.find((e) => e.kind === "profile").language, "en");
+  assert.equal(items.find((e) => e.kind === "profile").language, "bg");
   assert.equal(labs.labs.length, 1);
-  assert.equal(labs.topics.length, 1);
-  assert.match(courses[0].lessons[0].description, /101₂/);
+  assert.equal(labs.topics.length, 2);
+  assert.equal(items.find((e) => e.kind === "profile").order.courses[0], tutorialId);
+  assert.equal(courses.find((c) => c.id === tutorialId).name, "How does an octopus think?");
+  assert.equal(courses.find((c) => c.id !== tutorialId).name, "How does the brain build knowledge?");
   assert.ok(labs.topics[0].created > 0);
   assert.equal(courses[0].createdAt, labs.topics[0].created);
   for (const item of cards) assert.equal(item.createdAt, labs.topics[0].created, item.name);
-  assert.equal(labs.activities.length, 1);
-  assert.equal(cards.filter((e) => e.type === "note").length, 1);
-  const note = cards.find((e) => e.type === "note");
-  const ref = courses[0].id + ":" + courses[0].lessons[0].id;
-  assert.deepEqual(
-    linked(effectiveGraph({ courses, cards, graph, labs, projects: [] }), ref).sort(),
-    [note.id, labs.topics[0].id, "card-summit-practice"].sort(),
-  );
-  const sim = labs.activities.find((e) => e.type === "simulator");
+  assert.equal(labs.activities.length, 2);
+  assert.equal(cards.filter((e) => e.type === "note").length, 2);
+  const note = cards.find((e) => e.id === "card-summit-octopus-note");
+  const graphView = effectiveGraph({ courses, cards, graph, labs, projects: [] });
+  for (const course of courses) {
+    const ref = course.id + ":intro";
+    const topic = labs.topics.find((e) => e.lessonRef === ref);
+    const practice = cards.find((e) => e.type === "exercise" && e.lessonRef === ref);
+    assert.deepEqual(
+      linked(graphView, ref).sort(),
+      [topic.id, practice.id, cards.find((e) => e.type === "note" && e.lessonRef === ref).id].sort(),
+    );
+    assert.equal(labs.items(topic.id).length, 1);
+    assert.ok(linked(graphView, topic.id).includes(practice.id));
+  }
+  const sim = labs.activities.find((e) => e.id === "card-summit-octopus");
   const getCanvas = (userId) =>
     handleLab(
       new Request("https://example.test/api/labs?card=" + sim.id),
@@ -93,7 +114,7 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
   await start();
   const after = await read("new");
   assert.equal(
-    after.items.some((e) => e.kind === "course" || e.kind === "topic"),
+    after.items.some((e) => e.id === tutorialId || e.kind === "topic"),
     false,
   );
   assert.equal(after.items.find((e) => e.id === note.id).details, updated.details);
@@ -116,7 +137,7 @@ test("Existing accounts retain default and customized paths and links, even with
         )
       ).rows,
     );
-    assert.equal(items.filter((e) => e.kind === "course").length, 5);
+    assert.equal(items.filter((e) => e.kind === "course").length, 4);
     assert.deepEqual(
       items.find((e) => e.id === mine.id),
       owner === "old" ? existing : mine,

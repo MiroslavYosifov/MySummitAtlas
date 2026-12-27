@@ -395,9 +395,22 @@
 .lab-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; }
 .lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
 .lb-page > .card-time { display: flex; margin: -12px 0 18px; }
-.summit .quick-create .header-note-icon {
-  color: light-dark(#3564bd, #91b9ff);
+.summit .s-btn.quick-create:has(.header-note-icon) {
+  --create-bg: light-dark(#dce9ff, #214573);
+  --create-hover: light-dark(#c9ddff, #2b568b);
+  --create-ink: light-dark(#17478f, #c0d8ff);
 }
-.summit .quick-create .header-lab-icon {
-  color: light-dark(#087f70, #6fe0b0);
+.summit .s-btn.quick-create:has(.header-lab-icon) {
+  --create-bg: light-dark(#d5f3e5, #174d40);
+  --create-hover: light-dark(#bce9d5, #20634f);
+  --create-ink: light-dark(#08634b, #9cf0c8);
+}
+.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)) {
+  background: var(--create-bg);
+  color: var(--create-ink);
+  border-color: color-mix(in srgb, var(--create-ink) 25%, transparent);
+  box-shadow: none;
+}
+.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)):hover {
+  background: var(--create-hover);
 }

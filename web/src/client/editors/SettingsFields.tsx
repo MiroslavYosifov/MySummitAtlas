@@ -15,6 +15,8 @@ export function SettingsFields({
   draft: Preferences;
   patch: (change: object) => void;
 }) {
+  const compact = draft.compact ?? true;
+  const quickNote = draft.quickNote ?? true;
   return (
     <>
       <Label title={uiText("Как да се обръщам към теб")}>
@@ -42,8 +44,13 @@ export function SettingsFields({
       </div>
       <CheckField
         title={uiText("Компактен изглед")}
-        value={!!draft.compact}
-        toggle={() => patch({ compact: !draft.compact })}
+        value={compact}
+        toggle={() => patch({ compact: !compact })}
+      />
+      <CheckField
+        title={uiText("Показвай бърз бутон за нова бележка")}
+        value={quickNote}
+        toggle={() => patch({ quickNote: !quickNote })}
       />
       <div className="s-tip">
         {uiText("Проектите, приложенията и учебният прогрес са свързани с твоя акаунт.")}

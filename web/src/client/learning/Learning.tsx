@@ -89,7 +89,10 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
             onSubmit={async (e) => {
               e.preventDefault();
               const name = topic.trim();
-              if (!name) return;
+              if (!name) {
+                e.currentTarget.querySelector("input")?.focus();
+                return;
+              }
               const lesson = { id: idFor("topic"), name, done: false };
               if (await change([...c.lessons, lesson])) {
                 add("");
@@ -102,11 +105,10 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
               aria-label={uiText("Нова тема")}
               placeholder={uiText("Нова тема…")}
               maxLength={250}
-              required
               onChange={(e) => add(e.target.value)}
             />
-            <button className="s-btn" aria-label={uiText("Нова тема")} title={uiText("Добави")} disabled={!topic.trim() || ctx.api.saving}>
-              <Plus size={16} aria-hidden="true" />
+            <button className="s-btn accent" aria-label={uiText("Нова тема")} title={uiText("Добави")} disabled={ctx.api.saving}>
+              <Plus size={20} aria-hidden="true" />
             </button>
           </form>
         ) : (

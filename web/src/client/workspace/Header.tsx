@@ -12,10 +12,12 @@ import {
   LayoutGrid,
   ListChecks,
   Menu as MenuIcon,
+  MoonStar,
   NotebookPen,
   PanelLeft,
   Plus,
   Search,
+  Sun,
 } from "lucide-react";
 import type { Extra } from "@/shared/workspace/catalog";
 import type { LabNode } from "@/shared/labs/labTree";
@@ -36,6 +38,7 @@ export function Header({
   labPage,
   study,
   language,
+  dark,
   mac,
   collapsed,
   toggleCollapsed,
@@ -47,6 +50,7 @@ export function Header({
   labPage?: ReturnType<typeof labLocation>;
   study?: StudyLocation;
   language: Language;
+  dark: boolean;
   mac: boolean;
   collapsed: boolean;
   toggleCollapsed: () => void;
@@ -54,6 +58,7 @@ export function Header({
 }) {
   const { api, go, open, prefs } = ctx;
   const { saving } = api;
+  const themeLabel = dark ? uiText("Превключи към светла тема") : uiText("Превключи към тъмна тема");
   const lesson = study?.lesson;
   return (
     <header className="s-top">
@@ -207,6 +212,17 @@ export function Header({
               )}
             </Menu>
           )}
+          <button
+            type="button"
+            className="s-theme-toggle"
+            title={themeLabel}
+            aria-label={themeLabel}
+            disabled={saving}
+            onClick={() => void api.store({ ...prefs, theme: dark ? "light" : "dark" }, "")}
+          >
+            <MoonStar size={20} aria-hidden="true" />
+            <Sun size={21} aria-hidden="true" />
+          </button>
           <label className="s-language" title={uiText("Език")}>
             <Globe2 size={18} aria-hidden="true" />
             <span aria-hidden="true">{language.toUpperCase()}</span>

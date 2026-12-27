@@ -115,6 +115,7 @@ export type Preferences = {
   theme?: "auto" | "dark" | "light";
   language?: Language;
   compact?: boolean;
+  quickNote?: boolean;
   hideHero?: boolean;
   start?: string;
   order?: Partial<Record<OrderKey, string[]>>;

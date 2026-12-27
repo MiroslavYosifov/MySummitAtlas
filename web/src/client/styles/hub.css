@@ -2252,6 +2252,31 @@ button.s-ident:hover b,
 }
 
 /* Global language control: native, keyboard-accessible picker with compact label. */
+.s-theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid light-dark(#ddd9ff, #594942);
+  border-radius: 10px;
+  color: light-dark(#5541cc, #ffd17a);
+  background: linear-gradient(145deg, light-dark(#faf9ff, #41342c), light-dark(#eae6ff, #292533));
+}
+.s-theme-toggle:hover {
+  border-color: currentColor;
+}
+.s-theme-toggle svg {
+  grid-area: 1 / 1;
+}
+.summit:not([data-theme="dark"]) .s-theme-toggle svg:last-child,
+.summit[data-theme="dark"] .s-theme-toggle svg:first-child {
+  opacity: 0;
+  transform: rotate(-90deg) scale(.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s-theme-toggle svg { transition: transform .32s ease, opacity .2s ease; }
+}
 .s-language {
   position: relative;
   display: inline-flex;
@@ -2287,11 +2312,15 @@ button.s-ident:hover b,
 .s-global span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (max-width: 660px) {
   .s-create { gap: 6px; flex-shrink: 0; }
+  .s-theme-toggle { width: 36px; height: 36px; }
+  .s-topline { padding-inline: 12px; gap: 6px; }
+  .s-create > .lucide-cloud-upload { display: none; }
   .s-language { min-height: 35px; padding: 0 7px; gap: 4px; }
   .s-language > svg:last-of-type { display: none; }
 }
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .s-create > .s-menu > .s-btn.accent > span { display: none; }
+  .s-create .s-language > svg { display: none; }
 }
 
 @media (max-width: 470px) {
@@ -2299,10 +2328,12 @@ button.s-ident:hover b,
   .s-crumbs:has(.s-mobile.s-brand) { gap: 5px; }
 }
 @media (max-width: 365px) {
-  .s-topline:has(.s-mobile.s-brand) .s-language > svg { display: none; }
   .summit .s-mobile.s-brand { gap: 4px; font-size: 14px; }
   .s-mobile.s-brand img { width: 21px; height: 21px; }
   .s-topline:has(.s-mobile.s-brand) { gap: 5px; }
+}
+@media (max-width: 350px) {
+  .s-mobile.s-brand .s-wordmark { display: none; }
 }
 
 .summit[data-theme="dark"] .s-hero {

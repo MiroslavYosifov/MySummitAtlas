@@ -63,7 +63,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     [copied, mark] = useState(false);
   const pendingAction = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(true);
   const chatToggle = useRef<HTMLButtonElement>(null);
   function closeChat() {
     setChatOpen(false);
@@ -269,6 +269,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
       adopt(updated, modal === "rename" ? panel : "preview");
       open(null);
       type("");
+      if (modal === "create") openChat();
     });
   }
   function send(mode: Mode, again?: string) {

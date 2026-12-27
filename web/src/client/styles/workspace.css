@@ -296,22 +296,23 @@
 @media (max-width: 660px) {
   .summit .library-tabs { gap: 4px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
   .summit .library-tabs button { flex: none; font-size: 12px; padding-inline: 9px; }
-  .summit .library-tools { gap: 4px; flex-wrap: nowrap; }
+  .summit .library-tools { gap: 2px; flex-wrap: nowrap; }
   .library-tools > b { display: none; }
-  .library-tools > .s-ib { height: 32px; width: 32px; min-height: 32px; flex: none; }
-  .summit .library-size, .summit .library-date-button { width: 32px; height: 32px; min-height: 32px; flex: none; }
+  .library-tools > .s-ib { height: 28px; width: 28px; min-height: 28px; flex: none; }
+  .summit .library-size, .summit .library-date-button { width: 28px; height: 28px; min-height: 28px; flex: none; }
   .summit .library-tools select.link-mode {
     order: -1;
     flex: 1 1 110px;
     min-width: 0;
     width: auto;
-    height: 32px;
-    min-height: 32px;
-    padding: 4px 24px 4px 8px;
+    height: 28px;
+    min-height: 28px;
+    padding: 2px 22px 2px 7px;
     background-position: right 5px center;
     font-size: 12px;
   }
-  .summit .library-tools > .s-inline-search { flex: 0 0 32px; width: 32px; height: 32px; padding: 0 7px; }
+  .summit .library-tools > .s-inline-search { flex: 0 0 28px; width: 28px; height: 28px; padding: 0 5px; }
+  .summit .library-tools > .s-inline-search input { height: 26px; min-height: 26px; }
   .summit .library-tools > .s-inline-search:focus-within { flex: 1 1 100px; }
   .library-dates { gap: 10px; }
   .library-dates b { width: 100%; }
@@ -320,7 +321,7 @@
 }
 @media (max-width: 660px) {
   .summit .library-tools > .s-inline-search:has(input:placeholder-shown):not(:focus-within) {
-    flex: 0 0 32px;
+    flex: 0 0 28px;
     justify-content: center;
     padding: 0;
     cursor: pointer;

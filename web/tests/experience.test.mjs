@@ -120,10 +120,10 @@ test("home starts with the octopus then opens the most recently created lab", as
           [...entries, ...extra],
           entries.filter((e) => e.kind === "card"),
         ),
-        prefs: { focus: ["topic-summit-memory"] },
+        prefs: { focus: ["topic-summit-octopus-anatomy"] },
       },
     });
-  assert.match(home(), /Как мисли октоподът/);
+  assert.match(home(), /Inside and Outside an Octopus/);
   const first = { ...newTopic(folder.id, "Caching"), created: 101, pin: true };
   const latest = { ...newTopic(folder.id, "Routing"), created: 102 };
   assert.match(home([latest, first]), /Routing/);

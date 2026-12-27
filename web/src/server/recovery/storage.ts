@@ -1,8 +1,8 @@
+import { ownsReferences } from "../workspace/ownership";
 import { sql } from "drizzle-orm";
-import { buildLabs, labRemoval, looseLab, looseTopic } from "@/shared/labs/labTree";
+import { buildLabs, labRemoval } from "@/shared/labs/labTree";
 import { defaults, materialize, type Entry } from "@/shared/workspace/model";
 import type { Plan } from "@/shared/plan/model";
-import { seed } from "../plan/seed";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 
 export function remember(
@@ -26,13 +26,7 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
     `);
     if ((previous?.version ?? 0) !== version) return null;
 
-    const link = entry?.kind === "topic" ? entry.labId : entry?.kind === "card" ? entry.topicId : undefined;
-    if (link && link !== looseLab && link !== looseTopic) {
-      const { rowCount } = await tx.execute(sql`
-        SELECT 1 FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${link} AND data IS NOT NULL
-      `);
-      if (!rowCount) return null;
-    }
+    if (entry && !(await ownsReferences(tx, owner, [entry]))) return "invalid" as const;
     if (!entry && (key.startsWith("lab-") || key.startsWith("topic-"))) {
       const field = key.startsWith("lab-") ? "labId" : "topicId";
       const { rowCount } = await tx.execute(sql`
@@ -115,8 +109,9 @@ export function savePlan(db: Database, owner: string, revision: number, plan: Pl
       SELECT revision,data FROM summit.plans WHERE owner=${owner}
     `);
     if ((previous?.revision ?? 0) !== revision) return null;
-    const previousPlan: Plan = previous ? JSON.parse(previous.data) : seed;
-    const removed = previousPlan.tasks.filter((task) => !plan.tasks.some((next) => task.id === next.id));
+    if (!(await ownsReferences(tx,owner,[],plan))) return "invalid" as const;
+    const previousPlan: Plan | undefined = previous ? JSON.parse(previous.data) : undefined;
+    const removed = (previousPlan?.tasks ?? []).filter((task) => !plan.tasks.some((next) => task.id === next.id));
     if (removed.length) await remember(tx, owner, "task", "project-sim", removed[0].title, removed);
     const nextRevision = revision + 1;
     await tx.execute(sql`

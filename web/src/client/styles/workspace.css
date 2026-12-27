@@ -15,8 +15,61 @@
 .home-blocks > .home-tasks,
 .home-blocks > .home-progress {
   grid-column: span 1;
-  height: 308px;
-  overflow: auto;
+  height: clamp(460px, 58vh, 640px);
+}
+.home-blocks :is(.home-tasks, .home-progress) > .x-scroll {
+  min-height: 0;
+  max-height: none;
+  flex: 1;
+  overscroll-behavior: auto;
+  padding-inline-end: 6px;
+  justify-content: flex-start;
+}
+.home-blocks :is(.home-tasks, .home-progress) > .x-scroll > * {
+  flex-shrink: 0;
+}
+.home-blocks > .home-tasks:has(.x-scroll > .x-muted) {
+  height: auto;
+  min-height: 185px;
+  align-self: stretch;
+}
+.home-blocks > .home-tasks:has(.x-scroll > .x-muted) .x-scroll {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.home-app-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-app-icons > :is(a, button) {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+}
+.home-app-icons > button {
+  border-style: dashed;
+}
+.home-app-icons > :is(a, button):is(:hover, :focus-visible) {
+  background: var(--faint);
+  border-color: var(--accent);
+}
+.home-app-icons :is(.s-logo, .s-symbol) {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  font-size: 18px;
+  border-radius: 7px;
+}
+.home-app-icons .s-symbol svg {
+  width: 19px;
+  height: 19px;
 }
 .home-blocks > .home-agenda {
   max-height: 320px;
@@ -92,6 +145,13 @@
   gap: 8px;
 }
 @media (max-width: 800px) {
+  .home-app-icons {
+    gap: 8px;
+  }
+  .home-app-icons > :is(a, button) {
+    width: 44px;
+    height: 44px;
+  }
   .home-blocks,
   .home-blocks .home-focus > .home-focus {
     grid-template-columns: minmax(0, 1fr);
@@ -103,7 +163,8 @@
   .home-blocks > .home-tasks,
   .home-blocks > .home-progress {
     height: auto;
-    max-height: 280px;
+    max-height: min(65svh, 520px);
+    min-height: 180px;
   }
   .home-layout .x-order {
     padding: 5px;

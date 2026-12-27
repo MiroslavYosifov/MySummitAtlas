@@ -1,13 +1,16 @@
 "use client";
 import { t as uiText } from "../i18n";
 
-import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
+import { cleanWorkspace } from "@/shared/workspace/references";
+import { canonicalEntry } from "@/shared/workspace/model";
+import { useMemo, useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { nextDate } from "./dates";
 import { emptyTask, type Plan, type Task } from "@/shared/plan/model";
 import { simID, type WorkTask, type Project, type Workspace, type Entry } from "@/shared/workspace/model";
 
 export function useWorkspace(initial: Workspace, inEditor: boolean) {
-  const [data, setData] = useState(initial);
+  const [raw, setData] = useState(initial);
+  const data = useMemo(()=>cleanWorkspace(raw),[raw]);
   const latest = useRef(data);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +55,7 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
           versions = { ...prev.library.versions };
         for (const row of delta.rows || []) {
           versions[row.key] = row.version;
-          if (row.data) items.set(row.key, row.data);
+          if (row.data) items.set(row.key, canonicalEntry(row.data));
           else items.delete(row.key);
         }
         next = {
@@ -131,7 +134,7 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
       });
       if (!r.ok) {
         setError(
-          r.status === 409
+          r.status === 422 ? uiText("Някоя от връзките вече не е налична. Обнови данните и опитай отново.") : r.status === 409
             ? uiText("Има промяна в друг раздел. Обнови данните и повтори редакцията.")
             : r.status === 401
               ? uiText("Сесията е изтекла. Влез отново в Summit.")

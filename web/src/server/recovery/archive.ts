@@ -1,3 +1,4 @@
+import { ownsReferences } from "../workspace/ownership";
 import { sql } from "drizzle-orm";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 import { z } from "zod";
@@ -124,6 +125,7 @@ export async function restore(
     `);
     if (pending) return "conflict";
 
+    if (!(await ownsReferences(tx,owner,entries,replace?simPlan:undefined))) return "invalid";
     if (entries.length) {
       const rows = entries.map((entry) => sql`(${owner},${entry.id},1,${JSON.stringify(entry)},${now})`);
       await tx.execute(sql`

@@ -31,6 +31,7 @@ export function WidgetBody({
 }) {
   switch (w.type) {
     case "tasks": {
+      const canAddTask = ctx.projects.some(p=>!p.archived);
       const tasks = ctx.tasks.filter(
         (t) =>
           (!w.source || w.source === t.project) &&
@@ -43,16 +44,16 @@ export function WidgetBody({
             {tasks.map((t) => (
               <TaskRow key={t.project + ":" + t.id} t={t} ctx={ctx} showProject />
             ))}
-            {!tasks.length && <p className="x-muted">{uiText("Няма задачи с този филтър.")}</p>}
+            {!tasks.length && <p className="x-muted">{uiText(canAddTask?"Няма задачи с този филтър.":"Създай проект, за да добавиш задачи.")}</p>}
           </div>
           <button
             className="s-link"
             onClick={() =>
-              ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id)
+              canAddTask ? ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id) : ctx.addProject()
             }
           >
             <Plus size={16} />
-            {uiText("Добави задача")}
+            {uiText(canAddTask?"Добави задача":"Нов проект")}
           </button>
         </>
       );

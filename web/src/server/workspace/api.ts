@@ -96,6 +96,7 @@ export async function PUT(req: Request) {
   if (!payload.success) return result({ error: "Провери полетата и адресите и опитай пак." }, 400);
   const { key, version, entry } = payload.data;
   const out = await saveEntry(getDb(), owner, key, version, entry);
+  if (out === "invalid") return result({error:"invalid_reference"},422);
   return out
     ? result({ version: out.version, entry })
     : result(

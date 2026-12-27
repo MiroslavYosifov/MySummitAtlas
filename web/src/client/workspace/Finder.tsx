@@ -35,7 +35,7 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
     () => [
       ...(
         [
-          [uiText("Нова задача · Alt T"), () => ctx.addTask()],
+          [uiText(projects.some(p=>!p.archived)?"Нова задача · Alt T":"Нов проект"), () => ctx.addTask()],
           [uiText("Нова бележка · Alt N"), () => add(ctx, "note")],
           [uiText("Нов лаб"), () => ctx.open({ type: "labNode", entry: newTopic(looseLab) })],
           [uiText("Добави приложение"), ctx.addApp],

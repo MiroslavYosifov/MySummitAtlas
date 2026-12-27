@@ -14,7 +14,7 @@ const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");
   assert.deepEqual(visibleSpaces, ["learning", "labs", "knowledge", "engineering", "personal"]);
-  assert.deepEqual(homeBlocks, ["hero", "focus", "recent", "tasks", "progress", "agenda", "favorites"]);
+  assert.deepEqual(homeBlocks, ["hero", "focus", "tasks", "progress", "agenda", "favorites"]);
   const entry = {
     ...p,
     focus: ["project-sim", "course-one:l1", "topic-x"],
@@ -25,6 +25,7 @@ test("profile persists layout, focus and project sections without changing navig
     return requestSchema.safeParse({ entry: { ...entry, ...change }, key: p.id, version: 0 });
   }
   assert.deepEqual(validate({}).data.entry, entry);
+  assert.deepEqual(validate({homeLayout:["progress","recent","focus"]}).data.entry,entry);
   assert.equal(validate({ focus: [...entry.focus, "card-x"] }).success, false);
   assert.equal(validate({ homeLayout: ["focus", "focus"] }).success, false);
   assert.equal(validate({ focus: ["topic-x", "topic-x"] }).success, false);

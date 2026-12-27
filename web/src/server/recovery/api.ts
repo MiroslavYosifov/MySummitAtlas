@@ -45,7 +45,7 @@ export async function GET(req: Request) {
     `);
     if (version !== (await stamp(db, owner))) return reply({}, 409);
     return streamedBackup(
-      { stamp: version, format: "Summit-2", simPlan: w.snapshot.plan },
+      { stamp: version, format: "Summit-2", simPlan: w.snapshot.revision ? w.snapshot.plan : undefined },
       w.library.items,
       rows.map(({ data, ...c }) => ({ ...c, ...JSON.parse(data) })),
     );

@@ -198,10 +198,8 @@ test("v3 profile and course overrides stay unchanged alongside new initial conte
     );
   }
   assert.equal(totals(get("course-math").lessons).done, 0);
-  const applicant = get("card-masters");
-  assert.deepEqual(totals(applicant.steps), { done: 0, total: 8, percent: 0 });
-  assert.equal(applicant.date, "");
-  assert.equal(applicant.status, 0);
+  assert.equal(get("card-masters"),undefined);
+  assert.ok(!defaults("").some(e=>e.kind==="project" || (e.kind==="card" && ["personal","engineering"].includes(parent(e.type)))));
 });
 test("all domains map to pages, all content types persist, unsafe edits are rejected", () => {
   for (const type of kinds) {
@@ -223,7 +221,8 @@ test("cross-module links are bidirectional, unique and removable without losing 
   assert.deepEqual(linked(g, "card-git"), [t, "course-algo"]);
   assert.ok(!check({ ...g, pairs: [...g.pairs, [t, "card-git"]] }));
   assert.deepEqual(linked(replaceLinks(g, t, []), "card-git"), ["course-algo"]);
-  assert.ok(linked(g, "project-sim").includes("card-replay"));
+  assert.deepEqual(linked(g, "project-sim"),[]);
+  assert.ok(linked(g, "course-system").includes("card-ddia"));
 });
 test("widget data survives storage and cannot contain duplicate widget IDs", () => {
   const b = { ...get("board-focus"), widgets: widgetTypes.map((k) => widget("widget-" + k, k)) };

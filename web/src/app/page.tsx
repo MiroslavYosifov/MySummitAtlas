@@ -1,3 +1,4 @@
+import { Wordmark } from "@/client/ui/Wordmark";
 import { identity } from "@/server/auth/session";
 import { readWorkspace } from "@/server/workspace/read-workspace";
 import Hub from "@/client/workspace/Hub";
@@ -22,7 +23,9 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
       <main className="summit login-gate" lang="bg">
         <div>
           <img src="/favicon.svg" width="44" height="44" alt="" />
-          <h1>Summit</h1>
+          <h1>
+            <Wordmark />
+          </h1>
           <WorkspaceSignIn status={signIn} registration={registration} />
         </div>
       </main>

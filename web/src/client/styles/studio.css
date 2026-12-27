@@ -14,8 +14,8 @@
   color: var(--accent);
 }
 .summit .ls-remove:is(:hover, :focus-visible) {
-  color: #b02b47;
-  background: #fff0f2;
+  color: light-dark(#b02b47, var(--danger));
+  background: light-dark(#fff0f2, var(--danger-bg));
 }
 .ls-invite {
   display: flex;
@@ -25,11 +25,11 @@
   overflow: hidden;
   padding: 15px 24px 15px 18px;
   margin: 20px 0 24px;
-  border: 1px solid #dcd7fb;
+  border: 1px solid light-dark(#dcd7fb, var(--faint));
   border-radius: 17px;
   background:
-    radial-gradient(ellipse at 2% 110%, #dfdafd, transparent 47%),
-    linear-gradient(109deg, #f0efff, #f7f6ff 67%, #edecff);
+    radial-gradient(ellipse at 2% 110%, light-dark(#dfdafd, #38305e), transparent 47%),
+    linear-gradient(109deg, var(--faint), var(--surface) 67%, var(--faint));
 }
 .ls-invite:after {
   content: "";
@@ -53,7 +53,7 @@
 }
 .ls-invite p,
 .ls-missing p {
-  color: #555c77;
+  color: light-dark(#555c77, var(--muted));
   line-height: 1.55;
 }
 .ls-art {
@@ -83,7 +83,7 @@
   margin-right: 12px;
 }
 .ls-studio {
-  --copy: #59617a;
+  --copy: light-dark(#59617a, var(--muted));
   min-width: 0;
 }
 .ls-view,
@@ -147,14 +147,14 @@
 }
 .ls-canvases button {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--surface);
   max-width: 240px;
   overflow-wrap: anywhere;
   text-align: left;
 }
 .ls-canvases button[aria-pressed="true"] {
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent), white 70%);
+  border-color: color-mix(in srgb, var(--accent), var(--surface) 55%);
   background: var(--faint);
 }
 .ls-grid {
@@ -166,7 +166,7 @@
 .ls-box {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 17px;
   overflow: hidden;
@@ -199,7 +199,7 @@
   border-radius: 0;
 }
 .ls-modes {
-  background: #f1f3f9;
+  background: light-dark(#f1f3f9, var(--hover));
   padding: 3px;
   display: inline-flex;
   gap: 1px;
@@ -209,8 +209,8 @@
   padding: 6px 10px;
 }
 .ls-modes button[aria-pressed="true"] {
-  background: white;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--accent);
   box-shadow: 0 1px 3px #2024461f;
 }
 .ls-preview,
@@ -222,7 +222,7 @@
   min-height: 0;
   flex: 1;
   overflow: auto;
-  background: white;
+  background: var(--surface);
   border: 0;
 }
 .ls-source {
@@ -251,8 +251,8 @@
   padding: 24px;
   text-align: center;
   background:
-    radial-gradient(#dcdeee 0.8px, transparent 1px) 0 0/17px 17px,
-    #fafbff;
+    radial-gradient(var(--border) 0.8px, transparent 1px) 0 0/17px 17px,
+    var(--bg);
 }
 .ls-empty h2 {
   overflow-wrap: anywhere;
@@ -336,7 +336,7 @@
   color: var(--copy);
 }
 .ls-help {
-  background: #f8f8fd;
+  background: light-dark(#f8f8fd, var(--bg));
   border-bottom: 1px solid var(--border);
   padding: 11px 16px;
   max-height: 120px;
@@ -366,8 +366,8 @@
   text-align: left;
   font-size: 14px;
   line-height: 1.5;
-  color: #404964;
-  background: #fcfcfe;
+  color: light-dark(#404964, var(--ink));
+  background: light-dark(#fcfcfe, var(--raised));
 }
 .ls-chips button:hover {
   border-color: var(--accent);
@@ -402,7 +402,7 @@
 }
 .ls-compose form {
   border-radius: 13px;
-  border: 1px solid #d9deeb;
+  border: 1px solid light-dark(#d9deeb, var(--control-border));
   padding: 9px;
   display: grid;
   gap: 8px;
@@ -446,10 +446,10 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 14px;
-  color: #7a5114;
+  color: light-dark(#7a5114, var(--warning));
   margin-bottom: 12px;
   line-height: 1.5;
-  background: #fff7e7;
+  background: light-dark(#fff7e7, var(--warning-bg));
   padding: 10px 12px;
   border-radius: 10px;
 }
@@ -458,11 +458,11 @@
 }
 .ls-danger,
 .ls-error {
-  color: #a12743;
+  color: light-dark(#a12743, var(--danger));
 }
 .ls-error {
   align-items: center;
-  background: #fff0f2;
+  background: light-dark(#fff0f2, var(--danger-bg));
 }
 .ls-error .s-link {
   margin-left: auto;
@@ -656,7 +656,7 @@
   font-weight: 600;
 }
 .ls-setup-link {
-  color: #744911;
+  color: light-dark(#744911, var(--warning));
   text-align: left;
 }
 .ls-setup ol {
@@ -707,9 +707,9 @@
   overflow: auto;
   padding: clamp(14px, 2.4vw, 36px);
   background:
-    radial-gradient(ellipse at 82% 10%, #e9e6ff99, transparent 55%),
-    radial-gradient(#d7dbed 0.8px, transparent 0.85px) 0 0/19px 19px,
-    #f8f9ff;
+    radial-gradient(ellipse at 82% 10%, light-dark(#e9e6ff99, #51469533), transparent 55%),
+    radial-gradient(light-dark(#d7dbed, #343d52) 0.8px, transparent 0.85px) 0 0/19px 19px,
+    var(--bg);
 }
 .ls-start-content {
   width: min(100%, 430px);
@@ -739,9 +739,9 @@
   text-align: left;
   gap: 14px;
   padding: 14px 16px;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
-  border: 1px solid #dfe3ef;
+  border: 1px solid light-dark(#dfe3ef, var(--border));
   box-shadow: 0 2px 6px #28226406;
   transition:
     box-shadow 0.18s,
@@ -770,17 +770,17 @@
   flex: none;
   height: 40px;
   width: 40px;
-  color: #6148cf;
+  color: light-dark(#6148cf, var(--accent));
   border-radius: 12px;
-  background: #f0edff;
+  background: light-dark(#f0edff, var(--faint));
 }
 .ls-recipes button:nth-child(2) .ls-recipe-icon {
-  color: #2174bc;
-  background: #e8f4ff;
+  color: light-dark(#2174bc, #94c9ff);
+  background: light-dark(#e8f4ff, #203952);
 }
 .ls-recipes button:nth-child(3) .ls-recipe-icon {
-  color: #067469;
-  background: #def6ef;
+  color: light-dark(#067469, var(--success));
+  background: light-dark(#def6ef, var(--success-bg));
 }
 .ls-model-name {
   min-width: 0;
@@ -791,7 +791,7 @@
   gap: 5px;
   align-items: center;
   flex-wrap: wrap;
-  color: #825110;
+  color: light-dark(#825110, var(--warning));
   font-size: 14px;
   line-height: 1.35;
   text-align: left;
@@ -800,10 +800,10 @@
   flex-wrap: nowrap;
 }
 .ls-check.available {
-  color: #0a6f60;
+  color: light-dark(#0a6f60, var(--success));
 }
 .ls-check.rejected {
-  color: #b02b47;
+  color: light-dark(#b02b47, var(--danger));
 }
 .ls-check.checking:disabled {
   color: var(--copy);
@@ -875,6 +875,6 @@
 }
 
 .ls-version-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.ls-version-actions .s-ib:hover { color: #b42318; }
+.ls-version-actions .s-ib:hover { color: light-dark(#b42318, var(--danger)); }
 .ls-current { color: var(--accent); display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
 .ls-history .ls-row > div.ls-version-actions { flex: 0 0 auto; min-width: 0; }

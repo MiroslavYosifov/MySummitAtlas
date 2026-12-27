@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "@/client/ui/Wordmark";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -81,7 +82,7 @@ export default function SharedView() {
       <header>
         <Link href="/" prefetch={false}>
           <span aria-hidden="true" className="shared-brand" />
-          Summit
+          <Wordmark />
         </Link>
         <label className="share-row">
           <Globe2 size={16} />
@@ -403,7 +404,7 @@ function Assistant({
   return (
     <aside className="s-panel shared-stack">
       <h2 className="share-row">
-        <Sparkles size={18} /> Summit AI
+        <Sparkles size={18} /> MySummitAtlas AI
       </h2>
       {guest ? (
         <>

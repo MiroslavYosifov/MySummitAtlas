@@ -62,7 +62,7 @@ async function getCard(db: SqlSession, owner: string, id: string) {
 }
 
 export async function handleLab(req: Request, user: Session, settings: Settings, send: typeof fetch = fetch) {
-  if (!user?.userId) return fail("Влез отново в Summit.", 401);
+  if (!user?.userId) return fail("Влез отново в MySummitAtlas.", 401);
   const owner = user.userId;
   const db = settings.DB;
   if (!db) return fail("Липсва връзка с базата на Labs.", 503);

@@ -81,7 +81,7 @@ export function Kanban({ ctx, list }: { ctx: Context; list: WorkTask[] }) {
                         )
                       }
                     />
-                    <small style={{ color: t.priority === "High" ? "#d55d4c" : "var(--muted)" }}>
+                    <small style={{ color: t.priority === "High" ? "var(--danger)" : "var(--muted)" }}>
                       {uiText(priorityBG[t.priority])} {t.repeat ? "↻" : ""}
                     </small>
                   </div>

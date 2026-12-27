@@ -1578,9 +1578,9 @@
     "Maximum 32 MB.",
     "최대 32 MB."
   ],
-  "Невалиден архив на Summit.": [
-    "Invalid Summit archive.",
-    "잘못된 Summit 백업입니다."
+  "Невалиден архив на MySummitAtlas.": [
+    "Invalid MySummitAtlas archive.",
+    "잘못된 MySummitAtlas 백업입니다."
   ],
   "История на версиите": [
     "Version history",
@@ -2888,9 +2888,9 @@
     "Preparing new version…",
     "새 버전 준비 중…"
   ],
-  "Липсва API ключ за Summit.": [
-    "Summit API key is missing.",
-    "Summit API 키가 없습니다."
+  "Липсва API ключ за MySummitAtlas.": [
+    "MySummitAtlas API key is missing.",
+    "MySummitAtlas API 키가 없습니다."
   ],
   "AI не е свързан.": [
     "AI is not connected.",
@@ -2972,9 +2972,9 @@
     "OpenAI access",
     "OpenAI 접근"
   ],
-  "Свържи Summit с OpenAI": [
-    "Connect Summit to OpenAI",
-    "Summit과 OpenAI 연결"
+  "Свържи MySummitAtlas с OpenAI": [
+    "Connect MySummitAtlas to OpenAI",
+    "MySummitAtlas과 OpenAI 연결"
   ],
   "Ако ключът е изтекъл или оттеглен, създай нов и замени стойността му в сайта. Ключ само с право за генериране може да работи дори когато проверката не може да прочете информацията за модела.": [
     "If the key expired or was revoked, create a new one and replace it in the site. A generation-only key may work even if model information cannot be read.",
@@ -2988,9 +2988,9 @@
     "In",
     "다음에서"
   ],
-  "избери или създай проект за Summit.": [
-    "select or create a Summit project.",
-    "Summit 프로젝트를 선택하거나 만드세요."
+  "избери или създай проект за MySummitAtlas.": [
+    "select or create a MySummitAtlas project.",
+    "MySummitAtlas 프로젝트를 선택하거나 만드세요."
   ],
   "създай ключ за проекта с право да изпраща заявки до Responses API.": [
     "create a project key with permission to call the Responses API.",
@@ -3528,17 +3528,17 @@
     "If you already confirmed your email, sign in with your password. Otherwise, try registering again.",
     "이메일을 이미 확인했다면 비밀번호로 로그인하세요. 아직 확인하지 않았다면 다시 가입해 보세요."
   ],
-  "Сесията е изтекла. Влез отново в Summit.": [
-    "Your session expired. Sign in to Summit again.",
-    "세션이 만료되었습니다. Summit에 다시 로그인하세요."
+  "Сесията е изтекла. Влез отново в MySummitAtlas.": [
+    "Your session expired. Sign in to MySummitAtlas again.",
+    "세션이 만료되었습니다. MySummitAtlas에 다시 로그인하세요."
   ],
-  "отвори настройките за променливи на средата на Summit.": [
-    "open Summit’s environment variable settings.",
-    "Summit의 환경 변수 설정을 여세요."
+  "отвори настройките за променливи на средата на MySummitAtlas.": [
+    "open MySummitAtlas’s environment variable settings.",
+    "MySummitAtlas의 환경 변수 설정을 여세요."
   ],
-  "Приложи промяната с ново внедряване на Summit, след което презареди страницата.": [
-    "Redeploy Summit to apply the change, then reload this page.",
-    "변경 사항을 적용하려면 Summit을 다시 배포한 후 이 페이지를 새로고침하세요."
+  "Приложи промяната с ново внедряване на MySummitAtlas, след което презареди страницата.": [
+    "Redeploy MySummitAtlas to apply the change, then reload this page.",
+    "변경 사항을 적용하려면 MySummitAtlas을 다시 배포한 후 이 페이지를 새로고침하세요."
   ],
   "Покажи отговора": [
     "Show answer",

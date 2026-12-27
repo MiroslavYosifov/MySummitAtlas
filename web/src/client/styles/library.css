@@ -458,7 +458,7 @@
   background-color: var(--surface);
 }
 .lb-pair .s-ib:hover {
-  color: #d55656;
+  color: light-dark(#d55656, var(--danger));
 }
 .lb-question-actions {
   display: grid;
@@ -501,7 +501,7 @@
   line-height: 1.6;
 }
 .summit .lb-question-buttons .lb-remove-question:hover {
-  color: #c53c48;
+  color: light-dark(#c53c48, var(--danger));
   border-color: currentColor;
 }
 .summit .lb-question-buttons .lb-confirm-remove {

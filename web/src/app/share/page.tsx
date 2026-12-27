@@ -10,7 +10,7 @@ import "@/client/styles/forms.css";
 import "@/client/styles/sharing.css";
 
 export const metadata: Metadata = {
-  title: "Summit · Shared",
+  title: "MySummitAtlas · Shared",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };

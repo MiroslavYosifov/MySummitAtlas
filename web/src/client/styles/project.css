@@ -64,8 +64,8 @@
 }
 .ep-flag.done,
 .ep-state.Accepted {
-  background: #d9f6eb;
-  color: #09644e;
+  background: light-dark(#d9f6eb, var(--success-bg));
+  color: light-dark(#09644e, var(--success));
 }
 .ep-phase-head small,
 .ep-state {
@@ -148,8 +148,8 @@
   font-weight: 600;
 }
 .ep-state.Proposed {
-  color: #95500f;
-  background: #fff0d6;
+  color: light-dark(#95500f, var(--warning));
+  background: light-dark(#fff0d6, var(--warning-bg));
 }
 .ep-detail h2 {
   margin-top: 16px;
@@ -253,13 +253,6 @@
   .ep-phase-head .ep-toggle {
     flex-basis: 135px;
   }
-}
-.summit[data-theme="dark"] .s-progress-line strong,
-.summit[data-theme="dark"] .s-code {
-  color: var(--ink);
-}
-.summit[data-theme="dark"] .s-meter {
-  background: var(--border);
 }
 .ep-tabs {
   scroll-margin-top: calc(var(--header) + 10px);

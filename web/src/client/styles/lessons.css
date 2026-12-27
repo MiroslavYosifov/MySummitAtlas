@@ -23,18 +23,14 @@
   background: var(--bg);
 }
 .lesson {
-  --positive: #0a815f;
-  --negative: #bd472f;
+  --positive: light-dark(#0a815f, #5ce2b3);
+  --negative: light-dark(#bd472f, #ffae91);
   --marker: #f59871;
   font-size: 14px;
   color: var(--ink);
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.5;
-}
-[data-theme="dark"] .lesson {
-  --positive: #5ce2b3;
-  --negative: #ffae91;
 }
 .lesson * {
   min-width: 0;
@@ -53,8 +49,8 @@
 }
 .lesson :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   width: 100%;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--control-border);
+  background-color: var(--surface);
   color: var(--ink);
   font-weight: 420;
   font-size: 14px;
@@ -197,7 +193,7 @@
 }
 .ex-tile.accent,
 .ex-tile.accent:hover {
-  background: var(--accent);
+  background: var(--solid);
   color: white;
   border-color: transparent;
 }
@@ -699,8 +695,8 @@
   border-top: 1px solid var(--border);
 }
 .th-paper blockquote {
-  background: #fff3d4;
-  color: #493716;
+  background: light-dark(#fff3d4, var(--warning-bg));
+  color: light-dark(#493716, var(--ink));
   border-radius: 12px;
   padding: 16px 18px;
   display: flex;
@@ -711,7 +707,7 @@
 }
 .th-paper blockquote::before {
   content: "\2727";
-  color: #805709;
+  color: light-dark(#805709, var(--warning));
   font-size: 20px;
 }
 .th-paper .u-snippet pre {

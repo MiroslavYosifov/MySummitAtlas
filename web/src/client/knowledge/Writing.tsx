@@ -2,6 +2,23 @@
 import { t as uiText } from "../i18n";
 
 import { useRef, useState, type ReactNode } from "react";
+import {
+  Bold,
+  Braces,
+  CodeXml,
+  Eye,
+  Heading2,
+  ImagePlus,
+  Italic,
+  Link2,
+  List,
+  NotebookPen,
+  Pencil,
+  Sparkles,
+  Table2,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import Markdown from "react-markdown";
 import highlight from "rehype-highlight";
 import gfm from "remark-gfm";
@@ -146,7 +163,12 @@ export function Block({ value, ctx }: { value: string; ctx: Context }) {
       <div className="th-quick ex-stack">
         <b>{check.question}</b>
         <div>
-          <button type="button" className="s-btn ex-soft" aria-expanded={open} onClick={() => show(!open)}>
+          <button
+            type="button"
+            className="s-btn ex-soft"
+            aria-expanded={open}
+            onClick={() => show(!open)}
+          >
             {uiText(open ? "Скрий решението" : "Покажи отговора")}
           </button>
         </div>
@@ -206,55 +228,42 @@ export function Reader({ text, ctx }: { text: string; ctx: Context }) {
   );
 }
 export function Writer({
-  expanded = false,
+  openBlocks,
   value,
   change,
   ctx,
 }: {
-  expanded?: boolean;
+  openBlocks?: () => void;
   value: string;
   change: (s: string) => void;
   ctx: Context;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null),
     [view, show] = useState(false);
-  const tools = [
-    ["B", "**", "**", "удебелен"],
-    ["I", "*", "*", "курсив"],
-    ["H2", "\n## ", "\n", uiText("Заглавие")],
-    ...(expanded
-      ? [
-          [uiText("Списък"), "\n- ", "\n", "Елемент"],
-          ["Линк", "[", "](https://)", "Текст"],
-        ]
-      : []),
-    [uiText("Код"), "`", "`", "код"],
-    ["{ }", "\n```js\n", "\n```\n", ""],
-    [uiText("Таблица"), "\n| Име | Стойност |\n| --- | --- |\n| ", " |  |\n", "Ред"],
-    [expanded ? uiText("Бележка") : uiText("Връзка"), "[[", "]]", "Име на бележка"],
-    [uiText("Снимка"), "![описание](", ")", "https://"],
-    [uiText("Схема"), "\n```flow\n", "\n```\n", "Client → API → Database"],
+  type Tool = [LucideIcon, string, string, string, string];
+  const tools: Tool[] = [
+    [Bold, "Удебелен текст", "**", "**", uiText("Удебелен текст")],
+    [Italic, "Курсив", "*", "*", uiText("Курсив")],
+    [Heading2, "Заглавие", "\n## ", "\n", uiText("Заглавие")],
+    [List, "Списък", "\n- ", "\n", uiText("Елемент")],
+    [CodeXml, "Код", "`", "`", uiText("Код")],
+    [Braces, "Блок с код", "\n```js\n", "\n```\n", ""],
+    [Table2, "Таблица", "\n| A | B |\n| --- | --- |\n| ", " |  |\n", uiText("Ред")],
+    [Link2, "Външна връзка", "[", "](https://)", uiText("Текст")],
+    [NotebookPen, "Връзка към бележка", "[[", "]]", uiText("Име на бележка")],
+    [ImagePlus, "Снимка", "![" + uiText("Описание") + "](", ")", "https://"],
+    [Workflow, "Схема", "\n```flow\n", "\n```\n", "Client → API → Database"],
   ];
   return (
-    <div className="u-stack">
-      <div className="u-line">
-        {tools.map(([name, a, b, s]) => (
+    <div className="entry-writer">
+      <div className="entry-toolbar" role="group" aria-label={uiText("Форматиране")}>
+        {tools.map(([Icon, name, a, b, s]) => (
           <button
             type="button"
             key={name}
-            title={
-              (
-                {
-                  B: uiText("Удебелен текст"),
-                  I: uiText("Курсив"),
-                  H2: uiText("Заглавие"),
-                  "{ }": uiText("Блок с код"),
-                  Бележка: uiText("Връзка към бележка"),
-                  Линк: uiText("Външна връзка"),
-                } as Record<string, string>
-              )[name] || name
-            }
-            className="s-link"
+            title={uiText(name)}
+            aria-label={uiText(name)}
+            className="s-ib"
             disabled={view}
             onClick={() => {
               const el = ref.current!;
@@ -270,15 +279,22 @@ export function Writer({
               });
             }}
           >
-            {name}
+            <Icon size={16} aria-hidden="true" />
           </button>
         ))}
-        <button className="s-btn" type="button" onClick={() => show(!view)}>
+        <button className="entry-preview" type="button" onClick={() => show(!view)}>
+          {view ? <Pencil size={15} /> : <Eye size={15} />}
           {view ? uiText("Редакция") : uiText("Преглед")}
         </button>
       </div>
       {view ? (
-        <Reader text={value} ctx={ctx} />
+        <div className="entry-reading">
+          {value.trim() ? (
+            <Reader text={value} ctx={ctx} />
+          ) : (
+            <small>{uiText("Няма съдържание за преглед.")}</small>
+          )}
+        </div>
       ) : (
         <textarea
           ref={ref}
@@ -287,8 +303,17 @@ export function Writer({
           aria-label="Markdown"
           maxLength={32000}
           onChange={(e) => change(e.target.value)}
-          placeholder={uiText("Markdown · ## Заглавие, [[Връзка]], `код`")}
+          placeholder={uiText("Започни да пишеш…")}
         />
+      )}
+      {openBlocks && (
+        <div className="entry-writing-actions">
+          <button type="button" className="s-link" onClick={openBlocks}>
+            <Sparkles size={16} />
+            {uiText("Блокове, шаблони и AI")}
+          </button>
+          <small>{value.length} / 32 000</small>
+        </div>
       )}
     </div>
   );
@@ -333,7 +358,11 @@ export default function Notes({ ctx, c }: { ctx: Context; c: Card }) {
       )}
       {c.details && <Reader text={c.details} ctx={ctx} />}
       {c.extra &&
-        (c.type === "sheet" ? <Sheet text={c.extra} ctx={ctx} /> : <Reader text={c.extra} ctx={ctx} />)}
+        (c.type === "sheet" ? (
+          <Sheet text={c.extra} ctx={ctx} />
+        ) : (
+          <Reader text={c.extra} ctx={ctx} />
+        ))}
       {refs.length > 0 && (
         <div className="u-line">
           <b>{uiText("Позовавания")}</b>

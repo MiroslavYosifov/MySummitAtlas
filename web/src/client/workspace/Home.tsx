@@ -2,22 +2,21 @@
 
 import { readPreference, useBrowser } from "../useBrowser";
 import { useState, useEffect, useMemo } from "react";
-import { CalendarDays, FolderKanban, ClipboardCheck, Plus, GraduationCap } from "lucide-react";
+import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, X } from "lucide-react";
 import type { Context } from "./context";
 import { type Page } from "./pages";
-import { projectStats, simID } from "@/shared/workspace/model";
+import { projectStats, homeBlocks, type HomeBlock } from "@/shared/workspace/model";
 import { uiLocale, t as uiText } from "../i18n";
-import { Jump } from "./Jump";
+import { Focus } from "./Focus";
+import { widget } from "@/shared/workspace/catalog";
+import { useSort } from "../ui/ordering";
+import { WidgetBody } from "../boards/Dashboard";
 import { visit } from "./navigation";
 import { Sign } from "../ui/Sign";
 import { SectionHeading } from "../ui/SectionHeading";
 import { OrderButton } from "../ui/ordering";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { AppCard } from "./AppCard";
-import { ProjectTop } from "../projects/ProjectTop";
-import { TaskRow } from "../projects/TaskRow";
-import { Empty } from "../ui/Empty";
-import { CourseRow } from "../learning/CourseRow";
 
 function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
   const [today, setToday] = useState("");
@@ -43,7 +42,10 @@ function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void })
         <CalendarDays size={16} />
         {today}
       </div>
-      <h1>{uiText("Здравей")}{ctx.prefs.name ? ", " + ctx.prefs.name : ""}!</h1>
+      <h1>
+        {uiText("Здравей")}
+        {ctx.prefs.name ? ", " + ctx.prefs.name : ""}!
+      </h1>
       <div className="s-summary">
         <button onClick={() => go("engineering")}>
           <FolderKanban size={17} />
@@ -60,7 +62,7 @@ function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void })
 }
 
 export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
-  const { apps, projects, courses, visitProject, open } = ctx;
+  const { apps, projects, courses, open } = ctx;
   const favorites = apps.filter((a) => a.star);
   const browser = useBrowser();
   const account = ctx.api.data.account;
@@ -75,139 +77,158 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   }, [account, browser]);
   const last = recent
     .flatMap((id) =>
-      [
-        ...projects,
-        ...courses,
-        ...ctx.cards,
-        ...ctx.boards,
-        ...ctx.labs.labs,
-        ...ctx.labs.topics,
-      ].filter((x) => x.id === id),
+      [...projects, ...courses, ...ctx.cards, ...ctx.labs.labs, ...ctx.labs.topics].filter(
+        (x) => x.id === id,
+      ),
     )
     .slice(0, 3);
   const fullRow = favorites.length > 0 && favorites.length % 6 === 0;
   const manageFavorites = () => open({ type: "favorites" });
-  const visible = projects.filter((p) => !p.archived);
-  const [projectId, show] = useState(simID);
-  const p = visible.find((p) => p.id === projectId) || visible[0];
-  const inProgress = p.todos.filter((t) => t.status === "In progress");
-  const next = (
-    inProgress.length
-      ? inProgress
-      : p.todos.filter((t) => t.status === "To do" || t.status === "Backlog")
-  ).slice(0, 3);
+  const names: Record<HomeBlock, string> = {
+    hero: "Поздрав",
+    focus: "На фокус",
+    recent: "Продължи",
+    tasks: "Задачи в ход",
+    progress: "Учебен прогрес",
+    agenda: "Предстоящи срокове",
+    favorites: "Любими приложения",
+  };
+  const layout = ctx.prefs.homeLayout ?? homeBlocks.filter((k) => k !== "hero" || !ctx.prefs.hideHero);
+  const [draft, setDraft] = useState<HomeBlock[] | null>(null);
+  const sort = useSort(draft ?? layout, setDraft);
+  function block(k: HomeBlock) {
+    if (k === "hero") return <Hero ctx={ctx} go={go} />;
+    if (k === "focus") return <Focus ctx={ctx} />;
+    if (k === "recent")
+      return (
+        <>
+          <h2>{uiText(names[k])}</h2>
+          <div className="u-line">
+            {last.map((x) => (
+              <button key={x.id} className="s-btn" onClick={() => visit(ctx, x)}>
+                <Sign item={x} />
+                {x.name}
+              </button>
+            ))}
+            {!last.length && (
+              <p className="x-muted">{uiText("Тук ще се показват последно отворените записи.")}</p>
+            )}
+          </div>
+        </>
+      );
+    if (k === "favorites")
+      return (
+        <section className="s-favorites">
+          <SectionHeading
+            title={uiText("Любими приложения")}
+            label={uiText("Всички приложения")}
+            action={() => go("apps")}
+          >
+            <OrderButton ctx={ctx} scope="apps" list={favorites} title={uiText("Приложения")} />
+            {fullRow && (
+              <ButtonIcon label={uiText("Управлявай любимите приложения")} click={manageFavorites}>
+                <Plus size={19} />
+              </ButtonIcon>
+            )}
+          </SectionHeading>
+          <div className="s-app-grid">
+            {favorites.map((a) => (
+              <AppCard app={a} key={a.id} ctx={ctx} />
+            ))}
+            {!fullRow && (
+              <button
+                className="s-add-app"
+                onClick={manageFavorites}
+                aria-label={uiText("Управлявай любимите приложения")}
+              >
+                <span>
+                  <Plus size={22} />
+                </span>
+                {uiText("Добави")}
+              </button>
+            )}
+          </div>
+        </section>
+      );
+    const w = widget("home-" + k, k);
+    if (k === "tasks") w.filter = "In progress";
+    return (
+      <>
+        <h2>{uiText(names[k])}</h2>
+        <WidgetBody w={w} ctx={ctx} patch={() => {}} />
+      </>
+    );
+  }
   return (
-    <>
-      {!ctx.prefs.hideHero && <Hero ctx={ctx} go={go} />}
-      <Jump ctx={ctx} />
-      {last.length > 0 && (
-        <div className="u-line u-recent">
-          <b>{uiText("Продължи")}</b>
-          {last.map((x) => (
-            <button key={x.id} className="s-btn" onClick={() => visit(ctx, x)}>
-              <Sign item={x} />
-              {x.name}
+    <div className="home-layout">
+      <div className="u-line home-layout-actions">
+        {draft ? (
+          <>
+            <button className="s-link" disabled={ctx.api.saving} onClick={() => setDraft([...homeBlocks])}>
+              {uiText("По подразбиране")}
             </button>
+            <button className="s-btn" disabled={ctx.api.saving} onClick={() => setDraft(null)}>
+              {uiText("Отказ")}
+            </button>
+            <button
+              className="s-btn accent"
+              disabled={ctx.api.saving}
+              onClick={async () => {
+                if (
+                  await ctx.api.store(
+                    { ...ctx.prefs, homeLayout: draft, hideHero: !draft.includes("hero") },
+                    "",
+                  )
+                )
+                  setDraft(null);
+              }}
+            >
+              {uiText("Готово")}
+            </button>
+          </>
+        ) : (
+          <button className="s-link" onClick={() => setDraft([...layout])}>
+            <ArrowDownUp size={16} />
+            {uiText("Подреди началния екран")}
+          </button>
+        )}
+      </div>
+      {draft ? (
+        <div className="s-panel u-stack">
+          {draft.map((k, i) => (
+            <div className="x-order" key={k} {...sort.row(i)}>
+              {sort.grip(i)}
+              <b>{uiText(names[k])}</b>
+              {sort.controls(i, uiText(names[k]))}
+              <button
+                className="s-ib"
+                title={uiText("Скрий") + " · " + uiText(names[k])}
+                onClick={() => setDraft(draft.filter((v) => v !== k))}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+          <div className="u-line">
+            {homeBlocks
+              .filter((k) => !draft.includes(k))
+              .map((k) => (
+                <button className="s-btn" key={k} onClick={() => setDraft([...draft, k])}>
+                  <Plus size={15} />
+                  {uiText(names[k])}
+                </button>
+              ))}
+          </div>
+        </div>
+      ) : (
+        <div className="home-blocks">
+          {layout.map((k) => (
+            <div key={k} className={"home-" + k + (k === "hero" ? "" : " s-panel")}>
+              {block(k)}
+            </div>
           ))}
         </div>
       )}
-      <section className="s-favorites">
-        <SectionHeading title={uiText("Любими приложения")} label={uiText("Всички приложения")} action={() => go("apps")}>
-          <OrderButton ctx={ctx} scope="apps" list={favorites} title={uiText("Приложения")} />
-          {fullRow && (
-            <ButtonIcon label={uiText("Управлявай любимите приложения")} click={manageFavorites}>
-              <Plus size={19} />
-            </ButtonIcon>
-          )}
-        </SectionHeading>
-        <div className="s-app-grid">
-          {favorites.map((a) => (
-            <AppCard app={a} key={a.id} ctx={ctx} />
-          ))}
-          {!fullRow && (
-            <button
-              className="s-add-app"
-              onClick={manageFavorites}
-              aria-label={uiText("Управлявай любимите приложения")}
-            >
-              <span>
-                <Plus size={22} />
-              </span>
-              {uiText("Добави")}
-            </button>
-          )}
-        </div>
-      </section>
-      <div className="s-twin">
-        <section className="s-panel">
-          <div className="s-box-heading">
-            <h2>
-              <FolderKanban />
-              {uiText("Проекти")}
-            </h2>
-            <button className="s-link" onClick={() => go("engineering")}>
-              {uiText("Всички проекти")}
-            </button>
-          </div>
-          {visible.length > 1 && (
-            <div className="s-tabs narrow">
-              {visible.map((v) => (
-                <button key={v.id} className={p.id === v.id ? "chosen" : ""} onClick={() => show(v.id)}>
-                  {v.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <ProjectTop p={p} ctx={ctx} />
-          <div className="s-divider" />
-          <div className="s-minihead">
-            <h3>{inProgress.length ? uiText("Задачи в ход") : uiText("Следващи задачи")}</h3>
-            {!!next.length && (
-              <ButtonIcon label={uiText("Добави задача")} click={() => ctx.addTask(p.id)}>
-                <Plus size={18} />
-              </ButtonIcon>
-            )}
-          </div>
-          <div className="s-tasks home">
-            {next.map((t) => (
-              <TaskRow key={t.id} t={{ ...t, project: p.id }} ctx={ctx} />
-            ))}
-            {!next.length && (
-              <Empty action={() => ctx.addTask(p.id)} label={uiText("Добави задача")}>
-                {uiText("Няма отворени задачи.")}
-              </Empty>
-            )}
-          </div>
-          <div className="s-panel-foot">
-            <button className="s-link" onClick={() => visitProject(p)}>
-              {uiText("Към проекта")}
-            </button>
-          </div>
-        </section>
-        <section className="s-panel">
-          <div className="s-box-heading">
-            <h2>
-              <GraduationCap />
-              {uiText("Обучение")}
-            </h2>
-            <button className="s-link" onClick={() => go("learning")}>
-              {uiText("Всички теми")}
-            </button>
-          </div>
-          <div className="s-course-list">
-            {courses.slice(0, 4).map((c) => (
-              <CourseRow key={c.id} course={c} ctx={ctx} />
-            ))}
-            {!courses.length && <Empty>{uiText("Създай пътека, за да следиш темите си.")}</Empty>}
-          </div>
-          <div className="s-panel-foot">
-            <button className="s-link" onClick={ctx.addCourse}>
-              <Plus size={17} />
-              {uiText("Нова учебна пътека")}
-            </button>
-          </div>
-        </section>
-      </div>
-    </>
+    </div>
   );
 }

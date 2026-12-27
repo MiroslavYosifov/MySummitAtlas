@@ -5,7 +5,8 @@ import { useState } from "react";
 import { t as uiText } from "../i18n";
 import type { Context } from "../workspace/context";
 import { targets } from "../workspace/navigation";
-import { linked, replaceLinks } from "@/shared/workspace/catalog";
+import { effectiveGraph, saveLinks } from "../workspace/relations";
+import { linked } from "@/shared/workspace/catalog";
 import { Empty } from "./Empty";
 import { Dialog } from "./Dialog";
 import { Notice } from "./Notice";
@@ -41,7 +42,8 @@ export function LinkList({
 }
 
 export function Connections({ ctx, id }: { ctx: Context; id: string }) {
-  const ids = linked(ctx.graph, id);
+  const valid = new Set(targets(ctx).map((x) => x.id));
+  const ids = linked(effectiveGraph(ctx), id).filter((other) => valid.has(other));
   return (
     <section className="s-panel x-related">
       <div className="x-line">
@@ -54,7 +56,11 @@ export function Connections({ ctx, id }: { ctx: Context; id: string }) {
           {ids.length ? uiText("Промени връзките") : uiText("Свържи")}
         </button>
       </div>
-      <LinkList ctx={ctx} ids={ids} empty={uiText("Свържи със задача, проект, учебна тема или друг запис.")} />
+      <LinkList
+        ctx={ctx}
+        ids={ids}
+        empty={uiText("Свържи със задача, проект, учебна тема или друг запис.")}
+      />
     </section>
   );
 }
@@ -112,7 +118,9 @@ export function Choose({
 
 export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
   const list = targets(ctx);
-  const [ids, set] = useState(() => linked(ctx.graph, id).filter((k) => list.some((x) => x.id === k)));
+  const [ids, set] = useState(() =>
+    linked(effectiveGraph(ctx), id).filter((k) => list.some((x) => x.id === k)),
+  );
   const close = () => ctx.open(null);
   return (
     <Dialog title={uiText("Свържи записи")} close={close}>
@@ -122,7 +130,9 @@ export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
         <Notice inline api={ctx.api} />
       </div>
       <div className="s-modal-actions">
-        <span className="x-muted">{uiText("Избрани ·")}{" "}{ids.length}</span>
+        <span className="x-muted">
+          {uiText("Избрани ·")} {ids.length}
+        </span>
         <button className="s-btn" onClick={close}>
           {uiText("Отказ")}
         </button>
@@ -130,7 +140,7 @@ export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
           className="s-btn accent"
           disabled={ctx.api.saving}
           onClick={async () => {
-            if (await ctx.api.store(replaceLinks(ctx.graph, id, ids), uiText("Връзките са запазени"))) close();
+            if (await saveLinks(ctx, id, ids)) close();
           }}
         >
           {uiText("Запази")}

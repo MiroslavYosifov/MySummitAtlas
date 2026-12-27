@@ -469,6 +469,15 @@
 .s-create .s-btn {
   padding: 9px 13px;
 }
+.summit .s-content:has(.s-page :is(.s-head, .ep-heading) .s-btn.accent) .s-create .s-btn.accent {
+  color: var(--accent);
+  background: var(--faint);
+  border-color: transparent;
+  box-shadow: none;
+}
+.summit .s-content:has(.s-page :is(.s-head, .ep-heading) .s-btn.accent) .s-create .s-btn.accent:hover {
+  border-color: var(--accent);
+}
 .s-create .s-btn svg:last-child {
   margin-left: 3px;
 }
@@ -1523,10 +1532,12 @@ button.s-ident:hover b,
   padding: 18px;
 }
 .login-gate > div {
-  max-width: 385px;
+  position: relative;
+  width: min(100%, 400px);
+  min-width: 0;
   border-radius: 21px;
   background: #fffffff7;
-  padding: 36px;
+  padding: 40px clamp(20px, 5vw, 36px) 32px;
   text-align: center;
   box-shadow: 0 12px 48px #13204f18;
 }
@@ -1541,6 +1552,28 @@ button.s-ident:hover b,
   padding: 0;
   text-align: left;
 }
+.login-gate .s-language {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-height: 32px;
+  font-size: 12px;
+  gap: 4px;
+  padding-inline: 8px;
+}
+.login-gate .sign-in-fields > .s-btn { width: 100%; }
+.login-gate .sign-in-fields [role="alert"] {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  text-align: left;
+  color: #b42335;
+  margin: 0;
+  max-width: none;
+  line-height: 1.5;
+}
+.sign-in-fields [role="alert"] svg { flex: none; margin-top: 2px; }
+.sign-in-fields #password-help { margin-top: -10px; }
 .sign-in-fields label {
   display: grid;
   gap: 5px;

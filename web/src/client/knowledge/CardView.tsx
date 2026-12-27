@@ -1,5 +1,6 @@
 "use client";
 
+import { FocusMenu } from "../workspace/Focus";
 import { lazy, useState, Suspense } from "react";
 import { ArrowLeft, PinOff, Pin, Pencil, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
@@ -32,6 +33,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
   const studyContext = study && topic ? { courseId: study.course.id, lessonId: topic.id } : undefined;
   const actions = (
     <div className="x-actions">
+      {c.type === "goal" && <FocusMenu ctx={ctx} id={c.id} />}
       <ButtonIcon
         label={c.pin ? uiText("Откачи") : uiText("Закачи")}
         click={() => ctx.api.store({ ...c, pin: !c.pin })}
@@ -68,7 +70,11 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
     <>
       <div className={"x-detail s-panel" + (note ? " note-document" : "")}>
         {studyContext && (
-          <button type="button" className="s-link note-back" onClick={() => ctx.go("learning", studyPath(studyContext.courseId, studyContext.lessonId))}>
+          <button
+            type="button"
+            className="s-link note-back"
+            onClick={() => ctx.go("learning", studyPath(studyContext.courseId, studyContext.lessonId))}
+          >
             <ArrowLeft size={16} aria-hidden="true" />
             {uiText("Към темата")}
           </button>
@@ -76,7 +82,9 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
         {note ? (
           <header className="note-header">
             <div className="note-heading">
-              <span className={"s-symbol " + c.tone}><Icon aria-hidden="true" /></span>
+              <span className={"s-symbol " + c.tone}>
+                <Icon aria-hidden="true" />
+              </span>
               <h1>{c.name}</h1>
             </div>
             {actions}
@@ -89,12 +97,15 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
             {parent(c.type) === "labs" ? (
               <span className="u-muted">{uiText(labels[c.type][1])}</span>
             ) : (
-              <button className="s-link" onClick={() => {
-                if (c.type === "doc" || c.type === "decision") {
-                  const p = projectRecordOwner(c, ctx.projects, ctx.graph);
-                  ctx.go("engineering", p ? projectRecordPath(p.id, c.type) : "");
-                } else ctx.go(parent(c.type), c.type);
-              }}>
+              <button
+                className="s-link"
+                onClick={() => {
+                  if (c.type === "doc" || c.type === "decision") {
+                    const p = projectRecordOwner(c, ctx.projects, ctx.graph);
+                    ctx.go("engineering", p ? projectRecordPath(p.id, c.type) : "");
+                  } else ctx.go(parent(c.type), c.type);
+                }}
+              >
                 {uiText(labels[c.type][0])}
               </button>
             )}
@@ -105,8 +116,13 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
         {note ? (
           <div className="note-metadata">
             <span>{uiText("Бележка")}</span>
-            {c.date && <span><CalendarDays size={14} aria-hidden="true" />{displayDate(c.date)}</span>}
-            <LessonLink ctx={ctx} id={study && topic ? keyFor(study.course, topic) : c.lessonRef} />
+            {c.date && (
+              <span>
+                <CalendarDays size={14} aria-hidden="true" />
+                {displayDate(c.date)}
+              </span>
+            )}
+            <LessonLink ctx={ctx} id={study && topic ? keyFor(study.course, topic) : undefined} />
           </div>
         ) : (
           <>
@@ -119,7 +135,6 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
                 </span>
               )}
             </div>
-            {parent(c.type) !== "labs" && <LessonLink ctx={ctx} id={c.lessonRef} />}
           </>
         )}
         {c.requires &&
@@ -127,7 +142,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
             .filter((x) => x.id === c.requires)
             .map((x) => (
               <button key={x.id} className="s-link" onClick={() => visit(ctx, x)}>
-                {uiText("Предходен етап ·")}{" "}{x.name}
+                {uiText("Предходен етап ·")} {x.name}
               </button>
             ))}
         {["knowledge", "engineering"].includes(parent(c.type)) ? (
@@ -167,12 +182,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
           </>
         )}
         {c.url && (
-          <a
-            href={c.url}
-            className="s-btn"
-            target={ctx.prefs.external ? "_blank" : "_self"}
-            rel="noreferrer"
-          >
+          <a href={c.url} className="s-btn" target={ctx.prefs.external ? "_blank" : "_self"} rel="noreferrer">
             <ExternalLink size={16} />
             {uiText("Отвори ресурса")}
           </a>

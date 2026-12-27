@@ -68,7 +68,7 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
           <History />
           <span>
             {t("Повтори грешките")}
-            <small>{t("Само сгрешените въпроси по темата")}</small>
+            <small>{t("Само сгрешените въпроси по лаба")}</small>
           </span>
         </button>
       </div>
@@ -81,8 +81,8 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
               <Search size={16} />
               <input
                 type="search"
-                aria-label={t("Търси в темата")}
-                placeholder={t("Търси в темата…")}
+                aria-label={t("Търси в лаба")}
+                placeholder={t("Търси в лаба…")}
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />

@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   const { error } = await auth.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: new URL("/auth/confirm", origin).toString() },
+    options: { data: { summitStart: "empty" }, emailRedirectTo: new URL("/auth/confirm", origin).toString() },
   });
 
   switch (error?.code) {

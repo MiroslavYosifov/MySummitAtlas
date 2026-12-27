@@ -1,0 +1,149 @@
+.home-layout .home-layout-actions {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.home-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-blocks > div {
+  grid-column: 1/-1;
+  min-width: 0;
+  gap: 14px;
+}
+.home-blocks > .home-tasks,
+.home-blocks > .home-progress {
+  grid-column: span 1;
+  height: 308px;
+  overflow: auto;
+}
+.home-blocks > .home-agenda {
+  max-height: 320px;
+  overflow: auto;
+}
+.home-blocks .s-hero {
+  min-height: 145px;
+  padding: 20px 30px;
+}
+.home-blocks .s-hero h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin-block: 8px;
+}
+.home-blocks .s-favorites {
+  margin: 0;
+}
+.home-blocks .home-focus > .home-focus {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-focus > .home-focus > div {
+  background: var(--faint);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-start;
+  padding: 6px;
+  min-width: 0;
+}
+.home-focus .focus-open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+}
+.focus-open small {
+  color: var(--accent);
+  font-weight: 600;
+}
+.focus-open span {
+  font-size: 13px;
+}
+.home-focus .focus-open > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.home-focus .focus-open:hover strong {
+  color: var(--accent);
+}
+.home-layout .x-order b {
+  flex: 1;
+  min-width: 0;
+}
+.home-layout .x-order[data-drag] {
+  border-color: var(--accent);
+}
+.home-layout .s-btn,
+.lab-folders .s-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+.home-layout .s-ib {
+  flex-shrink: 0;
+}
+.home-layout .x-line,
+.lb-page > .x-line {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 800px) {
+  .home-blocks,
+  .home-blocks .home-focus > .home-focus {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .home-blocks .s-hero {
+    padding: 18px;
+  }
+  .home-blocks > .home-tasks,
+  .home-blocks > .home-progress {
+    height: auto;
+    max-height: 280px;
+  }
+  .home-layout .x-order {
+    padding: 5px;
+    gap: 2px;
+  }
+  .home-layout .x-grip {
+    min-height: 40px;
+  }
+}
+.s-head .s-menu .s-btn {
+  max-width: none;
+}
+.ep-tabs button[aria-label] svg {
+  display: block;
+}
+.ep-plan > .u-line {
+  margin-bottom: 18px;
+}
+.summit select.link-mode {
+  width: auto;
+  min-width: 136px;
+  max-width: 100%;
+}
+.lb-page .lab-controls {
+  margin-block: 18px 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ep-tabs button[aria-label] {
+  position: sticky;
+  right: 0;
+  background: var(--bg);
+  padding-inline: 10px;
+}
+.home-focus .focus-open {
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 600px) {
+  .summit .x-tools select.link-mode {
+    width: 100%;
+  }
+}

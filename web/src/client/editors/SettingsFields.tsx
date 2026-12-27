@@ -36,19 +36,6 @@ export function SettingsFields({
         value={draft.external}
         toggle={() => patch({ external: !draft.external })}
       />
-      <Label title={uiText("Начален екран")}>
-        <select
-          value={ctx.boards.some((b) => b.id === draft.start) ? draft.start : ""}
-          onChange={(e) => patch({ start: e.target.value })}
-        >
-          <option value="">{uiText("Начало")}</option>
-          {ctx.boards.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </Label>
       <div>
         <b>{uiText("Основен цвят")}</b>
         <Shade value={draft.accent || "violet"} choose={(accent) => patch({ accent })} />
@@ -58,13 +45,8 @@ export function SettingsFields({
         value={!!draft.compact}
         toggle={() => patch({ compact: !draft.compact })}
       />
-      <CheckField
-        title={uiText("Скрий поздрава и панорамата")}
-        value={!!draft.hideHero}
-        toggle={() => patch({ hideHero: !draft.hideHero })}
-      />
       <div className="s-tip">
-        {uiText("Проектите, приложенията и учебният прогрес са свързани с твоя акаунт. Всеки проект в Engineering има свои задачи, етапи и решения.")}
+        {uiText("Проектите, приложенията и учебният прогрес са свързани с твоя акаунт.")}
       </div>
       <Label title={uiText("Тема на интерфейса")}>
         <select value={draft.theme || "auto"} onChange={(e) => patch({ theme: e.target.value })}>

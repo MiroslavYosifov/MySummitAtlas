@@ -17,7 +17,7 @@ export function StudioPage({ ctx, detail }: { ctx: Context; detail: string }) {
     return (
       <div className="s-panel ls-missing">
         <h2>{uiText("Тази задача вече не е налична.")}</h2>
-        <p>{uiText("Отвори лаб и избери дейност в някоя от темите му.")}</p>
+        <p>{uiText("Отвори лаб и избери дейност.")}</p>
         <button className="s-btn" onClick={() => ctx.go("labs")}>
           {uiText("Всички в Labs")}
         </button>

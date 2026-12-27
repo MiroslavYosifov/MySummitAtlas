@@ -1,5 +1,6 @@
 "use client";
 
+import { PenTool } from "lucide-react";
 import type { ReactNode } from "react";
 import { t as uiText } from "../../i18n";
 import { Dialog } from "../../ui/Dialog";
@@ -25,6 +26,7 @@ export function CanvasDialog({
 }) {
   return (
     <Dialog
+      icon={modal === "remove" ? undefined : PenTool}
       compact
       title={
         modal === "create"

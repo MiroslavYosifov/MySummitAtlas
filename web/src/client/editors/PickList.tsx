@@ -9,7 +9,7 @@ import { Sign } from "../ui/Sign";
 import { Notice } from "../ui/Notice";
 
 export function PickList({ ctx, pins = false }: { ctx: Context; pins?: boolean }) {
-  const items = pins ? [...ctx.projects, ...ctx.courses, ...ctx.cards, ...ctx.boards] : ctx.apps;
+  const items = pins ? [...ctx.projects, ...ctx.courses, ...ctx.cards] : ctx.apps;
   const close = () => ctx.open(null);
   return (
     <Dialog title={pins ? uiText("Закачени връзки") : uiText("Любими приложения")} close={close} compact>

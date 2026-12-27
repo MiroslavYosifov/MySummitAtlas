@@ -1,6 +1,7 @@
 import type { Tone, Lesson, Course } from "./model";
 export const spaces = ["engineering", "learning", "knowledge", "labs", "personal"] as const;
-export type Space = (typeof spaces)[number];
+export const visibleSpaces = ["learning", "labs", "knowledge", "engineering", "personal"] as const;
+export type Space = (typeof visibleSpaces)[number];
 export const groups = {
   engineering: ["decision", "doc"],
   knowledge: ["sheet", "note", "book", "resource"],
@@ -146,7 +147,7 @@ export type Board = {
   pin: boolean;
   widgets: Widget[];
 };
-export type Graph = { kind: "graph"; id: "graph-links"; pairs: [string, string][] };
+export type Graph = { kind: "graph"; id: "graph-links"; pairs: [string, string][]; detached?: [string, string][] };
 export type Extra = Board | Category | Card;
 export type OrderKey =
   | "apps"

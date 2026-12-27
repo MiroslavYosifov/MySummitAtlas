@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { useState } from "react";
 import { Plus, CalendarDays, Search } from "lucide-react";
 import { groups, type Kind, labels } from "@/shared/workspace/catalog";
@@ -23,6 +24,7 @@ import type { Context } from "./context";
 type Ctx = { ctx: Context };
 
 export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof groups; detail: string }) {
+  const [mode, setMode] = useState("");
   const [q, query] = useState(""),
     [tags, choose] = useState<string[]>([]),
     [cat, category] = useState(""),
@@ -41,9 +43,25 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
     const old = ctx.cards.find((c) => c.id === detail && (c.type === "decision" || c.type === "doc"));
     if (old && (old.type === "decision" || old.type === "doc")) {
       const p = projectRecordOwner(old, ctx.projects, ctx.graph);
-      if (p) return <Projects key={p.id} ctx={ctx} project={p} detail={projectRecordPath(p.id, old.type, old.id)}/>;
+      if (p)
+        return (
+          <Projects key={p.id} ctx={ctx} project={p} detail={projectRecordPath(p.id, old.type, old.id)} />
+        );
     }
-    return <><Title extra={<button className="s-btn accent" onClick={ctx.addProject}><Plus size={16}/>{" "}{uiText("Нов проект")}</button>}>{uiText("Engineering")}</Title><Projects ctx={ctx}/></>;
+    return (
+      <>
+        <Title
+          extra={
+            <button className="s-btn accent" onClick={ctx.addProject}>
+              <Plus size={16} /> {uiText("Нов проект")}
+            </button>
+          }
+        >
+          {uiText("Проекти")}
+        </Title>
+        <Projects ctx={ctx} />
+      </>
+    );
   }
   const item = ctx.cards.find((x) => x.id === detail && types.includes(x.type));
   if (item) return <CardView c={item} ctx={ctx} />;
@@ -57,8 +75,10 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
   const filtered = ctx.cards.filter((c) => types.includes(c.type) && (all || current === c.type));
   const matches = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
   const options = Array.from(new Set(filtered.flatMap((c) => c.tags || [])));
+  const matchesLink = linkMatches(ctx, page === "knowledge" ? mode : "");
   const cards = filtered.filter(
     (c) =>
+      matchesLink(c.id) &&
       (!cat || c.group === cat || ctx.categories.some((x) => x.id === c.group && x.parent === cat)) &&
       tags.every((t) => c.tags?.includes(t)) &&
       matches(
@@ -73,6 +93,10 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
           c.steps.map((s) => s.name).join(" "),
       ),
   );
+  function clearSearch() {
+    query("");
+    setMode("");
+  }
   const specific = types.find((t) => t === current);
   return (
     <>
@@ -145,7 +169,11 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
         <>
           <div className="x-tools">
             <b>
-              {specific ? uiText(labels[specific][0]) : page === "personal" ? uiText("Лични планове") : uiText("Библиотека")}
+              {specific
+                ? uiText(labels[specific][0])
+                : page === "personal"
+                  ? uiText("Лични планове")
+                  : uiText("Библиотека")}
             </b>
             {filtered.length > 1 && (
               <OrderButton
@@ -155,6 +183,7 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
                 title={specific ? uiText(labels[specific][0]) : uiText(pageNames[page])}
               />
             )}
+            {page === "knowledge" && <LinkFilter value={mode} set={setMode} />}
             <div className="s-inline-search">
               <Search size={16} />
               <input
@@ -217,15 +246,15 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
           </div>
           {max < cards.length && (
             <button className="s-btn" onClick={() => show(max + 36)}>
-              {uiText("Още записи ·")}{" "}{cards.length - max}
+              {uiText("Още записи ·")} {cards.length - max}
             </button>
           )}
           {!cards.length && (
             <Empty
-              label={q ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
-              action={() => (q ? query("") : add(ctx, specific || types[0]))}
+              label={q || mode ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
+              action={() => (q || mode ? clearSearch() : add(ctx, specific || types[0]))}
             >
-              {q ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
+              {q || mode ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
             </Empty>
           )}
           {page === "personal" && all && !q && (

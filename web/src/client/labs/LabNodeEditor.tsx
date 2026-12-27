@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { FlaskConical, Folder, Plus } from "lucide-react";
 import { type LabNode, type Topic, labRemoval, looseLab, newLab } from "@/shared/labs/labTree";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";
@@ -39,16 +39,16 @@ export function LabNodeEditor({
         ...(entry.kind === "topic" ? { theory: entry.theory } : {}),
       }),
   );
-  const addTitle = isLab ? uiText("Нов лаб") : uiText("Нова тема");
-  const title = existing ? (isLab ? uiText("Редактирай лаб") : uiText("Редактирай тема")) : addTitle;
+  const addTitle = isLab ? uiText("Нова папка") : uiText("Нов лаб");
+  const title = existing ? (isLab ? uiText("Редактирай папка") : uiText("Редактирай лаб")) : addTitle;
   const patch = (change: Partial<LabNode>) => {
     set({ ...v, ...change } as LabNode);
     warn("");
   };
   const save = async () => {
     const title = v.name.trim();
-    if (!title) return warn(isLab ? uiText("Въведи име на лаба.") : uiText("Въведи име на темата."));
-    if (v.kind === "topic" && !labs.byLab.has(v.labId)) return warn(uiText("Избери лаб за тази тема."));
+    if (!title) return warn(isLab ? uiText("Въведи име на папката.") : uiText("Въведи име на лаба."));
+    if (v.kind === "topic" && v.labId!==looseLab && !labs.byLab.has(v.labId)) return warn(uiText("Избери папка."));
     const peers = v.kind === "lab" ? labs.labs : labs.children(v.labId);
     if (
       peers.some(
@@ -56,12 +56,12 @@ export function LabNodeEditor({
           n.id !== v.id && n.name.trim().toLocaleLowerCase("bg") === title.toLocaleLowerCase("bg"),
       )
     )
-      return warn(isLab ? uiText("Вече има лаб с това име.") : uiText("В този лаб вече има тема с това име."));
+      return warn(isLab ? uiText("Вече има папка с това име.") : uiText("Вече има лаб с това име."));
     const next = { ...v, name: title, details: v.details.trim() };
     if (
       await api.store(
         next,
-        existing ? uiText("Промените са запазени") : isLab ? uiText("Лабът е създаден") : uiText("Темата е създадена"),
+        existing ? uiText("Промените са запазени") : isLab ? uiText("Папката е създадена") : uiText("Лабът е създаден"),
       )
     ) {
       backup.clear();
@@ -72,7 +72,7 @@ export function LabNodeEditor({
         });
         return;
       }
-      ctx.go("labs", entry.id);
+      ctx.go("labs", entry.id+(isLab?"":"~overview"));
     }
   };
   const remove = async () => {
@@ -91,6 +91,7 @@ export function LabNodeEditor({
   };
   return (
     <Form
+      icon={isLab ? Folder : FlaskConical}
       ctx={ctx}
       title={title}
       existing={existing}
@@ -104,14 +105,14 @@ export function LabNodeEditor({
         uiText("“ в кошчето?") +
         (contents
           ? uiText(" Заедно с ") +
-            (isLab ? count(topics, uiText("тема"), uiText("теми")) + uiText(" и ") : "") +
+            (isLab ? count(topics, uiText("лаб"), uiText("лаба")) + uiText(" и ") : "") +
             activityCount(activities) +
             uiText(". Теорията, упражненията и платната също ще бъдат скрити. Можеш да възстановиш записите от кошчето.")
           : "")
       }
     >
       {backup.bar}
-      <Label title={isLab ? uiText("Име на лаба") : uiText("Име на темата")}>
+      <Label title={isLab ? uiText("Име на папката") : uiText("Име на лаба")}>
         <input
           required
           data-start
@@ -123,10 +124,10 @@ export function LabNodeEditor({
         />
       </Label>
       {v.kind === "topic" && (
-        <Label title={uiText("Лаб")}>
+        <Label title={uiText("Папка")}>
           <select value={v.labId} required onChange={(e) => patch({ labId: e.target.value })}>
-            {!labs.byLab.has(v.labId) && <option value="">{uiText("Избери лаб")}</option>}
-            {labs.labs.map((l) => (
+            <option value={looseLab}>{uiText("Без папка")}</option>
+            {labs.labs.filter(l=>l.id!==looseLab).map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
               </option>
@@ -141,7 +142,7 @@ export function LabNodeEditor({
           onClick={() => ctx.open({ type: "labNode", entry: newLab(), pendingTopic: v })}
         >
           <Plus size={15} />
-          {uiText("Нов лаб")}
+          {uiText("Нова папка")}
         </button>
       )}
       <Label title={uiText("Описание (по избор)")}>
@@ -150,10 +151,10 @@ export function LabNodeEditor({
           value={v.details}
           maxLength={800}
           onChange={(e) => patch({ details: e.target.value })}
-          placeholder={isLab ? uiText("Какво ще изследваш в този лаб?") : uiText("Какво искаш да разбереш?")}
+          placeholder={isLab ? uiText("Какво ще съдържа папката?") : uiText("Какво искаш да разбереш?")}
         />
       </Label>
-      {v.kind === "topic" && (
+      {v.kind === "topic" && !existing && (
         <PickLesson ctx={ctx} value={v.lessonRef} change={(lessonRef) => patch({ lessonRef })} />
       )}
       {issue && (

@@ -117,7 +117,7 @@ export function TheoryPlan({
             <div className="ex-stack">
               <b>{t("Източник")}</b>
               <div className="ex-switch">
-                {["Тема", "Бележки", "Връзка"].map((x, i) => (
+                {["Заглавие", "Бележки", "Връзка"].map((x, i) => (
                   <button
                     key={x}
                     disabled={i === 2 && assistant.ai}
@@ -129,7 +129,7 @@ export function TheoryPlan({
                 ))}
               </div>
               {tab === 0 ? (
-                <input aria-label={t("Тема")} value={topic} onChange={(e) => set(e.target.value)} />
+                <input aria-label={t("Заглавие")} value={topic} onChange={(e) => set(e.target.value)} />
               ) : tab === 1 ? (
                 <>
                   <select
@@ -163,7 +163,7 @@ export function TheoryPlan({
               )}
             </div>
             {assistant.ai && tab === 2 && (
-              <small>{t("За AI избери тема или бележки. Връзките не се отварят.")}</small>
+              <small>{t("За AI избери заглавие или бележки. Връзките не се отварят.")}</small>
             )}
             <div className="ex-stack">
               <b>{t("Структура")}</b>

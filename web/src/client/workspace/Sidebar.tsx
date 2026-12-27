@@ -10,7 +10,7 @@ import { Sign } from "../ui/Sign";
 import type { Context } from "./context";
 import { visit } from "./navigation";
 
-const generalPages: Page[] = ["home", "apps", "boards"];
+const generalPages: (keyof typeof pageIcons)[] = ["home"];
 
 export function Sidebar({
   ctx,

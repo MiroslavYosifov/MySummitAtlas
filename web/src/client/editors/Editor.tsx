@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { AppWindow, FolderKanban, GraduationCap, ListChecks, Trash2 } from "lucide-react";
 import { type AppLink, type Course, type Project, type WorkTask, type Preferences, simID, simAppID, normalizeLink } from "@/shared/workspace/model";
 import type { Modal, ExtraModal, Context } from "../workspace/context";
 import { taskId, linked } from "@/shared/workspace/catalog";
@@ -207,7 +207,12 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
       <CourseFields item={draft} patch={patch} />
     );
   return (
-    <Dialog title={title} close={close} compact={m.type === "settings"}>
+    <Dialog
+      title={title}
+      close={close}
+      compact={m.type === "settings"}
+      icon={{ app: AppWindow, project: FolderKanban, course: GraduationCap, task: ListChecks, settings: undefined }[m.type]}
+    >
       <form onSubmit={submit}>
         <div className="s-fields">
           {backup.bar}

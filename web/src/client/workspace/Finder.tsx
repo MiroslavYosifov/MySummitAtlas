@@ -8,7 +8,7 @@ import { type Page, pageNames } from "./pages";
 import { simAppID, simID, stageBG } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
 import { add, visit } from "./navigation";
-import { newLab } from "@/shared/labs/labTree";
+import { newTopic,looseLab } from "@/shared/labs/labTree";
 import { Sign } from "../ui/Sign";
 import { labels, parent } from "@/shared/workspace/catalog";
 import { code } from "@/shared/plan/model";
@@ -37,7 +37,7 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
         [
           [uiText("Нова задача · Alt T"), () => ctx.addTask()],
           [uiText("Нова бележка · Alt N"), () => add(ctx, "note")],
-          [uiText("Нов лаб"), () => ctx.open({ type: "labNode", entry: newLab() })],
+          [uiText("Нов лаб"), () => ctx.open({ type: "labNode", entry: newTopic(looseLab) })],
           [uiText("Добави приложение"), ctx.addApp],
           [uiText("Настройки · Кошче и архив"), () => ctx.open({ type: "settings" })],
         ] as [string, () => void][]
@@ -48,12 +48,12 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
         symbol: <Plus />,
         category: uiText("Действие"),
       })),
-      ...[...ctx.labs.labs, ...ctx.labs.topics].map((x) => ({
+      ...[...ctx.labs.labs.filter(l=>l.created), ...ctx.labs.topics].map((x) => ({
         key: x.id,
-        title: x.name,
+        title: x.created?x.name:uiText(x.name),
         keywords:
           x.details + " " + (x.kind === "topic" ? [ctx.labs.labOf(x)?.name, x.theory].join(" ") : ""),
-        category: x.kind === "lab" ? uiText("Лаб") : uiText("Тема · ") + ctx.labs.labOf(x)?.name,
+        category: x.kind === "lab" ? uiText("Папка") : uiText("Лаб") + (ctx.labs.labOf(x)?.created?" · " + ctx.labs.labOf(x)?.name:""),
         symbol: <Sign item={x} />,
         do: () => visit(ctx, x),
       })),

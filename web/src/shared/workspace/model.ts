@@ -100,7 +100,12 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
+export const homeBlocks = ["hero", "focus", "recent", "tasks", "progress", "agenda", "favorites"] as const;
+export type HomeBlock = typeof homeBlocks[number];
 export type Preferences = {
+  homeLayout?: HomeBlock[];
+  focus?: string[];
+  projectTabs?: Record<string, { decisions: boolean; documentation: boolean }>;
   kind: "profile";
   id: "profile";
   name: string;
@@ -198,7 +203,7 @@ export const starterApp = (
   group: string,
   star = false,
 ): AppLink => ({ kind: "app", id: "app-" + id, name, url, icon, group, star, tone: "violet" });
-export function defaults(name: string): Entry[] {
+export function defaults(name: string, legacyProgress = false): Entry[] {
   function course(
     key: string,
     title: string,
@@ -218,7 +223,7 @@ export function defaults(name: string): Entry[] {
       url,
       pin,
       details: "",
-      lessons: lessons.map((n, i) => ({ id: key + "-" + i, name: n, done: i < reviewed })),
+      lessons: lessons.map((n, i) => ({ id: key + "-" + i, name: n, done: legacyProgress && i < reviewed })),
     };
   }
   return [
@@ -330,8 +335,9 @@ export function canonicalEntry(entry: Entry): Entry {
 export function materialize(
   name: string,
   rows: { key: string; version: number; data: string | null }[],
+  legacyProgress = false,
 ): Store {
-  const items = new Map(defaults(name).map((e) => [e.id, e]));
+  const items = new Map(defaults(name, legacyProgress).map((e) => [e.id, e]));
   const versions: Record<string, number> = {};
   for (const row of rows) {
     versions[row.key] = row.version;

@@ -55,7 +55,7 @@ export function buildLabs(entries: Entry[], cards: Card[]) {
     const topic: Topic = {
       kind: "topic",
       id: looseTopic,
-      name: "Обща тема",
+      name: "Общ лаб",
       details: "",
       created: 0,
       labId: looseLab,

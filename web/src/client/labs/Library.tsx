@@ -1,58 +1,40 @@
 "use client";
-
-import { FlaskConical, Layers3, ArrowRight } from "lucide-react";
+import { Folder, FolderPlus } from "lucide-react";
 import { Title } from "../ui/Title";
-import { t as uiText } from "../i18n";
-import { edit, Empty, count, activityCount, Edit } from "./common";
-import { newLab } from "@/shared/labs/labTree";
+import { t } from "../i18n";
+import { edit } from "./common";
+import { newLab, newTopic, looseLab } from "@/shared/labs/labTree";
+import { LabList } from "./Topics";
 import type { Context } from "../workspace/context";
-
-type Props = { ctx: Context };
-
-export function Library({ ctx }: Props) {
-  const { labs } = ctx;
+export function Library({ ctx }: { ctx: Context }) {
+  const folders = ctx.labs.labs.filter(
+    (l) => l.id !== looseLab || l.created || ctx.labs.children(l.id).some((t) => !t.created),
+  );
   return (
     <section className="lb-page">
-      <Title button={uiText("Нов лаб")} action={() => edit(ctx, newLab())}>
-        {uiText("Labs")}
+      <Title
+        button={t("Нов лаб")}
+        action={() => edit(ctx, newTopic(looseLab))}
+        extra={
+          <button className="s-btn" onClick={() => edit(ctx, newLab())}>
+            <FolderPlus size={16} />
+            {t("Нова папка")}
+          </button>
+        }
+      >
+        {t("Labs")}
       </Title>
-      {!labs.labs.length ? (
-        <Empty
-          icon={<FlaskConical />}
-          title={uiText("Създай първия си лаб")}
-          text={uiText("Започни с област като „Систем дизайн“. Вътре подреди темите си и добави практическите дейности към всяка от тях.")}
-        />
-      ) : (
-        <div className="lb-grid">
-          {labs.labs.map((l) => {
-            const children = labs.children(l.id);
-            const total = children.reduce((n, t) => n + labs.items(t.id).length, 0);
-            return (
-              <article className="s-panel lb-box" key={l.id}>
-                <button
-                  onClick={() => ctx.go("labs", l.id)}
-                  className="lb-open"
-                  aria-label={uiText("Отвори лаб · ") + l.name}
-                >
-                  <span className="lb-emblem">
-                    <FlaskConical />
-                  </span>
-                  <strong>{l.name}</strong>
-                  {l.details && <span className="lb-summary">{l.details}</span>}
-                  <span className="lb-count">
-                    <Layers3 size={16} />
-                    {count(children.length, uiText("тема"), uiText("теми"))} <i /> {activityCount(total)}
-                    <ArrowRight size={18} />
-                  </span>
-                </button>
-                <div className="lb-edit">
-                  <Edit ctx={ctx} node={l} />
-                </div>
-              </article>
-            );
-          })}
+      {!!folders.length && (
+        <div className="u-line lab-folders">
+          {folders.map((f) => (
+            <button className="s-btn" key={f.id} title={f.details} onClick={() => ctx.go("labs", f.id)}>
+              <Folder size={16} />
+              {f.created ? f.name : t(f.name)} · {ctx.labs.children(f.id).length}
+            </button>
+          ))}
         </div>
       )}
+      <LabList ctx={ctx} />
     </section>
   );
 }

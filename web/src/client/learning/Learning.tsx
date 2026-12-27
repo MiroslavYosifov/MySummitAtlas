@@ -23,17 +23,17 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
   if (!study)
     return (
       <>
-        <Head name="Learning" button={uiText("Нова пътека")} action={ctx.addCourse} />
+        <Head name={uiText("Learning")} button={uiText("Нова пътека")} action={ctx.addCourse} />
         <div className="x-tools">
           <b>{uiText("Учебни пътеки")}</b>
           <OrderButton ctx={ctx} scope="courses" title={uiText("Учебни пътеки")} list={ctx.courses} />
         </div>
         <p className="s-learning-note">
-          {uiText("Прогресът показва каква част от темите си разгледал. Началните отметки са примерни. Можеш да ги променяш и да добавяш свои теми.")}
+          {uiText("Отбелязвай ръчно завършените теми и подтеми.")}
         </p>
         <div className="s-catalog">
           {ctx.courses.map((course) => {
-            const next = lessonTree(course.lessons).leaves.find((t) => !t.done);
+            const next = lessonTree(course.lessons).ordered.find((t) => !t.done);
             return (
               <div className="s-panel s-course-tile" key={course.id}>
                 <CourseRow ctx={ctx} course={course} />
@@ -114,6 +114,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
         )}
         <details className="study-course-details">
           <summary>{uiText("За пътеката")}</summary>
+          <button type="button" className="s-link" onClick={()=>ctx.open({type:"connect",id:c.id})}>{uiText("Връзки на пътеката")}</button>
           {c.details && <p>{c.details}</p>}
           <div className="study-course-actions">
             <button type="button" className="s-link" onClick={() => ctx.open({ type: "course", entry: c })}>
@@ -171,7 +172,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
             </div>
           </Dialog>
       )}
-      {!study.note && <Connections ctx={ctx} id={c.id} />}
+      {!study.lesson && <Connections ctx={ctx} id={c.id} />}
     </>
   );
 }

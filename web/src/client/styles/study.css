@@ -15,6 +15,12 @@
 }
 .study-trail > button {
   color: var(--muted);
+  text-align: left;
+}
+@media (min-width: 961px) {
+  .study-trail > button.s-desktop { display: block; }
+  .study-trail > button:first-child { flex: none; }
+  .s-topline:has(.study-trail) { grid-template-columns: minmax(0, 1fr) minmax(160px, 34%) max-content; }
 }
 .study-trail > button:hover {
   color: var(--accent);
@@ -299,8 +305,10 @@
   width: 17px;
   height: 17px;
 }
-.study-controls select {
-  padding: 7px 9px;
+.summit .study-controls select {
+  width: auto;
+  min-width: 7.5em;
+  padding: 7px 36px 7px 10px;
   border-radius: 8px;
 }
 .study-description textarea {

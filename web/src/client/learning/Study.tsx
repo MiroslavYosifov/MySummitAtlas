@@ -8,19 +8,12 @@ import type { Context } from "../workspace/context";
 import { displayDate } from "../workspace/dates";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import {
-  assignedLinks,
-  keyFor,
-  lessonLinkIds,
-  studyPath,
-  updateLessonLinks,
-  type StudyLocation,
-} from "./lessons";
-import { labTargets, recordLabel } from "../labs/linkTargets";
-import { visit } from "../workspace/navigation";
-import { cardIcons } from "../ui/icons";
-import { parent, card } from "@/shared/workspace/catalog";
-import { newTopic, newLab } from "@/shared/labs/labTree";
+import { keyFor, studyPath, type StudyLocation } from "./lessons";
+import { targets as allTargets } from "../workspace/navigation";
+import { effectiveGraph, saveLinks } from "../workspace/relations";
+import { FocusMenu } from "../workspace/Focus";
+import { card, linked } from "@/shared/workspace/catalog";
+import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
 import { Dialog } from "../ui/Dialog";
 
@@ -51,10 +44,7 @@ export function PickLesson({
   return (
     <label className="u-stack">
       {uiText("Учебна тема")}
-      <select
-        value={value || ""}
-        onChange={(e) => change(e.target.value || undefined)}
-      >
+      <select value={value || ""} onChange={(e) => change(e.target.value || undefined)}>
         <option value="">{uiText("Без връзка с тема")}</option>
         {ctx.courses.map((c) => {
           const tree = lessonTree(c.lessons);
@@ -62,9 +52,7 @@ export function PickLesson({
             <optgroup key={c.id} label={c.name}>
               {tree.ordered.map((l) => (
                 <option key={l.id} value={keyFor(c, l)}>
-                  {[...tree.ancestors(l), l]
-                    .map((item) => item.name)
-                    .join(" / ")}
+                  {[...tree.ancestors(l), l].map((item) => item.name).join(" / ")}
                 </option>
               ))}
             </optgroup>
@@ -76,25 +64,20 @@ export function PickLesson({
 }
 
 function studyTargets(ctx: Context) {
-  return [
-    ...labTargets(ctx),
-    ...ctx.cards.map((x) => ({
-      id: x.id,
-      name: x.name,
-      label: recordLabel(ctx, x),
-      icon: cardIcons[x.type],
+  const cards = new Map(ctx.cards.map((c) => [c.id, c]));
+  return allTargets(ctx).map((item) => {
+    const c = cards.get(item.id);
+    return {
+      ...item,
       kind:
-        x.type === "note"
+        c?.type === "note"
           ? "note"
-          : parent(x.type) === "labs"
+          : "kind" in item || (c && ctx.labs.activities.includes(c))
             ? "lab"
             : "record",
-      selectable: parent(x.type) === "knowledge" || parent(x.type) === "labs",
-      lessonRef: x.lessonRef,
-      date: x.date,
-      run: () => visit(ctx, x),
-    })),
-  ];
+      date: c?.date,
+    };
+  });
 }
 
 type Target = ReturnType<typeof studyTargets>[number];
@@ -108,7 +91,6 @@ function Topic({
   tree,
   targets,
   records,
-  automatic,
   description,
   changeDescription,
   clearDescription,
@@ -119,31 +101,23 @@ function Topic({
   lesson: Lesson;
   targets: Target[];
   records: Target[];
-  automatic: string[];
   description: string;
   changeDescription: (value: string) => void;
   clearDescription: () => void;
 }) {
   const ref = keyFor(course, lesson);
-  const children = tree.branches(lesson.id);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
-  const [showDescription, toggleDescription] = useState(
-    !!(lesson.description || description.trim()),
-  );
-  const ids = lessonLinkIds(lesson, automatic);
+  const [showDescription, toggleDescription] = useState(!!(lesson.description || description.trim()));
+  const ids = records.map((r) => r.id);
   const matches = targets.filter((item) =>
-    (item.name + " " + item.label)
-      .toLocaleLowerCase()
-      .includes(query.trim().toLocaleLowerCase()),
+    (item.name + " " + item.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
   const save = (next: Lesson) =>
     ctx.api.store(
       {
         ...course,
-        lessons: lessonTree(
-          course.lessons.map((item) => (item.id === lesson.id ? next : item)),
-        ).ordered,
+        lessons: lessonTree(course.lessons.map((item) => (item.id === lesson.id ? next : item))).ordered,
       },
       uiText("Прогресът е запазен"),
     );
@@ -156,43 +130,27 @@ function Topic({
       },
       study: { courseId: course.id, lessonId: lesson.id },
     });
-  const addLab = () => {
-    const first = ctx.labs.labs[0];
-    const topic = newTopic(first?.id || "", lesson.name, ref);
-    if (first) ctx.open({ type: "labNode", entry: topic });
-    else
-      ctx.open({
-        type: "labNode",
-        entry: { ...newLab(), name: course.name },
-        pendingTopic: topic,
-      });
-  };
+  const addLab = () => ctx.open({ type: "labNode", entry: newTopic(looseLab, lesson.name, ref) });
 
   return (
     <article className="s-panel study-document">
       <TopicHeading ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <div className="study-controls">
-        {children.length ? (
-          <div className="study-auto">
-            <strong>
-              {children.filter((x) => x.done).length}/{children.length}{" "}
-              {uiText("Подтеми")}
-            </strong>
-            <small>{uiText("Завършва се автоматично с всички подтеми.")}</small>
-          </div>
-        ) : (
-          <label>
-            <input
-              type="checkbox"
-              checked={lesson.done}
-              disabled={ctx.api.saving}
-              onChange={(e) => {
-                const done = e.target.checked;
-                void save({ ...lesson, done, progress: [done, done, done] });
-              }}
-            />
-            {uiText("Изпълнено")}
-          </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={lesson.done}
+            disabled={ctx.api.saving}
+            onChange={(e) => {
+              const done = e.target.checked;
+              void save({ ...lesson, done, progress: [done, done, done] });
+            }}
+          />
+          {uiText("Изпълнено")}
+        </label>
+        <FocusMenu ctx={ctx} id={ref} />
+        {lesson.done && !records.length && (
+          <small className="x-muted">{uiText("Завършена тема без свързани записи.")}</small>
         )}
         <label>
           {uiText("Приоритет")}
@@ -227,8 +185,7 @@ function Topic({
           className="study-description"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await save({ ...lesson, description: description.trim() }))
-              clearDescription();
+            if (await save({ ...lesson, description: description.trim() })) clearDescription();
           }}
         >
           <textarea
@@ -249,11 +206,8 @@ function Topic({
         </form>
       )}
       <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
-      <section
-        className="study-records"
-        aria-label={uiText("Бележки и лабове")}
-      >
-        <h2>{uiText("Бележки и лабове")}</h2>
+      <section className="study-records" aria-label={uiText("Свързани записи")}>
+        <h2>{uiText("Свързани записи")}</h2>
         {records.length ? (
           <ul className="study-record-list">
             {records.map((item) => (
@@ -262,11 +216,7 @@ function Topic({
                   type="button"
                   className="study-record-target"
                   onClick={() => {
-                    if (item.kind === "note")
-                      ctx.go(
-                        "learning",
-                        studyPath(course.id, lesson.id, item.id),
-                      );
+                    if (item.kind === "note") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
                     else item.run();
                   }}
                 >
@@ -288,12 +238,10 @@ function Topic({
                   aria-label={uiText("Премахни връзката към ") + item.name}
                   disabled={ctx.api.saving}
                   onClick={() =>
-                    void save(
-                      updateLessonLinks(
-                        lesson,
-                        ids.filter((id) => id !== item.id),
-                        automatic,
-                      ),
+                    void saveLinks(
+                      ctx,
+                      ref,
+                      ids.filter((id) => id !== item.id),
                     )
                   }
                 >
@@ -328,11 +276,7 @@ function Topic({
         </div>
       </section>
       {picked !== null && (
-        <Dialog
-          title={uiText("Свържи с учебната тема")}
-          close={() => setPicked(null)}
-          compact
-        >
+        <Dialog title={uiText("Свържи с учебната тема")} close={() => setPicked(null)} compact>
           <div className="u-stack study-picker">
             <div className="s-inline-search">
               <Search size={17} />
@@ -352,9 +296,7 @@ function Topic({
                     checked={picked.includes(item.id)}
                     onChange={(e) =>
                       setPicked(
-                        e.target.checked
-                          ? [...picked, item.id]
-                          : picked.filter((id) => id !== item.id),
+                        e.target.checked ? [...picked, item.id] : picked.filter((id) => id !== item.id),
                       )
                     }
                   />
@@ -365,9 +307,7 @@ function Topic({
                   </span>
                 </label>
               ))}
-              {!matches.length && (
-                <p className="u-hint">{uiText("Няма съвпадения.")}</p>
-              )}
+              {!matches.length && <p className="u-hint">{uiText("Няма съвпадения.")}</p>}
             </div>
             <div className="study-link-head">
               <small>
@@ -378,8 +318,7 @@ function Topic({
                 className="s-btn accent"
                 disabled={ctx.api.saving || picked.length > 250}
                 onClick={async () => {
-                  if (await save(updateLessonLinks(lesson, picked, automatic)))
-                    setPicked(null);
+                  if (await saveLinks(ctx, ref, picked)) setPicked(null);
                 }}
               >
                 {uiText("Запази връзките")}
@@ -422,9 +361,7 @@ export function Study({
   const tree = useMemo(() => lessonTree(course.lessons), [course.lessons]);
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const selected = useRef<HTMLButtonElement>(null);
-  const ancestors = new Set(
-    lesson ? tree.ancestors(lesson).map((x) => x.id) : [],
-  );
+  const ancestors = new Set(lesson ? tree.ancestors(lesson).map((x) => x.id) : []);
   const isClosed = (id: string) => collapsed.has(id) && !ancestors.has(id);
   const [showTopics, setShowTopics] = useState(!course.lessons.length);
   useEffect(() => {
@@ -434,44 +371,21 @@ export function Study({
     const row = button.getBoundingClientRect();
     const viewport = list.getBoundingClientRect();
     if (row.top < viewport.top || row.bottom > viewport.bottom)
-      list.scrollTop +=
-        row.top - viewport.top - (viewport.height - row.height) / 2;
+      list.scrollTop += row.top - viewport.top - (viewport.height - row.height) / 2;
   }, [lesson?.id, lesson?.parentId, showTopics]);
   const [drafts, setDrafts] = useState(() => new Map<string, string>());
   const targets = studyTargets(ctx);
   const byId = new Map(targets.map((item) => [item.id, item]));
-  const owners = new Map(
-    ctx.labs.activities.flatMap((c) =>
-      c.topicId && ctx.labs.byTopic.has(c.topicId)
-        ? [[c.id, c.topicId] as const]
-        : [],
-    ),
-  );
-  const automatic = new Map<string, string[]>();
-  for (const item of targets) {
-    if (!item.lessonRef) continue;
-    const assigned = automatic.get(item.lessonRef);
-    if (assigned) assigned.push(item.id);
-    else automatic.set(item.lessonRef, [item.id]);
-  }
+  const graph = effectiveGraph(ctx);
   const topics = tree.ordered.map((item) => {
     const ref = keyFor(course, item);
-    const assigned = assignedLinks(item, automatic.get(ref) ?? [], owners);
-    const records = lessonLinkIds(item, assigned).flatMap((id) => {
-      const target = byId.get(id);
-      return target && (target.selectable || target.lessonRef === ref)
-        ? [target]
-        : [];
-    });
-    return { lesson: item, ref, records, assigned };
+    const records = linked(graph, ref).flatMap((id) => byId.get(id) ?? []);
+    return { lesson: item, ref, records };
   });
   const current = topics.find((item) => item.lesson.id === lesson?.id);
   const hidden = new Set<string>();
   const visible = topics.filter(({ lesson: item }) => {
-    if (
-      item.parentId &&
-      (isClosed(item.parentId) || hidden.has(item.parentId))
-    ) {
+    if (item.parentId && (isClosed(item.parentId) || hidden.has(item.parentId))) {
       hidden.add(item.id);
       return false;
     }
@@ -491,17 +405,10 @@ export function Study({
           <span>{course.name}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
-        <div
-          id="study-topics"
-          className="study-sidebar-body"
-          data-open={showTopics}
-        >
+        <div id="study-topics" className="study-sidebar-body" data-open={showTopics}>
           {header}
           {!!topics.length && (
-            <nav
-              aria-label={uiText("Учебни теми")}
-              className="study-topic-list"
-            >
+            <nav aria-label={uiText("Учебни теми")} className="study-topic-list">
               {visible.map(({ lesson: item, records }) => {
                 const children = tree.branches(item.id);
                 const closed = isClosed(item.id);
@@ -510,10 +417,7 @@ export function Study({
                     className="study-branch"
                     key={item.id}
                     style={{
-                      paddingInlineStart: Math.min(
-                        tree.depth.get(item.id)! * 14,
-                        84,
-                      ),
+                      paddingInlineStart: Math.min(tree.depth.get(item.id)! * 14, 84),
                     }}
                   >
                     {children.length > 0 && (
@@ -522,19 +426,14 @@ export function Study({
                         type="button"
                         aria-expanded={!closed}
                         aria-label={
-                          uiText(
-                            closed ? "Разгъни подтемите" : "Свий подтемите",
-                          ) +
-                          " · " +
-                          item.name
+                          uiText(closed ? "Разгъни подтемите" : "Свий подтемите") + " · " + item.name
                         }
                         onClick={() => {
                           const next = new Set(collapsed);
                           if (closed) next.delete(item.id);
                           else {
                             next.add(item.id);
-                            if (ancestors.has(item.id))
-                              ctx.go("learning", studyPath(course.id, item.id));
+                            if (ancestors.has(item.id)) ctx.go("learning", studyPath(course.id, item.id));
                           }
                           setCollapsed(next);
                         }}
@@ -564,13 +463,11 @@ export function Study({
                         <small>
                           {!!children.length && (
                             <>
-                              {children.filter((x) => x.done).length}/
-                              {children.length} {uiText("подтеми")}
+                              {children.filter((x) => x.done).length}/{children.length} {uiText("подтеми")}
                               {!!records.length && " · "}
                             </>
                           )}
-                          {(!children.length || !!records.length) &&
-                            recordSummary(records)}
+                          {(!children.length || !!records.length) && recordSummary(records)}
                         </small>
                       </span>
                     </button>
@@ -592,18 +489,11 @@ export function Study({
             course={course}
             lesson={current.lesson}
             tree={tree}
-            targets={targets.filter(
-              (item) => item.selectable || item.lessonRef === current.ref,
-            )}
-            automatic={current.assigned}
+            targets={targets.filter((item) => item.id !== current.ref)}
             records={current.records}
-            description={
-              drafts.get(current.lesson.id) ?? current.lesson.description ?? ""
-            }
+            description={drafts.get(current.lesson.id) ?? current.lesson.description ?? ""}
             changeDescription={(value) =>
-              setDrafts((previous) =>
-                new Map(previous).set(current.lesson.id, value),
-              )
+              setDrafts((previous) => new Map(previous).set(current.lesson.id, value))
             }
             clearDescription={() =>
               setDrafts((previous) => {

@@ -1,0 +1,269 @@
+/* Entry forms share a fixed heading and actions around a scrollable body. */
+.s-dialog.entry-dialog {
+  --entry-pad: clamp(16px, 3vw, 26px);
+  width: min(660px, calc(100% - 28px));
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px #10162e30;
+}
+.entry-dialog:has(.entry-writer) {
+  width: min(780px, calc(100% - 28px));
+}
+.entry-dialog.compact {
+  width: min(460px, calc(100% - 28px));
+}
+.entry-dialog .s-dialog-head,
+.entry-dialog .s-modal-actions {
+  background: var(--surface);
+  padding: 16px var(--entry-pad);
+}
+.entry-dialog .s-dialog-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.entry-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--faint);
+}
+.entry-dialog .s-fields {
+  gap: 16px;
+  padding: 20px var(--entry-pad);
+  scroll-padding: 16px;
+  scrollbar-width: thin;
+}
+.entry-dialog .s-fields :is(.s-field, label.u-stack) {
+  font-size: 13px;
+  font-weight: 570;
+  color: var(--ink);
+  gap: 6px;
+}
+.entry-dialog .s-fields :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 10px;
+  border-color: var(--border);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-weight: 450;
+}
+.entry-dialog .s-fields input[data-start] {
+  font-size: 17px;
+  font-weight: 570;
+  padding: 12px 14px;
+}
+.entry-dialog .s-fields :is(input:not([type="checkbox"]), select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--faint);
+}
+.entry-dialog .s-fields :is(input, textarea)::placeholder {
+  color: var(--quiet);
+  font-weight: 420;
+}
+.entry-dialog .s-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.entry-dialog .s-modal-actions {
+  padding-block: 14px;
+}
+.entry-dialog .s-modal-actions .accent {
+  min-width: 96px;
+}
+.entry-dialog .s-modal-actions .s-btn:not(.accent, .danger) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+.entry-dialog .s-modal-actions .s-btn:not(.accent, .danger):hover {
+  background: var(--hover);
+}
+.entry-section {
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.entry-section + .entry-section {
+  margin-top: -7px;
+}
+.entry-section summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.entry-section summary::-webkit-details-marker {
+  display: none;
+}
+.entry-section summary:hover {
+  background: var(--hover);
+}
+.entry-section summary svg {
+  color: var(--muted);
+  flex: none;
+}
+.entry-section summary span {
+  margin-right: auto;
+}
+.entry-section summary small {
+  max-width: 45%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 450;
+}
+.entry-section[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.entry-section[open] summary svg:first-child {
+  color: var(--accent);
+}
+.entry-section-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 4px 15px 16px;
+}
+.entry-writer {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  min-width: 0;
+}
+.entry-writer:focus-within {
+  border-color: var(--accent);
+}
+.entry-toolbar,
+.entry-writing-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 7px 10px;
+}
+.entry-toolbar {
+  background: var(--bg);
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.entry-toolbar .s-ib {
+  color: var(--ink);
+}
+.entry-toolbar .s-ib:hover,
+.entry-preview:hover {
+  color: var(--accent);
+  background: var(--faint);
+}
+.entry-toolbar .s-ib:disabled {
+  opacity: 0.4;
+}
+.entry-preview {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 560;
+  border-radius: 8px;
+  color: var(--accent);
+}
+.summit .entry-writer > textarea,
+.summit .entry-writer > textarea:focus,
+.entry-dialog .s-fields .entry-writer > textarea:focus {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  line-height: 1.65;
+  font-size: 16px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  resize: vertical;
+}
+.entry-dialog .entry-writer > textarea,
+.entry-dialog .entry-reading {
+  height: clamp(160px, 26dvh, 310px);
+  min-height: 130px;
+}
+.entry-reading {
+  padding: 16px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.entry-writing-actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 9px 14px;
+  gap: 8px;
+}
+.entry-writing-actions .s-link {
+  font-size: 13px;
+  gap: 7px;
+  padding: 4px 0;
+}
+.entry-writing-actions small {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 540px) {
+  .s-dialog.entry-dialog {
+    width: calc(100% - 16px);
+    border-radius: 16px;
+  }
+  .entry-dialog .s-dialog-head,
+  .entry-dialog .s-modal-actions {
+    padding-block: 11px;
+  }
+  .entry-dialog .s-fields {
+    padding-block: 14px;
+    gap: 14px;
+  }
+  .entry-dialog .s-pair {
+    gap: 10px;
+  }
+  .entry-toolbar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    justify-items: center;
+    padding: 5px;
+  }
+  .entry-preview {
+    grid-column: 5 / -1;
+  }
+  .entry-toolbar .s-ib {
+    width: 34px;
+    height: 34px;
+  }
+  .entry-writing-actions {
+    padding: 7px 10px;
+  }
+  .entry-writing-actions small {
+    font-size: 11px;
+  }
+  .entry-section summary {
+    padding: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .entry-dialog .s-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

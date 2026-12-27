@@ -109,8 +109,8 @@ export function Subtopics({ ctx, course, lesson, tree }: Props) {
                   type="checkbox"
                   checked={child.done}
                   aria-label={child.name}
-                  disabled={ctx.api.saving || !!nested.length}
-                  title={nested.length ? t("Завършва се автоматично с всички подтеми.") : child.name}
+                  disabled={ctx.api.saving}
+                  title={child.name}
                   onChange={() =>
                     void ctx.api.store({ ...course, lessons: toggleLesson(course.lessons, child.id) }, "")
                   }

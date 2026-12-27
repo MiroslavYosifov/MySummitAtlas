@@ -1,5 +1,6 @@
 "use client";
 
+import { FocusMenu } from "../workspace/Focus";
 import { type ReactNode, useState } from "react";
 import { LayoutGrid, BookOpen, Cpu, SquareCheck, Plus, Search } from "lucide-react";
 import { type Topic } from "@/shared/labs/labTree";
@@ -32,13 +33,7 @@ const tabs = [
   { id: "exercise", name: "Упражнение", Icon: SquareCheck },
 ] as const;
 
-export function TopicPage({
-  ctx,
-  topic,
-  tab,
-  tile,
-  children,
-}: TopicProps & { children?: ReactNode }) {
+export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { children?: ReactNode }) {
   const items = ctx.labs.items(topic.id);
   const sims = items.filter((c) => activityTab(c) === "simulation");
   function select(next: TopicTab) {
@@ -51,7 +46,7 @@ export function TopicPage({
     ctx.go("labs", topicPath(topic.id, next), true);
   }
   const navigation = (
-    <nav className="lb-tabs" aria-label={uiText("Раздели на темата")}>
+    <nav className="lb-tabs" aria-label={uiText("Раздели на лаба")}>
       {tabs.map(({ id, name, Icon }) => {
         const count =
           id === "overview" || id === "theory"
@@ -60,11 +55,7 @@ export function TopicPage({
               ? sims.length
               : items.length - sims.length;
         return (
-          <button
-            key={id}
-            onClick={() => select(id)}
-            aria-current={tab === id ? "page" : undefined}
-          >
+          <button key={id} onClick={() => select(id)} aria-current={tab === id ? "page" : undefined}>
             <Icon size={17} />
             {uiText(name)}
             {count > 0 && <small aria-hidden="true">{count}</small>}
@@ -76,7 +67,16 @@ export function TopicPage({
   return (
     <section className="lb-page lb-topic-page">
       <LabTrail ctx={ctx} topic={topic} />
-      <Title extra={<Edit ctx={ctx} node={topic} />}>{topic.name}</Title>
+      <Title
+        extra={
+          <>
+            <Edit ctx={ctx} node={topic} />
+            <FocusMenu ctx={ctx} id={topic.id} />
+          </>
+        }
+      >
+        {topic.created ? topic.name : uiText(topic.name)}
+      </Title>
       {topic.details && <p className="lb-description">{topic.details}</p>}
       {tab !== "theory" && navigation}
       {children ??
@@ -93,10 +93,7 @@ export function TopicPage({
                           ?.trim()
                           .replace(/^#+\s*/, "")
                           .slice(0, 120) || uiText("Добави текст")
-                      : (id === "simulation"
-                          ? sims
-                          : items.filter((c) => activityTab(c) === "exercise")
-                        )
+                      : (id === "simulation" ? sims : items.filter((c) => activityTab(c) === "exercise"))
                           .map((c) => c.name)
                           .join(" · ") || uiText("Няма записи.")}
                   </small>
@@ -106,7 +103,10 @@ export function TopicPage({
             <Connections ctx={ctx} id={topic.id} />
           </>
         ) : tab === "theory" ? (
-          <Theory ctx={ctx} topic={topic} navigation={navigation} />
+          <>
+            <Theory ctx={ctx} topic={topic} navigation={navigation} />
+            <Connections ctx={ctx} id={topic.id.replace(/^topic-/, "read-")} />
+          </>
         ) : tab === "exercise" ? (
           <Exercises ctx={ctx} topic={topic} />
         ) : (
@@ -172,8 +172,8 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
           <div className="s-inline-search">
             <Search size={16} />
             <input
-              aria-label={uiText("Търси в темата")}
-              placeholder={uiText("Търси в темата…")}
+              aria-label={uiText("Търси в лаба")}
+              placeholder={uiText("Търси в лаба…")}
               value={q}
               onChange={(e) => set(e.target.value)}
             />

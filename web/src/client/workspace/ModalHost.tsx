@@ -9,10 +9,11 @@ import { LabNodeEditor } from "../labs/LabNodeEditor";
 import { PlanEditor } from "../projects/PlanEditor";
 import { ConnectDialog } from "../ui/Connections";
 import { OrderDialog } from "../ui/ordering";
+import { FocusPicker } from "./Focus";
 import { Finder } from "./Finder";
 
 export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
-  return modal.type === "search" ? (
+  return modal.type === "focus" ? <FocusPicker ctx={ctx} candidate={modal.candidate}/> : modal.type === "search" ? (
     <Finder ctx={ctx} go={ctx.go} />
   ) : modal.type === "favorites" || modal.type === "pins" ? (
     <PickList ctx={ctx} pins={modal.type === "pins"} />

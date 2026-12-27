@@ -5,6 +5,7 @@ import { readPreference, useBrowser } from "../useBrowser";
 import { useEffect, useState, useMemo, useSyncExternalStore } from "react";
 import { buildLabs } from "@/shared/labs/labTree";
 import { labLocation } from "../labs/paths";
+import {effectiveGraph} from "./relations";
 import { studyLocation } from "../learning/lessons";
 import { CheckCircle2 } from "lucide-react";
 import { type Page, pageNames, menuPages } from "./pages";
@@ -21,7 +22,7 @@ import { Projects } from "../projects/Projects";
 import { Learning } from "../learning/Learning";
 import { Tasks } from "../projects/Tasks";
 
-import { spaces, arrange, type Graph } from "@/shared/workspace/catalog";
+import { visibleSpaces, arrange, type Graph } from "@/shared/workspace/catalog";
 import { add } from "./navigation";
 import { SpaceView } from "./SpaceView";
 import { Categories } from "./Categories";
@@ -71,10 +72,9 @@ export default function Hub({ initial }: { initial: Workspace }) {
   );
   const graph = entries.find((e): e is Graph => e.kind === "graph")!;
   const ordered = arrange(
-    spaces.map((id) => ({ id, name: uiText(pageNames[id]) })),
+    visibleSpaces.map((id) => ({ id, name: uiText(pageNames[id]) })),
     order.spaces,
   );
-  const start = boards.find((b) => b.id === prefs.start)?.id || "";
   const projects = arrange(
     [
       simProject(data.snapshot, prefs.simPin),
@@ -86,12 +86,12 @@ export default function Hub({ initial }: { initial: Workspace }) {
     page === "projects" || page === "engineering"
       ? projects.find((p) => p.id === detail.split("~")[0])
       : undefined;
-  const study = page === "learning" ? studyLocation(courses, cards, detail) : undefined;
+  const study = page === "learning" ? studyLocation(courses, cards, detail,effectiveGraph({courses,cards,labs,graph,projects})) : undefined;
   const tasks = projects
     .filter((p) => !p.archived || p === project)
     .flatMap((p) => p.todos.map((t) => ({ ...t, project: p.id })));
   const pinned = arrange(
-    [...projects.filter((p) => !p.archived), ...courses, ...boards, ...cards].filter((p) => p.pin),
+    [...projects.filter((p) => !p.archived), ...courses, ...cards].filter((p) => p.pin),
     order.pins,
   );
   const open = (m: Modal | null) => {
@@ -111,10 +111,10 @@ export default function Hub({ initial }: { initial: Workspace }) {
     function read() {
       const [current, id] = location.hash.slice(1).split("/");
       const legacy = current === "tasks" || current === "categories";
-      const found = legacy ? (current === "tasks" ? "engineering" : "apps") : menuPages.find((p) => p === current) || (!current && start ? "boards" : "home");
+      const found = legacy ? (current === "tasks" ? "engineering" : "apps") : menuPages.find((p) => p === current) || "home";
       if (legacy) history.replaceState(null, "", "#" + found);
       setPage(found);
-      setDetail(legacy ? "" : id || (!current ? start : ""));
+      setDetail(legacy ? "" : id || "");
       window.scrollTo(0, 0);
       slide(false);
       show(null);
@@ -126,7 +126,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
       window.removeEventListener("popstate", read);
       window.removeEventListener("hashchange", read);
     };
-  }, [start]);
+  }, []);
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (e.key === "Escape") slide(false);

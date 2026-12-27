@@ -1,9 +1,8 @@
 import {
-  CodeXml,
+  FolderKanban, Compass,
   GraduationCap,
   LibraryBig,
   FlaskConical,
-  Compass,
   GitFork,
   BookText,
   FileCode2,
@@ -18,19 +17,19 @@ import {
 } from "lucide-react";
 
 export const spaceIcons = {
-  engineering: CodeXml,
+  engineering: FolderKanban,
+  personal: Compass,
   learning: GraduationCap,
   knowledge: LibraryBig,
   labs: FlaskConical,
-  personal: Compass,
 };
 
 export const spaceColors = {
   engineering: "blue",
+  personal: "pink",
   learning: "violet",
   knowledge: "orange",
   labs: "teal",
-  personal: "pink",
 };
 
 export const cardIcons = {

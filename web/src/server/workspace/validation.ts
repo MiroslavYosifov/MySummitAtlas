@@ -5,7 +5,7 @@ import { plannerPath } from "@/shared/routes";
 import { questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
-import { canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
+import { homeBlocks, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
 const key = z.string().regex(/^[a-z][a-z0-9-]{0,80}$/);
 const name = z.string().trim().min(1).max(120);
 const tone = z.enum(tones);
@@ -151,6 +151,7 @@ const category = z.object({
 const graph = z.object({
   kind: z.literal("graph"),
   id: z.literal("graph-links"),
+  detached: z.array(z.tuple([ref, ref])).max(5000).optional(),
   pairs: z
     .array(z.tuple([ref, ref]))
     .max(5000)
@@ -258,6 +259,9 @@ const board = z.object({
 const profile = z.object({
   kind: z.literal("profile"),
   id: z.literal("profile"),
+  homeLayout: z.array(z.enum(homeBlocks)).max(homeBlocks.length).refine(a => new Set(a).size === a.length).optional(),
+  focus: z.array(ref).max(3).refine(a => new Set(a).size === a.length).optional(),
+  projectTabs: z.record(key, z.object({ decisions:z.boolean(), documentation:z.boolean() })).optional(),
   name: z.string().trim().max(40),
   simPin: z.boolean(),
   external: z.boolean(),

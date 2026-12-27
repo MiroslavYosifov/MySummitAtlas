@@ -20,7 +20,7 @@ export function LabTrail({
 }) {
   const t = topic || (activity && ctx.labs.topicOf(activity));
   const l = lab || (t && ctx.labs.labOf(t));
-  const nodes = [l, t].filter((x): x is LabNode => !!x);
+  const nodes = [t && !l?.created ? undefined : l, t].filter((x): x is LabNode => !!x);
   return (
     <nav className="lb-trail" aria-label={uiText("Път в Labs")}>
       <button onClick={() => ctx.go("labs")}>
@@ -39,10 +39,10 @@ export function LabTrail({
                 )
               }
             >
-              {x.name}
+              {x.created?x.name:uiText(x.name)}
             </button>
           ) : (
-            <b aria-current="page">{x.name}</b>
+            <b aria-current="page">{x.created?x.name:uiText(x.name)}</b>
           )}
         </span>
       ))}

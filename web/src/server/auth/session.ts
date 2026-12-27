@@ -31,7 +31,7 @@ export const getWorkspaceUser = cache(async () => {
   const { data: { user }, error } = await auth.auth.getUser();
   if (error || !user?.email || !user.email_confirmed_at) return null;
   const name = user.user_metadata.full_name ?? user.user_metadata.name;
-  return { userId: user.id, email: user.email, fullName: typeof name === "string" ? name : null };
+  return { freshStart: user.user_metadata.summitStart === "empty", userId: user.id, email: user.email, fullName: typeof name === "string" ? name : null };
 });
 
 export async function identity() {

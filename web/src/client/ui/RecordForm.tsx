@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useState, type FormEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, type LucideIcon } from "lucide-react";
 import type { Context } from "../workspace/context";
 import { Dialog } from "./Dialog";
 import { t as uiText } from "../i18n";
@@ -9,6 +9,7 @@ import { Notice } from "./Notice";
 import { ButtonIcon } from "./ButtonIcon";
 
 export function Form({
+  icon,
   ctx,
   title,
   children,
@@ -21,6 +22,7 @@ export function Form({
   confirmRemove = false,
   preventRemove = false,
 }: {
+  icon: LucideIcon;
   ctx: Context;
   title: string;
   children: ReactNode;
@@ -50,7 +52,14 @@ export function Form({
   };
   return (
     <Dialog
-      title={confirm === "remove" ? uiText("Потвърди изтриването") : confirm ? uiText("Незапазени промени") : title}
+      icon={confirm ? undefined : icon}
+      title={
+        confirm === "remove"
+          ? uiText("Потвърди изтриването")
+          : confirm
+            ? uiText("Незапазени промени")
+            : title
+      }
       close={close}
     >
       {confirm ? (

@@ -25,9 +25,11 @@ export function useDraft<T>(
   const content = JSON.stringify(value);
   const dirty = JSON.stringify(initial) !== content;
   const found = !disabled && draft?.id === id ? draft : null;
-  const status = saved?.id === id && saved.content === content
-    ? saved.message
-    : uiText("Запазване на черновата…");
+  const theory = key.startsWith("theory-");
+  const status =
+    saved?.id === id && saved.content === content
+      ? saved.message
+      : uiText("Запазване на черновата…");
   const queue = useRef(Promise.resolve()),
     closed = useRef(false),
     timer = useRef(0);
@@ -38,7 +40,11 @@ export function useDraft<T>(
       call<{ value: T } | null>("?id=" + encodeURIComponent(id))
         .then((d) => {
           if (alive && !closed.current) {
-            set(d && JSON.stringify(d.value) !== JSON.stringify(initial) ? { id, value: d.value } : null);
+            set(
+              d && JSON.stringify(d.value) !== JSON.stringify(initial)
+                ? { id, value: d.value }
+                : null,
+            );
           }
         })
         .catch(() => {});
@@ -80,27 +86,43 @@ export function useDraft<T>(
   }, [id, value, content, dirty, disabled]);
   return {
     clear,
-    bar: found ? (
-      <div className="u-line u-hint">
-        {uiText("Има чернова")}{" "}
-        <button
-          type="button"
-          className="s-link"
-          onClick={() => {
-            apply(found.value);
-            set(null);
-          }}
-        >
-          {uiText("Възстанови")}
-        </button>
-        <button type="button" className="s-link" onClick={clear}>
-          {uiText("Забрави")}
-        </button>
-      </div>
-    ) : !disabled && dirty && status ? (
-      <small role="status" className="u-muted">
-        {status}
-      </small>
-    ) : null,
+    hasDraft: !!found && !dirty,
+    bar:
+      found && (!theory || !dirty) ? (
+        <div className="u-line u-hint">
+          {theory ? (
+            <span>
+              {uiText(
+                initial
+                  ? "Виждаш запазената теория. Има и отделна чернова."
+                  : "Има чернова на теорията. Още няма запазен текст.",
+              )}{" "}
+              {uiText(
+                "Отвори черновата за редакция или я изтрий. Запазената версия ще се промени само при запис.",
+              )}
+            </span>
+          ) : (
+            uiText("Има чернова")
+          )}
+          <button
+            type="button"
+            className="s-link"
+            onClick={() => {
+              apply(found.value);
+              set(null);
+            }}
+          >
+            {uiText(theory ? "Отвори черновата" : "Възстанови")}
+          </button>
+          <button type="button" className="s-link" onClick={clear}>
+            {uiText(theory ? "Изтрий черновата" : "Забрави")}
+          </button>
+        </div>
+      ) : !disabled && dirty && status ? (
+        <small role="status" className="u-muted">
+          {theory && <>{uiText("Редактираш чернова.")} </>}
+          {status}
+        </small>
+      ) : null,
   };
 }

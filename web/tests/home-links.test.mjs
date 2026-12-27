@@ -14,27 +14,31 @@ const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");
   assert.deepEqual(visibleSpaces, ["learning", "labs", "knowledge", "engineering", "personal"]);
-  assert.deepEqual(homeBlocks, ["hero", "focus", "tasks", "saved", "labs", "agenda", "favorites"]);
-  assert.deepEqual(homeLayoutFor(p), ["hero", "focus", "tasks", "saved", "labs", "agenda", "favorites"]);
+  assert.deepEqual(homeBlocks, ["hero", "tasks", "focus", "labs", "agenda", "favorites"]);
+  assert.deepEqual(homeLayoutFor(p), ["hero", "tasks", "focus", "labs", "agenda", "favorites"]);
   const entry = {
     ...p,
     focus: ["project-sim", "course-one:l1", "topic-x"],
-    homeLayout: ["focus", "saved"],
+    homeLayout: ["focus"],
     projectTabs: { "project-sim": { documentation: true, decisions: false } },
   };
   function validate(change) {
     return requestSchema.safeParse({ entry: { ...entry, ...change }, key: p.id, version: 0 });
   }
   assert.deepEqual(validate({}).data.entry, entry);
-  assert.deepEqual(homeLayoutFor(entry), ["focus", "saved", "labs"]);
+  assert.deepEqual(homeLayoutFor(entry), ["focus", "labs"]);
   assert.deepEqual(homeLayoutFor({ ...entry, hideLabs: true }), entry.homeLayout);
   assert.deepEqual(homeLayoutFor({ ...entry, homeLayout: ["labs", "focus"] }), ["labs", "focus"]);
-  assert.deepEqual(homeLayoutFor({ ...entry, homeLayout: ["hero", "tasks"] }), ["hero", "labs", "tasks"]);
+  assert.deepEqual(homeLayoutFor({ ...entry, homeLayout: ["hero", "tasks"] }), ["hero", "tasks", "focus", "labs"]);
   assert.equal(validate({ librarySize: "small", hideLabs: true }).data.entry.librarySize, "small");
   assert.equal(validate({ librarySize: "invalid" }).success, false);
   assert.deepEqual(validate({ homeLayout: ["focus", "recent", "progress"] }).data.entry, entry);
+  assert.deepEqual(validate({ homeLayout: ["hero", "focus", "tasks", "saved", "labs"] }).data.entry.homeLayout,
+    ["hero", "tasks", "focus", "labs"]);
+  assert.deepEqual(homeLayoutFor({ ...p, homeLayout: ["saved", "favorites"], hideLabs: true }), ["focus", "favorites"]);
+  assert.deepEqual(homeLayoutFor({ ...p, homeLayout: [], hideLabs: true }), ["focus"]);
   const older = ["hero", "focus", "labs", "tasks", "progress", "favorites"];
-  const expected = ["hero", "focus", "tasks", "saved", "labs", "favorites"];
+  const expected = ["hero", "tasks", "focus", "labs", "favorites"];
   assert.deepEqual(homeLayoutFor({ ...p, homeLayout: older }), expected);
   assert.deepEqual(validate({ homeLayout: older }).data.entry.homeLayout, expected);
   assert.deepEqual(homeLayoutFor({ ...p, homeLayout: [...expected, "progress"] }), expected);

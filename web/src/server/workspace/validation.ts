@@ -263,7 +263,7 @@ const board = z.object({
 const profile = z.object({
   kind: z.literal("profile"),
   id: z.literal("profile"),
-  homeLayout: z.array(z.union([z.enum(homeBlocks), z.literal("recent"), z.literal("progress")])).max(homeBlocks.length + 2)
+  homeLayout: z.array(z.union([z.enum(homeBlocks), z.literal("saved"), z.literal("recent"), z.literal("progress")])).max(homeBlocks.length + 3)
     .refine(a => new Set(a).size === a.length).transform(normalizeHomeBlocks).optional(),
   focus: z.array(ref).max(3).refine(a => new Set(a).size === a.length).optional(),
   projectTabs: z.record(key, z.object({ decisions:z.boolean(), documentation:z.boolean() })).optional(),

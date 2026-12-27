@@ -10,7 +10,6 @@ import { t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
 import { LabSpotlight } from "./LabSpotlight";
 import { AtlasHero } from "./AtlasHero";
-import { SavedRecords } from "./SavedRecords";
 import { Focus, selectedFocus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
@@ -25,7 +24,6 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const manageFavorites = () => open({ type: "favorites" });
   const names: Record<HomeBlock, string> = {
     hero: "Карта на обучението",
-    saved: "Последно записано",
     labs: "Лабове",
     focus: "На фокус",
     tasks: "Задачи в ход",
@@ -40,41 +38,27 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const ordered: HomeBlock[] = pinned ? ["agenda", ...sortable] : sortable;
   const sort = useSort(sortable, (next) => setDraft(pinned ? ["agenda", ...next] : next));
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
-  const active = !draft && enabled.includes("focus") ? selectedFocus(ctx) : [];
+  const active = draft ? [] : selectedFocus(ctx);
   const customize = (
     <div className="home-customize">
       <Menu label={uiText("Настройки на началния екран")} button={<SlidersHorizontal size={17} />}>
         {(close) => (
-          <>
-            {enabled.includes("focus") && (
-              <button
-                onClick={() => {
-                  close();
-                  open({ type: "focus" });
-                }}
-              >
-                <Plus size={16} />
-                {uiText("Сложи на фокус")}
-              </button>
-            )}
-            <button
-              onClick={() => {
-                close();
-                setDraft([...layout]);
-                window.scrollTo(0, 0);
-              }}
-            >
-              <ArrowDownUp size={16} />
-              {uiText("Подреди началния екран")}
-            </button>
-          </>
+          <button
+            onClick={() => {
+              close();
+              setDraft([...layout]);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <ArrowDownUp size={16} />
+            {uiText("Подреди началния екран")}
+          </button>
         )}
       </Menu>
     </div>
   );
   function block(k: HomeBlock) {
     if (k === "hero") return <AtlasHero ctx={ctx} />;
-    if (k === "saved") return <SavedRecords ctx={ctx} />;
     if (k === "labs") return <LabSpotlight ctx={ctx} />;
     if (k === "focus") return <Focus ctx={ctx} active={active} />;
     if (k === "favorites")
@@ -169,13 +153,15 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
                 {k === "agenda" ? <Pin size={16} aria-label={uiText("Закачено")} /> : sort.grip(i)}
                 <b>{uiText(names[k])}</b>
                 {k !== "agenda" && sort.controls(i, uiText(names[k]))}
-                <button
-                  className="s-ib"
-                  title={uiText("Скрий") + " · " + uiText(names[k])}
-                  onClick={() => setDraft(draft.filter((v) => v !== k))}
-                >
-                  <X size={16} />
-                </button>
+                {k !== "focus" && (
+                  <button
+                    className="s-ib"
+                    title={uiText("Скрий") + " · " + uiText(names[k])}
+                    onClick={() => setDraft(draft.filter((v) => v !== k))}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
               </div>
             );
           })}
@@ -193,7 +179,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
       ) : (
         <div className="home-blocks">
           {ordered
-            .filter((k) => (k !== "agenda" || upcoming.length > 0) && (k !== "focus" || active.length > 0))
+            .filter((k) => k !== "agenda" || upcoming.length > 0)
             .map((k) => (
               <div key={k} className={"home-" + k + (k === "hero" || k === "favorites" ? "" : " s-panel")}>
                 {block(k)}

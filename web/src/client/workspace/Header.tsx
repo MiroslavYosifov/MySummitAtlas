@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CloudUpload,
   FolderKanban,
-  Globe2,
   GraduationCap,
   LayoutGrid,
   ListChecks,
@@ -24,7 +23,8 @@ import type { labLocation } from "../labs/paths";
 import { studyPath, type StudyLocation } from "../learning/lessons";
 import { pageNames, type Page } from "./pages";
 import { type Course, type Project } from "@/shared/workspace/model";
-import { languageNames, languages, t as uiText, type Language } from "../i18n";
+import { AppearanceOptions } from "../ui/Appearance";
+import { t as uiText, type Language } from "../i18n";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Menu } from "../ui/Menu";
 import type { Context } from "./context";
@@ -55,7 +55,6 @@ export function Header({
 }) {
   const { api, go, open, prefs } = ctx;
   const { saving } = api;
-  const themeLabel = dark ? uiText("Превключи към светла тема") : uiText("Превключи към тъмна тема");
   const lesson = study?.lesson;
   return (
     <header className="s-top">
@@ -206,36 +205,27 @@ export function Header({
               )}
             </Menu>
           )}
-          <button
-            type="button"
-            className="s-theme-toggle"
-            title={themeLabel}
-            aria-label={themeLabel}
-            disabled={saving}
-            onClick={() => void api.store({ ...prefs, theme: dark ? "light" : "dark" }, "")}
+          <Menu
+            className="appearance-trigger"
+            label={uiText("Тема и език")}
+            button={<>
+              {dark ? <MoonStar size={17} /> : <Sun size={17} />}
+              {language.toUpperCase()}
+              <ChevronDown size={14} />
+            </>}
           >
-            <MoonStar size={20} aria-hidden="true" />
-            <Sun size={21} aria-hidden="true" />
-          </button>
-          <label className="s-language" title={uiText("Език")}>
-            <Globe2 size={18} aria-hidden="true" />
-            <span aria-hidden="true">{language.toUpperCase()}</span>
-            <ChevronDown size={14} aria-hidden="true" />
-            <select
-              aria-label={uiText("Език")}
-              value={prefs.language || "bg"}
-              disabled={saving}
-              onChange={(event) => {
-                const next = event.target.value as Language;
-                if (languages.includes(next) && next !== (prefs.language || "bg"))
-                  void api.store({ ...prefs, language: next });
-              }}
-            >
-              {languages.map((option) => (
-                <option key={option} value={option} lang={option}>{languageNames[option]}</option>
-              ))}
-            </select>
-          </label>
+            {() => (
+              <AppearanceOptions
+                value={prefs}
+                disabled={saving}
+                change={(patch) => {
+                  if ((patch.theme && patch.theme !== (prefs.theme ?? "auto")) ||
+                      (patch.language && patch.language !== language))
+                    void api.store({ ...prefs, ...patch }, "");
+                }}
+              />
+            )}
+          </Menu>
         </div>
       </div>
     </header>

@@ -143,26 +143,26 @@ export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof
           {t("Избери запис")}
         </button>
       </div>
-        <div className="home-focus">
-          {active.map((i) => (
-            <div key={i.id}>
-              <button className="focus-open" onClick={i.run}>
-                <small>{i.type}</small>
-                <strong>{i.name}</strong>
-                {i.next && <span>{i.next}</span>}
-              </button>
-              <button
-                className="s-ib"
-                title={t("Махни от фокус")}
-                disabled={ctx.api.saving}
-                onClick={() => void toggle(ctx, i.id)}
-              >
-                <X size={15} />
-              </button>
-            </div>
-          ))}
-        </div>
-
+      {!active.length && <p className="focus-empty">{t("Избери до три записа, за да ги виждаш тук.")}</p>}
+      <div className="focus-list">
+        {active.map((i) => (
+          <div key={i.id}>
+            <button className="focus-open" onClick={i.run}>
+              <small>{i.type}</small>
+              <strong>{i.name}</strong>
+              {i.next && <span>{i.next}</span>}
+            </button>
+            <button
+              className="s-ib"
+              title={t("Махни от фокус")}
+              disabled={ctx.api.saving}
+              onClick={() => void toggle(ctx, i.id)}
+            >
+              <X size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
     </>
   );
 }

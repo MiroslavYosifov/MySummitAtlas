@@ -7,7 +7,7 @@ import { buildLabs } from "@/shared/labs/labTree";
 import { labLocation } from "../labs/paths";
 import {effectiveGraph} from "./relations";
 import { studyLocation } from "../learning/lessons";
-import { CheckCircle2, NotebookPen } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { type Page, pageNames, menuPages } from "./pages";
 import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject, idFor } from "@/shared/workspace/model";
 import type { Modal, Context } from "./context";
@@ -342,18 +342,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
             />
           )}
         </main>
-        {prefs.quickNote !== false && (
-          <button
-            type="button"
-            className="s-quick-note"
-            aria-label={uiText("Нова бележка")}
-            aria-keyshortcuts="Alt+N"
-            title={uiText("Нова бележка · Alt N")}
-            onClick={() => add(ctx, "note")}
-          >
-            <NotebookPen size={23} aria-hidden="true" />
-          </button>
-        )}
         <MobileNav ctx={ctx} page={page} drawer={drawer} openMenu={() => slide(true)} />
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}

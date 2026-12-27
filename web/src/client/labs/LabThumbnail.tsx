@@ -1,31 +1,39 @@
-// The list never executes user-authored simulation code.
 export function LabThumbnail({ binary }: { binary: boolean }) {
   return (
-    <svg className="lab-thumbnail" viewBox="0 0 84 54" aria-hidden="true">
-      <path d="M0 27h84M42 0v54" stroke="#69869f" strokeDasharray="2 4" />
-      {binary ? (
+    <svg
+      aria-hidden="true"
+      className="lab-cover"
+      viewBox="0 0 360 146"
+      preserveAspectRatio="xMidYMid slice"
+      style={{ background: binary ? "#142940" : "var(--faint)" }}
+    >
+      {[1, 2, 3, 4, 5, 6].map((n) => (
+        <path
+          key={n}
+          transform={"translate(180 75) scale(" + n + ")"}
+          d="M-31 6 C-34 -8 -13 -24 0 -21 S35 -6 33 7 S14 20 -3 19 S-28 18 -31 6Z"
+          fill="none"
+          stroke={binary ? "#33526d" : "var(--accent)"}
+          opacity={binary ? 1 : 0.32}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {binary &&
         [1, 0, 1].map((bit, i) => (
-          <g key={i} transform={"translate(" + (11 + i * 22) + " 12)"}>
-            <rect width="18" height="30" rx="6" fill={bit ? "#ffae6f" : "#54718a"} />
+          <g key={i} transform={"translate(" + (94 + 59 * i) + " 40)"}>
+            <rect width="54" height="66" rx="13" fill={bit ? "#ff9855" : "#102339"} stroke="#38506a" />
             <text
-              x="9"
-              y="20"
+              x="27"
+              y="44"
               textAnchor="middle"
-              fill={bit ? "#172d43" : "white"}
-              fontSize="14"
+              fill={bit ? "#12253a" : "white"}
+              fontSize="30"
               fontWeight="700"
             >
               {bit}
             </text>
           </g>
-        ))
-      ) : (
-        <>
-          <path d="M4 28 Q14 1 24 28T44 28T64 28T84 28" stroke="#81dadd" strokeWidth="2" fill="none" />
-          <path d="M4 37L24 15 44 38 64 16 81 30" stroke="#ffb57d" strokeWidth="2" fill="none" />
-          <circle cx="64" cy="16" r="4" fill="#ffb57d" />
-        </>
-      )}
+        ))}
     </svg>
   );
 }

@@ -1,15 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
-import {
-  ArrowUp,
-  ArrowDown,
-  X,
-  Lightbulb,
-  ListOrdered,
-  Columns2,
-  BookText,
-  AlignLeft,
-} from "lucide-react";
+import { ArrowUp, ArrowDown, X, Lightbulb, ListOrdered, Columns2, BookText, AlignLeft } from "lucide-react";
 import { useLessonAI } from "./LessonAI";
 import { t } from "../i18n";
 import { move } from "@/shared/workspace/catalog";
@@ -30,11 +21,13 @@ const templates = [
 ];
 const includes = ["Схеми", "Таблици", "Примери с код", "Бързи въпроси"];
 export function TheoryPlan({
+  compact = false,
   name,
   ctx,
   close,
   append,
 }: {
+  compact?: boolean;
   name: string;
   ctx: Context;
   close: () => void;
@@ -91,11 +84,7 @@ export function TheoryPlan({
     if (!source) return warn(t("Провери източника."));
     const result = sections
       .map((s, i) =>
-        [
-          "## " + s.trim(),
-          i === 0 ? source : "",
-          ...blocks.filter((_, k) => enabled[k] && slot(k) === i),
-        ]
+        ["## " + s.trim(), i === 0 ? source : "", ...blocks.filter((_, k) => enabled[k] && slot(k) === i)]
           .filter(Boolean)
           .join("\n\n"),
       )
@@ -105,66 +94,15 @@ export function TheoryPlan({
   return (
     <div className="lesson">
       <div className="ex-between ex-header">
-        <h1>{t("План на текста")}</h1>
+        <h1>{t(compact ? "Структура с AI" : "План на текста")}</h1>
         <button className="s-btn" onClick={close}>
-          {t("Към редактора")}
+          {compact ? <X size={16} aria-label={t("Към редактора")} /> : t("Към редактора")}
         </button>
       </div>
       <div className="ex-generate">
         <aside className="ex-box ex-stack">
           {assistant.controls}
           <fieldset className="ex-config ex-stack" disabled={assistant.busy || !!draft}>
-            <div className="ex-stack">
-              <b>{t("Източник")}</b>
-              <div className="ex-switch">
-                {["Заглавие", "Бележки", "Връзка"].map((x, i) => (
-                  <button
-                    key={x}
-                    disabled={i === 2 && assistant.ai}
-                    aria-pressed={tab === i}
-                    onClick={() => mode(i)}
-                  >
-                    {t(x)}
-                  </button>
-                ))}
-              </div>
-              {tab === 0 ? (
-                <input aria-label={t("Заглавие")} value={topic} onChange={(e) => set(e.target.value)} />
-              ) : tab === 1 ? (
-                <>
-                  <select
-                    aria-label={t("Бележки")}
-                    defaultValue=""
-                    onChange={(e) => note(ctx.cards.find((c) => c.id === e.target.value)?.details || "")}
-                  >
-                    <option value="">{t("Бележки")}</option>
-                    {ctx.cards
-                      .filter((c) => c.type === "note")
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
-                  <textarea
-                    rows={4}
-                    aria-label={t("Текст")}
-                    value={notes}
-                    onChange={(e) => note(e.target.value)}
-                  />
-                </>
-              ) : (
-                <input
-                  aria-label={t("Връзка")}
-                  placeholder="https://"
-                  value={url}
-                  onChange={(e) => link(e.target.value)}
-                />
-              )}
-            </div>
-            {assistant.ai && tab === 2 && (
-              <small>{t("За AI избери заглавие или бележки. Връзките не се отварят.")}</small>
-            )}
             <div className="ex-stack">
               <b>{t("Структура")}</b>
               <div className="ex-pair">
@@ -199,21 +137,75 @@ export function TheoryPlan({
                 ))}
               </div>
             </div>
-            <div className="ex-stack">
-              <b>{t("Дължина")}</b>
-              <div className="ex-types">
-                {["Кратка", "Средна", "Подробна"].map((label, i) => (
-                  <button
-                    key={i}
-                    className="ex-tile"
-                    aria-pressed={length === i}
-                    onClick={() => reset(shape, i)}
-                  >
-                    {t(label)}
-                  </button>
-                ))}
+            <details open={!compact}>
+              <summary>{t("Източник и дължина")}</summary>{" "}
+              <div className="ex-stack">
+                <b>{t("Източник")}</b>
+                <div className="ex-switch">
+                  {["Заглавие", "Бележки", "Връзка"].map((x, i) => (
+                    <button
+                      key={x}
+                      disabled={i === 2 && assistant.ai}
+                      aria-pressed={tab === i}
+                      onClick={() => mode(i)}
+                    >
+                      {t(x)}
+                    </button>
+                  ))}
+                </div>
+                {tab === 0 ? (
+                  <input aria-label={t("Заглавие")} value={topic} onChange={(e) => set(e.target.value)} />
+                ) : tab === 1 ? (
+                  <>
+                    <select
+                      aria-label={t("Бележки")}
+                      defaultValue=""
+                      onChange={(e) => note(ctx.cards.find((c) => c.id === e.target.value)?.details || "")}
+                    >
+                      <option value="">{t("Бележки")}</option>
+                      {ctx.cards
+                        .filter((c) => c.type === "note")
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </select>
+                    <textarea
+                      rows={4}
+                      aria-label={t("Текст")}
+                      value={notes}
+                      onChange={(e) => note(e.target.value)}
+                    />
+                  </>
+                ) : (
+                  <input
+                    aria-label={t("Връзка")}
+                    placeholder="https://"
+                    value={url}
+                    onChange={(e) => link(e.target.value)}
+                  />
+                )}
               </div>
-            </div>
+              {assistant.ai && tab === 2 && (
+                <small>{t("За AI избери заглавие или бележки. Връзките не се отварят.")}</small>
+              )}
+              <div className="ex-stack">
+                <b>{t("Дължина")}</b>
+                <div className="ex-types">
+                  {["Кратка", "Средна", "Подробна"].map((label, i) => (
+                    <button
+                      key={i}
+                      className="ex-tile"
+                      aria-pressed={length === i}
+                      onClick={() => reset(shape, i)}
+                    >
+                      {t(label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </details>{" "}
           </fieldset>
         </aside>
         <section className="ex-stack">
@@ -238,7 +230,7 @@ export function TheoryPlan({
             </div>
           ) : (
             <>
-              <h2>{t("Прегледай плана")}</h2>
+              <h2>{t(compact ? "Раздели" : "Прегледай плана")}</h2>
               <p>{t("Преименувай и подреди разделите. Шаблонът ще се добави след текущия текст.")}</p>
               <fieldset className="ex-config ex-stack" disabled={assistant.busy}>
                 {sections.map((section, i) => (

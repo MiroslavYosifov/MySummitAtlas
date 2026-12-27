@@ -417,9 +417,14 @@
 .summit-scene {
   position: relative;
   isolation: isolate;
-  background: #14293e;
-  color: #fff;
+  color-scheme: dark;
+  background: light-dark(white, #14293e);
+  color: light-dark(#14283e, white);
   overflow: hidden;
+}
+/* Contrast the workspace with daylight in both mountain scenes. */
+.summit[data-theme="dark"] .summit-scene {
+  color-scheme: light;
 }
 .summit-scene .s-landscape {
   z-index: -1;
@@ -435,7 +440,7 @@
   gap: 8px;
   align-items: center;
   font-size: 14px;
-  color: #ffd2af;
+  color: light-dark(#9c4007, #ffd2af);
 }
 .atlas-here::before {
   content: "";
@@ -447,7 +452,7 @@
 .summit-scene h2 {
   font-size: 21px;
   margin: 4px 0;
-  color: white;
+  color: inherit;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -469,23 +474,23 @@
   overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.42;
-  color: #e0eaf7;
+  color: light-dark(#294663, #e0eaf7);
   margin: 0;
   font-weight: 450;
-  text-shadow: 0 1px 3px #10253f;
+  text-shadow: 0 1px 3px light-dark(#ffffffcc, #10253f);
 }
 .atlas-climb .climb-action {
   margin-top: 16px;
   border-radius: 11px;
-  background: white;
-  color: #14283e;
+  background: light-dark(#14283e, white);
+  color: light-dark(white, #14283e);
   min-height: 44px;
   width: 100%;
   font-size: 15px;
   font-weight: 650;
 }
 .climb-action:hover {
-  background: #ffead8;
+  background: light-dark(#284868, #ffead8);
 }
 .lab-spotlight {
   padding: 20px 22px 65px;
@@ -494,6 +499,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+.summit[data-theme="dark"] .lab-spotlight :is(h2, .bit-goal) {
+  padding-right: 54px;
 }
 .lab-spotlight .spotlight-title {
   display: contents;
@@ -514,7 +522,7 @@
   position: absolute;
   bottom: 12px;
   left: 22px;
-  color: white;
+  color: inherit;
   font-size: 14px;
   gap: 6px;
   min-height: 32px;
@@ -530,22 +538,22 @@
   font-size: 12px;
   min-height: 32px;
   gap: 4px;
-  color: #f1f7ff;
-  text-shadow: 0 1px 3px #10253f;
+  color: light-dark(#294663, #f1f7ff);
+  text-shadow: 0 1px 3px light-dark(#ffffffcc, #10253f);
 }
 .lab-spotlight button:hover {
-  color: #ffca96;
+  color: light-dark(#963700, #ffca96);
 }
 .bit-goal {
   font-size: 14px;
-  color: #d5e0ed;
+  color: light-dark(#294663, #d5e0ed);
 }
 .demo-wrap {
   max-width: 100%;
 }
 .demo-wrap small {
   display: block;
-  color: #ffcca7;
+  color: light-dark(#9c4007, #ffcca7);
   margin-top: 12px;
   font-size: 14px;
 }
@@ -560,9 +568,9 @@
   border-radius: 14px;
   height: 70px;
   width: clamp(44px, 5.2cqw, 60px);
-  background: #0b1c2f;
-  color: white;
-  border: 1px solid #536c84;
+  background: light-dark(white, #0b1c2f);
+  color: inherit;
+  border: 1px solid light-dark(#9eb4c9, #536c84);
   padding: 9px 0;
 }
 .bit-demo button[aria-pressed="true"] {
@@ -572,7 +580,7 @@
 }
 .bit-demo button:hover {
   color: inherit;
-  border-color: white;
+  border-color: currentColor;
 }
 .bit-demo button[aria-pressed="true"]:hover {
   color: #14283e;
@@ -587,7 +595,7 @@
 }
 .bit-demo output {
   margin-left: 6px;
-  color: white;
+  color: inherit;
 }
 .bit-demo output b {
   font-size: 31px;

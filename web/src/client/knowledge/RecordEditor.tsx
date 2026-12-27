@@ -14,6 +14,7 @@ import {
 } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
 import { TagEditor } from "./TagEditor";
+import { CoverPicker } from "./BookCover";
 import { availableTags, withTags } from "./tags";
 import { t as uiText } from "../i18n";
 import { groupNames, normalizeLink } from "@/shared/workspace/model";
@@ -303,7 +304,7 @@ export function RecordEditor({
   );
   const appearance = (
     <>
-      <Shade value={v.tone} choose={(tone) => patch({ tone })} />
+      {c?.type !== "book" && <Shade value={v.tone} choose={(tone) => patch({ tone })} />}
       {v.kind !== "category" && (
         <CheckField
           title={uiText("Закачи в страничното меню")}
@@ -430,6 +431,7 @@ export function RecordEditor({
         />
       </Label>
       {c?.type === "resource" && linkField}
+      {c?.type === "book" && <CoverPicker book={c} change={(cover) => patch({ cover })} />}
       {c && knowledge && (
         <TagEditor
           tags={c.tags ?? []}

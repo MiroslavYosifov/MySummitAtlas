@@ -78,3 +78,41 @@ test("database creation times survive edits, pinning and archiving, including re
   const result = await d.conn.query("select * from plans where owner='a'");
   assert.equal(readStoredPlan(result.rows[0]).createdAt, plan.createdAt);
 });
+
+test("book covers survive validation and persistence without changing other books", async (t) => {
+  const { bookCovers } = await import("../src/shared/workspace/catalog.ts");
+  const { requestSchema } = await import("../src/server/workspace/validation.ts");
+  const { archive } = await import("../src/server/recovery/archive.ts");
+  const book = card("card-library-book", "book", "Database Internals", "Alex Petrov");
+  const parse = (cover) => requestSchema.safeParse({ key: book.id, entry: { ...book, cover }, version: 0 });
+  for (const cover of bookCovers) assert.equal(parse(cover).data.entry.cover, cover);
+  assert.equal(parse("invalid").success, false);
+  assert.equal(parse(undefined).success, true);
+  const db = await testDatabase(t);
+  await saveEntry(db, "a", book.id, 0, parse("wine").data.entry);
+  await saveEntry(db, "a", book.id, 1, parse("mustard").data.entry);
+  const { rows } = await db.conn.query(
+    "select entry_key as key, version, data, updated from workspace_entries where owner='a'",
+  );
+  const { items } = materialize("", rows);
+  assert.equal(items.find((i) => i.id === "card-ddia").cover, undefined);
+  const copy = archive.parse({ workspace: [items.find((i) => i.id === book.id)] });
+  assert.equal(copy.workspace[0].cover, "mustard");
+});
+
+test("library previews use local text, commands and host names without fetching remote images", async () => {
+  const { LibraryCard } = await import("../src/client/knowledge/LibraryCard.tsx");
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const render = (item) => renderToStaticMarkup(createElement(LibraryCard, { item }));
+  const html = render({
+    ...card("card-r", "resource", "Docs"),
+    url: "https://www.example.org/path/test.pdf?private=123",
+  });
+  assert.match(html, /example.org/);
+  assert.match(html, /PDF/);
+  assert.doesNotMatch(html, /private|<img|<iframe/);
+  assert.match(render(card("card-s", "sheet", "Git", "", "git status")), /git status/);
+  assert.match(render(card("card-n", "note", "Note", "**bold**")), />bold</);
+  assert.match(render({ ...card("card-b", "book", "Book"), cover: "wine" }), /#8a1b4c/i);
+});

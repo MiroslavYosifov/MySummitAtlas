@@ -14,7 +14,6 @@ import { Meter } from "../ui/Meter";
 
 export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
   const stats = projectStats(p.todos);
-  const sim = p.id === simID;
   return (
     <>
       <div className="s-project-head">
@@ -23,59 +22,16 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
           <span>
             <b>{p.name}</b>
             <small>
-              {stats.done}{" "}{uiText("от")}{" "}{stats.total} {stats.total === 1 ? uiText("задача") : uiText("задачи")}
+              {stats.done} {uiText("от")} {stats.total}{" "}
+              {stats.total === 1 ? uiText("задача") : uiText("задачи")}
             </small>
           </span>
         </button>
         <div className="s-actions">
-          <span
-            className={
-              "s-state" + (p.archived ? " archived" : stats.percent === 100 ? " all-done" : "")
-            }
-          >
+          <span className={"s-state" + (p.archived ? " archived" : stats.percent === 100 ? " all-done" : "")}>
             {p.archived ? uiText("Архив") : stats.percent === 100 ? uiText("Завършен") : uiText("Активен")}
           </span>
-          <ShareButton target={p.id} name={p.name} />
-          <Menu label={uiText("Опции · ") + p.name} button={<Ellipsis size={19} />}>
-            {(close) => (
-              <>
-                <button
-                  onClick={() => {
-                    close();
-                    ctx.open(
-                      sim
-                        ? { type: "planning", kind: "title", project: p }
-                        : { type: "project", entry: p },
-                    );
-                  }}
-                >
-                  <Pencil />
-                  {uiText("Редактирай")}
-                </button>
-                <FocusAction ctx={ctx} id={p.id} close={close} />
-                <button
-                  onClick={() => {
-                    close();
-                    void ctx.api.store(sim ? { ...ctx.prefs, simPin: !p.pin } : { ...p, pin: !p.pin });
-                  }}
-                >
-                  {p.pin ? <PinOff /> : <Pin />}
-                  {p.pin ? uiText("Откачи") : uiText("Закачи")}
-                </button>
-                {!p.archived && (
-                  <button
-                    onClick={() => {
-                      close();
-                      ctx.addTask(p.id);
-                    }}
-                  >
-                    <Plus />
-                    {uiText("Добави задача")}
-                  </button>
-                )}
-              </>
-            )}
-          </Menu>
+          <ProjectActions p={p} ctx={ctx} />
         </div>
       </div>
       <div className="s-progress-line">
@@ -83,6 +39,53 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
         <strong>{stats.percent}%</strong>
       </div>
       <RecordTime createdAt={p.createdAt} updatedAt={p.updatedAt} />
+    </>
+  );
+}
+
+export function ProjectActions({ p, ctx }: { p: Project; ctx: Context }) {
+  const sim = p.id === simID;
+  return (
+    <>
+      <ShareButton target={p.id} name={p.name} />
+      <Menu label={uiText("Опции · ") + p.name} button={<Ellipsis size={19} />}>
+        {(close) => (
+          <>
+            <button
+              onClick={() => {
+                close();
+                ctx.open(
+                  sim ? { type: "planning", kind: "title", project: p } : { type: "project", entry: p },
+                );
+              }}
+            >
+              <Pencil />
+              {uiText("Редактирай")}
+            </button>
+            <FocusAction ctx={ctx} id={p.id} close={close} />
+            <button
+              onClick={() => {
+                close();
+                void ctx.api.store(sim ? { ...ctx.prefs, simPin: !p.pin } : { ...p, pin: !p.pin });
+              }}
+            >
+              {p.pin ? <PinOff /> : <Pin />}
+              {p.pin ? uiText("Откачи") : uiText("Закачи")}
+            </button>
+            {!p.archived && (
+              <button
+                onClick={() => {
+                  close();
+                  ctx.addTask(p.id);
+                }}
+              >
+                <Plus />
+                {uiText("Добави задача")}
+              </button>
+            )}
+          </>
+        )}
+      </Menu>
     </>
   );
 }

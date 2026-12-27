@@ -2,7 +2,7 @@ import { languages } from "@/shared/languages";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { schema } from "../plan/schema";
 import { plannerPath } from "@/shared/routes";
-import { questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
+import { bookCovers, questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
 import { homeBlocks, librarySizes, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
@@ -210,6 +210,7 @@ const card = z.object({
     .max(questionLimit - 1)
     .optional(),
   kind: z.literal("card"),
+  cover: z.enum(bookCovers).optional(),
   createdAt: z.number().int().positive().max(8640000000000000).optional(),
   tags: z.array(z.string().max(40)).max(16).optional(),
   lessonRef: z

@@ -10,8 +10,6 @@ import { Head } from "../ui/PageHead";
 import { t as uiText } from "../i18n";
 import { OrderButton } from "../ui/ordering";
 import { CourseRoute } from "./CourseRoute";
-import { CourseRow } from "./CourseRow";
-import { ButtonIcon } from "../ui/ButtonIcon";
 import { Meter } from "../ui/Meter";
 import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
@@ -29,32 +27,15 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
           <b>{uiText("Учебни пътеки")}</b>
           <OrderButton ctx={ctx} scope="courses" title={uiText("Учебни пътеки")} list={ctx.courses} />
         </div>
-        <p className="s-learning-note">
-          {uiText("Избери етап от маршрута, за да отвориш темата.")}
-        </p>
-        <div className="s-catalog">
-          {ctx.courses.map((course) => {
-            const { ordered } = lessonTree(course.lessons);
-            return (
-              <div className="s-panel s-course-tile" key={course.id}>
-                <CourseRow ctx={ctx} course={course} showMeter={false} />
-                {ordered.length ? (
-                  <CourseRoute lessons={ordered} open={(l) => ctx.go("learning", studyPath(course.id, l.id))} />
-                ) : <p>{uiText("Добави първата си тема")}</p>}
-                <div className="s-row-foot">
-                  <button className="s-link" onClick={() => ctx.visitCourse(course)}>
-                    {uiText("Отвори пътеката")}
-                  </button>
-                  <ButtonIcon
-                    label={uiText("Редактирай · ") + course.name}
-                    click={() => ctx.open({ type: "course", entry: course })}
-                  >
-                    <Pencil size={16} />
-                  </ButtonIcon>
-                </div>
-              </div>
-            );
-          })}
+        <div className="progress-grid">
+          {ctx.courses.map((course) => (
+            <CourseRoute
+              key={course.id}
+              course={course}
+              open={(lesson) => lesson ? ctx.go("learning", studyPath(course.id, lesson.id)) : ctx.visitCourse(course)}
+              edit={() => ctx.open({ type: "course", entry: course })}
+            />
+          ))}
           <button className="s-add-project" onClick={ctx.addCourse}>
             <Plus size={22} />
             {uiText("Нова учебна пътека")}

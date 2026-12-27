@@ -1,4 +1,5 @@
 import { languages } from "@/shared/languages";
+import { lessonTree } from "@/shared/workspace/lessonTree";
 import { schema } from "../plan/schema";
 import { plannerPath } from "@/shared/routes";
 import { questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
@@ -90,6 +91,7 @@ const course = z.object({
     .array(
       z.object({
         id: key,
+        parentId: key.optional(),
         name: z.string().trim().min(1).max(250),
         done: z.boolean(),
         description: details.optional(),
@@ -114,7 +116,15 @@ const course = z.object({
           .optional(),
       }),
     )
-    .max(500),
+    .max(500)
+    .transform((items, ctx) => {
+      const tree = lessonTree(items);
+      if (!tree.valid) {
+        ctx.addIssue({ code: "custom", message: "Invalid topic hierarchy" });
+        return z.NEVER;
+      }
+      return tree.ordered;
+    }),
 });
 const ref = z.string().regex(/^[a-z][a-z0-9:-]{0,179}$/);
 const refs = z

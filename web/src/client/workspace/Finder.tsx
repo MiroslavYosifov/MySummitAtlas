@@ -13,6 +13,8 @@ import { Sign } from "../ui/Sign";
 import { labels, parent } from "@/shared/workspace/catalog";
 import { code } from "@/shared/plan/model";
 import { collectDecisions } from "../projects/planning";
+import { studyPath } from "../learning/lessons";
+import { lessonTree } from "@/shared/workspace/lessonTree";
 import { Dialog } from "../ui/Dialog";
 import { Empty } from "../ui/Empty";
 
@@ -127,15 +129,16 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
         symbol: <ListTodo />,
         do: () => ctx.open({ type: "task", entry: t }),
       })),
-      ...courses.flatMap((c) =>
-        c.lessons.map((l) => ({
+      ...courses.flatMap((c) => {
+        const tree = lessonTree(c.lessons);
+        return tree.ordered.map((l) => ({
           key: c.id + "-" + l.id,
           title: l.name,
-          category: uiText("Тема"),
+          category: [uiText("Тема"), c.name, ...tree.ancestors(l).map(x => x.name)].join(" / "),
           symbol: <BookText />,
-          do: () => visitCourse(c),
-        })),
-      ),
+          do: () => ctx.go("learning", studyPath(c.id, l.id)),
+        }));
+      }),
       ...collectDecisions(projects).map((d) => ({
         key: d.project + "-d-" + d.id,
         title: d.title,
@@ -152,7 +155,7 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
         do: () => go(k),
       })),
     ],
-    [ctx, go],
+    [ctx, go, apps, projects, courses, tasks, api.data.snapshot.plan.tasks, visitCourse, visitProject],
   );
   const indexer = useMemo(
     () =>

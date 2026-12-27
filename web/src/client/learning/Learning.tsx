@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Pencil, Plus, PinOff, Pin, ExternalLink } from "lucide-react";
 import type { Context } from "../workspace/context";
-import { type Course, totals, idFor } from "@/shared/workspace/model";
+import { type Course, idFor } from "@/shared/workspace/model";
+import { lessonTree } from "@/shared/workspace/lessonTree";
 import { studyPath, type StudyLocation } from "./lessons";
 import { Head } from "../ui/PageHead";
 import { t as uiText } from "../i18n";
@@ -32,7 +33,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
         </p>
         <div className="s-catalog">
           {ctx.courses.map((course) => {
-            const next = course.lessons.find((t) => !t.done);
+            const next = lessonTree(course.lessons).leaves.find((t) => !t.done);
             return (
               <div className="s-panel s-course-tile" key={course.id}>
                 <CourseRow ctx={ctx} course={course} />
@@ -67,11 +68,11 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
   const c = study.course;
   const hardwareLab =
     c.id === "course-hardware" ? ctx.apps.find((a) => a.id === "app-hardware-lab") : undefined;
-  const stats = totals(c.lessons);
+  const { stats } = lessonTree(c.lessons);
   const change = (lessons: Course["lessons"]) => ctx.api.store({ ...c, lessons }, "");
   return (
     <>
-      <Study ctx={ctx} study={study} header={
+      <Study key={c.id} ctx={ctx} study={study} header={
         <div className="study-course-head">
           <div className="study-course-title">
               <h2>{c.name}</h2>

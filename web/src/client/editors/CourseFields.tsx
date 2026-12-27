@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { idFor, symbols, type Course } from "@/shared/workspace/model";
+import { lessonTree, removeLesson, toggleLesson } from "@/shared/workspace/lessonTree";
 import { t as uiText } from "../i18n";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { symbolsMap } from "../ui/Sign";
@@ -16,6 +17,7 @@ export function CourseFields({
   patch: (change: object) => void;
 }) {
   const last = useRef<HTMLInputElement>(null);
+  const tree = lessonTree(item.lessons);
   return (
     <>
       <NameFields item={item} patch={patch} />
@@ -38,19 +40,14 @@ export function CourseFields({
       <DetailsFields item={item} patch={patch} />
       <div className="s-steps">
         <b>{uiText("Теми")}</b>
-        {item.lessons.map((l, i) => (
-          <div className="s-step" key={l.id}>
+        {tree.ordered.map((l, i) => (
+          <div className="s-step" key={l.id} style={{ paddingInlineStart: Math.min(tree.depth.get(l.id)! * 14, 84) }}>
             <input
               type="checkbox"
               aria-label={uiText("Разгледана тема ") + (i + 1)}
               checked={l.done}
-              onChange={() =>
-                patch({
-                  lessons: item.lessons.map((x) =>
-                    x.id === l.id ? { ...l, done: !l.done } : x,
-                  ),
-                })
-              }
+              disabled={tree.branches(l.id).length > 0}
+              onChange={() => patch({ lessons: toggleLesson(item.lessons, l.id) })}
             />
             <input
               ref={i === item.lessons.length - 1 ? last : null}
@@ -68,7 +65,7 @@ export function CourseFields({
             />
             <ButtonIcon
               label={uiText("Изтрий тема ") + (i + 1)}
-              click={() => patch({ lessons: item.lessons.filter((x) => x.id !== l.id) })}
+              click={() => patch({ lessons: removeLesson(item.lessons, l) })}
             >
               <X size={16} />
             </ButtonIcon>

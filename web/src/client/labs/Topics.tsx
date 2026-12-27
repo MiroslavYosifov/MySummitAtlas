@@ -3,18 +3,16 @@
 import { CardTime } from "../ui/RecordTime";
 
 import { useState } from "react";
-import { markdownPreview } from "../ui/markdownPreview";
+import { labStatus, linkedLessons } from "./LabStatus";
 import { LabThumbnail } from "./LabThumbnail";
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
-import { LibraryBig, BookOpen, ChevronRight } from "lucide-react";
-import { type Lab, newTopic } from "@/shared/labs/labTree";
+import { LibraryBig, Ellipsis } from "lucide-react";
+import { type Lab, newTopic, newLab, looseLab } from "@/shared/labs/labTree";
 import { Connections } from "../ui/Connections";
 import { LabTrail } from "./LabTrail";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { edit, Edit, Empty, activityCount } from "./common";
-import { groups, labels } from "@/shared/workspace/catalog";
-import { cardIcons } from "../ui/icons";
+import { edit, Edit, Empty } from "./common";
 import type { Context } from "../workspace/context";
 
 type Props = { ctx: Context };
@@ -39,15 +37,32 @@ export function Topics({ ctx, lab }: Props & { lab: Lab }) {
 }
 export function LabList({ ctx, folder }: Props & { folder?: string }) {
   const [mode, set] = useState("");
+  const lessons = linkedLessons(ctx);
   const matches = linkMatches(ctx, mode);
   const topics = (folder ? ctx.labs.children(folder) : ctx.labs.topics).filter((item) => matches(item.id));
   return (
     <>
-      <div className="x-line lab-controls">
-        <h2>
-          {uiText("Лабове")} · {topics.length}
-        </h2>
-        <LinkFilter value={mode} set={set} />
+      <div className="lab-chips">
+        <button className="s-btn" aria-pressed={!folder} onClick={() => ctx.go("labs")}>
+          {uiText("Всички")} {ctx.labs.topics.length}
+        </button>
+        {ctx.labs.labs
+          .filter((l) => l.id !== looseLab || l.created || ctx.labs.children(l.id).some((t) => !t.created))
+          .map((l) => (
+            <button
+              key={l.id}
+              className="s-btn"
+              aria-pressed={folder === l.id}
+              title={l.details}
+              onClick={() => ctx.go("labs", l.id)}
+            >
+              {l.created ? l.name : uiText(l.name)} {ctx.labs.children(l.id).length}
+            </button>
+          ))}
+        <button className="s-link" onClick={() => edit(ctx, newLab())}>
+          {uiText("Нова папка")}
+        </button>
+        {(mode || ctx.labs.topics.length > 2) && <LinkFilter value={mode} set={set} />}
       </div>
       {!topics.length ? (
         <Empty
@@ -56,51 +71,41 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
           text={mode ? "" : uiText("Всеки лаб има теория, AI визуализации и упражнения.")}
         />
       ) : (
-        <div className="lb-list s-panel">
-          {topics.map((t, i) => {
-            const items = ctx.labs.items(t.id);
-            const types = groups.labs.filter((k) => items.some((c) => c.type === k));
+        <div className="lab-cards">
+          {topics.map((topic) => {
+            const binary = ctx.labs.items(topic.id).some((item) => item.id === "card-summit-switches");
+            const lesson = lessons.get(topic.id);
             return (
-              <div key={t.id} className="lb-row">
+              <article key={topic.id} className="lab-card">
                 <button
-                  className="lb-topic"
-                  aria-label={uiText("Отвори лаб · ") + t.name}
-                  onClick={() => ctx.go("labs", t.id + "~overview")}
+                  className="lab-open"
+                  aria-label={uiText("Отвори лаб · ") + topic.name}
+                  onClick={() => ctx.go("labs", topic.id)}
                 >
-                  {items.some((item) => item.type === "simulator") ? (
-                    <LabThumbnail binary={items.some((item) => item.id === "card-summit-switches")} />
-                  ) : (
-                    <span className="lb-number">{String(i + 1).padStart(2, "0")}</span>
-                  )}
-                  <span className="lb-name">
-                    <strong>{t.created ? t.name : uiText(t.name)}</strong>
-                    {(t.details || t.theory) && (
-                      <span className="lb-summary">{markdownPreview(t.details || t.theory)}</span>
-                    )}
-                    <span className="lab-meta">
-                      <small>{activityCount(items.length)}</small>
-                      {!!t.created && <CardTime createdAt={t.created} />}
+                  <LabThumbnail binary={binary} />
+                  <span className="lab-caption">
+                    <strong>{topic.created ? topic.name : uiText(topic.name)}</strong>
+                    <span>
+                      {lesson ? uiText("Към темата") + " „" + lesson.name + "“" : uiText("Без връзка с тема")}
                     </span>
                   </span>
-                  <span className="lb-symbols">
-                    {t.theory?.trim() && (
-                      <span className="s-symbol violet" title={uiText("Теория")}>
-                        <BookOpen size={16} />
+                  <span className="lab-steps">
+                    {labStatus(ctx, topic).map((step) => (
+                      <span key={step.id} className={step.tone}>
+                        {step.name}
+                        <small>{step.value}</small>
                       </span>
-                    )}
-                    {types.map((k) => {
-                      const Icon = cardIcons[k];
-                      return (
-                        <span key={k} className={"s-symbol " + labels[k][3]} title={uiText(labels[k][0])}>
-                          <Icon size={16} />
-                        </span>
-                      );
-                    })}
+                    ))}
                   </span>
-                  <ChevronRight className="lb-arrow" size={18} />
                 </button>
-                <Edit ctx={ctx} node={t} />
-              </div>
+                <button
+                  className={"s-ib lab-options" + (binary ? " inverse" : "")}
+                  aria-label={uiText("Редактирай · ") + topic.name}
+                  onClick={() => edit(ctx, topic)}
+                >
+                  <Ellipsis size={18} />
+                </button>
+              </article>
             );
           })}
         </div>

@@ -6,22 +6,17 @@ import {
   CodeXml,
   History as HistoryIcon,
   AlertCircle,
-  X, Check, RotateCcw,
+  X,
+  Check,
+  RotateCcw,
   Minimize2,
   Maximize2,
   Copy,
   Download,
   Undo2,
-  Save
+  Save,
 } from "lucide-react";
-import {
-  type LabState,
-  activeVersion,
-  type Mode,
-  size,
-  MAX_SOURCE,
-  preview
-} from "@/shared/labs/types";
+import { type LabState, activeVersion, type Mode, size, MAX_SOURCE, preview } from "@/shared/labs/types";
 import { t as uiText } from "../../i18n";
 import type { Card } from "@/shared/workspace/catalog";
 import { useOptions } from "./ModelPicker";
@@ -33,7 +28,6 @@ import { StudioChat } from "./StudioChat";
 import { CanvasDialog } from "./CanvasDialog";
 import { CanvasPicker } from "./CanvasPicker";
 import { VersionsPanel } from "./VersionsPanel";
-import { formatDate } from "./formatDate";
 
 const CodeTools = lazy(() => import("./CodeTools"));
 
@@ -49,13 +43,7 @@ const tabs: [Panel, string, ReactNode][] = [
 
 const sourceOf = (s: LabState | null) => activeVersion(s?.active)?.source || "";
 
-export default function LabStudio({
-  card,
-  initialCanvas,
-}: {
-  card: Card;
-  initialCanvas?: string;
-}) {
+export default function LabStudio({ card, initialCanvas }: { card: Card; initialCanvas?: string }) {
   const [state, set] = useState<LabState | null>(null),
     [busy, lock] = useState(true),
     [error, warn] = useState("");
@@ -94,8 +82,7 @@ export default function LabStudio({
     !active,
   );
   const url = "/api/labs?card=" + encodeURIComponent(card.id);
-  const firstUrl =
-    url + (initialCanvas ? "&canvas=" + encodeURIComponent(initialCanvas) : "");
+  const firstUrl = url + (initialCanvas ? "&canvas=" + encodeURIComponent(initialCanvas) : "");
   function adopt(data: LabState, tab: Panel = "preview") {
     opts.change({
       selection: undefined,
@@ -125,15 +112,12 @@ export default function LabStudio({
   // Only keep the selected task and canvas IDs in the fragment. No conversation or code goes into a link.
   const destination = state ? "#labs/" + studioPath(card, active?.canvas) : "";
   useEffect(() => {
-    if (destination && location.hash !== destination)
-      history.replaceState(history.state, "", destination);
+    if (destination && location.hash !== destination) history.replaceState(history.state, "", destination);
   }, [destination]);
   async function copyAddress() {
     if (!active) return;
     try {
-      await navigator.clipboard.writeText(
-        location.origin + location.pathname + destination,
-      );
+      await navigator.clipboard.writeText(location.origin + location.pathname + destination);
       markLinked(active.canvas);
       setTimeout(() => markLinked(""), 2000);
     } catch {
@@ -161,14 +145,8 @@ export default function LabStudio({
     }
     function guard(event: MouseEvent) {
       const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("a,button") &&
-        !target.closest(".ls-studio, dialog")
-      ) {
-        if (
-          !window.confirm(uiText("Има незавършени промени. Да напуснеш ли студиото?"))
-        ) {
+      if (target instanceof Element && target.closest("a,button") && !target.closest(".ls-studio, dialog")) {
+        if (!window.confirm(uiText("Има незавършени промени. Да напуснеш ли студиото?"))) {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -201,18 +179,16 @@ export default function LabStudio({
     } catch (err) {
       warn(
         controller.current?.signal.aborted
-          ? uiText("Заявката е спряна. Вече обработените токени може да се таксуват. Обнови платното за актуалния разход.")
+          ? uiText(
+              "Заявката е спряна. Вече обработените токени може да се таксуват. Обнови платното за актуалния разход.",
+            )
           : message(err),
       );
       if (state) {
         // Refresh costs even after an incomplete paid response; never discard a local draft.
         try {
-          const fresh = await request(
-            url + (active ? "&canvas=" + active.canvas : ""),
-          );
-          set((s) =>
-            s ? { ...s, usage: fresh.usage, access: fresh.access } : s,
-          );
+          const fresh = await request(url + (active ? "&canvas=" + active.canvas : ""));
+          set((s) => (s ? { ...s, usage: fresh.usage, access: fresh.access } : s));
         } catch {}
       }
     } finally {
@@ -256,11 +232,7 @@ export default function LabStudio({
   }
   function settings(kind: Modal) {
     if (!discard()) return;
-    rename(
-      kind === "create"
-        ? uiText("Платно ") + ((state?.items.length || 0) + 1)
-        : active?.title || "",
-    );
+    rename(kind === "create" ? uiText("Платно ") + ((state?.items.length || 0) + 1) : active?.title || "");
     warn("");
     open(kind);
   }
@@ -270,10 +242,7 @@ export default function LabStudio({
       const updated =
         modal === "create"
           ? await create(name.trim())
-          : await change(
-              modal,
-              modal === "rename" ? { title: name.trim() } : {},
-            );
+          : await change(modal, modal === "rename" ? { title: name.trim() } : {});
       adopt(updated, modal === "rename" ? panel : "preview");
       open(null);
       type("");
@@ -318,17 +287,13 @@ export default function LabStudio({
   }
   function selectVersion(n: number) {
     if (!discard()) return;
-    void operation(async () =>
-      adopt(await change("selectVersion", { n }), "versions"),
-    );
+    void operation(async () => adopt(await change("selectVersion", { n }), "versions"));
   }
   function deleteVersion(n: number) {
     if (
       busy ||
       n === version?.n ||
-      !window.confirm(
-        uiText("Да изтрия ли окончателно v") + n + uiText("? Текущият код няма да се промени."),
-      )
+      !window.confirm(uiText("Да изтрия ли окончателно v") + n + uiText("? Текущият код няма да се промени."))
     )
       return;
     void operation(async () => set(await change("deleteVersion", { n })));
@@ -345,12 +310,8 @@ export default function LabStudio({
   }
   function download() {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([live], { type: "text/html;charset=utf-8" }),
-    );
-    a.download =
-      (active?.title || "summit-canvas").replace(/[^\p{L}\d._-]+/gu, "-") +
-      ".html";
+    a.href = URL.createObjectURL(new Blob([live], { type: "text/html;charset=utf-8" }));
+    a.download = (active?.title || "summit-canvas").replace(/[^\p{L}\d._-]+/gu, "-") + ".html";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1200);
   }
@@ -359,11 +320,7 @@ export default function LabStudio({
       <AlertCircle size={17} />
       <span>{error}</span>
       {!modal && (
-        <button
-          className="s-link"
-          disabled={busy}
-          onClick={() => load(active?.canvas)}
-        >
+        <button className="s-link" disabled={busy} onClick={() => load(active?.canvas)}>
           {!state && initialCanvas ? uiText("Отвори задачата") : uiText("Обнови")}
         </button>
       )}
@@ -378,14 +335,6 @@ export default function LabStudio({
       {!state && busy && <p role="status">{uiText("Зареждане на платната…")}</p>}
       {state && (
         <>
-          <CanvasPicker
-            state={state}
-            busy={busy}
-            linked={linked}
-            load={load}
-            copyAddress={copyAddress}
-            settings={settings}
-          />
           <div className="ls-grid">
             <section
               ref={stage}
@@ -393,6 +342,17 @@ export default function LabStudio({
               aria-label={uiText("Работно платно")}
             >
               <header className="ls-row ls-bar">
+                <details className="lab-canvases">
+                  <summary>{active?.title || card.name}</summary>{" "}
+                  <CanvasPicker
+                    state={state}
+                    busy={busy}
+                    linked={linked}
+                    load={load}
+                    copyAddress={copyAddress}
+                    settings={settings}
+                  />
+                </details>
                 <div className="ls-modes ls-tabs">
                   {tabs.map(([id, label, icon]) => (
                     <button
@@ -402,16 +362,13 @@ export default function LabStudio({
                       onClick={() => show(id)}
                     >
                       {icon}
-                      {uiText(label)}
+                      {uiText(id === "code" ? "Виж кода" : label)}
                     </button>
                   ))}
                 </div>
                 <div className="ls-row ls-push">
                   {live.trim() && !oversized && panel === "preview" && (
-                    <ButtonIcon
-                      label={uiText("Отначало")}
-                      click={() => reset((i) => i + 1)}
-                    >
+                    <ButtonIcon label={uiText("Отначало")} click={() => reset((i) => i + 1)}>
                       <RotateCcw size={16} />
                     </ButtonIcon>
                   )}
@@ -451,26 +408,17 @@ export default function LabStudio({
                     >
                       {copied ? <Check size={16} /> : <Copy size={16} />}
                     </ButtonIcon>
-                    <ButtonIcon
-                      label={uiText("Изтегли HTML")}
-                      disabled={!live}
-                      click={download}
-                    >
+                    <ButtonIcon label={uiText("Изтегли HTML")} disabled={!live} click={download}>
                       <Download size={16} />
                     </ButtonIcon>
                   </div>
-                  <Suspense
-                    fallback={
-                      <p className="u-muted">{uiText("Зареждане на редактора…")}</p>
-                    }
-                  >
+                  <Suspense fallback={<p className="u-muted">{uiText("Зареждане на редактора…")}</p>}>
                     <CodeTools
                       key={active?.canvas || "empty"}
                       value={live}
                       change={(s) => {
                         edit(s);
-                        if (opts.opt.selection)
-                          opts.change({ selection: undefined });
+                        if (opts.opt.selection) opts.change({ selection: undefined });
                       }}
                       disabled={busy}
                       save={save}
@@ -492,44 +440,43 @@ export default function LabStudio({
                 />
               )}
               {backup.bar}
-              <footer className="ls-row ls-foot">
-                <span className={oversized ? "ls-danger" : ""}>
-                  {oversized
-                    ? uiText("Кодът надхвърля 72 KB")
-                    : dirty
-                      ? uiText("Незапазени промени")
-                      : version
-                        ? uiText("Запазено · v") + version.n
-                        : uiText("Без записан код")}
-                </span>
-                {dirty && (
-                  <ButtonIcon
-                    label={uiText("Отхвърли промените")}
-                    disabled={busy}
-                    click={() => {
-                      if (discard()) {
-                        backup.clear();
-                        edit(src);
-                      }
-                    }}
-                  >
-                    <Undo2 size={17} />
-                  </ButtonIcon>
-                )}
-                {(panel === "code" || dirty) && (
-                  <button
-                    className="s-btn accent ls-push"
-                    disabled={!dirty || busy || oversized || !live.trim()}
-                    onClick={save}
-                  >
-                    <Save size={16} />
-                    {uiText("Запази")}
-                  </button>
-                )}
-                {!dirty && panel !== "code" && version && (
-                  <span className="ls-push">{formatDate(version.time)}</span>
-                )}
-              </footer>
+              {(dirty || oversized || panel === "code") && (
+                <footer className="ls-row ls-foot">
+                  <span className={oversized ? "ls-danger" : ""}>
+                    {oversized
+                      ? uiText("Кодът надхвърля 72 KB")
+                      : dirty
+                        ? uiText("Незапазени промени")
+                        : version
+                          ? uiText("Запазено · v") + version.n
+                          : uiText("Без записан код")}
+                  </span>
+                  {dirty && (
+                    <ButtonIcon
+                      label={uiText("Отхвърли промените")}
+                      disabled={busy}
+                      click={() => {
+                        if (discard()) {
+                          backup.clear();
+                          edit(src);
+                        }
+                      }}
+                    >
+                      <Undo2 size={17} />
+                    </ButtonIcon>
+                  )}
+                  {(panel === "code" || dirty) && (
+                    <button
+                      className="s-btn accent ls-push"
+                      disabled={!dirty || busy || oversized || !live.trim()}
+                      onClick={save}
+                    >
+                      <Save size={16} />
+                      {uiText("Запази")}
+                    </button>
+                  )}
+                </footer>
+              )}
             </section>
             <StudioChat
               prefs={opts}

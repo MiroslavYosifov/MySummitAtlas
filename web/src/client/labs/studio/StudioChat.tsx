@@ -55,14 +55,9 @@ function ModelStatus({ open, model }: { open: () => void; model: Model }) {
           body: JSON.stringify({ op: "check", model }),
           signal,
         });
-        const status = ((await res.json()) as { status?: ModelCheck } | null)
-          ?.status;
+        const status = ((await res.json()) as { status?: ModelCheck } | null)?.status;
         if (!signal.aborted)
-          report(
-            res.ok && status && Object.hasOwn(checks, status)
-              ? status
-              : "unreachable",
-          );
+          report(res.ok && status && Object.hasOwn(checks, status) ? status : "unreachable");
       } catch {
         if (!signal.aborted) report("unreachable");
       }
@@ -147,8 +142,7 @@ export function StudioChat({
     enabled = connected && !busy && !dirty && !!prompt.trim();
   useEffect(() => {
     const list = thread.current;
-    if (list)
-      list.scrollTop = pending || history.length ? list.scrollHeight : 0;
+    if (list) list.scrollTop = pending || history.length ? list.scrollHeight : 0;
   }, [partial, pending, history.length, active?.revision, active?.canvas]);
   async function copy() {
     const value = [
@@ -175,6 +169,7 @@ export function StudioChat({
   return (
     <aside className="ls-chat ls-box" aria-label={uiText("Чат за платното")}>
       <header className="ls-row ls-bar">
+        <h2>{uiText("Промени с AI")}</h2>
         <span className="ls-gem">
           <Sparkles size={18} />
         </span>
@@ -193,36 +188,26 @@ export function StudioChat({
             ))}
           </select>
           {connected ? (
-            <ModelStatus
-              model={prefs.opt.model}
-              key={prefs.opt.model}
-              open={() => configure(true)}
-            />
+            <ModelStatus model={prefs.opt.model} key={prefs.opt.model} open={() => configure(true)} />
           ) : (
-            <p>
-              {uiText("Изчаква настройка")}
-            </p>
+            <p>{uiText("Изчаква настройка")}</p>
           )}
         </div>
-        <ButtonIcon
-          label={uiText("Как работи чатът")}
-          extra="ls-push"
-          click={() => details(!help)}
-        >
+        <ButtonIcon label={uiText("Как работи чатът")} extra="ls-push" click={() => details(!help)}>
           <CircleHelp size={19} />
         </ButtonIcon>
       </header>
       {help && (
         <div className="ls-help">
-          {uiText("При изпращане OpenAI получава името и описанието на задачата, прикачения файл, маркирания или целия записан код, заявката и части от последните 4 въпроса и отговора. Не включвай пароли или лични данни. Тук се пазят последните 24 двойки въпроси и отговори.")}
+          {uiText(
+            "При изпращане OpenAI получава името и описанието на задачата, прикачения файл, маркирания или целия записан код, заявката и части от последните 4 въпроса и отговора. Не включвай пароли или лични данни. Тук се пазят последните 24 двойки въпроси и отговори.",
+          )}
           {connected && (
             <p>
-              {uiText("Проверката чете информация за модела. Права за генериране и наличен баланс се проверяват при изпращане.")}{" "}
-              <button
-                className="s-link"
-                type="button"
-                onClick={() => configure(true)}
-              >
+              {uiText(
+                "Проверката чете информация за модела. Права за генериране и наличен баланс се проверяват при изпращане.",
+              )}{" "}
+              <button className="s-link" type="button" onClick={() => configure(true)}>
                 {uiText("Настройки на API")}
               </button>
             </p>
@@ -230,6 +215,15 @@ export function StudioChat({
         </div>
       )}
       <div className="ls-thread" ref={thread} role="log" aria-live="polite">
+        {!history.length && latest && (
+          <div className="lab-version">
+            <b>
+              {uiText("Версия")} {latest.n}
+            </b>
+            <small>{uiText("Сегашна")}</small>
+            <p>{card.details || latest.label}</p>
+          </div>
+        )}
         {history.map((t, i) => (
           <div key={i + "-" + t.time} className="ls-turn">
             <p className="ls-question">{t.prompt}</p>
@@ -240,21 +234,11 @@ export function StudioChat({
             <p>{t.reply}</p>
             {t.version && t.version === latest?.n && !dirty && (
               <div className="ls-row ls-answer-actions">
-                <button
-                  type="button"
-                  className="s-btn"
-                  onClick={() => viewResult("preview")}
-                  disabled={busy}
-                >
-                  <Eye size={15} />{" "}{uiText("Преглед")}
+                <button type="button" className="s-btn" onClick={() => viewResult("preview")} disabled={busy}>
+                  <Eye size={15} /> {uiText("Преглед")}
                 </button>
-                <button
-                  type="button"
-                  className="s-btn"
-                  onClick={() => viewResult("code")}
-                  disabled={busy}
-                >
-                  <CodeXml size={15} />{" "}{uiText("Код")}
+                <button type="button" className="s-btn" onClick={() => viewResult("code")} disabled={busy}>
+                  <CodeXml size={15} /> {uiText("Код")}
                 </button>
               </div>
             )}
@@ -266,13 +250,11 @@ export function StudioChat({
                 title={uiText("Нова платена заявка с последния текст и текущия режим")}
                 onClick={() => send(mode, t.prompt)}
               >
-                {uiText("Повтори с")}{" "}{rates[prefs.opt.model].label}
+                {uiText("Повтори с")} {rates[prefs.opt.model].label}
               </button>
             )}
             <p className="ls-cost">
-              {t.cost >= 0
-                ? "≈ " + money(t.cost, 4)
-                : uiText("Разходът не е потвърден")}
+              {t.cost >= 0 ? "≈ " + money(t.cost, 4) : uiText("Разходът не е потвърден")}
             </p>
           </div>
         ))}
@@ -281,10 +263,7 @@ export function StudioChat({
             <p className="ls-question">{pending}</p>
             <span className="ls-row">
               <LoaderCircle className="ls-spin" size={18} />{" "}
-              {partial ||
-                (mode === "ask"
-                  ? uiText("Подготвям отговор…")
-                  : uiText("Подготвям нова версия…"))}
+              {partial || (mode === "ask" ? uiText("Подготвям отговор…") : uiText("Подготвям нова версия…"))}
             </span>
           </div>
         )}
@@ -294,15 +273,9 @@ export function StudioChat({
           <div className="ls-alert">
             <LockKeyhole size={15} />
             <span>
-              {access === "no-key"
-                  ? uiText("Липсва API ключ за MySummitAtlas.")
-                  : uiText("AI не е свързан.")}{" "}
+              {access === "no-key" ? uiText("Липсва API ключ за MySummitAtlas.") : uiText("AI не е свързан.")}{" "}
               {access === "no-key" ? (
-                <button
-                  className="ls-setup-link"
-                  type="button"
-                  onClick={() => configure(true)}
-                >
+                <button className="ls-setup-link" type="button" onClick={() => configure(true)}>
                   {uiText("Настройка през браузъра")}
                 </button>
               ) : (
@@ -323,44 +296,25 @@ export function StudioChat({
             if (enabled) send(mode);
           }}
         >
-          <div
-            className="ls-target"
-            title={card.name + " · " + (active?.title || uiText("Ново платно"))}
-          >
-            {active
-              ? active.title === card.name
-                ? uiText("Платно")
-                : active.title
-              : uiText("Ново платно")}{" "}
-            · {card.name}
-          </div>
-          <div className="ls-modes">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => pick("edit")}
-              aria-pressed={mode === "edit"}
-            >
-              <WandSparkles size={15} />
-              {uiText("Създай / промени")}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => pick("ask")}
-              aria-pressed={mode === "ask"}
-            >
-              <MessageCircle size={15} />
-              {uiText("Попитай")}
-            </button>
-          </div>
-          <ModelPicker
-            prefs={prefs}
-            disabled={busy}
-            mode={mode}
-            prompt={prompt}
-            source={source || ""}
-          />
+          <details className="lab-chat-tools">
+            <summary>{mode === "ask" ? uiText("Попитай") : uiText("Създай / промени")}</summary>{" "}
+            <div className="ls-modes">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => pick("edit")}
+                aria-pressed={mode === "edit"}
+              >
+                <WandSparkles size={15} />
+                {uiText("Създай / промени")}
+              </button>
+              <button type="button" disabled={busy} onClick={() => pick("ask")} aria-pressed={mode === "ask"}>
+                <MessageCircle size={15} />
+                {uiText("Попитай")}
+              </button>
+            </div>
+            <ModelPicker prefs={prefs} disabled={busy} mode={mode} prompt={prompt} source={source || ""} />
+          </details>
           <textarea
             ref={field}
             rows={3}
@@ -370,7 +324,7 @@ export function StudioChat({
               mode === "ask"
                 ? uiText("Попитай за задачата или кода…")
                 : source
-                  ? uiText("Опиши желаната промяна…")
+                  ? uiText("Какво да се промени?")
                   : uiText("Опиши какво искаш да визуализираш…")
             }
             maxLength={MAX_PROMPT}
@@ -406,12 +360,7 @@ export function StudioChat({
                 {uiText("Спри")}
               </button>
             ) : (
-              <button
-                className="s-btn accent ls-push"
-                title="Ctrl + Enter"
-                disabled={!enabled}
-                type="submit"
-              >
+              <button className="s-btn accent ls-push" title="Ctrl + Enter" disabled={!enabled} type="submit">
                 {uiText("Изпрати")}
               </button>
             )}
@@ -432,12 +381,14 @@ export function StudioChat({
             />
             {usage.held > 0 && (
               <p>
-                {uiText("Заделени")}{" "}{money(usage.held, 3)}{" "}{uiText("за заявки без потвърден разход.")}
+                {uiText("Заделени")} {money(usage.held, 3)} {uiText("за заявки без потвърден разход.")}
               </p>
             )}
             {help && (
               <p>
-                {uiText("Прогноза за този сайт по стандартната цена на модела. Месецът се отчита по UTC. Общият баланс е в OpenAI Platform.")}
+                {uiText(
+                  "Прогноза за този сайт по стандартната цена на модела. Месецът се отчита по UTC. Общият баланс е в OpenAI Platform.",
+                )}
               </p>
             )}
           </div>
@@ -451,7 +402,9 @@ export function StudioChat({
           <div className="s-fields ls-setup">
             <p>
               {connected
-                ? uiText("Ако ключът е изтекъл или оттеглен, създай нов и замени стойността му в сайта. Ключ само с право за генериране може да работи дори когато проверката не може да прочете информацията за модела.")
+                ? uiText(
+                    "Ако ключът е изтекъл или оттеглен, създай нов и замени стойността му в сайта. Ключ само с право за генериране може да работи дори когато проверката не може да прочете информацията за модела.",
+                  )
                 : uiText("Не е необходимо настолно приложение. Достъпът до чата е ограничен до твоя профил.")}
             </p>
             <ol>
@@ -468,30 +421,25 @@ export function StudioChat({
               </li>
               <li>
                 {uiText("В")}{" "}
-                <a
-                  href="https://platform.openai.com/api-keys"
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">
                   API Keys
                 </a>{" "}
                 {uiText("създай ключ за проекта с право да изпраща заявки до Responses API.")}
               </li>
               <li>
                 {uiText("В")}{" "}
-                <a
-                  href="https://vercel.com/docs/environment-variables"
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noreferrer">
                   Vercel
                 </a>{" "}
                 {uiText("отвори настройките за променливи на средата на MySummitAtlas.")}{" "}
-                {connected ? uiText("Обнови") : uiText("Добави")} <code>OPENAI_API_KEY</code>{" "}
-                {uiText("като")}{" "}<b>Secret</b>{uiText(". Постави ключа единствено там.")}
+                {connected ? uiText("Обнови") : uiText("Добави")} <code>OPENAI_API_KEY</code> {uiText("като")}{" "}
+                <b>Secret</b>
+                {uiText(". Постави ключа единствено там.")}
               </li>
               <li>
-                {uiText("Приложи промяната с ново внедряване на MySummitAtlas, след което презареди страницата.")}
+                {uiText(
+                  "Приложи промяната с ново внедряване на MySummitAtlas, след което презареди страницата.",
+                )}
               </li>
             </ol>
             <p>
@@ -503,18 +451,16 @@ export function StudioChat({
               >
                 Billing
               </a>
-              {uiText(". При еднократно зареждане изключи")}{" "}<b>Use auto-reload</b>.
+              {uiText(". При еднократно зареждане изключи")} <b>Use auto-reload</b>.
             </p>
             <p>
-              {uiText("Месечният лимит се изчислява по прогнозния разход и се споделя между всички AI действия.")}
+              {uiText(
+                "Месечният лимит се изчислява по прогнозния разход и се споделя между всички AI действия.",
+              )}
             </p>
           </div>
           <div className="s-modal-actions">
-            <button
-              type="button"
-              className="s-btn accent"
-              onClick={() => configure(false)}
-            >
+            <button type="button" className="s-btn accent" onClick={() => configure(false)}>
               {uiText("Затвори")}
             </button>
           </div>

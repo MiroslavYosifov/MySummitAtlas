@@ -1,20 +1,32 @@
 "use client";
 
-import { CardTime } from "../ui/RecordTime";
+import { labStatus, linkedLessons } from "./LabStatus";
 
 import { markdownPreview } from "../ui/markdownPreview";
 import { ShareButton } from "../sharing/ShareButton";
 
-import { FocusMenu } from "../workspace/Focus";
+import { Menu } from "../ui/Menu";
+import { FocusAction } from "../workspace/Focus";
 import { type ReactNode, useState } from "react";
-import { LayoutGrid, BookOpen, ChartNoAxesCombined, SquareCheck, Plus, Search } from "lucide-react";
+import {
+  LayoutGrid,
+  Ellipsis,
+  Pencil,
+  Link2,
+  ChevronLeft,
+  BookOpen,
+  ChartNoAxesCombined,
+  SquareCheck,
+  Plus,
+  Search,
+} from "lucide-react";
 import { type Topic } from "@/shared/labs/labTree";
 import { type TopicTab, activityTab, topicPath, studioPath } from "./paths";
 import { card, type Card, labels } from "@/shared/workspace/catalog";
-import { LabTrail } from "./LabTrail";
+
 import { Connections } from "../ui/Connections";
-import { Title } from "../ui/Title";
-import { Edit } from "./common";
+
+import { edit } from "./common";
 import { t as uiText } from "../i18n";
 import { Exercises } from "./exercises/Exercises";
 import { Theory } from "./Theory";
@@ -32,7 +44,6 @@ type TopicProps = Props & {
 };
 
 const tabs = [
-  { id: "overview", name: "Общ преглед", Icon: LayoutGrid },
   { id: "theory", name: "Теория", Icon: BookOpen },
   { id: "simulation", name: "AI визуализация", Icon: ChartNoAxesCombined },
   { id: "exercise", name: "Упражнение", Icon: SquareCheck },
@@ -50,46 +61,81 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
     }
     ctx.go("labs", topicPath(topic.id, next), true);
   }
-  const navigation = (
-    <nav className="lb-tabs" aria-label={uiText("Раздели на лаба")}>
-      {tabs.map(({ id, name, Icon }) => {
-        const count =
-          id === "overview" || id === "theory"
-            ? 0
-            : id === "simulation"
-              ? sims.length
-              : items.length - sims.length;
-        return (
-          <button key={id} onClick={() => select(id)} aria-current={tab === id ? "page" : undefined}>
-            <Icon size={17} />
-            {uiText(name)}
-            {count > 0 && <small aria-hidden="true">{count}</small>}
-          </button>
-        );
-      })}
-    </nav>
-  );
+  const lesson = linkedLessons(ctx).get(topic.id);
+  const folder = ctx.labs.labOf(topic);
   return (
     <section className="lb-page lb-topic-page">
-      <LabTrail ctx={ctx} topic={topic} />
-      <Title
-        extra={
-          <>
-            <Edit ctx={ctx} node={topic} />
-            <ShareButton target={topic.id} name={topic.name} />
-            <FocusMenu ctx={ctx} id={topic.id} />
-          </>
-        }
-      >
-        {topic.created ? topic.name : uiText(topic.name)}
-      </Title>
-      {!!topic.created && <CardTime createdAt={topic.created} />}
-      {topic.details && <p className="lb-description">{topic.details}</p>}
-      {tab !== "theory" && navigation}
+      <header className="lab-head">
+        <button
+          className="s-ib"
+          aria-label={uiText("Лабове")}
+          onClick={() => ctx.go("labs", folder?.created ? folder.id : "")}
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <div className="lab-title">
+          <h1>{topic.created ? topic.name : uiText(topic.name)}</h1>
+          {lesson ? (
+            <button onClick={() => ctx.go("learning", lesson.path)}>
+              {uiText("Към темата")} „{lesson.name}“
+            </button>
+          ) : (
+            <small>{topic.details || uiText("Без връзка с тема")}</small>
+          )}
+        </div>
+        <nav className="lab-nav" aria-label={uiText("Раздели на лаба")}>
+          {labStatus(ctx, topic).map((step) => (
+            <button
+              key={step.id}
+              title={step.id === "simulation" ? uiText("AI визуализация") : step.name}
+              aria-current={tab === step.id ? "page" : undefined}
+              onClick={() => select(step.id)}
+            >
+              {step.name}
+              <small className={step.tone}>{step.value}</small>
+            </button>
+          ))}
+        </nav>
+        <ShareButton target={topic.id} name={topic.name} />
+        <Menu label={uiText("Опции")} button={<Ellipsis size={18} />}>
+          {(close) => (
+            <>
+              <button
+                onClick={() => {
+                  close();
+                  select("overview");
+                }}
+              >
+                <LayoutGrid />
+                {uiText("Общ преглед")}
+              </button>
+              <button
+                onClick={() => {
+                  close();
+                  edit(ctx, topic);
+                }}
+              >
+                <Pencil />
+                {uiText("Редактирай")}
+              </button>
+              <button
+                onClick={() => {
+                  close();
+                  ctx.open({ type: "connect", id: topic.id });
+                }}
+              >
+                <Link2 />
+                {uiText("Промени връзките")}
+              </button>
+              <FocusAction ctx={ctx} id={topic.id} close={close} />
+            </>
+          )}
+        </Menu>
+      </header>
       {children ??
         (tab === "overview" ? (
-          <div className="lab-overview">
-            {tabs.slice(1).map(({ id, name, Icon }) => (
+          <div className="lab-overview" aria-label={uiText("Общ преглед")}>
+            {tabs.map(({ id, name, Icon }) => (
               <button type="button" className="s-panel" key={id} onClick={() => select(id)}>
                 <Icon size={22} />
                 <strong>{uiText(name)}</strong>
@@ -104,14 +150,25 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
             ))}
           </div>
         ) : tab === "theory" ? (
-          <Theory ctx={ctx} topic={topic} navigation={navigation} />
+          <Theory
+            ctx={ctx}
+            topic={topic}
+            navigation={
+              <button className="s-btn accent lab-next" onClick={() => select("simulation")}>
+                {uiText("Към визуализацията")}
+              </button>
+            }
+          />
         ) : tab === "exercise" ? (
           <Exercises ctx={ctx} topic={topic} />
         ) : (
           <Activities key={tab} ctx={ctx} topic={topic} tab={tab} tile={tile} />
         ))}
       {!children && (tab === "overview" || tab === "theory") && (
-        <Connections ctx={ctx} id={topic.id} theory={tab === "theory"} />
+        <details className="lab-related">
+          <summary>{uiText("Свързани записи")}</summary>
+          <Connections ctx={ctx} id={topic.id} theory={tab === "theory"} />
+        </details>
       )}
     </section>
   );

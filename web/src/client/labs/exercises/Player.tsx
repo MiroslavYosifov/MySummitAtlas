@@ -25,15 +25,21 @@ export function Player({
   ctx,
   close,
   preview = false,
+  retry = false,
 }: {
   card: Card;
+  retry?: boolean;
   close: () => void;
 } & ({ ctx: Context; preview?: boolean } | { ctx?: never; preview: true })) {
   const baseline = useRef(JSON.stringify(card.results));
   const rows = savedQuestions(card);
   const mode = card.exerciseMode || "practice";
   const [results, set] = useState<Results>(() =>
-    !preview && card.results?.includes(null) ? card.results : rows.map(() => null),
+    retry && card.results?.includes("wrong")
+      ? card.results.map((r) => (r === "wrong" ? null : r))
+      : !preview && card.results?.includes(null)
+        ? card.results
+        : rows.map(() => null),
   );
   const [history, record] = useState(() => rows.map((_, i) => i).filter((i) => results[i]));
   const [order, reorder] = useState(() => {
@@ -99,9 +105,7 @@ export function Player({
           </button>
         </div>
         <Progress
-          results={rows.map((_, i) =>
-            i < done ? (test && q ? "answered" : results[history[i]]) : null,
-          )}
+          results={rows.map((_, i) => (i < done ? (test && q ? "answered" : results[history[i]]) : null))}
           current={q ? done - (results[index] ? 1 : 0) : -1}
         />
         {q ? (
@@ -203,9 +207,7 @@ function Round({
   const [matches, match] = useState<string[]>(() =>
     q.format === "pairs" ? pairs(q.answer).map(() => "") : [],
   );
-  const [rights] = useState(() =>
-    q.format === "pairs" ? shuffled(pairs(q.answer).map((x) => x[1])) : [],
-  );
+  const [rights] = useState(() => (q.format === "pairs" ? shuffled(pairs(q.answer).map((x) => x[1])) : []));
   const test = mode === "test",
     flash = mode === "cards" || (q.format === "flash" && !test);
   const response =

@@ -10,6 +10,7 @@ export type LessonInput = { source: string } & (
       avoid?: string;
     }
   | { task: "page"; sections: string[]; shape: string; include: string[]; length: string }
+  | { task: "revise"; request: string }
   | { task: BlockTask }
 );
 export type LessonResult = { questions: Question[] } | { markdown: string };

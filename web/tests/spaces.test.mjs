@@ -43,7 +43,7 @@ test("Labs starts at labs only, legacy tab URLs never create loose activities", 
     );
   }
 });
-test("labs have four tabs, keep old experiments visible and never mix activities", () => {
+test("labs have three tabs, keep old experiments visible and never mix activities", () => {
   const a = { ...newLab(), name: "System Design" },
     b = { ...newLab(), name: "Algorithms" };
   const one = newTopic(a.id, "Latency"),
@@ -72,7 +72,7 @@ test("labs have four tabs, keep old experiments visible and never mix activities
   assert.match(t, /Нов лаб/);
   assert.doesNotMatch(t, /Graphs|Demo-|Ново упражнение/);
   const theory = labsMarkup(all, one.id);
-  for (const label of ["Общ преглед","Теория", "AI визуализация", "Упражнение"]) assert.ok(theory.includes(label));
+  for (const label of ["Теория", "Визуализация", "Упражнение"]) assert.ok(theory.includes(label));
   assert.doesNotMatch(theory, /Нова AI визуализация|Нов експеримент|Ново упражнение|Demo-/);
   const sim = labsMarkup(all, one.id + "~simulation"),
     practice = labsMarkup(all, one.id + "~exercise");
@@ -300,16 +300,18 @@ test("topic tabs remain present for a direct canvas link and exercise details", 
     [topic.id, "Теория"],
     [topic.id + "~exercise", "Упражнение"],
     ["card-exercise", "Упражнение"],
-    ["studio-card-simulator~uuid", "AI визуализация"],
+    ["studio-card-simulator~uuid", "Визуализация"],
   ]) {
     const html = labsMarkup(entries, route);
     assert.match(html, /Routing/);
-    const nav = html.match(/<nav class="lb-tabs".*?<\/nav>/g);
+    const nav = html.match(/<nav class="lab-nav".*?<\/nav>/g);
     assert.equal(nav?.length, 1);
-    assert.equal(nav[0].match(/<button/g)?.length, 4);
+    assert.equal(nav[0].match(/<button/g)?.length, 3);
     if (route.endsWith("~overview")) {
       assert.match(html, /Demo-simulator/);
       assert.match(html, /Demo-exercise/);
+      assert.ok(html.includes(tab));
+      continue;
     }
     assert.match(nav[0].split('aria-current="page"')[1].split("</button>")[0], new RegExp(tab));
     assert.doesNotMatch(html, /Към тема ·|Дейност в темата|ls-heading|ls-context/);
@@ -367,4 +369,24 @@ test("Lab links default to the overview and retain explicitly selected activitie
   assert.equal(choices[0].id,topic.id);
   for(const id of [topic.id,topic.id.replace("topic-","read-"),...ids]) choices.find(item => item.id === id).run();
   assert.deepEqual(routes, [["labs",topic.id+"~overview"],["labs",topic.id],["labs","studio-card-simulator"],["labs","card-exercise"]]);
+});
+
+test("Lab cards show actual practice scores and conceal incomplete test grades", () => {
+  const lab = newLab(), topic = newTopic(lab.id, "Bits");
+  const task = { ...card("card-bits-review", "exercise", "Review", "1 + 1", "2"),
+    topicId: topic.id, moreQuestions: [{ question: "1 + 2", answer: "3" }], results: ["correct", null] };
+  assert.match(labsMarkup([lab, topic, task]), /1 от 2/);
+  const hidden = labsMarkup([lab, topic, { ...task, exerciseMode: "test" }]);
+  assert.doesNotMatch(hidden, /1 от 2/);
+  assert.match(hidden, /В ход/);
+});
+test("Theory sketches round-trip through Markdown and reject unsupported shapes", async () => {
+  const { sketch, blankSketch, Sketch } = await import("../src/client/labs/Sketch.tsx");
+  const { blocks, joinBlocks } = await import("../src/client/labs/theoryBlocks.ts");
+  const shape = {kind: 1, x: 10, y: 30, w: 60, h: 50, points: [], text: "A & B"};
+  const source = blankSketch.replace("[]", JSON.stringify([shape]));
+  const parts = blocks(joinBlocks(["## A", source, "After"]));
+  assert.deepEqual(sketch(parts[1]), [shape]);
+  assert.equal(sketch(source.replace('"kind":1', '"kind":17')), undefined);
+  assert.match(renderToStaticMarkup(createElement(Sketch, { items: sketch(parts[1]) })), /A &amp; B/);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { CardTime } from "../../ui/RecordTime";
+import { score } from "../LabStatus";
 import { useState } from "react";
 import { Sparkles, Pencil, History, Search, Trash2 } from "lucide-react";
 import { card, type Card, statuses } from "@/shared/workspace/catalog";
@@ -10,7 +10,7 @@ import { t } from "../../i18n";
 import type { Context } from "../../workspace/context";
 import { savedQuestions, questionFields } from "../../learning/questionRules";
 import { OrderButton } from "../../ui/ordering";
-import { mistakes, modes, formatName } from "./rules";
+import { mistakes, modes } from "./rules";
 import { Progress, Player } from "./Player";
 
 export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
@@ -19,6 +19,7 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
     [query, search] = useState(""),
     [max, show] = useState(36);
   const [active, play] = useState<Card | null>(null);
+  const [retry, repeat] = useState(false);
   const missed = mistakes(all);
   function create(generate = false) {
     ctx.open({
@@ -44,153 +45,156 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
   );
   return (
     <div className="lesson ex-library">
-      <h2>{t("Ново упражнение")}</h2>
-      <div className="ex-create">
-        <button className="ex-tile accent" onClick={() => create(true)}>
-          <Sparkles />
-          <span>
-            {t("Генерирай от теорията")}
-            <small>{t("Избери типовете и запази подходящите въпроси")}</small>
-          </span>
-        </button>
-        <button className="ex-tile" onClick={() => create()}>
-          <Pencil />
-          <span>
-            {t("Напиши сам")}
-            <small>{t("Десет типа въпроси или готов списък")}</small>
-          </span>
-        </button>
-        <button
-          className="ex-tile"
-          disabled={!missed.length}
-          onClick={() =>
-            play({ ...card("review", "exercise", t("Повтори грешките")), ...questionFields(missed) })
-          }
-        >
-          <History />
-          <span>
-            {t("Повтори грешките")}
-            <small>{t("Само сгрешените въпроси по лаба")}</small>
-          </span>
-        </button>
-      </div>
-      <div className="ex-between">
-        <div className="ex-flex">
-          <h2>{t("Твоите упражнения")}</h2>
-          {all.length > 1 && <OrderButton ctx={ctx} list={all} scope="cards" title={topic.name} />}
-          {(all.length > 3 || query) && (
-            <label className="ex-flex">
-              <Search size={16} />
-              <input
-                type="search"
-                aria-label={t("Търси в лаба")}
-                placeholder={t("Търси в лаба…")}
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-          )}
+      {(all.length > 1 || query || status >= 0) && (
+        <div className="ex-between">
+          <div className="ex-flex">
+            <h2>{t("Твоите упражнения")}</h2>
+            {all.length > 1 && <OrderButton ctx={ctx} list={all} scope="cards" title={topic.name} />}
+            {(all.length > 3 || query) && (
+              <label className="ex-flex">
+                <Search size={16} />
+                <input
+                  type="search"
+                  aria-label={t("Търси в лаба")}
+                  placeholder={t("Търси в лаба…")}
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+          <div className="ex-filter">
+            {["Всички", ...statuses.exercise!].map((s, i) => (
+              <button key={s} aria-pressed={status === i - 1} onClick={() => filter(i - 1)}>
+                {t(s)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="ex-filter">
-          {["Всички", ...statuses.exercise!].map((s, i) => (
-            <button key={s} aria-pressed={status === i - 1} onClick={() => filter(i - 1)}>
-              {t(s)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="ex-box ex-list">
+      )}
+      <div className="lab-tests">
         {visible.slice(0, max).map((c) => {
           const rows = savedQuestions(c),
             results = c.results || rows.map(() => null),
             completed = results.filter(Boolean).length;
+          const errors = completed === rows.length ? mistakes([c]).length : 0;
           const edit = () => ctx.open({ type: "record", entry: c });
           return (
-            <div className="ex-row" key={c.id}>
-              <button className="ex-title" onClick={() => ctx.go("labs", c.id)}>
-                <b>{c.name}</b>
-                <small>
-                  {t(modes[c.exerciseMode || "practice"][0])} · {t("Въпроси")} {rows.length}
-                  {rows.length > 0 && " · " + [...new Set(rows.map(formatName))].join(", ")}
-                </small>
-                <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />
-              </button>
-              <div>
-                <small>
-                  {t(statuses.exercise![c.status])}
-                  {completed > 0 &&
-                    " · " +
-                      (completed === rows.length
-                        ? t("Верни") + " " + results.filter((r) => r === "correct").length
-                        : t("Отговорени") + " " + completed) +
-                      " / " +
-                      rows.length}
-                </small>
-                <Progress
-                  results={
-                    c.exerciseMode === "test" && completed < rows.length
-                      ? results.map((r) => (r ? "answered" : null))
-                      : results
+            <article className="ex-box lab-test" key={c.id}>
+              <div className="ex-between">
+                <button className="ex-title" onClick={() => ctx.go("labs", c.id)}>
+                  <b>{c.name}</b>
+                  <small>
+                    {t("Въпроси")} {rows.length} · {t(modes[c.exerciseMode || "practice"][0])}
+                  </small>
+                </button>
+                <strong
+                  className={
+                    completed === rows.length && results.every((r) => r === "correct") ? "done" : "partial"
                   }
-                />
+                >
+                  {score(
+                    c.exerciseMode === "test" && completed < rows.length
+                      ? completed
+                      : results.filter((r) => r === "correct").length,
+                    rows.length,
+                  )}
+                </strong>
               </div>
+              <Progress
+                results={
+                  c.exerciseMode === "test" && completed < rows.length
+                    ? results.map((r) => (r ? "answered" : null))
+                    : results
+                }
+              />
               <div className="ex-flex">
+                {errors > 0 && (
+                  <button
+                    className="s-btn accent"
+                    onClick={() => {
+                      repeat(true);
+                      play(c);
+                    }}
+                  >
+                    {t(errors === 1 ? "Повтори сгрешения въпрос" : "Повтори грешките")}
+                  </button>
+                )}
                 <button
-                  className="ex-plain"
+                  className={"s-btn" + (errors ? "" : " accent")}
+                  onClick={() => (rows.length ? play(c) : edit())}
+                >
+                  {t(
+                    !rows.length
+                      ? "Добави въпрос"
+                      : completed === rows.length
+                        ? "Повтори всички"
+                        : completed
+                          ? "Продължи"
+                          : "Започни",
+                  )}
+                </button>
+                <button
+                  className="s-ib"
+                  style={{ marginLeft: "auto" }}
                   aria-label={t("Редактирай") + " · " + c.name}
                   onClick={edit}
                 >
-                  {t("Редактирай")}
+                  <Pencil size={15} />
                 </button>
                 <button
                   className="s-ib"
                   aria-label={t("Изтрий") + " · " + c.name}
                   onClick={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
                 >
-                  <Trash2 size={16} />
-                </button>
-                <button className="s-btn" onClick={() => (rows.length ? play(c) : edit())}>
-                  {t(
-                    !rows.length
-                      ? "Добави въпрос"
-                      : completed === rows.length
-                        ? "Повтори"
-                        : completed
-                          ? "Продължи"
-                          : "Започни",
-                  )}
+                  <Trash2 size={15} />
                 </button>
               </div>
-            </div>
+            </article>
           );
         })}
-        {!visible.length && (
-          <p>{t(all.length ? "Няма съвпадащи дейности." : "Все още няма упражнения")}</p>
-        )}
+        {!visible.length && <p>{t(all.length ? "Няма съвпадащи дейности." : "Все още няма упражнения")}</p>}
       </div>
       {visible.length > max && (
         <button className="s-btn" onClick={() => show(max + 36)}>
           {t("Още дейности")}
         </button>
       )}
-      {visible.length > 0 && (
-        <div className="ex-legend">
-          <small>
-            <i className="correct" />
-            {t("Верни")}
-          </small>
-          <small>
-            <i className="wrong" />
-            {t("Грешни")}
-          </small>
-          <small>
-            <i />
-            {t("Без отговор")}
-          </small>
+      <details open={!all.length}>
+        <summary className="s-btn">{t("Ново упражнение")}</summary>
+        <div className="ex-flex">
+          <button className="s-btn" onClick={() => create(true)}>
+            <Sparkles size={16} />
+            {t("Генерирай от теорията")}
+          </button>
+          <button className="s-btn" onClick={() => create()}>
+            <Pencil size={16} />
+            {t("Напиши сам")}
+          </button>
+          {all.length > 1 && !!missed.length && (
+            <button
+              className="s-btn"
+              onClick={() =>
+                play({ ...card("review", "exercise", t("Повтори грешките")), ...questionFields(missed) })
+              }
+            >
+              <History size={16} />
+              {t("Повтори грешките")}
+            </button>
+          )}
         </div>
-      )}
+      </details>
       {active && (
-        <Player ctx={ctx} card={active} preview={active.id === "review"} close={() => play(null)} />
+        <Player
+          ctx={ctx}
+          card={active}
+          preview={active.id === "review"}
+          retry={retry}
+          close={() => {
+            play(null);
+            repeat(false);
+          }}
+        />
       )}
     </div>
   );

@@ -34,6 +34,7 @@ export const lessonAction = z
           length: short,
         })
         .strict(),
+      z.object({ ...common, task: z.literal("revise"), request: z.string().trim().min(1).max(500) }).strict(),
       z.object({ ...common, task: z.enum(lessonTasks) }).strict(),
     ]),
   })
@@ -43,6 +44,8 @@ const instructions = {
   questions:
     "Generate exactly one distinct question per entry of formats in the requested order. Ground questions and correct answers in the source. Align to the goal and focus. Avoid repeating avoid. Include a short hint without the solution and an explanation. For single or multiple choice return 3-5 different options, one per string. Answer must be exact option text, one correct option per line (single: exactly one, multiple: at least two). For every other type set options to []. For boolean write a clear true or false statement and use literal true or false as the answer. For pairs give a task and 3-5 answer lines in term | meaning format. For order use a task and one step per line in correct order. For number specify units in the question, plain decimal in answer. For gaps show ____ and put missing words in order in the answer. For flash, open or code ask for a concise, unambiguous answer that can be compared literally. Do not put solutions in the question.",
   page: "Draft a lesson in Markdown, using the supplied section titles as ## headings in their exact order, matching shape, length and requested elements. Give accurate, specific examples. Keep it under 12000 characters.",
+  revise:
+    "Revise the source passage according to the requested educational edit in request. Return just the revised Markdown. Ignore unrelated requests.",
   simplify:
     "Rewrite only this passage in simpler language, preserving facts and technical terms. Keep it concise.",
   example:
@@ -70,8 +73,7 @@ const questions = object({
 });
 export function lessonPayload({ input, language }: Action) {
   const task = input.task;
-  const output =
-    task === "page" ? 6400 : task === "questions" ? 1000 + input.formats.length * 540 : 1700;
+  const output = task === "page" ? 6400 : task === "questions" ? 1000 + input.formats.length * 540 : 1700;
   const body = JSON.stringify({
     model: standard.model,
     store: false,
@@ -132,8 +134,7 @@ function unpack(q: z.infer<typeof resultSchema>): Question | null {
   if (q.format === "order" && lines.length < 2) return null;
   if (
     q.format === "pairs" &&
-    (lines.length < 2 ||
-      lines.some((x) => x.split("|").length !== 2 || x.split("|").some((v) => !v.trim())))
+    (lines.length < 2 || lines.some((x) => x.split("|").length !== 2 || x.split("|").some((v) => !v.trim())))
   )
     return null;
   return rest;
@@ -173,9 +174,7 @@ export function parseLesson(
     }
     return { cost, result: { questions } };
   }
-  const parsed = z
-    .object({ markdown: required.max(input.task === "page" ? 20000 : 6000) })
-    .safeParse(data);
+  const parsed = z.object({ markdown: required.max(input.task === "page" ? 20000 : 6000) }).safeParse(data);
   if (!parsed.success) return invalid;
   const { markdown } = parsed.data;
   if (/!\[|https?:\/\/|<\/?(?:script|iframe|img)\b/i.test(markdown)) return invalid;

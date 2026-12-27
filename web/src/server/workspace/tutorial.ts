@@ -11,7 +11,11 @@ const simulationId = "card-summit-switches";
 
 export function tutorial(language: Language, created: number) {
   const t = (bg: string, en: string, ko: string) => ({ bg, en, ko })[language];
-  const title = t("Първи стъпки в MySummitAtlas", "Getting started with MySummitAtlas", "MySummitAtlas 시작하기");
+  const title = t(
+    "Първи стъпки в MySummitAtlas",
+    "Getting started with MySummitAtlas",
+    "MySummitAtlas 시작하기",
+  );
   const lesson = t("Три бита, осем числа", "Three bits, eight numbers", "비트 세 개로 만드는 여덟 숫자");
   const switches = t("Двоични превключватели", "Binary switches", "이진 스위치");
   const intro = t(
@@ -138,16 +142,16 @@ export function tutorial(language: Language, created: number) {
   ];
   const source = `<main lang="${language}">
 <style>
-*{box-sizing:border-box}body{background:#f6f7fc;color:#18203a}
-main{width:min(94%,480px);margin:clamp(12px,6vh,60px) auto;padding:clamp(14px,4vw,32px);border:1px solid #dfe3f3;border-radius:20px;text-align:center;background:white}
-h1{font-size:clamp(20px,4vw,26px);margin:0}p{line-height:1.55;color:#515b78}
-section{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-button{border:1px solid #d2d7ee;border-radius:14px;background:#f5f6fc;padding:12px;color:#434c72;font:600 16px system-ui;cursor:pointer}
-button:focus-visible{outline:3px solid #009882;outline-offset:3px}
-button[aria-pressed=true]{color:white;background:#5944da;border-color:#5944da}
-strong{font:700 36px monospace;display:block;margin-top:8px}
-output{display:block;font:600 clamp(18px,4vw,24px) monospace;margin:22px 0 8px}
-#status{color:#087261;min-height:1.6em;margin-top:0}
+*{box-sizing:border-box}body{margin:0;background:#142940;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
+main{width:min(94vw,420px);text-align:center;padding:22px 0}
+h1{font-size:clamp(20px,4vw,27px);margin:0}p{line-height:1.55;color:#ccd8e5;margin:6px 0 22px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:365px;margin:auto}
+button{border:2px solid #425973;border-radius:20px;background:#0d1e30;padding:20px 6px;color:white;font:600 16px system-ui;cursor:pointer}
+button:focus-visible{outline:3px solid #70dfcf;outline-offset:3px}
+button[aria-pressed=true]{color:#102239;background:#ff9855;border-color:#ff9855}
+strong{font:700 clamp(32px,8vw,52px) system-ui;display:block}
+output{display:block;font:600 clamp(18px,4vw,28px) system-ui;margin:22px 0 8px}
+#status{color:#70dfcf;margin:0}#reset{padding:6px 12px;font-size:13px;border:0;background:none;color:#ccd8e5}
 </style>
 <h1>${switches}</h1>
 <p>${t("Натисни бутоните, за да получиш 5, после 6.", "Tap the switches to make 5, then 6.", "스위치를 눌러 5와 6을 차례로 만들어 보세요.")}</p>

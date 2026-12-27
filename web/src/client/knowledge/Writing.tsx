@@ -1,4 +1,5 @@
 "use client";
+import { Sketch, sketch } from "../labs/Sketch";
 import { t as uiText, uiLocale } from "../i18n";
 
 import { useRef, useState, type ReactNode } from "react";
@@ -159,17 +160,14 @@ export function Body({ text, ctx }: { text: string; ctx?: Context }) {
 export function Block({ value, ctx }: { value: string; ctx?: Context }) {
   const check = quickCheck(value);
   const [open, show] = useState(false);
+  const drawing = sketch(value);
+  if (drawing) return <Sketch items={drawing} />;
   if (check)
     return (
       <div className="th-quick ex-stack">
         <b>{check.question}</b>
         <div>
-          <button
-            type="button"
-            className="s-btn ex-soft"
-            aria-expanded={open}
-            onClick={() => show(!open)}
-          >
+          <button type="button" className="s-btn ex-soft" aria-expanded={open} onClick={() => show(!open)}>
             {uiText(open ? "Скрий решението" : "Покажи отговора")}
           </button>
         </div>
@@ -180,7 +178,7 @@ export function Block({ value, ctx }: { value: string; ctx?: Context }) {
 }
 
 function SectionBody({ text, ctx }: { text: string; ctx?: Context }) {
-  if (!/^\?\? /m.test(text)) return <Body text={text} ctx={ctx} />;
+  if (!/^(?:\?\? |```summit-sketch)/m.test(text)) return <Body text={text} ctx={ctx} />;
   return blocks(text).map((value, i) => <Block key={i} value={value} ctx={ctx} />);
 }
 export function Reader({ text, ctx }: { text: string; ctx?: Context }) {
@@ -188,8 +186,7 @@ export function Reader({ text, ctx }: { text: string; ctx?: Context }) {
   let fence = false;
   for (const line of text.split("\n")) {
     if (line.startsWith("```")) fence = !fence;
-    if (!fence && /^#{1,3}\s+/.test(line))
-      sections.push({ title: line.replace(/^#+\s+/, ""), body: [] });
+    if (!fence && /^#{1,3}\s+/.test(line)) sections.push({ title: line.replace(/^#+\s+/, ""), body: [] });
     else sections.at(-1)!.body.push(line);
   }
   const ref = useRef<HTMLDivElement>(null);
@@ -318,7 +315,9 @@ export function Writer({
             <Sparkles size={16} />
             {uiText("Блокове, шаблони и AI")}
           </button>
-          <small>{value.length} / {maxLength.toLocaleString(uiLocale())}</small>
+          <small>
+            {value.length} / {maxLength.toLocaleString(uiLocale())}
+          </small>
         </div>
       )}
     </div>
@@ -364,11 +363,7 @@ export default function Notes({ ctx, c }: { ctx: Context; c: Card }) {
       )}
       {c.details && <Reader text={c.details} ctx={ctx} />}
       {c.extra &&
-        (c.type === "sheet" ? (
-          <Sheet text={c.extra} ctx={ctx} />
-        ) : (
-          <Reader text={c.extra} ctx={ctx} />
-        ))}
+        (c.type === "sheet" ? <Sheet text={c.extra} ctx={ctx} /> : <Reader text={c.extra} ctx={ctx} />)}
       {refs.length > 0 && (
         <div className="u-line">
           <b>{uiText("Позовавания")}</b>

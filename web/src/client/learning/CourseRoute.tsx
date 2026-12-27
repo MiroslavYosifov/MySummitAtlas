@@ -1,22 +1,46 @@
 "use client";
 
-import { CardTime } from "../ui/RecordTime";
-
-import { ProgressCard } from "../ui/ProgressCard";
-import { Pencil } from "lucide-react";
+import { Ellipsis, Pencil, Pin, PinOff } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import type { Course, Lesson } from "@/shared/workspace/model";
 import { t } from "../i18n";
-import { ButtonIcon } from "../ui/ButtonIcon";
+import { Contours } from "../ui/Contours";
+import { Menu } from "../ui/Menu";
+import { CardTime } from "../ui/RecordTime";
+
+const variants = { teal: 0, violet: 1, orange: 2, blue: 3, pink: 1, slate: 2 };
+
+type Progress = { done: number; total: number; percent: number };
+
+export function CourseMap({ course, stats }: { course: Course; stats: Progress }) {
+  return (
+    <span className="course-map" aria-hidden="true" data-started={stats.done > 0}>
+      <Contours variant={variants[course.tone]} total={stats.total} done={stats.done} route />
+    </span>
+  );
+}
+
+export function CourseCount({ stats }: { stats: Progress }) {
+  return (
+    <span className="course-count">
+      <b>{stats.percent}%</b>{" "}
+      <span>
+        {stats.done} {t("от")} {stats.total} {t(stats.total === 1 ? "тема" : "теми")}
+      </span>
+    </span>
+  );
+}
 
 export function CourseRoute({
   course,
   open,
   edit,
+  togglePin,
 }: {
   course: Course;
   open: (lesson?: Lesson) => void;
   edit: () => void;
+  togglePin: () => void;
 }) {
   const { ordered, stats } = lessonTree(course.lessons);
   const next = ordered.find((lesson) => !lesson.done);
@@ -28,25 +52,41 @@ export function CourseRoute({
         ? t("Продължи")
         : t("Започни");
   return (
-    <ProgressCard
-      name={course.name}
-      tone={course.tone}
-      stats={stats}
-      unit={stats.total === 1 ? t("тема") : t("теми")}
-      open={() => open(next)}
-      actions={
-        <ButtonIcon label={t("Редактирай · ") + course.name} click={edit}>
-          <Pencil size={15} />
-        </ButtonIcon>
-      }
-    >
-      <CardTime createdAt={course.createdAt} updatedAt={course.updatedAt} />
-      <span className="course-prompt">{prompt}</span>
-      {!!stats.total && (
-        <span className="course-next" title={next?.name}>
-          {next?.name ?? t("Отвори пътеката")}
+    <article className={"course-card " + course.tone}>
+      <button className="course-open" onClick={() => open(next)}>
+        <strong title={course.name}>{course.name}</strong>
+        <CourseCount stats={stats} />
+        <CardTime createdAt={course.createdAt} updatedAt={course.updatedAt} />
+        <CourseMap course={course} stats={stats} />
+        <span className="course-step">
+          <em>{prompt}</em>
+          {!!stats.total && <b title={next?.name}>{next?.name ?? t("Отвори пътеката")}</b>}
         </span>
-      )}
-    </ProgressCard>
+      </button>
+      <Menu label={t("Опции") + " · " + course.name} button={<Ellipsis size={20} />}>
+        {(close) => (
+          <>
+            <button
+              onClick={() => {
+                close();
+                edit();
+              }}
+            >
+              <Pencil />
+              {t("Редактирай пътеката")}
+            </button>
+            <button
+              onClick={() => {
+                close();
+                togglePin();
+              }}
+            >
+              {course.pin ? <PinOff /> : <Pin />}
+              {t(course.pin ? "Откачи" : "Закачи")}
+            </button>
+          </>
+        )}
+      </Menu>
+    </article>
   );
 }

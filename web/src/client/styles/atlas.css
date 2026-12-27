@@ -60,6 +60,45 @@
   }
 }
 
+.home-hero {
+  position: relative;
+}
+.home-customize {
+  display: flex;
+  justify-content: flex-end;
+}
+.home-hero > .home-customize {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  z-index: 3;
+}
+.home-customize .s-menu > button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.home-customize .s-menu > button:is(:hover, [aria-expanded="true"]) {
+  color: var(--accent);
+  background: var(--faint);
+}
+.home-customize .s-popup {
+  min-width: min(248px, calc(100vw - 54px));
+}
+.home-blocks > .home-customize:not(:only-child) .s-popup {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.home-customize .s-popup button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.home-customize .s-popup svg {
+  flex: none;
+}
 .home-layout {
   container-type: inline-size;
 }
@@ -67,7 +106,7 @@
   gap: 20px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.home-blocks > :is(.home-labs, .home-saved, .home-progress, .home-tasks) {
+.home-blocks > :is(.home-labs, .home-saved, .home-tasks) {
   grid-column: span 1;
   min-height: 285px;
   padding: 22px;
@@ -75,7 +114,7 @@
   box-shadow: none;
   gap: 0;
 }
-.home-blocks > :is(.home-saved, .home-tasks, .home-progress) > h2 {
+.home-blocks > :is(.home-saved, .home-tasks) > h2 {
   font-size: 20px;
   margin: 0 0 12px;
 }
@@ -181,6 +220,7 @@
   color: var(--ink);
 }
 .atlas-hero[data-empty="true"] {
+  padding-right: 64px;
   min-height: 0;
   align-items: center;
   grid-template-columns: 1fr 1fr;
@@ -209,28 +249,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  color: light-dark(#e1e9f2, #2d3b52);
-  overflow: hidden;
-}
-.atlas-terrain svg {
-  position: absolute;
-  height: 182%;
-  width: 85%;
-  left: -43%;
-  top: -85%;
-  transform: rotate(31deg);
-}
-.atlas-terrain svg:nth-child(2) {
-  left: 29%;
-  width: 116%;
-  height: 252%;
-  top: -77%;
-  transform: rotate(-25deg);
-}
-.atlas-terrain svg:nth-child(3) {
-  top: 64%;
-  width: 55%;
-  left: -30%;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, #0002 12%, #000 32%);
 }
 .atlas-map {
   position: absolute;
@@ -270,10 +292,6 @@
   fill: var(--surface);
   stroke: light-dark(#93a7be, #798da8);
 }
-.atlas-peak .foothill {
-  stroke: light-dark(#d7e1ef, #384965);
-  fill: var(--surface);
-}
 .atlas-peak .climbed {
   stroke: currentColor;
   stroke-width: 1.65;
@@ -298,7 +316,7 @@
   max-width: 100%;
   padding: 2px 6px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface);
   line-height: 1.2;
 }
 .atlas-peak b {
@@ -370,7 +388,7 @@
 .atlas-switch {
   z-index: 2;
   position: absolute;
-  right: 14px;
+  right: 56px;
   top: 12px;
   display: flex;
   gap: 6px;
@@ -592,13 +610,19 @@
     flex-direction: column;
     padding: 18px;
   }
+  .atlas-terrain {
+    mask-image: linear-gradient(#0001 10%, #000 34%);
+  }
   .atlas-switch[data-paged="false"] {
     display: flex;
   }
   .atlas-greeting {
-    padding-right: 75px;
+    padding-right: 40px;
     z-index: 1;
     pointer-events: none;
+  }
+  .atlas-hero:has(.atlas-switch) .atlas-greeting {
+    padding-right: 120px;
   }
   .atlas-map {
     position: relative;
@@ -630,15 +654,11 @@
   .atlas-peak .climb-marker {
     transform: scaleX(0.67);
   }
+  .atlas-hero[data-empty="true"] {
+    padding-right: 18px;
+  }
   .atlas-hero[data-empty="true"] .atlas-climb {
     margin-top: 14px;
-  }
-  .atlas-terrain svg:first-child {
-    width: 190%;
-    height: 180%;
-  }
-  .atlas-terrain svg + svg {
-    display: none;
   }
 }
 @container (max-width:640px) {
@@ -646,7 +666,7 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .home-blocks > :is(.home-tasks, .home-saved, .home-progress) {
+  .home-blocks > :is(.home-tasks, .home-saved) {
     background: none;
     padding: 4px;
     border: none;
@@ -658,13 +678,24 @@
     padding: 15px 10px 0;
     background: linear-gradient(to bottom, var(--surface) 76%, transparent 76%);
   }
+  .atlas-switch {
+    right: 66px;
+  }
   .atlas-hero .atlas-terrain {
-    bottom: 24%;
+    height: 76%;
   }
   .atlas-greeting {
     padding-left: 5px;
   }
+  .atlas-greeting h1 {
+    margin-right: -40px;
+  }
+  .atlas-hero:has(.atlas-switch) .atlas-greeting h1 {
+    margin-right: -120px;
+  }
   .atlas-day {
+    display: block;
+    min-height: 34px;
     font-size: 15px;
   }
   .atlas-climb {

@@ -104,8 +104,7 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
-export const defaultHomeBlocks = ["hero", "focus", "tasks", "saved", "labs", "agenda", "favorites"] as const;
-export const homeBlocks = [...defaultHomeBlocks, "progress"] as const;
+export const homeBlocks = ["hero", "focus", "tasks", "saved", "labs", "agenda", "favorites"] as const;
 export type HomeBlock = typeof homeBlocks[number];
 export const librarySizes = ["large", "medium", "small"] as const;
 export type LibrarySize = typeof librarySizes[number];
@@ -130,12 +129,28 @@ export type Preferences = {
   start?: string;
   order?: Partial<Record<OrderKey, string[]>>;
 };
+// Migrate the former progress panel without duplicating an existing Saved panel.
+export function normalizeHomeBlocks(blocks: readonly string[]): HomeBlock[] {
+  const replacing = blocks.includes("progress") && !blocks.includes("saved");
+  const layout = blocks
+    .map(key => key === "progress" && replacing ? "saved" : key)
+    .filter((key): key is HomeBlock => homeBlocks.some(item => item === key));
+  if (replacing && layout.includes("tasks") && layout.includes("labs")) {
+    const row: HomeBlock[] = ["tasks", "saved", "labs"];
+    const first = layout.findIndex(item => row.includes(item));
+    const other = layout.filter(item => !row.includes(item));
+    other.splice(first, 0, ...row);
+    return other;
+  }
+  return layout;
+}
+
 // Layouts saved before the Labs block existed have no explicit visibility choice.
 export function homeLayoutFor({ homeLayout, hideHero, hideLabs }: Preferences): HomeBlock[] {
-  const layout = homeLayout ?? defaultHomeBlocks.filter((k) => k !== "hero" || !hideHero);
+  const layout = homeLayout ? normalizeHomeBlocks(homeLayout) : homeBlocks.filter((k) => k !== "hero" || !hideHero);
   if (hideLabs) return layout.filter((k) => k !== "labs");
   if (layout.includes("labs")) return layout;
-  const position = layout.indexOf(layout.includes("focus") ? "focus" : "hero") + 1;
+  const position = layout.indexOf(layout.includes("saved") ? "saved" : layout.includes("focus") ? "focus" : "hero") + 1;
   return [...layout.slice(0, position), "labs", ...layout.slice(position)];
 }
 export type Entry =
@@ -348,7 +363,7 @@ export function defaults(name: string, legacyProgress = false): Entry[] {
 // v12 and earlier saved the built-in SimPlan favorite with the old root URL.
 export function canonicalEntry(entry: Entry): Entry {
   if (entry.kind === "profile" && entry.homeLayout) {
-    return {...entry, homeLayout: entry.homeLayout.filter(k => homeBlocks.includes(k))};
+    return {...entry, homeLayout: normalizeHomeBlocks(entry.homeLayout)};
   }
   return entry.kind === "app" &&
     entry.id === simAppID &&

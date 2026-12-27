@@ -1,7 +1,7 @@
 "use client";
 
 import { Wordmark } from "@/client/ui/Wordmark";
-import { Ellipsis, Plus, Settings, UserRound, X } from "lucide-react";
+import { Ellipsis, Menu, Plus, Settings, UserRound, X } from "lucide-react";
 import type { Space } from "@/shared/workspace/catalog";
 import { pageNames, type Page, pageIcons } from "./pages";
 import { t as uiText } from "../i18n";
@@ -12,6 +12,56 @@ import type { Context } from "./context";
 import { visit } from "./navigation";
 
 const generalPages: (keyof typeof pageIcons)[] = ["home"];
+const mobilePages = ["home", "learning", "labs", "knowledge", "engineering"] as const;
+
+export function MobileNav({
+  ctx,
+  page,
+  drawer,
+  openMenu,
+}: {
+  ctx: Context;
+  page: Page;
+  drawer: boolean;
+  openMenu: () => void;
+}) {
+  const active = page === "projects" ? "engineering" : page;
+  return (
+    <nav className="mobile-nav" aria-label={uiText("Навигация")}>
+      {mobilePages.map((key) => {
+        const Icon = pageIcons[key];
+        const label = uiText(key === "knowledge" ? "Ресурси" : pageNames[key]);
+        return (
+          <a
+            key={key}
+            aria-label={label}
+            title={label}
+            href={"#" + key}
+            aria-current={active === key ? "page" : undefined}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+              event.preventDefault();
+              ctx.go(key);
+            }}
+          >
+            <Icon size={21} aria-hidden="true" />
+            {label}
+          </a>
+        );
+      })}
+      <button
+        type="button"
+        aria-controls="workspace-sidebar"
+        aria-expanded={drawer}
+        title={uiText("Отвори менюто")}
+        onClick={openMenu}
+      >
+        <Menu size={21} aria-hidden="true" />
+        {uiText("Още")}
+      </button>
+    </nav>
+  );
+}
 
 export function Sidebar({
   ctx,
@@ -32,7 +82,7 @@ export function Sidebar({
   const count = ctx.tasks.filter((t) => t.status === "In progress").length;
   const settings = () => open({ type: "settings" });
   return (
-    <aside className="s-rail">
+    <aside id="workspace-sidebar" className="s-rail">
       <div className="s-brandline">
         <a
           href="#home"
@@ -114,11 +164,21 @@ export function Sidebar({
         </div>
       </div>
       <div className="s-bottom">
-        <button className="s-config" title={uiText("Настройки")} aria-label={uiText("Настройки")} onClick={settings}>
+        <button
+          className="s-config"
+          title={uiText("Настройки")}
+          aria-label={uiText("Настройки")}
+          onClick={settings}
+        >
           <Settings size={19} />
           <span>{uiText("Настройки")}</span>
         </button>
-        <button className="s-user" title={uiText("Личен профил")} aria-label={uiText("Личен профил")} onClick={settings}>
+        <button
+          className="s-user"
+          title={uiText("Личен профил")}
+          aria-label={uiText("Личен профил")}
+          onClick={settings}
+        >
           <span className="s-avatar">
             {prefs.name ? prefs.name.charAt(0).toUpperCase() : <UserRound size={18} />}
           </span>

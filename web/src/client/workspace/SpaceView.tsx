@@ -2,7 +2,11 @@
 
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { CalendarDays, Plus, Search, Tags, X } from "lucide-react";
+import { addedBetween, byCreation } from "./dates";
+import { DateOrder } from "../ui/DateOrder";
+import { LibrarySizeMenu } from "../knowledge/LibrarySize";
+import { availableTags, hasTags } from "../knowledge/tags";
 import { groups, type Kind, labels } from "@/shared/workspace/catalog";
 import { LabLibrary } from "../labs/LabLibrary";
 import { CardTile } from "../knowledge/CardTile";
@@ -23,9 +27,14 @@ type Ctx = { ctx: Context };
 
 export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof groups; detail: string }) {
   const [mode, setMode] = useState("");
+  const [datesOpen, toggleDates] = useState(false);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [order, setOrder] = useState("");
+  const [undated, setUndated] = useState(false);
   const [q, query] = useState(""),
     [tags, choose] = useState<string[]>([]),
-    [cat, category] = useState(""),
+    [expanded, expand] = useState(false),
     [max, show] = useState(36);
   const types: readonly Kind[] = groups[page];
   if (page === "labs")
@@ -72,13 +81,14 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
   const all = current === "all";
   const filtered = ctx.cards.filter((c) => types.includes(c.type) && (all || current === c.type));
   const matches = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
-  const options = Array.from(new Set(filtered.flatMap((c) => c.tags || [])));
+  const options = personal ? [] : availableTags(filtered);
+  const visibleTags = expanded ? options : options.filter((tag, i) => i < 6 || tags.includes(tag));
   const matchesLink = linkMatches(ctx, page === "knowledge" ? mode : "");
   const cards = filtered.filter(
     (c) =>
       matchesLink(c.id) &&
-      (!cat || c.group === cat || ctx.categories.some((x) => x.id === c.group && x.parent === cat)) &&
-      tags.every((t) => c.tags?.includes(t)) &&
+      hasTags(c, tags) &&
+      (undated ? !c.createdAt : addedBetween(c.createdAt, from, to)) &&
       matches(
         c.name +
           " " +
@@ -86,14 +96,27 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
           " " +
           uiText(labels[c.type][1]) +
           " " +
+          (c.tags || []).map((tag) => "#" + tag).join(" ") +
+          " " +
           (c.type === "exercise" ? "" : c.extra) +
           " " +
           c.steps.map((s) => s.name).join(" "),
       ),
   );
+  if (order) cards.sort(byCreation(order));
+  const dateFilter = !!(from || to || undated);
+  const searching = q || mode || tags.length || dateFilter;
+  function clearDates() {
+    setFrom("");
+    setTo("");
+    setUndated(false);
+    setOrder("");
+  }
   function clearSearch() {
+    clearDates();
     query("");
     setMode("");
+    choose([]);
   }
   const specific = types.find((t) => t === current);
   return (
@@ -148,16 +171,16 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
       </Title>
       {!personal && (
         <>
-          <div className="x-tabs">
+          <div className="x-tabs library-tabs">
             {tabs.map(([k, label]) => (
               <button key={k} aria-pressed={k === current} onClick={() => ctx.go(page, k)}>
                 {label}
               </button>
             ))}
           </div>
-          <div className="x-tools">
+          <div className="x-tools library-tools">
             <b>{specific ? uiText(labels[specific][0]) : uiText("Библиотека")}</b>
-            {filtered.length > 1 && (
+            {filtered.length > 1 && !order && (
               <OrderButton
                 ctx={ctx}
                 list={filtered}
@@ -166,35 +189,96 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
               />
             )}
             <LinkFilter value={mode} set={setMode} />
-            <div className="s-inline-search">
-              <Search size={16} />
+            <button
+              type="button"
+              className="s-btn library-date-button"
+              aria-expanded={datesOpen}
+              aria-label={uiText("Дата на добавяне")}
+              title={uiText("Дата на добавяне")}
+              data-active={dateFilter || !!order}
+              onClick={() => toggleDates(!datesOpen)}
+            >
+              <CalendarDays size={18} aria-hidden="true" />
+            </button>
+            <LibrarySizeMenu ctx={ctx} />
+            <label className="s-inline-search" title={uiText("Филтрирай записи")}>
+              <Search size={17} aria-hidden="true" />
               <input
+                type="search"
                 aria-label={uiText("Филтрирай записи")}
                 value={q}
                 placeholder={uiText("Филтрирай…")}
                 onChange={(e) => query(e.target.value)}
               />
-            </div>
+            </label>
           </div>
+          {datesOpen && (
+            <div className="library-dates" role="group" aria-label={uiText("Дата на добавяне")}>
+              <b>{uiText("Дата на добавяне")}</b>
+              <label>
+                {uiText("От")}
+                <input
+                  type="date"
+                  disabled={undated}
+                  value={from}
+                  max={to || undefined}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+              </label>
+              <label>
+                {uiText("До")}
+                <input
+                  type="date"
+                  disabled={undated}
+                  value={to}
+                  min={from || undefined}
+                  onChange={(e) => setTo(e.target.value)}
+                />
+              </label>
+              <DateOrder value={order} change={setOrder} />
+              <label>
+                <input
+                  type="checkbox"
+                  checked={undated}
+                  onChange={(e) => {
+                    setUndated(e.target.checked);
+                    setFrom("");
+                    setTo("");
+                  }}
+                />
+                {uiText("Без дата")}
+              </label>
+              {(dateFilter || order) && (
+                <button className="s-link" onClick={clearDates}>
+                  {uiText("Изчисти")}
+                </button>
+              )}
+              {from && to && from > to && (
+                <span role="alert">{uiText("Началната дата е след крайната.")}</span>
+              )}
+            </div>
+          )}
           {(options.length > 0 || tags.length > 0) && (
-            <div className="u-line u-filters">
-              {options.map((t) => (
+            <div className="tag-options library-tags" role="group" aria-label={uiText("Етикети")}>
+              <Tags size={16} aria-hidden="true" />
+              {visibleTags.map((t) => (
                 <button
                   key={t}
-                  className={"s-btn " + (tags.includes(t) ? "accent" : "")}
+                  className="tag-chip"
+                  aria-pressed={tags.includes(t)}
                   onClick={() => choose(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}
                 >
                   #{t}
+                  {tags.includes(t) && <X size={13} />}
                 </button>
               ))}
-              {(tags.length > 0 || cat) && (
-                <button
-                  className="s-link"
-                  onClick={() => {
-                    choose([]);
-                    category("");
-                  }}
-                >
+              {(expanded || visibleTags.length < options.length) && (
+                <button className="s-link" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+                  {expanded ? uiText("По-малко") : "+" + (options.length - visibleTags.length)}
+                </button>
+              )}
+              {tags.length > 0 && (
+                <button className="s-link" onClick={() => choose([])}>
                   {uiText("Изчисти")}
                 </button>
               )}
@@ -203,7 +287,7 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
         </>
       )}
       {cards.length > 0 && (
-        <div className="x-grid">
+        <div className="x-grid" data-library-size={personal ? undefined : (ctx.prefs.librarySize ?? "large")}>
           {cards.slice(0, max).map((c) => (
             <CardTile key={c.id} ctx={ctx} item={c} />
           ))}
@@ -217,10 +301,10 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
       {personal && !cards.length && <Empty>{uiText("Все още няма записи тук.")}</Empty>}
       {!personal && !cards.length && (
         <Empty
-          label={q || mode ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
-          action={() => (q || mode ? clearSearch() : add(ctx, specific || types[0]))}
+          label={searching ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
+          action={() => (searching ? clearSearch() : add(ctx, specific || types[0]))}
         >
-          {q || mode ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
+          {searching ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
         </Empty>
       )}
     </>

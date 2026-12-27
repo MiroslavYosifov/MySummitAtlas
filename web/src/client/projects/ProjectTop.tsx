@@ -3,6 +3,7 @@
 import { ShareButton } from "../sharing/ShareButton";
 
 import { Ellipsis, Pencil, PinOff, Pin, Plus } from "lucide-react";
+import { RecordTime } from "../ui/RecordTime";
 import { type Project, projectStats, simID } from "@/shared/workspace/model";
 import type { Context } from "../workspace/context";
 import { Sign } from "../ui/Sign";
@@ -81,6 +82,7 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
         <Meter tone={p.tone} value={stats.percent} />
         <strong>{stats.percent}%</strong>
       </div>
+      <RecordTime createdAt={p.createdAt} updatedAt={p.updatedAt} />
     </>
   );
 }

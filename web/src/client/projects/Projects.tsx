@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Plus, Pencil, ExternalLink } from "lucide-react";
 import type { Context } from "../workspace/context";
 import { type Project, simID } from "@/shared/workspace/model";
-import { displayDate } from "../workspace/dates";
+import { byCreation, displayDate } from "../workspace/dates";
+import { DateOrder } from "../ui/DateOrder";
 import { OrderButton } from "../ui/ordering";
 import { t as uiText } from "../i18n";
 import { ProjectTop } from "./ProjectTop";
@@ -24,12 +25,14 @@ export function Projects({
   detail?: string;
 }) {
   const [archived, archive] = useState(false);
+  const [order, setOrder] = useState("");
   if (project) return <ProjectView ctx={ctx} project={project} detail={detail} />;
   const visible = ctx.projects.filter((p) => p.archived === archived);
+  if (order) visible.sort(byCreation(order));
   return (
     <>
       <div className="s-filterbar">
-        <OrderButton scope="projects" title={uiText("Проекти")} list={ctx.projects} ctx={ctx} />
+        {!order && <OrderButton scope="projects" title={uiText("Проекти")} list={ctx.projects} ctx={ctx} />}
         <div className="s-tabs">
           <button className={!archived ? "chosen" : ""} onClick={() => archive(false)}>
             {uiText("Текущи")}
@@ -38,6 +41,7 @@ export function Projects({
             {uiText("Архив")}
           </button>
         </div>
+        {(visible.length > 1 || order) && <DateOrder value={order} change={setOrder} />}
       </div>
       <div className="s-catalog">
         {visible.map((p) => (
@@ -48,7 +52,7 @@ export function Projects({
               <button className="s-link" onClick={() => ctx.visitProject(p)}>
                 {uiText("Отвори проекта")}
               </button>
-              {p.date ? <small>{displayDate(p.date)}</small> : null}
+              {p.date ? <small>{uiText("Срок до")} {displayDate(p.date)}</small> : null}
             </div>
           </article>
         ))}

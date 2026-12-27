@@ -145,10 +145,10 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
         return false;
       }
       if (sim) {
-        const { revision } = (await r.json()) as { revision: number };
+        const { revision, createdAt, updatedAt } = (await r.json()) as { revision: number; createdAt?: number; updatedAt?: number };
         setData((prev) => ({
           ...prev,
-          snapshot: { revision, plan: record.plan },
+          snapshot: { revision, plan: { ...record.plan, createdAt, updatedAt } },
         }));
       } else if (cascade) {
         const { versions } = (await r.json()) as {

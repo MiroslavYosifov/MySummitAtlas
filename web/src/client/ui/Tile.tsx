@@ -10,7 +10,6 @@ export function Tile({
   sub,
   details,
   tone,
-  kind,
   foot,
   go,
   actions,
@@ -21,7 +20,6 @@ export function Tile({
   sub: string;
   details?: string;
   tone: Tone;
-  kind?: string;
   foot?: ReactNode;
   go: () => void;
   actions?: ReactNode;
@@ -29,7 +27,6 @@ export function Tile({
 }) {
   return (
     <article
-      data-kind={kind}
       className={"s-panel x-tile " + tone}
       onContextMenu={(e) => {
         const menu = e.currentTarget.querySelector<HTMLButtonElement>(
@@ -47,18 +44,7 @@ export function Tile({
         <div className="x-actions">{actions}</div>
       </div>
       <button className="x-body" onClick={go}>
-        {kind === "book" && (
-          <span className="book-jacket" aria-hidden="true">
-            {title
-              .trim()
-              .split(/\s+/)
-              .slice(0, 3)
-              .map((word) => Array.from(word)[0])
-              .join("")
-              .toUpperCase()}
-          </span>
-        )}
-        <h2>{title}</h2>
+        <h2 title={title}>{title}</h2>
         {details && <p>{details}</p>}
         {children}
         {foot && <div className="x-foot">{foot}</div>}

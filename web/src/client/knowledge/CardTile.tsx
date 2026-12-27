@@ -30,7 +30,6 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
         .join(" · ")}
       tone={c.tone}
       details={markdownPreview(c.details, 320)}
-      kind={c.type}
       go={() => visit(ctx, c)}
       actions={
         <>

@@ -1,3 +1,4 @@
+import { readEntry, readStoredPlan } from "@/shared/workspace/model";
 import { requestOrigin } from "../request-origin";
 import { sql } from "drizzle-orm";
 import { identity } from "../auth/session";
@@ -34,14 +35,14 @@ export async function POST(req: Request) {
     !Number.isSafeInteger(known.revision))
     return result({ full: await readWorkspace(owner) });
   const db = getDb();
-  const { rows } = await db.execute<{ key: string; version: number; data: string | null }>(sql`
-    SELECT entry_key AS key,version,data FROM summit.workspace_entries w WHERE owner=${owner}
+  const { rows } = await db.execute<{ key: string; version: number; updated: string; data: string | null }>(sql`
+    SELECT entry_key AS key,version,data,updated FROM summit.workspace_entries w WHERE owner=${owner}
       AND NOT EXISTS (SELECT 1 FROM jsonb_each(${JSON.stringify(known.versions)}::jsonb) j
         WHERE j.key=w.entry_key AND j.value=to_jsonb(w.version))
     ORDER BY updated, entry_key
   `);
-  const { rows: [plan] } = await db.execute<{ data: string; revision: number }>(sql`
-    SELECT data,revision FROM summit.plans WHERE owner=${owner} AND revision<>${known.revision}
+  const { rows: [plan] } = await db.execute<{ data: string; updated: string; revision: number }>(sql`
+    SELECT data,revision,updated FROM summit.plans WHERE owner=${owner} AND revision<>${known.revision}
   `);
   if (!rows.length && !plan)
     return new Response(null, {
@@ -50,10 +51,9 @@ export async function POST(req: Request) {
     });
   return result({
     rows: rows.map((r) => ({
-      ...r,
-      data: r.data ? JSON.parse(r.data) : null,
+      key: r.key, version: r.version, data: readEntry(r),
     })),
-    snapshot: plan ? { plan: JSON.parse(plan.data), revision: plan.revision } : undefined,
+    snapshot: plan ? { plan: readStoredPlan(plan), revision: plan.revision } : undefined,
   });
 }
 export async function PUT(req: Request) {
@@ -98,7 +98,7 @@ export async function PUT(req: Request) {
   const out = await saveEntry(getDb(), owner, key, version, entry);
   if (out === "invalid") return result({error:"invalid_reference"},422);
   return out
-    ? result({ version: out.version, entry })
+    ? result(out)
     : result(
         {
           error: "Записът вече е променен в друг раздел. Обнови данните и повтори промяната.",

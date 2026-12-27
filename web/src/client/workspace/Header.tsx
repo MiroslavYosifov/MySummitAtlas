@@ -11,7 +11,6 @@ import {
   GraduationCap,
   LayoutGrid,
   ListChecks,
-  Menu as MenuIcon,
   MoonStar,
   NotebookPen,
   PanelLeft,
@@ -42,7 +41,6 @@ export function Header({
   mac,
   collapsed,
   toggleCollapsed,
-  openMenu,
 }: {
   ctx: Context;
   page: Page;
@@ -54,7 +52,6 @@ export function Header({
   mac: boolean;
   collapsed: boolean;
   toggleCollapsed: () => void;
-  openMenu: () => void;
 }) {
   const { api, go, open, prefs } = ctx;
   const { saving } = api;
@@ -71,9 +68,10 @@ export function Header({
           >
             <PanelLeft size={20} />
           </ButtonIcon>
-          <ButtonIcon extra="s-mobile" label={uiText("Отвори менюто")} click={() => openMenu()}>
-            <MenuIcon size={22} />
-          </ButtonIcon>
+          <button type="button" className={"s-mobile mobile-logo" + (page === "home" ? " s-brand" : "")} aria-label="MySummitAtlas" onClick={() => go("home")}>
+            <span aria-hidden="true" className="mobile-mark" />
+            {page === "home" && <Wordmark />}
+          </button>
           {current && page !== "labs" && !lesson && (
             <>
               <button className="s-desktop" onClick={() => go("home")}>
@@ -129,10 +127,6 @@ export function Header({
           ) : page === "home" ? (
             <>
               <b className="s-desktop">{uiText("Начало")}</b>
-              <span className="s-mobile s-brand">
-                <img src="/favicon.svg" alt="" width="24" height="24" />
-                <Wordmark />
-              </span>
             </>
           ) : (
             <b>{uiText(pageNames[page])}</b>

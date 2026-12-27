@@ -5,7 +5,7 @@ import { plannerPath } from "@/shared/routes";
 import { questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
-import { homeBlocks, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
+import { homeBlocks, librarySizes, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
 const key = z.string().regex(/^[a-z][a-z0-9-]{0,80}$/);
 const name = z.string().trim().min(1).max(120);
 const tone = z.enum(tones);
@@ -38,6 +38,7 @@ const project = z.object({
     })
     .optional(),
   kind: z.literal("project"),
+  createdAt: z.number().int().positive().max(8640000000000000).optional(),
   requires: key.optional(),
   group: key.optional(),
   id: key,
@@ -209,6 +210,7 @@ const card = z.object({
     .max(questionLimit - 1)
     .optional(),
   kind: z.literal("card"),
+  createdAt: z.number().int().positive().max(8640000000000000).optional(),
   tags: z.array(z.string().max(40)).max(16).optional(),
   lessonRef: z
     .string()
@@ -272,6 +274,8 @@ const profile = z.object({
   compact: z.boolean().optional(),
   quickNote: z.boolean().optional(),
   hideHero: z.boolean().optional(),
+  hideLabs: z.boolean().optional(),
+  librarySize: z.enum(librarySizes).optional(),
   accent: tone.optional(),
   start: z.union([key, z.literal("")]).optional(),
   order: z

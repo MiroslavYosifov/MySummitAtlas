@@ -270,6 +270,7 @@ const profile = z.object({
   theme: z.enum(["light", "dark", "auto"]).optional(),
   language: z.enum(languages).optional(),
   compact: z.boolean().optional(),
+  quickNote: z.boolean().optional(),
   hideHero: z.boolean().optional(),
   accent: tone.optional(),
   start: z.union([key, z.literal("")]).optional(),

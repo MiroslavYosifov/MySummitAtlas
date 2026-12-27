@@ -7,7 +7,7 @@ import { buildLabs } from "@/shared/labs/labTree";
 import { labLocation } from "../labs/paths";
 import {effectiveGraph} from "./relations";
 import { studyLocation } from "../learning/lessons";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, NotebookPen } from "lucide-react";
 import { type Page, pageNames, menuPages } from "./pages";
 import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject, idFor } from "@/shared/workspace/model";
 import type { Modal, Context } from "./context";
@@ -241,6 +241,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
   const [systemTheme, setSystemTheme] = useState<"light" | "dark" | "auto">("auto");
+  const theme = prefs.theme === "dark" || prefs.theme === "light" ? prefs.theme : systemTheme;
   useEffect(() => {
     const q = window.matchMedia("(prefers-color-scheme: dark)");
     const update = () => setSystemTheme(q.matches ? "dark" : "light");
@@ -275,9 +276,9 @@ export default function Hub({ initial }: { initial: Workspace }) {
     <div
       key={language}
       lang={language}
-      data-theme={prefs.theme === "dark" || prefs.theme === "light" ? prefs.theme : systemTheme}
+      data-theme={theme}
       data-accent={prefs.accent}
-      data-compact={prefs.compact || undefined}
+      data-compact={prefs.compact === false ? undefined : true}
       className={"summit s-shell" + (collapsed ? " folded" : "") + (drawer ? " drawer" : "")}
     >
       {drawer && (
@@ -299,6 +300,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           labPage={labPage}
           study={study}
           language={language}
+          dark={theme === "dark"}
           mac={mac}
           collapsed={collapsed}
           toggleCollapsed={() => {
@@ -338,6 +340,18 @@ export default function Hub({ initial }: { initial: Workspace }) {
             />
           )}
         </main>
+        {prefs.quickNote !== false && (
+          <button
+            type="button"
+            className="s-quick-note"
+            aria-label={uiText("Нова бележка")}
+            aria-keyshortcuts="Alt+N"
+            title={uiText("Нова бележка · Alt N")}
+            onClick={() => add(ctx, "note")}
+          >
+            <NotebookPen size={23} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}
       {api.notice && !modal && (

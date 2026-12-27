@@ -257,6 +257,18 @@ test("ordering preserves new and unlisted items and leaves original immutable", 
     }),
   );
 });
+test("profile preferences preserve explicit opt-outs for compact view and quick notes", () => {
+  const profile = get("profile");
+  assert.ok(check(profile));
+  assert.ok(!check({ ...profile, quickNote: "false" }));
+  const { entry } = requestSchema.parse({
+    key: profile.id,
+    version: 1,
+    entry: { ...profile, compact: false, quickNote: false },
+  });
+  assert.equal(entry.compact, false);
+  assert.equal(entry.quickNote, false);
+});
 test("interactive gates match truth tables", () => {
   assert.deepEqual(
     gateNames.map((g) =>

@@ -243,10 +243,6 @@
   font-weight: 800;
   color: #191b2a;
 }
-.s-brand img {
-  width: 35px;
-  height: 32px;
-}
 .s-rail-content {
   overflow: auto;
   scrollbar-width: thin;
@@ -1738,10 +1734,6 @@ button.s-ident:hover b,
     align-items: center;
     gap: 7px;
     letter-spacing: -0.045em;
-  }
-  .s-mobile.s-brand img {
-    width: 26px;
-    height: 24px;
   }
   .s-crumbs .s-desktop {
     display: none;

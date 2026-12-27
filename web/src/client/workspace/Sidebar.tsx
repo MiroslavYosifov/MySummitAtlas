@@ -42,7 +42,7 @@ export function Sidebar({
           }}
           aria-label="Summit"
         >
-          <img src="/hub/peak.svg" alt="" width="36" height="34" />
+          <img src="/favicon.svg" alt="" width="32" height="32" />
           <span>Summit</span>
         </a>
         <ButtonIcon label={uiText("Затвори навигацията")} extra="s-mobile" click={() => close()}>

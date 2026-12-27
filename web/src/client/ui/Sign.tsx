@@ -60,11 +60,7 @@ export function Sign({
     );
   if (item.kind === "app")
     return item.icon !== "globe" ? (
-      <img
-        className={"s-logo s-" + item.icon}
-        src={item.icon === "sim" ? "/favicon.svg" : "/hub/" + item.icon + ".svg"}
-        alt=""
-      />
+      <img className={"s-logo s-" + item.icon} src={"/hub/" + item.icon + ".svg"} alt="" />
     ) : (
       <span className={"s-symbol " + item.tone}>
         <Globe />
@@ -72,7 +68,7 @@ export function Sign({
     );
   if (item.kind === "project")
     return item.id === simID ? (
-      <img className="s-logo s-sim" src="/favicon.svg" alt="" />
+      <img className="s-logo s-sim" src="/hub/sim.svg" alt="" />
     ) : (
       <span className={"s-symbol " + item.tone}>
         <FolderClosed />

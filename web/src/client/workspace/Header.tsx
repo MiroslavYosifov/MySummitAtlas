@@ -124,7 +124,7 @@ export function Header({
             <>
               <b className="s-desktop">{uiText("Начало")}</b>
               <span className="s-mobile s-brand">
-                <img src="/hub/peak.svg" alt="" />
+                <img src="/favicon.svg" alt="" width="24" height="24" />
                 Summit
               </span>
             </>

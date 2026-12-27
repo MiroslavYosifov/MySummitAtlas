@@ -25,7 +25,7 @@ export function Form({
   icon: LucideIcon;
   ctx: Context;
   title: string;
-  children: ReactNode;
+  children: ReactNode | ((actions: { close: () => void; requestRemove: () => void }) => ReactNode);
   dirty: boolean;
   existing: boolean;
   save: () => Promise<void>;
@@ -35,9 +35,7 @@ export function Form({
   confirmRemove?: boolean;
   preventRemove?: boolean;
 }) {
-  const [confirm, ask] = useState<"remove" | "discard" | null>(
-    confirmRemove && existing ? "remove" : null,
-  );
+  const [confirm, ask] = useState<"remove" | "discard" | null>(confirmRemove && existing ? "remove" : null);
   const { open, api } = ctx;
   function close() {
     if (api.saving) return;
@@ -52,13 +50,10 @@ export function Form({
   };
   return (
     <Dialog
-      icon={confirm ? undefined : icon}
+      custom={!confirm && typeof children === "function"}
+      icon={confirm || typeof children === "function" ? undefined : icon}
       title={
-        confirm === "remove"
-          ? uiText("Потвърди изтриването")
-          : confirm
-            ? uiText("Незапазени промени")
-            : title
+        confirm === "remove" ? uiText("Потвърди изтриването") : confirm ? uiText("Незапазени промени") : title
       }
       close={close}
     >
@@ -81,6 +76,8 @@ export function Form({
             </button>
           </div>
         </>
+      ) : typeof children === "function" ? (
+        children({ close, requestRemove: () => ask("remove") })
       ) : (
         <form onSubmit={submit}>
           <div className="s-fields">{children}</div>

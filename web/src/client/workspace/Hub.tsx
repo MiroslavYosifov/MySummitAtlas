@@ -96,6 +96,13 @@ export default function Hub({ initial }: { initial: Workspace }) {
   );
   const open = (m: Modal | null) => {
     slide(false);
+    const entry = m?.type === "record" ? m.entry : undefined;
+    if (m?.type === "record" && entry?.kind === "card" && entry.type === "note" &&
+        study?.lesson && !m.study && !entry.lessonRef && !cards.some(c => c.id === entry.id)) {
+      const courseId = study.course.id, lessonId = study.lesson.id;
+      show({ ...m, entry: { ...entry, lessonRef: courseId + ":" + lessonId }, study: { courseId, lessonId } });
+      return;
+    }
     show(m);
   };
   function go(next: Page, id = "", keepScroll = false) {
@@ -136,7 +143,10 @@ export default function Hub({ initial }: { initial: Workspace }) {
           !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]"))
       ) {
         e.preventDefault();
-        if (!document.querySelector("dialog[open]")) open({ type: "search" });
+        if (!document.querySelector("dialog[open]")) {
+          slide(false);
+          show({ type: "search" });
+        }
       }
     }
     document.addEventListener("keydown", shortcut);

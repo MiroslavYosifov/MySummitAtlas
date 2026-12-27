@@ -55,7 +55,7 @@ export function CheckField({
   );
 }
 
-const descriptions = ["Лилаво", "Зелено", "Оранжево", "Синьо", "Розово", "Сиво"];
+export const toneNames = ["Лилаво", "Зелено", "Оранжево", "Синьо", "Розово", "Сиво"];
 
 export function Shade({ value, choose }: { value: Tone; choose: (v: Tone) => void }) {
   return (
@@ -65,8 +65,8 @@ export function Shade({ value, choose }: { value: Tone; choose: (v: Tone) => voi
           type="button"
           className={tone}
           key={tone}
-          aria-label={uiText(descriptions[i])}
-          title={uiText(descriptions[i])}
+          aria-label={uiText(toneNames[i])}
+          title={uiText(toneNames[i])}
           aria-pressed={tone === value}
           onClick={() => choose(tone)}
         >

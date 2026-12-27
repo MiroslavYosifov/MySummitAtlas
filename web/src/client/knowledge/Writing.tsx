@@ -3,23 +3,8 @@ import { Sketch, sketch } from "../labs/Sketch";
 import { t as uiText, uiLocale } from "../i18n";
 
 import { useRef, useState, type ReactNode } from "react";
-import {
-  Bold,
-  Braces,
-  CodeXml,
-  Eye,
-  Heading2,
-  ImagePlus,
-  Italic,
-  Link2,
-  List,
-  NotebookPen,
-  Pencil,
-  Sparkles,
-  Table2,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react";
+import { Eye, Pencil, Sparkles } from "lucide-react";
+import { MarkdownTools } from "./MarkdownTools";
 import Markdown from "react-markdown";
 import highlight from "rehype-highlight";
 import gfm from "remark-gfm";
@@ -242,48 +227,10 @@ export function Writer({
 }) {
   const ref = useRef<HTMLTextAreaElement>(null),
     [view, show] = useState(false);
-  type Tool = [LucideIcon, string, string, string, string];
-  const tools: Tool[] = [
-    [Bold, "Удебелен текст", "**", "**", uiText("Удебелен текст")],
-    [Italic, "Курсив", "*", "*", uiText("Курсив")],
-    [Heading2, "Заглавие", "\n## ", "\n", uiText("Заглавие")],
-    [List, "Списък", "\n- ", "\n", uiText("Елемент")],
-    [CodeXml, "Код", "`", "`", uiText("Код")],
-    [Braces, "Блок с код", "\n```js\n", "\n```\n", ""],
-    [Table2, "Таблица", "\n| A | B |\n| --- | --- |\n| ", " |  |\n", uiText("Ред")],
-    [Link2, "Външна връзка", "[", "](https://)", uiText("Текст")],
-    [NotebookPen, "Връзка към бележка", "[[", "]]", uiText("Име на бележка")],
-    [ImagePlus, "Снимка", "![" + uiText("Описание") + "](", ")", "https://"],
-    [Workflow, "Схема", "\n```flow\n", "\n```\n", "Client → API → Database"],
-  ];
   return (
     <div className="entry-writer">
       <div className="entry-toolbar" role="group" aria-label={uiText("Форматиране")}>
-        {tools.map(([Icon, name, a, b, s]) => (
-          <button
-            type="button"
-            key={name}
-            title={uiText(name)}
-            aria-label={uiText(name)}
-            className="s-ib"
-            disabled={view}
-            onClick={() => {
-              const el = ref.current!;
-              const from = el.selectionStart,
-                to = el.selectionEnd;
-              const selection = value.slice(from, to) || s;
-              const next = value.slice(0, from) + a + selection + b + value.slice(to);
-              if (next.length > maxLength) return;
-              change(next);
-              requestAnimationFrame(() => {
-                el.focus();
-                el.setSelectionRange(from + a.length, from + a.length + selection.length);
-              });
-            }}
-          >
-            <Icon size={16} aria-hidden="true" />
-          </button>
-        ))}
+        <MarkdownTools field={ref} value={value} change={change} maxLength={maxLength} disabled={view} />
         <button className="entry-preview" type="button" onClick={() => show(!view)}>
           {view ? <Pencil size={15} /> : <Eye size={15} />}
           {view ? uiText("Редакция") : uiText("Преглед")}

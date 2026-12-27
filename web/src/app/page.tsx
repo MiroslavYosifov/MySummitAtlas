@@ -20,6 +20,7 @@ import "@/client/styles/progress.css";
 import "@/client/styles/atlas.css";
 import "@/client/styles/sharing.css";
 import "@/client/styles/labs.css";
+import "@/client/styles/notes.css";
 export const dynamic = "force-dynamic";
 export default async function WorkspacePage({
   searchParams,

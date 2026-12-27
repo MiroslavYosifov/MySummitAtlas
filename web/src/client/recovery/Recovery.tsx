@@ -180,7 +180,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
                         (b.canvases && !Array.isArray(b.canvases)) ||
                         b.canvases?.some((v: { canvas: string }) => !v || typeof v.canvas !== "string")
                       )
-                        throw Error(uiText("Невалиден архив на Summit."));
+                        throw Error(uiText("Невалиден архив на MySummitAtlas."));
                       snapshot(await call<Bundle>("?backup"));
                       set({ file: f, bundle: b });
                     });

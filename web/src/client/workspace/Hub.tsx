@@ -50,7 +50,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     const next = prefs.language || "bg";
     setUiLanguage(next);
     document.documentElement.lang = next;
-    document.title = "Summit · " + uiText("Лично работно пространство");
+    document.title = "MySummitAtlas · " + uiText("Лично работно пространство");
     try { localStorage.setItem("summit-language", next); } catch {}
   }, [prefs.language]);
   const order = prefs.order || {};
@@ -240,10 +240,10 @@ export default function Hub({ initial }: { initial: Workspace }) {
     study?.course ||
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
-  const [night, darken] = useState(false);
+  const [systemTheme, setSystemTheme] = useState<"light" | "dark" | "auto">("auto");
   useEffect(() => {
     const q = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => darken(q.matches);
+    const update = () => setSystemTheme(q.matches ? "dark" : "light");
     update();
     q.addEventListener("change", update);
     return () => q.removeEventListener("change", update);
@@ -275,9 +275,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     <div
       key={language}
       lang={language}
-      data-theme={
-        prefs.theme === "dark" || ((!prefs.theme || prefs.theme === "auto") && night) ? "dark" : "light"
-      }
+      data-theme={prefs.theme === "dark" || prefs.theme === "light" ? prefs.theme : systemTheme}
       data-accent={prefs.accent}
       data-compact={prefs.compact || undefined}
       className={"summit s-shell" + (collapsed ? " folded" : "") + (drawer ? " drawer" : "")}

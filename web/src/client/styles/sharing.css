@@ -21,7 +21,7 @@
 }
 .share-controls [role="alert"],
 .shared-page [role="alert"] {
-  color: #cc3757;
+  color: light-dark(#cc3757, var(--danger));
 }
 .share-row,
 .shared-page > header,
@@ -45,8 +45,9 @@
   border-bottom: 1px solid var(--border);
 }
 .shared-page > header > a {
+  flex-wrap: nowrap;
   font-weight: 750;
-  font-size: 21px;
+  font-size: clamp(16px, 4vw, 21px);
   color: var(--ink);
 }
 .shared-page svg {
@@ -56,11 +57,11 @@
   color: inherit;
 }
 .shared-page select {
-  background: var(--surface, #fff);
+  background-color: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
-  padding: 8px;
+  padding: 8px 32px 8px 8px;
 }
 .shared-main {
   width: min(90%, 1200px);
@@ -169,15 +170,12 @@
 }
 .shared-page > header select {
   width: auto;
+  max-width: 32vw;
 }
 .shared-brand {
   width: 30px;
   height: 30px;
   background: url("/favicon.svg") center/contain no-repeat;
-}
-.entry-dialog .s-modal-actions.share-row .s-btn.accent {
-  background: var(--accent);
-  color: white;
 }
 .share-controls > .share-row a.s-btn {
   text-decoration: none;

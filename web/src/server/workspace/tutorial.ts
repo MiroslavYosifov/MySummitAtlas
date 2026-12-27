@@ -11,7 +11,7 @@ const simulationId = "card-summit-switches";
 
 export function tutorial(language: Language, created: number) {
   const t = (bg: string, en: string, ko: string) => ({ bg, en, ko })[language];
-  const title = t("Първи стъпки в Summit", "Getting started with Summit", "Summit 시작하기");
+  const title = t("Първи стъпки в MySummitAtlas", "Getting started with MySummitAtlas", "MySummitAtlas 시작하기");
   const lesson = t("Три бита, осем числа", "Three bits, eight numbers", "비트 세 개로 만드는 여덟 숫자");
   const switches = t("Двоични превключватели", "Binary switches", "이진 스위치");
   const intro = t(

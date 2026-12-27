@@ -295,7 +295,7 @@ export function StudioChat({
             <LockKeyhole size={15} />
             <span>
               {access === "no-key"
-                  ? uiText("Липсва API ключ за Summit.")
+                  ? uiText("Липсва API ключ за MySummitAtlas.")
                   : uiText("AI не е свързан.")}{" "}
               {access === "no-key" ? (
                 <button
@@ -445,7 +445,7 @@ export function StudioChat({
       </div>
       {setup && (access === "no-key" || connected) && (
         <Dialog
-          title={connected ? uiText("Достъп до OpenAI") : uiText("Свържи Summit с OpenAI")}
+          title={connected ? uiText("Достъп до OpenAI") : uiText("Свържи MySummitAtlas с OpenAI")}
           close={() => configure(false)}
         >
           <div className="s-fields ls-setup">
@@ -464,7 +464,7 @@ export function StudioChat({
                 >
                   OpenAI Platform
                 </a>{" "}
-                {uiText("избери или създай проект за Summit.")}
+                {uiText("избери или създай проект за MySummitAtlas.")}
               </li>
               <li>
                 {uiText("В")}{" "}
@@ -486,12 +486,12 @@ export function StudioChat({
                 >
                   Vercel
                 </a>{" "}
-                {uiText("отвори настройките за променливи на средата на Summit.")}{" "}
+                {uiText("отвори настройките за променливи на средата на MySummitAtlas.")}{" "}
                 {connected ? uiText("Обнови") : uiText("Добави")} <code>OPENAI_API_KEY</code>{" "}
                 {uiText("като")}{" "}<b>Secret</b>{uiText(". Постави ключа единствено там.")}
               </li>
               <li>
-                {uiText("Приложи промяната с ново внедряване на Summit, след което презареди страницата.")}
+                {uiText("Приложи промяната с ново внедряване на MySummitAtlas, след което презареди страницата.")}
               </li>
             </ol>
             <p>

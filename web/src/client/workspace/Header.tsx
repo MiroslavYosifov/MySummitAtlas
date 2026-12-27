@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "@/client/ui/Wordmark";
 import {
   ArrowLeft,
   ChevronDown,
@@ -125,7 +126,7 @@ export function Header({
               <b className="s-desktop">{uiText("Начало")}</b>
               <span className="s-mobile s-brand">
                 <img src="/favicon.svg" alt="" width="24" height="24" />
-                Summit
+                <Wordmark />
               </span>
             </>
           ) : (

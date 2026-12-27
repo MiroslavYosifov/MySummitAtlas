@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "@/client/ui/Wordmark";
 import { Ellipsis, Plus, Settings, UserRound, X } from "lucide-react";
 import type { Space } from "@/shared/workspace/catalog";
 import { pageNames, type Page, pageIcons } from "./pages";
@@ -40,10 +41,10 @@ export function Sidebar({
             e.preventDefault();
             go("home");
           }}
-          aria-label="Summit"
+          aria-label="MySummitAtlas"
         >
           <img src="/favicon.svg" alt="" width="32" height="32" />
-          <span>Summit</span>
+          <Wordmark />
         </a>
         <ButtonIcon label={uiText("Затвори навигацията")} extra="s-mobile" click={() => close()}>
           <X size={20} />

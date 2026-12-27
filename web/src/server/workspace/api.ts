@@ -12,7 +12,7 @@ const result = (data: unknown, status = 200) =>
   });
 export async function GET() {
   const owner = await identity();
-  if (!owner) return result({ error: "Влез отново в Summit." }, 401);
+  if (!owner) return result({ error: "Влез отново в MySummitAtlas." }, 401);
   return result(await readWorkspace(owner));
 }
 export async function POST(req: Request) {
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 }
 export async function PUT(req: Request) {
   const owner = await identity();
-  if (!owner) return result({ error: "Влез отново в Summit." }, 401);
+  if (!owner) return result({ error: "Влез отново в MySummitAtlas." }, 401);
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
     (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req)) ||

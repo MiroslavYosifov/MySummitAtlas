@@ -1,13 +1,14 @@
 "use client";
 
-import { type Course, totals } from "@/shared/workspace/model";
+import type { Course } from "@/shared/workspace/model";
+import { lessonTree } from "@/shared/workspace/lessonTree";
 import type { Context } from "../workspace/context";
 import { Sign } from "../ui/Sign";
 import { Meter } from "../ui/Meter";
 import { t as uiText } from "../i18n";
 
 export function CourseRow({ course: c, ctx }: { course: Course; ctx: Context }) {
-  const stats = totals(c.lessons);
+  const { stats } = lessonTree(c.lessons);
   return (
     <button className="s-course-row" onClick={() => ctx.visitCourse(c)}>
       <Sign item={c} />

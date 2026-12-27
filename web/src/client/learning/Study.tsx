@@ -1,7 +1,9 @@
 "use client";
 
 import { Check, ChevronDown, FlaskConical, Link2, Plus, Search, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
+import { Subtopics, TopicHeading } from "./Subtopics";
 import type { Context } from "../workspace/context";
 import { displayDate } from "../workspace/dates";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
@@ -35,11 +37,16 @@ export function PickLesson({ ctx, value, change }: {
       {uiText("Учебна тема")}
       <select value={value || ""} onChange={(e) => change(e.target.value || undefined)}>
         <option value="">{uiText("Без връзка с тема")}</option>
-        {ctx.courses.map((c) => (
-          <optgroup key={c.id} label={c.name}>
-            {c.lessons.map((l) => <option key={l.id} value={keyFor(c, l)}>{l.name}</option>)}
-          </optgroup>
-        ))}
+        {ctx.courses.map((c) => {
+          const tree = lessonTree(c.lessons);
+          return (
+            <optgroup key={c.id} label={c.name}>
+              {tree.ordered.map((l) => <option key={l.id} value={keyFor(c, l)}>
+                {[...tree.ancestors(l), l].map(item => item.name).join(" / ")}
+              </option>)}
+            </optgroup>
+          );
+        })}
       </select>
     </label>
   );
@@ -67,7 +74,8 @@ type Target = ReturnType<typeof studyTargets>[number];
 
 const priorities = { Low: "Нисък", Medium: "Среден", High: "Висок" } as const;
 
-function Topic({ ctx, course, lesson, targets, records, automatic, description, changeDescription, clearDescription }: {
+function Topic({ ctx, course, lesson, tree, targets, records, automatic, description, changeDescription, clearDescription }: {
+  tree: LessonTree;
   ctx: Context;
   course: Course;
   lesson: Lesson;
@@ -79,12 +87,13 @@ function Topic({ ctx, course, lesson, targets, records, automatic, description, 
   clearDescription: () => void;
 }) {
   const ref = keyFor(course, lesson);
+  const children = tree.branches(lesson.id);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
   const ids = lessonLinkIds(lesson, automatic);
   const matches = targets.filter((item) => (item.name + " " + item.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const save = (next: Lesson) => ctx.api.store(
-    { ...course, lessons: course.lessons.map((item) => item.id === lesson.id ? next : item) },
+    { ...course, lessons: lessonTree(course.lessons.map((item) => item.id === lesson.id ? next : item)).ordered },
     uiText("Прогресът е запазен"),
   );
   const addNote = () => ctx.open({
@@ -101,15 +110,20 @@ function Topic({ ctx, course, lesson, targets, records, automatic, description, 
 
   return (
     <article className="s-panel study-document">
-      <h1>{lesson.name}</h1>
+      <TopicHeading ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <div className="study-controls">
-        <label>
+        {children.length ? (
+          <div className="study-auto">
+            <strong>{children.filter(x => x.done).length}/{children.length} {uiText("Подтеми")}</strong>
+            <small>{uiText("Завършва се автоматично с всички подтеми.")}</small>
+          </div>
+        ) : <label>
           <input type="checkbox" checked={lesson.done} disabled={ctx.api.saving} onChange={(e) => {
             const done = e.target.checked;
             void save({ ...lesson, done, progress: [done, done, done] });
           }} />
           {uiText("Изпълнено")}
-        </label>
+        </label>}
         <label>
           {uiText("Приоритет")}
           <select value={lesson.priority || "Medium"} disabled={ctx.api.saving}
@@ -126,6 +140,7 @@ function Topic({ ctx, course, lesson, targets, records, automatic, description, 
           rows={3} maxLength={8000} value={description} disabled={ctx.api.saving} onChange={(e) => changeDescription(e.target.value)} />
         {description !== (lesson.description || "") && <button className="s-btn accent" disabled={ctx.api.saving}>{uiText("Запази описание")}</button>}
       </form>
+      <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <section className="study-records" aria-label={uiText("Бележки и лабове")}>
         <h2>{uiText("Бележки и лабове")}</h2>
         {records.length ? (
@@ -208,7 +223,21 @@ export function Study({ ctx, study, header, footer }: {
   footer: ReactNode;
 }) {
   const { course, lesson, note } = study;
+  const tree = useMemo(() => lessonTree(course.lessons), [course.lessons]);
+  const [collapsed, setCollapsed] = useState(new Set<string>());
+  const selected = useRef<HTMLButtonElement>(null);
+  const ancestors = new Set(lesson ? tree.ancestors(lesson).map(x => x.id) : []);
+  const isClosed = (id: string) => collapsed.has(id) && !ancestors.has(id);
   const [showTopics, setShowTopics] = useState(!course.lessons.length);
+  useEffect(() => {
+    const button = selected.current;
+    const list = button?.closest(".study-topic-list");
+    if (!button || !list) return;
+    const row = button.getBoundingClientRect();
+    const viewport = list.getBoundingClientRect();
+    if (row.top < viewport.top || row.bottom > viewport.bottom)
+      list.scrollTop += row.top - viewport.top - (viewport.height - row.height) / 2;
+  }, [lesson?.id, lesson?.parentId, showTopics]);
   const [drafts, setDrafts] = useState(() => new Map<string, string>());
   const targets = studyTargets(ctx);
   const byId = new Map(targets.map((item) => [item.id, item]));
@@ -219,7 +248,7 @@ export function Study({ ctx, study, header, footer }: {
     if (assigned) assigned.push(item.id);
     else automatic.set(item.lessonRef, [item.id]);
   }
-  const topics = course.lessons.map((item) => {
+  const topics = tree.ordered.map((item) => {
     const ref = keyFor(course, item);
     const assigned = automatic.get(ref) ?? [];
     const records = lessonLinkIds(item, assigned).flatMap((id) => {
@@ -229,6 +258,14 @@ export function Study({ ctx, study, header, footer }: {
     return { lesson: item, ref, records, assigned };
   });
   const current = topics.find((item) => item.lesson.id === lesson?.id);
+  const hidden = new Set<string>();
+  const visible = topics.filter(({ lesson: item }) => {
+    if (item.parentId && (isClosed(item.parentId) || hidden.has(item.parentId))) {
+      hidden.add(item.id);
+      return false;
+    }
+    return true;
+  });
 
   return (
     <div className="study-layout">
@@ -241,16 +278,69 @@ export function Study({ ctx, study, header, footer }: {
           {header}
           {!!topics.length && (
             <nav aria-label={uiText("Учебни теми")} className="study-topic-list">
-              {topics.map(({ lesson: item, records }) => (
-                <button type="button" className="study-topic-item" key={item.id}
-                  aria-current={item.id === lesson?.id ? "true" : undefined}
-                  onClick={() => { setShowTopics(false); ctx.go("learning", studyPath(course.id, item.id)); }}>
-                  <span className="study-topic-status" data-done={item.done} title={uiText(item.done ? "Готово" : "Предстои")}>
-                    {item.done && <Check size={11} aria-hidden="true" />}
-                  </span>
-                  <span className="study-topic-label"><strong>{item.name}</strong><small>{recordSummary(records)}</small></span>
-                </button>
-              ))}
+              {visible.map(({ lesson: item, records }) => {
+                const children = tree.branches(item.id);
+                const closed = isClosed(item.id);
+                return (
+                  <div
+                    className="study-branch"
+                    key={item.id}
+                    style={{ paddingInlineStart: Math.min(tree.depth.get(item.id)! * 14, 84) }}
+                  >
+                    {children.length > 0 && (
+                      <button
+                        className="study-fold"
+                        type="button"
+                        aria-expanded={!closed}
+                        aria-label={
+                          uiText(closed ? "Разгъни подтемите" : "Свий подтемите") + " · " + item.name
+                        }
+                        onClick={() => {
+                          const next = new Set(collapsed);
+                          if (closed) next.delete(item.id);
+                          else {
+                            next.add(item.id);
+                            if (ancestors.has(item.id)) ctx.go("learning", studyPath(course.id, item.id));
+                          }
+                          setCollapsed(next);
+                        }}
+                      >
+                        <ChevronDown size={15} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="study-topic-item"
+                      ref={lesson?.id === item.id ? selected : undefined}
+                      aria-current={item.id === lesson?.id ? "true" : undefined}
+                      onClick={() => {
+                        setShowTopics(false);
+                        ctx.go("learning", studyPath(course.id, item.id));
+                      }}
+                    >
+                      <span
+                        className="study-topic-status"
+                        data-done={item.done}
+                        title={uiText(item.done ? "Готово" : "Предстои")}
+                      >
+                        {item.done && <Check size={11} aria-hidden="true" />}
+                      </span>
+                      <span className="study-topic-label">
+                        <strong>{item.name}</strong>
+                        <small>
+                          {!!children.length && (
+                            <>
+                              {children.filter((x) => x.done).length}/{children.length} {uiText("подтеми")}
+                              {!!records.length && " · "}
+                            </>
+                          )}
+                          {(!children.length || !!records.length) && recordSummary(records)}
+                        </small>
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
             </nav>
           )}
           {footer}
@@ -258,7 +348,7 @@ export function Study({ ctx, study, header, footer }: {
       </aside>
       <div className="study-main">
         {note ? <CardView key={note.id} ctx={ctx} c={note} study={study} /> : current ? (
-          <Topic key={current.lesson.id} ctx={ctx} course={course} lesson={current.lesson}
+          <Topic key={current.lesson.id} ctx={ctx} course={course} lesson={current.lesson} tree={tree}
             targets={targets.filter((item) => item.selectable || item.lessonRef === current.ref)}
             automatic={current.assigned} records={current.records}
             description={drafts.get(current.lesson.id) ?? current.lesson.description ?? ""}

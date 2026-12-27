@@ -7,6 +7,7 @@ import type { Modal, ExtraModal, Context } from "../workspace/context";
 import { taskId, linked } from "@/shared/workspace/catalog";
 import { t as uiText } from "../i18n";
 import { useDraft } from "../recovery/useDraft";
+import { removeLesson } from "@/shared/workspace/lessonTree";
 import { plannerPath } from "@/shared/routes";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
@@ -126,11 +127,13 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
       return;
     }
     let record = { ...draft, name: draft.name.trim(), url };
-    if (record.kind === "course")
-      record = {
-        ...record,
-        lessons: record.lessons.map((l) => ({ ...l, name: l.name.trim() })).filter((l) => !!l.name),
-      };
+    if (record.kind === "course") {
+      let lessons = record.lessons.map(l => ({ ...l, name: l.name.trim() }));
+      for (const lesson of lessons.slice().reverse()) {
+        if (!lesson.name) lessons = removeLesson(lessons, lesson);
+      }
+      record = { ...record, lessons };
+    }
     if (record.kind === "app" && draft.kind === "app" && url !== initialUrl(initial) && existing)
       record = { ...record, icon: "globe" };
     if (

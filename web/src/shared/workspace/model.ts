@@ -71,6 +71,7 @@ export type Project = {
   archived: boolean;
 };
 export type Lesson = {
+  parentId?: string;
   description?: string;
   priority?: Level;
   links?: string[];

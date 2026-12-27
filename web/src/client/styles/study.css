@@ -67,6 +67,36 @@
   overscroll-behavior: contain;
   padding: 2px;
 }
+.study-branch {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  border-radius: 9px;
+}
+.study-branch:has([aria-current]) {
+  background: var(--faint);
+}
+.study-branch .study-fold {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 34px;
+  color: var(--muted);
+}
+.study-fold[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.study-branch .study-fold:hover {
+  color: var(--accent);
+}
+.study-branch .study-topic-item {
+  grid-column: 2;
+  padding-inline: 2px 6px;
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+}
 .study-topic-item {
   display: flex;
   justify-content: flex-start;
@@ -159,6 +189,96 @@
 }
 .study-document.s-panel {
   min-height: min(570px, 70dvh);
+}
+.study-heading,
+.study-subtopics {
+  min-width: 0;
+}
+.study-heading-row,
+.study-move,
+.study-parents {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.study-heading-row {
+  justify-content: space-between;
+}
+.study-heading-row h1 {
+  min-width: 0;
+}
+.study-heading .study-parents {
+  gap: 6px;
+  margin-bottom: 10px;
+  max-height: 7rem;
+  overflow: auto;
+}
+.study-heading .study-parents button {
+  font-size: .85rem;
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.study-move {
+  margin-top: 12px;
+}
+.study-move select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 15rem;
+  padding: 8px;
+  border-radius: 8px;
+}
+.study-auto {
+  display: grid;
+  gap: 3px;
+}
+.study-auto strong {
+  font-size: .9rem;
+  color: var(--accent);
+}
+.study-subtopics .study-add-topic {
+  width: min(100%, 24rem);
+}
+.study-child {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+  padding-inline-start: 12px;
+}
+.study-child:is(:hover, :focus-within) {
+  background: var(--hover);
+}
+.study-child input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.study-child button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+.study-child button span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: .93rem;
+  font-weight: 600;
+}
+.study-child button svg {
+  flex-shrink: 0;
+  color: var(--muted);
 }
 .study-document h1,
 .note-heading h1 {

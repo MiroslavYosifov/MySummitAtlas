@@ -92,7 +92,7 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                   aria-label={uiText("Отвори лаб · ") + topic.name}
                   onClick={() => ctx.go("labs", topic.id)}
                 >
-                  <LabThumbnail binary={binary} />
+                  <LabThumbnail binary={binary} topicId={topic.id} />
                   <span className="lab-caption">
                     <strong>{topic.created ? topic.name : uiText(topic.name)}</strong>
                     <span>

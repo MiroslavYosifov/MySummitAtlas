@@ -458,11 +458,13 @@ export function Study({
   ctx,
   study,
   header,
+  addTopic,
   footer,
 }: {
   ctx: Context;
   study: StudyLocation;
   header: ReactNode;
+  addTopic: ReactNode;
   footer: ReactNode;
 }) {
   const { course, lesson, note } = study;
@@ -480,8 +482,13 @@ export function Study({
     if (!button || !list) return;
     const row = button.getBoundingClientRect();
     const viewport = list.getBoundingClientRect();
-    if (row.top < viewport.top || row.bottom > viewport.bottom)
-      list.scrollTop += row.top - viewport.top - (viewport.height - row.height) / 2;
+    if (row.top < viewport.top || row.bottom > viewport.bottom) {
+      // Start on a full row, keeping a little context above the active topic.
+      const branch = button.closest(".study-branch");
+      const preceding = branch?.previousElementSibling?.previousElementSibling;
+      const top = preceding?.getBoundingClientRect().top ?? row.top;
+      list.scrollTop += (row.bottom - top <= viewport.height ? top : row.top) - viewport.top;
+    }
   }, [lesson?.id, lesson?.parentId, showTopics]);
   const [drafts, setDrafts] = useState(() => new Map<string, string>());
   const targets = studyTargets(ctx);
@@ -510,6 +517,8 @@ export function Study({
             <ChevronLeft size={22} />
           </button>
           <div className="study-course-info">{header}</div>
+        </div>
+        <div className="study-topic-actions">
           <button
             className="study-mobile-toggle"
             aria-label={uiText("Всички теми")}
@@ -517,8 +526,9 @@ export function Study({
             aria-controls="study-topics"
             onClick={() => setShowTopics(!showTopics)}
           >
-            <ChevronDown size={17} />
+            {uiText("Всички теми")} <ChevronDown size={17} />
           </button>
+          {addTopic}
         </div>
         <div id="study-topics" className="study-sidebar-body" data-open={showTopics}>
           {!!topics.length && (

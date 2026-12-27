@@ -4,7 +4,6 @@ import { getDb } from "../db";
 import { workspaceEntries } from "../db/schema";
 import { getWorkspaceUser } from "../auth/session";
 import { readPlan } from "../plan/store";
-import { tutorialId } from "./tutorial";
 import { registrationLanguage } from "@/shared/registration";
 import { initializeTutorial } from "./initialize-tutorial";
 import { cleanWorkspace } from "@/shared/workspace/references";
@@ -34,13 +33,11 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
   const candidate = user?.fullName?.trim().split(/\s+/)[0] || "";
   const firstName = /^(miro(slav)?|миро(слав)?)$/i.test(candidate) ? "Миро" : candidate;
   let rows = stored;
-  if (user?.userId === owner && !stored.some((row) => row.key === tutorialId)) {
-    const profile = stored.find((row) => row.key === "profile")?.data;
-    const language = profile ? JSON.parse(profile).language : undefined;
+  if (user?.userId === owner && user.tutorialRegistration && !stored.length) {
     await initializeTutorial(
       db,
       owner,
-      registrationLanguage(language ?? user.language),
+      registrationLanguage(user.language),
       user.tutorialRegistration,
       firstName.slice(0, 40),
     );

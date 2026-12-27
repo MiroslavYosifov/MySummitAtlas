@@ -1,4 +1,19 @@
-export function LabThumbnail({ binary }: { binary: boolean }) {
+import { memoryArt, octopusArt } from "@/shared/labs/tutorialArt";
+
+export function LabThumbnail({ binary, topicId }: { binary: boolean; topicId?: string }) {
+  const art =
+    topicId === "topic-summit-octopus" ? octopusArt : topicId === "topic-summit-memory" ? memoryArt : null;
+  if (art)
+    return (
+      <span
+        aria-hidden="true"
+        className="lab-cover tutorial-cover"
+        style={{
+          backgroundColor: art === octopusArt ? "#0e2b43" : "#1e2146",
+          backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}")`,
+        }}
+      />
+    );
   return (
     <svg
       aria-hidden="true"

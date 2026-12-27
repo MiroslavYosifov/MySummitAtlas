@@ -99,56 +99,66 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
             </svg>
           </div>
         }
+        addTopic={
+          c.lessons.length < 500 ? (
+            !creating ? (
+              <button className="s-btn accent study-start-topic" onClick={() => create(true)}>
+                <Plus size={18} />
+                {uiText("Нова тема")}
+              </button>
+            ) : (
+              <form
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") create(false);
+                }}
+                className="study-add-topic"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const name = topic.trim();
+                  if (!name) {
+                    e.currentTarget.querySelector("input")?.focus();
+                    return;
+                  }
+                  const lesson = { id: idFor("topic"), name, done: false };
+                  if (await change([...c.lessons, lesson])) {
+                    add("");
+                    create(false);
+                    ctx.go("learning", studyPath(c.id, lesson.id));
+                  }
+                }}
+              >
+                <input
+                  autoFocus
+                  value={topic}
+                  aria-label={uiText("Нова тема")}
+                  placeholder={uiText("Нова тема…")}
+                  maxLength={250}
+                  onChange={(e) => add(e.target.value)}
+                />
+                <button
+                  className="s-btn accent"
+                  aria-label={uiText("Нова тема")}
+                  title={uiText("Добави")}
+                  disabled={ctx.api.saving}
+                >
+                  <Plus size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="s-btn"
+                  aria-label={uiText("Отказ")}
+                  onClick={() => create(false)}
+                >
+                  ×
+                </button>
+              </form>
+            )
+          ) : (
+            <p>{uiText("Пътеката съдържа максималните 500 теми. За още теми създай нова пътека.")}</p>
+          )
+        }
         footer={
           <>
-            {c.lessons.length < 500 ? (
-              !creating ? (
-                <button className="s-link study-start-topic" onClick={() => create(true)}>
-                  <Plus size={18} />
-                  {uiText("Нова тема")}
-                </button>
-              ) : (
-                <form
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") create(false);
-                  }}
-                  className="study-add-topic"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const name = topic.trim();
-                    if (!name) {
-                      e.currentTarget.querySelector("input")?.focus();
-                      return;
-                    }
-                    const lesson = { id: idFor("topic"), name, done: false };
-                    if (await change([...c.lessons, lesson])) {
-                      add("");
-                      create(false);
-                      ctx.go("learning", studyPath(c.id, lesson.id));
-                    }
-                  }}
-                >
-                  <input
-                    autoFocus
-                    value={topic}
-                    aria-label={uiText("Нова тема")}
-                    placeholder={uiText("Нова тема…")}
-                    maxLength={250}
-                    onChange={(e) => add(e.target.value)}
-                  />
-                  <button
-                    className="s-btn accent"
-                    aria-label={uiText("Нова тема")}
-                    title={uiText("Добави")}
-                    disabled={ctx.api.saving}
-                  >
-                    <Plus size={20} aria-hidden="true" />
-                  </button>
-                </form>
-              )
-            ) : (
-              <p>{uiText("Пътеката съдържа максималните 500 теми. За още теми създай нова пътека.")}</p>
-            )}
             <details className="study-course-details">
               <summary>{uiText("За пътеката")}</summary>
               <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />

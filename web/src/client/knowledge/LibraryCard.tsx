@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CardTime } from "../ui/RecordTime";
 
 import {
@@ -38,10 +39,14 @@ function resourceInfo(url: string) {
 
 function Preview({ item }: { item: Card }) {
   const text = markdownPreview(item.details, 320);
-  if (item.type === "book")
+  if (item.type === "book") {
+    const { backgroundColor, color } = coverColors(item);
     return (
       <>
-        <span className="book-jacket" style={coverColors(item)}>
+        <span
+          className="book-jacket"
+          style={{ "--head": backgroundColor, "--symbol": color } as CSSProperties}
+        >
           <Contours total={8} variant={item.name.length % 4} />
           <BookOpen size={19} aria-hidden="true" />
           <strong>{item.name}</strong>
@@ -52,6 +57,7 @@ function Preview({ item }: { item: Card }) {
         </span>
       </>
     );
+  }
   const resource = resourceInfo(item.url);
   const sheet = item.type === "sheet";
   const Icon = sheet ? Code : item.type === "note" ? FileText : resource.Icon;

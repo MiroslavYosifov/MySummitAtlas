@@ -31,7 +31,7 @@ function dot(ctx: Brush, x: number, y: number, r: number, color: string) {
 }
 
 // Draw the landscape once per size and palette. Only the layer offsets change on pointer movement.
-function landscape(width: number, scale: number, night: boolean) {
+function landscape(width: number, scale: number, daylight: boolean) {
   function layer(paint: (ctx: Brush) => void) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil((width + 2 * pad) * scale);
@@ -44,14 +44,20 @@ function landscape(width: number, scale: number, night: boolean) {
     return canvas;
   }
 
-  const peak = width * 0.835;
+  const peak = width > 235 ? width * 0.835 : width - 23;
   const top = width > 235 ? 70 : 86;
   const sky = layer((ctx) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, night ? "#102138" : "#14283e");
-    gradient.addColorStop(1, "#193e58");
+    gradient.addColorStop(0, daylight ? "#ffffff" : "#14283e");
+    gradient.addColorStop(1, daylight ? "#e9f5ff" : "#193e58");
     ctx.fillStyle = gradient;
     ctx.fillRect(-pad, -pad, width + 2 * pad, height + 2 * pad);
+    if (daylight) {
+      const sun = width - 24;
+      glow(ctx, sun, 25, 38, "#ffca704f");
+      dot(ctx, sun, 25, Math.min(11, width * 0.065), "#ffbb61");
+      return;
+    }
     const stars = [
       [-36, 28],
       [-18, 10],
@@ -76,7 +82,7 @@ function landscape(width: number, scale: number, night: boolean) {
     ctx.stroke();
   });
   const mountains = layer((ctx) => {
-    ctx.fillStyle = "#1d4359";
+    ctx.fillStyle = daylight ? "#dcebf6" : "#1d4359";
     ctx.beginPath();
     ctx.moveTo(-pad, 113);
     ctx.bezierCurveTo(width * 0.24, 104, width * 0.44, 151, peak, 104);
@@ -84,21 +90,21 @@ function landscape(width: number, scale: number, night: boolean) {
     ctx.lineTo(width + pad, height + pad);
     ctx.lineTo(-pad, height + pad);
     ctx.fill();
-    shape(ctx, "#2d536a", [
+    shape(ctx, daylight ? "#b6d5e9" : "#2d536a", [
       [peak - 86, 159],
       [peak - 29, top + 34],
       [peak, top],
       [peak + 19, top + 21],
       [peak + 30, 165],
     ]);
-    shape(ctx, "#17384c", [
+    shape(ctx, daylight ? "#90bad6" : "#17384c", [
       [peak, top],
       [peak + 17, top + 15],
       [width + pad, top + 50],
       [width + pad, 184],
       [peak + 15, 171],
     ]);
-    shape(ctx, "#bad2e2", [
+    shape(ctx, daylight ? "#fff" : "#bad2e2", [
       [peak - 12, top + 14],
       [peak, top],
       [peak + 14, top + 15],
@@ -109,14 +115,14 @@ function landscape(width: number, scale: number, night: boolean) {
     ]);
   });
   const foreground = layer((ctx) => {
-    ctx.fillStyle = "#8daaba";
+    ctx.fillStyle = daylight ? "#52789b" : "#8daaba";
     ctx.fillRect(peak + 3, top + 25, 1.3, 25);
     shape(ctx, "#ff833d", [
       [peak + 4, top + 25],
       [peak + 15, top + 29],
       [peak + 4, top + 33],
     ]);
-    ctx.fillStyle = "#0d1f31";
+    ctx.fillStyle = daylight ? "#c7dfef" : "#0d1f31";
     ctx.beginPath();
     ctx.moveTo(-pad, 130);
     ctx.bezierCurveTo(width * 0.31, 128, width * 0.58, 158, width * 0.86, 129);
@@ -139,7 +145,7 @@ export function MountainScene() {
     const ctx = context;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0,
-      night = false,
+      daylight = false,
       frame = 0;
     let layers: HTMLCanvasElement[] = [];
     let x = 0,
@@ -165,7 +171,7 @@ export function MountainScene() {
         const px = x * width,
           py = y * height;
         ctx.globalAlpha = strength;
-        glow(ctx, px, py, 84, night ? "#a4dbff63" : "#ffd99455");
+        glow(ctx, px, py, 84, daylight ? "#ffbc584d" : "#ffd99455");
         // Constellation points react locally to the moving light.
         let previous: Point | undefined;
         for (let i = Math.floor((px - 115) / 24); i <= (px + 115) / 24; i++) {
@@ -180,11 +186,11 @@ export function MountainScene() {
             ctx.beginPath();
             ctx.moveTo(...previous);
             ctx.lineTo(bx, by);
-            ctx.strokeStyle = "#ffffff99";
+            ctx.strokeStyle = daylight ? "#39679480" : "#ffffff99";
             ctx.lineWidth = 0.85;
             ctx.stroke();
           }
-          dot(ctx, bx, by, 1 + pull * 1.7, "#fff");
+          dot(ctx, bx, by, 1 + pull * 1.7, daylight ? "#3f719c" : "#fff");
           glow(ctx, bx, by, 9, "#ffffffac");
           previous = [bx, by];
         }
@@ -202,18 +208,19 @@ export function MountainScene() {
         h = host.clientHeight;
       if (!w || !h) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // The mountain cards use daylight as a contrast to the dark workspace.
       const dark = shell.getAttribute("data-theme") === "dark";
       const nextWidth = Math.round(w * dpr),
         nextHeight = Math.round(h * dpr);
-      if (layers.length && canvas.width === nextWidth && canvas.height === nextHeight && dark === night)
+      if (layers.length && canvas.width === nextWidth && canvas.height === nextHeight && dark === daylight)
         return;
-      night = dark;
+      daylight = dark;
       width = (w * height) / h;
       const scale = nextHeight / height;
       canvas.width = nextWidth;
       canvas.height = nextHeight;
       ctx.setTransform(nextWidth / width, 0, 0, scale, 0, 0);
-      layers = landscape(width, scale, night);
+      layers = landscape(width, scale, daylight);
       schedule();
     }
     function move(event: PointerEvent) {

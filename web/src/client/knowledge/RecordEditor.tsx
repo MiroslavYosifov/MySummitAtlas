@@ -440,20 +440,6 @@ export function RecordEditor({
     >
       {backup.bar}
       {topicPicker}
-      {c && !existing && (c.type === "simulator" || c.type === "experiment") && (
-        <Label title={uiText("Вид")}>
-          <select
-            value={c.type}
-            onChange={(e) => {
-              const type = e.target.value === "experiment" ? "experiment" : "simulator";
-              patch({ type, tone: labels[type][3] });
-            }}
-          >
-            <option value="simulator">{uiText("AI визуализация")}</option>
-            <option value="experiment">{uiText("Експеримент")}</option>
-          </select>
-        </Label>
-      )}
       <Label title={uiText("Име")}>
         <input
           data-start
@@ -581,17 +567,18 @@ export function RecordEditor({
           {extras}
         </FormSection>
       )}
-      {v.kind === "card" ? (
-        <FormSection
-          icon={Palette}
-          title={uiText("Цвят и закачане")}
-          summary={v.pin ? uiText("Закачено") : undefined}
-        >
-          {appearance}
-        </FormSection>
-      ) : (
-        appearance
-      )}
+      {v.kind === "card"
+        ? v.type !== "simulator" &&
+          v.type !== "experiment" && (
+            <FormSection
+              icon={Palette}
+              title={uiText("Цвят и закачане")}
+              summary={v.pin ? uiText("Закачено") : undefined}
+            >
+              {appearance}
+            </FormSection>
+          )
+        : appearance}
       {issue && (
         <div role="alert" className="s-error">
           {issue}

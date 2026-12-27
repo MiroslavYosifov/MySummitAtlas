@@ -77,6 +77,8 @@ test("labs have three tabs, keep old experiments visible and never mix activitie
   const sim = labsMarkup(all, one.id + "~simulation"),
     practice = labsMarkup(all, one.id + "~exercise");
   assert.match(sim, /Нова AI визуализация/);
+  assert.doesNotMatch(sim, /Нов експеримент/);
+  assert.match(sim, /aria-label="Назад към System Design"/);
   assert.match(sim, /Отвори в AI студио/);
   assert.doesNotMatch(sim, /Demo-exercise|Ново упражнение/);
   assert.match(practice, /Ново упражнение/);
@@ -182,6 +184,7 @@ test("simulation links open studio directly, exercise links retain their questio
   const markup = labsMarkup([], "card-gates", []);
   assert.doesNotMatch(markup, /Платна и чат|Свързани записи/);
   assert.match(markup, /Зареждане на студиото/);
+  assert.match(markup, /aria-label="Назад към AI визуализации · Общ лаб"/);
 });
 test("v3 profile and course overrides stay unchanged alongside new initial content", () => {
   const old = { kind: "profile", id: "profile", name: "B", simPin: false, external: false };

@@ -21,7 +21,7 @@ import {
   Search,
 } from "lucide-react";
 import { type Topic } from "@/shared/labs/labTree";
-import { type TopicTab, activityTab, topicPath, studioPath } from "./paths";
+import { type TopicTab, activityTab, topicPath, type labLocation } from "./paths";
 import { card, type Card, labels } from "@/shared/workspace/catalog";
 
 import { Connections } from "../ui/Connections";
@@ -49,27 +49,30 @@ const tabs = [
   { id: "exercise", name: "Упражнение", Icon: SquareCheck },
 ] as const;
 
-export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { children?: ReactNode }) {
+export function TopicPage({
+  ctx,
+  topic,
+  tab,
+  tile,
+  children,
+  location,
+}: TopicProps & { children?: ReactNode; location: ReturnType<typeof labLocation> }) {
   const items = ctx.labs.items(topic.id);
   const sims = items.filter((c) => activityTab(c) === "simulation");
   function select(next: TopicTab) {
-    if (tab === next) return;
-    // A single simulation can open immediately. The studio's back link always opens the list.
-    if (next === "simulation" && sims.length === 1 && sims[0].type === "simulator") {
-      ctx.go("labs", studioPath(sims[0]), true);
-      return;
-    }
+    if (tab === next && !children) return;
     ctx.go("labs", topicPath(topic.id, next), true);
   }
   const lesson = linkedLessons(ctx).get(topic.id);
-  const folder = ctx.labs.labOf(topic);
+  const backLabel = uiText("Назад към ") + location.label;
   return (
     <section className="lb-page lb-topic-page">
       <header className="lab-head">
         <button
           className="s-ib"
-          aria-label={uiText("Лабове")}
-          onClick={() => ctx.go("labs", folder?.created ? folder.id : "")}
+          aria-label={backLabel}
+          title={backLabel}
+          onClick={() => ctx.go("labs", location.back)}
         >
           <ChevronLeft size={18} />
         </button>

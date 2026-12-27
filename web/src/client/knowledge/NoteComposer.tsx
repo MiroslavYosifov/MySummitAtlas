@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link2, Maximize2, Minimize2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { normalizeLink } from "@/shared/workspace/model";
 import { parent, type Card } from "@/shared/workspace/catalog";
@@ -113,6 +113,23 @@ export function NoteComposer({
   linkField,
 }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = field.current?.closest("dialog");
+    if (expanded || !viewport || !dialog) return;
+    // Mobile keyboards can shrink and pan the visual viewport without resizing the page.
+    const update = () => {
+      dialog.style.setProperty("--note-height", viewport.height + "px");
+      dialog.style.setProperty("--note-offset", viewport.offsetTop + "px");
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, [expanded]);
   const [preview, show] = useState(false);
   const [panel, setPanel] = useState<"links" | "color" | "tools" | "ai" | null>(null);
   const [courseId, lessonId] = note.lessonRef?.split(":") ?? [];

@@ -3,6 +3,7 @@
 import { lazy, type ReactNode, useState, useRef, useEffect, Suspense } from "react";
 import {
   Eye,
+  Plus,
   CodeXml,
   History as HistoryIcon,
   AlertCircle,
@@ -342,21 +343,11 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
               aria-label={uiText("Работно платно")}
             >
               <header className="ls-row ls-bar">
-                <details className="lab-canvases">
-                  <summary>{active?.title || card.name}</summary>{" "}
-                  <CanvasPicker
-                    state={state}
-                    busy={busy}
-                    linked={linked}
-                    load={load}
-                    copyAddress={copyAddress}
-                    settings={settings}
-                  />
-                </details>
                 <div className="ls-modes ls-tabs">
                   {tabs.map(([id, label, icon]) => (
                     <button
                       key={id}
+                      title={uiText(id === "code" ? "Виж кода" : label)}
                       disabled={id === "versions" && !active}
                       aria-pressed={panel === id}
                       onClick={() => show(id)}
@@ -366,6 +357,24 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                     </button>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  className="s-btn accent ls-new-canvas"
+                  disabled={busy || state.items.length >= 12}
+                  title={uiText("До 12 платна на задача")}
+                  onClick={() => settings("create")}
+                >
+                  <Plus size={17} />
+                  {uiText("Ново платно")}
+                </button>
+                <CanvasPicker
+                  state={state}
+                  busy={busy}
+                  linked={linked}
+                  load={load}
+                  copyAddress={copyAddress}
+                  settings={settings}
+                />
                 <div className="ls-row ls-push">
                   {live.trim() && !oversized && panel === "preview" && (
                     <ButtonIcon label={uiText("Отначало")} click={() => reset((i) => i + 1)}>

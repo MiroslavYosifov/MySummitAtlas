@@ -9,6 +9,7 @@ import { studyPath, type StudyLocation } from "./lessons";
 import { Head } from "../ui/PageHead";
 import { t as uiText } from "../i18n";
 import { OrderButton } from "../ui/ordering";
+import { CourseRoute } from "./CourseRoute";
 import { CourseRow } from "./CourseRow";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Meter } from "../ui/Meter";
@@ -23,27 +24,23 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
   if (!study)
     return (
       <>
-        <Head name={uiText("Learning")} button={uiText("Нова пътека")} action={ctx.addCourse} />
+        <Head name={uiText("Обучение")} button={uiText("Нова пътека")} action={ctx.addCourse} />
         <div className="x-tools">
           <b>{uiText("Учебни пътеки")}</b>
           <OrderButton ctx={ctx} scope="courses" title={uiText("Учебни пътеки")} list={ctx.courses} />
         </div>
         <p className="s-learning-note">
-          {uiText("Отбелязвай ръчно завършените теми и подтеми.")}
+          {uiText("Избери етап от маршрута, за да отвориш темата.")}
         </p>
         <div className="s-catalog">
           {ctx.courses.map((course) => {
-            const next = lessonTree(course.lessons).ordered.find((t) => !t.done);
+            const { ordered } = lessonTree(course.lessons);
             return (
               <div className="s-panel s-course-tile" key={course.id}>
-                <CourseRow ctx={ctx} course={course} />
-                <p>
-                  {!course.lessons.length
-                    ? uiText("Добави първата си тема")
-                    : next
-                      ? uiText("Следваща тема · ") + next.name
-                      : uiText("Всички теми са разгледани.")}
-                </p>
+                <CourseRow ctx={ctx} course={course} showMeter={false} />
+                {ordered.length ? (
+                  <CourseRoute lessons={ordered} open={(l) => ctx.go("learning", studyPath(course.id, l.id))} />
+                ) : <p>{uiText("Добави първата си тема")}</p>}
                 <div className="s-row-foot">
                   <button className="s-link" onClick={() => ctx.visitCourse(course)}>
                     {uiText("Отвори пътеката")}

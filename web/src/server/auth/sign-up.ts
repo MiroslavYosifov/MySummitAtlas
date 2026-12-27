@@ -1,4 +1,6 @@
 import { authClient } from "./session";
+import { cookies } from "next/headers";
+import { recoveryCookie } from "./password";
 import { requestOrigin } from "../request-origin";
 import { workspaceReturnTo } from "@/shared/routes";
 import { registrationLanguage, registrationPasswordLength, tutorialStart } from "@/shared/registration";
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
 
   const auth = await authClient();
   if (!auth) return redirect("unavailable");
+  (await cookies()).delete(recoveryCookie);
   const { error } = await auth.auth.signUp({
     email,
     password,

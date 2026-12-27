@@ -22,7 +22,7 @@ export function Library({ ctx }: { ctx: Context }) {
           </button>
         }
       >
-        {t("Labs")}
+        {t("Лабове")}
       </Title>
       {!!folders.length && (
         <div className="u-line lab-folders">

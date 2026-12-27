@@ -26,7 +26,7 @@ export type Kind = (typeof kinds)[number];
 export const labels: Record<Kind, [string, string, string, Tone]> = {
   decision: ["Архитектурни решения", "Решение", "Ново решение", "blue"],
   doc: ["Документация", "Документ", "Нов документ", "blue"],
-  sheet: ["Cheat Sheets", "Cheat Sheet", "Нов Cheat Sheet", "orange"],
+  sheet: ["Справочници", "Справочник", "Нов справочник", "orange"],
   note: ["Бележки", "Бележка", "Нова бележка", "violet"],
   book: ["Книги", "Книга", "Нова книга", "pink"],
   resource: ["Ресурси", "Ресурс", "Нов ресурс", "blue"],

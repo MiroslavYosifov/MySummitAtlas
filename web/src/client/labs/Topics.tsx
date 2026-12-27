@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { markdownPreview } from "../ui/markdownPreview";
+import { LabThumbnail } from "./LabThumbnail";
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { LibraryBig, BookOpen, ChevronRight } from "lucide-react";
 import { type Lab, newTopic } from "@/shared/labs/labTree";
@@ -62,10 +64,16 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                   aria-label={uiText("Отвори лаб · ") + t.name}
                   onClick={() => ctx.go("labs", t.id + "~overview")}
                 >
-                  <span className="lb-number">{String(i + 1).padStart(2, "0")}</span>
+                  {items.some((item) => item.type === "simulator") ? (
+                    <LabThumbnail binary={items.some((item) => item.id === "card-summit-switches")} />
+                  ) : (
+                    <span className="lb-number">{String(i + 1).padStart(2, "0")}</span>
+                  )}
                   <span className="lb-name">
                     <strong>{t.created ? t.name : uiText(t.name)}</strong>
-                    {t.details && <span className="lb-summary">{t.details}</span>}
+                    {(t.details || t.theory) && (
+                      <span className="lb-summary">{markdownPreview(t.details || t.theory)}</span>
+                    )}
                     <small>{activityCount(items.length)}</small>
                   </span>
                   <span className="lb-symbols">

@@ -120,7 +120,7 @@ export function Builder({
       >
         <div className="ex-between">
           <div className="lb-trail">
-            {t("Labs")} › {topic && ctx.labs.labOf(topic)?.name} › <b>{topic?.name}</b>
+            {t("Лабове")} › {topic && ctx.labs.labOf(topic)?.name} › <b>{topic?.name}</b>
           </div>
           <button className="s-ib" onClick={close} aria-label={t("Затвори")}>
             <X size={20} />

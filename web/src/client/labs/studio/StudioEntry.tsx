@@ -19,7 +19,7 @@ export function StudioPage({ ctx, detail }: { ctx: Context; detail: string }) {
         <h2>{uiText("Тази задача вече не е налична.")}</h2>
         <p>{uiText("Отвори лаб и избери дейност.")}</p>
         <button className="s-btn" onClick={() => ctx.go("labs")}>
-          {uiText("Всички в Labs")}
+          {uiText("Всички лабове")}
         </button>
       </div>
     );

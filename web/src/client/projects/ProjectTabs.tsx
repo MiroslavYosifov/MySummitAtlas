@@ -42,9 +42,9 @@ export function ProjectTabs({
     documentation: !!projectRecords(ctx.cards, p, ctx.projects, ctx.graph, "doc").length,
   };
   const items = [
-    ["tasks", uiText("Tasks"), ListChecks],
-    ["decisions", uiText("Decisions"), GitFork],
-    ["documentation", uiText("Documentation"), BookText],
+    ["tasks", uiText("Задачи"), ListChecks],
+    ["decisions", uiText("Решения"), GitFork],
+    ["documentation", uiText("Документация"), BookText],
   ] as const;
   useEffect(() => {
     if (tab !== "tasks" || !target) return;

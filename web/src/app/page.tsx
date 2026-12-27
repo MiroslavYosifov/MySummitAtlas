@@ -1,5 +1,7 @@
 import { Wordmark } from "@/client/ui/Wordmark";
 import { identity } from "@/server/auth/session";
+import { cookies } from "next/headers";
+import { recoveryCookie } from "@/server/auth/password";
 import { readWorkspace } from "@/server/workspace/read-workspace";
 import Hub from "@/client/workspace/Hub";
 import { WorkspaceSignIn } from "@/client/auth/WorkspaceSignIn";
@@ -15,10 +17,15 @@ import "@/client/styles/forms.css";
 import "@/client/styles/workspace.css";
 import "@/client/styles/sharing.css";
 export const dynamic = "force-dynamic";
-export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string; registration?: string }> }) {
+export default async function WorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ signIn?: string; registration?: string; recovery?: string }>;
+}) {
   const owner = await identity();
-  if (!owner) {
-    const { signIn, registration } = await searchParams;
+  const { signIn, registration, recovery } = await searchParams;
+  const reset = !!owner && (await cookies()).get(recoveryCookie)?.value === owner;
+  if (!owner || (reset && recovery)) {
     return (
       <main className="summit login-gate" lang="bg">
         <div>
@@ -26,7 +33,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
           <h1>
             <Wordmark />
           </h1>
-          <WorkspaceSignIn status={signIn} registration={registration} />
+          <WorkspaceSignIn status={signIn} registration={registration} recovery={recovery} reset={reset} />
         </div>
       </main>
     );

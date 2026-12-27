@@ -95,7 +95,7 @@ export function Header({
           ) : study && lesson ? (
             <nav className="study-trail" aria-label={uiText("Учебна тема")}>
               <button type="button" className="s-desktop" onClick={() => go("learning")}>
-                {uiText("Learning")}
+                {uiText("Обучение")}
               </button>
               <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
               <button type="button" className="s-desktop" title={study.course.name} onClick={() => go("learning", study.course.id)}>

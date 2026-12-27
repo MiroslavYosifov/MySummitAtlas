@@ -7,6 +7,7 @@ import { type Page } from "./pages";
 import { projectStats, homeBlocks, type HomeBlock } from "@/shared/workspace/model";
 import { uiLocale, t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
+import { LabSpotlight } from "./LabSpotlight";
 import { MountainScene } from "./MountainScene";
 import { Focus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
@@ -66,6 +67,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const manageFavorites = () => open({ type: "favorites" });
   const names: Record<HomeBlock, string> = {
     hero: "Поздрав",
+    labs: "Лабове",
     focus: "На фокус",
     tasks: "Задачи в ход",
     progress: "Учебен прогрес",
@@ -82,6 +84,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
   function block(k: HomeBlock) {
     if (k === "hero") return <Hero ctx={ctx} go={go} />;
+    if (k === "labs") return <LabSpotlight ctx={ctx} />;
     if (k === "focus") return <Focus ctx={ctx} />;
     if (k === "favorites")
       return (

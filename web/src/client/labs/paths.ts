@@ -47,5 +47,5 @@ export function labLocation(labs: LabIndex, detail: string) {
     const lab = labs.labOf(current);
     if (lab?.created) return { current, back: lab.id, label: lab.name };
   }
-  return { current, back: "", label: uiText("Labs") };
+  return { current, back: "", label: uiText("Лабове") };
 }

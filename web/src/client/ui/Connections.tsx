@@ -41,15 +41,18 @@ export function LinkList({
   );
 }
 
-export function Connections({ ctx, id }: { ctx: Context; id: string }) {
+export function Connections({ ctx, id, theory = false }: { ctx: Context; id: string; theory?: boolean }) {
   const valid = new Set(targets(ctx).map((x) => x.id));
-  const ids = linked(effectiveGraph(ctx), id).filter((other) => valid.has(other));
+  const graph = effectiveGraph(ctx);
+  const ids = linked(graph, id).filter((other) => valid.has(other));
+  const theoryId = id.replace(/^topic-/, "read-");
+  const local = theory ? linked(graph, theoryId).filter((other) => valid.has(other)) : [];
   return (
     <section className="s-panel x-related">
       <div className="x-line">
         <h2>
           <Link2 size={19} />
-          {uiText("Свързани записи")}
+          {uiText(theory ? "Връзки на целия лаб" : "Свързани записи")}
         </h2>
         <button className="s-link" type="button" onClick={() => ctx.open({ type: "connect", id })}>
           <Plus size={16} />
@@ -61,6 +64,22 @@ export function Connections({ ctx, id }: { ctx: Context; id: string }) {
         ids={ids}
         empty={uiText("Свържи със задача, проект, учебна тема или друг запис.")}
       />
+      {theory && (
+        <>
+          <div className="x-line theory-links">
+            <h3>{uiText("Само за теорията")}</h3>
+            <button
+              type="button"
+              className="s-link"
+              onClick={() => ctx.open({ type: "connect", id: theoryId })}
+            >
+              <Plus size={16} />
+              {uiText(local.length ? "Промени връзките" : "Свържи")}
+            </button>
+          </div>
+          {!!local.length && <LinkList ctx={ctx} ids={local} />}
+        </>
+      )}
     </section>
   );
 }

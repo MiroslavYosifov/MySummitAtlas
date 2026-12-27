@@ -12,7 +12,7 @@
 .lb-page .x-head:has(.s-ib) h1 {
   margin-right: 0;
 }
-.lb-page .x-head .s-ib {
+.lb-page .x-head > .s-ib {
   margin-right: auto;
   flex-shrink: 0;
 }

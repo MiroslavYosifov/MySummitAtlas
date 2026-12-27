@@ -37,7 +37,9 @@ html:has(.summit[data-theme="dark"]),
 .summit[data-theme="dark"] { color-scheme: dark; }
 .summit {
   color-scheme: light dark;
-  --ink: light-dark(#191c30, #f1f3fc);
+  --ink: light-dark(#172e49, #eff5ff);
+  --sunset: light-dark(#cc541a, #ffab70);
+  --ridge: light-dark(#284965, #c0dcf5);
   --muted: light-dark(#6b7287, #bcc5da);
   --quiet: light-dark(#858b9f, #a4afc8);
   --border: light-dark(#e4e6ee, #343d52);
@@ -290,7 +292,7 @@ html:has(.summit[data-theme="dark"]),
 .s-config {
   justify-content: flex-start;
   gap: 13px;
-  color: light-dark(#555c71, #d0d7e9);
+  color: light-dark(#354f6a, #d0dfee);
   font-size: 14px;
   font-weight: 530;
   min-height: 44px;
@@ -309,8 +311,9 @@ html:has(.summit[data-theme="dark"]),
 }
 .s-rail .s-nav a[aria-current],
 .s-pin.selected {
-  color: var(--accent);
-  background: var(--faint);
+  color: var(--ink);
+  background: light-dark(#e6eff9, #263a52);
+  box-shadow: inset 3px 0 var(--sunset);
   font-weight: 650;
 }
 .s-nav a[aria-current] > svg {
@@ -1238,8 +1241,8 @@ button.s-ident:hover b,
   padding: 6px 10px;
 }
 .s-stage.st-Inprogress {
-  background: var(--faint);
-  color: var(--accent);
+  background: light-dark(#fff0dd, #4a3126);
+  color: light-dark(#953d10, #ffc48f);
 }
 .s-stage.st-Todo {
   background: light-dark(#e8f4ff, #203952);
@@ -2354,3 +2357,5 @@ button.s-ident:hover b,
 .summit[data-theme="dark"] .s-dialog::backdrop {
   background: #060912a6;
 }
+
+.sign-in-fields .forgot-link { align-self: flex-end; justify-self: end; margin-top: -6px; }

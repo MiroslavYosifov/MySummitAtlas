@@ -5,6 +5,7 @@ import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog"
 import { cardIcons } from "../ui/icons";
 import { totals } from "@/shared/workspace/model";
 import { displayDate } from "../workspace/dates";
+import { markdownPreview } from "../ui/markdownPreview";
 import { Tile } from "../ui/Tile";
 import { t as uiText } from "../i18n";
 import { visit } from "../workspace/navigation";
@@ -28,10 +29,8 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
         .filter(Boolean)
         .join(" · ")}
       tone={c.tone}
-      details={c.details
-        .replace(/```\w*|^#+\s+|\*\*|\[\[|\]\]/gm, "")
-        .replace(/\s+/g, " ")
-        .slice(0, 320)}
+      details={markdownPreview(c.details, 320)}
+      kind={c.type}
       go={() => visit(ctx, c)}
       actions={
         <>

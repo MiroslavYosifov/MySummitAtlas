@@ -111,7 +111,7 @@ export function targets(ctx: Context) {
           : {
               category: uiText("Категория"),
               board: uiText("Табло"),
-              course: uiText("Learning"),
+              course: uiText("Обучение"),
               project: uiText("Проект"),
               app: uiText("Приложение"),
             }[e.kind],

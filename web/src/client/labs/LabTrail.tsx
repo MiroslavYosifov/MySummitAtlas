@@ -25,7 +25,7 @@ export function LabTrail({
     <nav className="lb-trail" aria-label={uiText("Път в Labs")}>
       <button onClick={() => ctx.go("labs")}>
         <FlaskConical size={15} />
-        {uiText("Labs")}
+        {uiText("Лабове")}
       </button>
       {nodes.map((x, i) => (
         <span key={x.id}>

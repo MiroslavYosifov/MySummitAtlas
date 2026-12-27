@@ -100,7 +100,7 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
-export const homeBlocks = ["hero", "focus", "tasks", "progress", "agenda", "favorites"] as const;
+export const homeBlocks = ["hero", "labs", "focus", "tasks", "progress", "agenda", "favorites"] as const;
 export type HomeBlock = typeof homeBlocks[number];
 export type Preferences = {
   homeLayout?: HomeBlock[];

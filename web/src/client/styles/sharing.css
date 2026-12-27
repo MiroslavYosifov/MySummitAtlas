@@ -173,7 +173,7 @@
 .shared-brand {
   width: 30px;
   height: 30px;
-  background: url("/hub/peak.svg") center/contain no-repeat;
+  background: url("/favicon.svg") center/contain no-repeat;
 }
 .entry-dialog .s-modal-actions.share-row .s-btn.accent {
   background: var(--accent);

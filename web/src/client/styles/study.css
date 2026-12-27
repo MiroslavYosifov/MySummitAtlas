@@ -194,7 +194,9 @@
   gap: 21px;
 }
 .study-document.s-panel {
-  min-height: min(570px, 70dvh);
+  gap: 18px;
+  padding: clamp(18px, 2.4vw, 34px);
+  container-type: inline-size;
 }
 .study-heading,
 .study-subtopics {
@@ -210,6 +212,7 @@
 }
 .study-heading-row {
   justify-content: space-between;
+  flex-wrap: nowrap;
 }
 .study-heading-row h1 {
   min-width: 0;
@@ -237,16 +240,9 @@
   padding: 8px;
   border-radius: 8px;
 }
-.study-auto {
-  display: grid;
-  gap: 3px;
-}
-.study-auto strong {
-  font-size: .9rem;
-  color: var(--accent);
-}
-.study-subtopics .study-add-topic {
-  width: min(100%, 24rem);
+.study-subtopics h2 small {
+  margin-left: 5px;
+  font-weight: 500;
 }
 .study-child {
   display: flex;
@@ -292,24 +288,126 @@
   line-height: 1.16;
   overflow-wrap: anywhere;
 }
-.study-controls {
+.study-controls,
+.study-properties,
+.study-properties label,
+.study-tools,
+.study-tools button,
+.study-new-child {
   display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.study-controls {
   flex-wrap: wrap;
-  gap: 9px 22px;
+  gap: 8px 14px;
+  font-size: 13px;
+  font-weight: 550;
 }
-.study-controls label {
-  font-size: 0.9rem;
+.study-properties {
+  gap: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
-.study-controls input[type="checkbox"] {
-  accent-color: var(--accent);
-  width: 17px;
-  height: 17px;
+.study-properties label,
+.study-tools button {
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  cursor: pointer;
 }
-.summit .study-controls select {
-  width: auto;
-  min-width: 7.5em;
-  padding: 7px 36px 7px 10px;
-  border-radius: 8px;
+.study-properties label:hover,
+.study-tools button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.study-completion:has(:checked) {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.study-priority {
+  position: relative;
+}
+.study-priority::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 16px;
+  border-left: 1px solid var(--border);
+}
+.study-priority svg:first-child {
+  color: var(--muted);
+  fill: currentColor;
+}
+.study-priority[data-priority="High"] svg:first-child { color: var(--danger); }
+.study-priority[data-priority="Medium"] svg:first-child { color: var(--warning); }
+.study-priority svg:last-of-type { color: var(--muted); }
+.summit .study-priority select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+}
+.study-priority:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.study-tools {
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--muted);
+}
+.study-tools .study-add-child {
+  background: var(--faint);
+  color: var(--accent);
+}
+.study-tools .study-add-child:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--faint));
+}
+.study-tools:empty { display: none; }
+.study-new-child {
+  max-width: 32rem;
+  margin-top: -5px;
+}
+.study-new-child .s-btn {
+  flex-shrink: 0;
+}
+.study-empty-records {
+  font-size: .875rem;
+  color: var(--muted);
+}
+@container (max-width: 590px) {
+  .study-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .study-tools button {
+    padding-inline: 8px;
+  }
+}
+@container (max-width: 360px) {
+  .study-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-tools button {
+    padding: 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .study-tools button:only-child {
+    grid-column: 1 / -1;
+  }
+  .study-properties label {
+    padding-inline: 8px;
+  }
+  .study-new-child .s-btn {
+    padding-inline: 9px;
+  }
 }
 .study-document .study-description {
   margin: 0;
@@ -329,10 +427,6 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-}
-.study-description-toggle,
-.study-description-read > .s-link {
-  align-self: flex-start;
 }
 .study-description-read {
   min-width: 0;
@@ -512,9 +606,6 @@
   }
   .study-topic-list {
     max-height: 35dvh;
-  }
-  .study-document.s-panel {
-    min-height: 0;
   }
   .study-crumbs .study-trail > b {
     display: block;

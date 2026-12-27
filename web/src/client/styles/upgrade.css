@@ -390,8 +390,6 @@
 .study-description { display: grid; gap: 8px; }
 .study-description textarea { width: 100%; resize: vertical; }
 .study-description .s-btn { justify-self: end; }
-.study-controls { justify-content: flex-start; }
-.study-controls label { display: flex; align-items: center; gap: 8px; }
 .study-links { display: grid; gap: 7px; padding: 12px 0; border-top: 1px solid var(--border); }
 .study-link-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .study-link-head button { display: inline-flex; gap: 6px; align-items: center; }

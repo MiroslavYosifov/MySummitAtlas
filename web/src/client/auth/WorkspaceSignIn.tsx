@@ -125,6 +125,7 @@ export function WorkspaceSignIn({
         action={registering ? "/auth/sign-up" : "/auth/sign-in"}
       >
         <input type="hidden" name="returnTo" value={returnTo} />
+        {registering && <input type="hidden" name="language" value={language} />}
         <label>
           {uiText("Имейл")}
           <input

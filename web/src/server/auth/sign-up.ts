@@ -1,7 +1,7 @@
 import { authClient } from "./session";
 import { requestOrigin } from "../request-origin";
 import { workspaceReturnTo } from "@/shared/routes";
-import { registrationPasswordLength } from "@/shared/registration";
+import { registrationLanguage, registrationPasswordLength, tutorialStart } from "@/shared/registration";
 
 export async function POST(request: Request) {
   const origin = requestOrigin(request);
@@ -36,7 +36,10 @@ export async function POST(request: Request) {
   const { error } = await auth.auth.signUp({
     email,
     password,
-    options: { data: { summitStart: "empty" }, emailRedirectTo: new URL("/auth/confirm", origin).toString() },
+    options: {
+      data: { summitStart: tutorialStart, summitLanguage: registrationLanguage(fields.get("language")) },
+      emailRedirectTo: new URL("/auth/confirm", origin).toString(),
+    },
   });
 
   switch (error?.code) {

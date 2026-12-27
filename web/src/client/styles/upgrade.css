@@ -438,16 +438,6 @@
 .u-filters select {
   max-width: 240px !important;
 }
-.u-timeline {
-  border: 1px solid var(--border);
-  padding: 14px;
-  border-radius: 12px;
-  margin: 12px 0;
-  background: var(--surface);
-}
-.u-timeline summary {
-  cursor: pointer;
-}
 .summit[data-theme="dark"]
   :is(
     .x-jump a,

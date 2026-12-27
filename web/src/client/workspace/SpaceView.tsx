@@ -2,7 +2,7 @@
 
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { useState } from "react";
-import { Plus, CalendarDays, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { groups, type Kind, labels } from "@/shared/workspace/catalog";
 import { LabLibrary } from "../labs/LabLibrary";
 import { CardTile } from "../knowledge/CardTile";
@@ -11,12 +11,10 @@ import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
 import { Projects } from "../projects/Projects";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { add, visit } from "./navigation";
+import { add } from "./navigation";
 import { Menu } from "../ui/Menu";
 import { cardIcons } from "../ui/icons";
 import { pageNames } from "./pages";
-import { displayDate } from "./dates";
-import { Agenda } from "./Agenda";
 import { OrderButton } from "../ui/ordering";
 import { Empty } from "../ui/Empty";
 import type { Context } from "./context";
@@ -68,9 +66,9 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
   const tabs: [string, string][] = [
     ["all", uiText("Всички")],
     ...types.map((k): [string, string] => [k, uiText(labels[k][0])]),
-    ...(page === "personal" ? [["agenda", uiText("Всички срокове")] as [string, string]] : []),
   ];
-  const current = tabs.find(([s]) => s === detail)?.[0] || tabs[0][0];
+  const personal = page === "personal";
+  const current = personal ? "all" : tabs.find(([s]) => s === detail)?.[0] || "all";
   const all = current === "all";
   const filtered = ctx.cards.filter((c) => types.includes(c.type) && (all || current === c.type));
   const matches = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
@@ -107,74 +105,58 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
               <Plus size={16} />
               {uiText(labels[specific][2])}
             </button>
-          ) : current === "projects" ? (
-            <button className="s-btn accent" onClick={ctx.addProject}>
-              <Plus size={16} />
-              {uiText("Нов проект")}
-            </button>
           ) : (
-            <Menu
-              label={uiText("Добави запис")}
-              className="s-btn accent"
-              button={
-                <>
-                  <Plus size={16} />
-                  {uiText("Нов запис")}
-                </>
-              }
-            >
-              {(close) => (
-                <>
-                  {types.map((k) => {
-                    const Icon = cardIcons[k];
-                    return (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          close();
-                          add(ctx, k);
-                        }}
-                      >
-                        <Icon />
-                        {uiText(labels[k][1])}
-                      </button>
-                    );
-                  })}
-                </>
+            <>
+              {personal && cards.length > 1 && (
+                <OrderButton ctx={ctx} list={cards} scope="cards" title={uiText(pageNames[page])} />
               )}
-            </Menu>
+              <Menu
+                label={uiText("Добави запис")}
+                className="s-btn accent"
+                button={
+                  <>
+                    <Plus size={16} />
+                    {uiText("Нов запис")}
+                  </>
+                }
+              >
+                {(close) => (
+                  <>
+                    {types.map((k) => {
+                      const Icon = cardIcons[k];
+                      return (
+                        <button
+                          key={k}
+                          onClick={() => {
+                            close();
+                            add(ctx, k);
+                          }}
+                        >
+                          <Icon />
+                          {uiText(labels[k][1])}
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </Menu>
+            </>
           )
         }
       >
         {uiText(pageNames[page])}
       </Title>
-      <div className="x-tabs">
-        {tabs.map(([k, label]) => (
-          <button key={k} aria-pressed={k === current} onClick={() => ctx.go(page, k)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {current === "projects" ? (
-        <Projects ctx={ctx} />
-      ) : current === "agenda" ? (
-        <div className="s-panel x-related">
-          <h2>
-            <CalendarDays size={18} />
-            {uiText("Срокове по дати")}
-          </h2>
-          <Agenda ctx={ctx} />
-        </div>
-      ) : (
+      {!personal && (
         <>
+          <div className="x-tabs">
+            {tabs.map(([k, label]) => (
+              <button key={k} aria-pressed={k === current} onClick={() => ctx.go(page, k)}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="x-tools">
-            <b>
-              {specific
-                ? uiText(labels[specific][0])
-                : page === "personal"
-                  ? uiText("Лични планове")
-                  : uiText("Библиотека")}
-            </b>
+            <b>{specific ? uiText(labels[specific][0]) : uiText("Библиотека")}</b>
             {filtered.length > 1 && (
               <OrderButton
                 ctx={ctx}
@@ -183,7 +165,7 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
                 title={specific ? uiText(labels[specific][0]) : uiText(pageNames[page])}
               />
             )}
-            {page === "knowledge" && <LinkFilter value={mode} set={setMode} />}
+            <LinkFilter value={mode} set={setMode} />
             <div className="s-inline-search">
               <Search size={16} />
               <input
@@ -218,61 +200,28 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
               )}
             </div>
           )}
-          {page === "personal" && cards.some((c) => c.date) && (
-            <details className="u-timeline">
-              <summary>{uiText("Хронология · цели и етапи")}</summary>
-              {cards
-                .filter((c) => c.date)
-                .sort((a, b) => a.date.localeCompare(b.date))
-                .map((x) => (
-                  <div key={x.id} className="u-row">
-                    <button className="s-link" onClick={() => visit(ctx, x)}>
-                      {displayDate(x.date)} · {x.name}
-                    </button>
-                    {x.steps.map((s) => (
-                      <small className="u-muted" key={s.id}>
-                        {s.done ? "✓ " : "○ "}
-                        {s.name}
-                      </small>
-                    ))}
-                  </div>
-                ))}
-            </details>
-          )}
-          <div className="x-grid">
-            {cards.slice(0, max).map((c) => (
-              <CardTile key={c.id} ctx={ctx} item={c} />
-            ))}
-          </div>
-          {max < cards.length && (
-            <button className="s-btn" onClick={() => show(max + 36)}>
-              {uiText("Още записи ·")} {cards.length - max}
-            </button>
-          )}
-          {!cards.length && (
-            <Empty
-              label={q || mode ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
-              action={() => (q || mode ? clearSearch() : add(ctx, specific || types[0]))}
-            >
-              {q || mode ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
-            </Empty>
-          )}
-          {page === "personal" && all && !q && (
-            <section className="s-panel x-related">
-              <div className="x-line">
-                <h2>
-                  <CalendarDays size={18} />
-                  {uiText("Предстоящи срокове")}
-                </h2>
-                <button className="s-link" onClick={() => add(ctx, "goal")}>
-                  <Plus size={16} />
-                  {uiText("Нова цел")}
-                </button>
-              </div>
-              <Agenda ctx={ctx} />
-            </section>
-          )}
         </>
+      )}
+      {cards.length > 0 && (
+        <div className="x-grid">
+          {cards.slice(0, max).map((c) => (
+            <CardTile key={c.id} ctx={ctx} item={c} />
+          ))}
+        </div>
+      )}
+      {max < cards.length && (
+        <button className="s-btn" onClick={() => show(max + 36)}>
+          {uiText("Още записи ·")} {cards.length - max}
+        </button>
+      )}
+      {personal && !cards.length && <Empty>{uiText("Все още няма записи тук.")}</Empty>}
+      {!personal && !cards.length && (
+        <Empty
+          label={q || mode ? uiText("Изчисти филтъра") : uiText(labels[specific || types[0]][2])}
+          action={() => (q || mode ? clearSearch() : add(ctx, specific || types[0]))}
+        >
+          {q || mode ? uiText("Няма резултати за това търсене.") : uiText("Все още няма записи тук.")}
+        </Empty>
       )}
     </>
   );

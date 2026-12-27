@@ -136,9 +136,16 @@
   flex-wrap: wrap;
 }
 .lab-title {
-  flex: 1;
-  min-width: 190px;
-  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.lab-title :is(h1, button, small) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lab-title h1 {
   font:
@@ -634,6 +641,12 @@
   }
   .lab-head {
     gap: 3px;
+  }
+  .lb-topic-page > .lab-head {
+    flex-wrap: nowrap;
+  }
+  .lb-topic-page > .lab-head .lab-title {
+    min-width: 0;
   }
   .lab-edit-tools {
     margin: 0;

@@ -45,10 +45,10 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
     .filter(
       (topic) =>
         topic.created &&
-        !["topic-summit-octopus", "topic-summit-memory", "topic-summit-bits"].includes(topic.id),
+        !["topic-summit-octopus-anatomy", "topic-summit-octopus", "topic-summit-memory", "topic-summit-bits"].includes(topic.id),
     )
     .at(-1);
-  const topic = latest ?? labs.byTopic.get("topic-summit-octopus") ?? labs.topics.at(-1);
+  const topic = latest ?? labs.byTopic.get("topic-summit-octopus-anatomy") ?? labs.topics.at(-1);
   return (
     <section className="lab-spotlight summit-scene">
       <MountainScene />

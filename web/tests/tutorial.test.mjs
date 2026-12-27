@@ -2,8 +2,8 @@ import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { testDatabase } from "./postgres.mjs";
-const { initializeTutorial } = await import("../src/server/workspace/initialize-tutorial.ts");
-const { tutorialId, tutorial } = await import("../src/server/workspace/tutorial.ts");
+const { initializeTutorial, ensureTutorial } = await import("../src/server/workspace/initialize-tutorial.ts");
+const { tutorialId, tutorial, tutorialReleaseMarker, retiredTutorialIds } = await import("../src/server/workspace/tutorial.ts");
 const { handleLab } = await import("../src/server/labs/handler.ts");
 const { archive } = await import("../src/server/recovery/archive.ts");
 const { saveEntry, removeLabTree } = await import("../src/server/recovery/storage.ts");
@@ -19,7 +19,7 @@ test("All tutorial languages support editing, grading and archive export", () =>
   assert.equal(registrationLanguage("other"), "bg");
   for (const language of ["bg", "en", "ko"]) {
     const { entries, canvases } = tutorial(language, 100);
-    assert.equal(canvases.length, 2);
+    assert.equal(canvases.length, 1);
     const data = archive.parse({
       workspace: entries,
       canvases: canvases.map(({ history, ...record }) => ({
@@ -30,7 +30,7 @@ test("All tutorial languages support editing, grading and archive export", () =>
     });
     assert.equal(checkReferences(data.workspace, undefined, linkIndex(data.workspace)).invalid, false);
     const exercises = data.workspace.filter((e) => e.type === "exercise");
-    assert.equal(exercises.length, 2);
+    assert.equal(exercises.length, 1);
     for (const exercise of exercises) {
       const questions = savedQuestions(exercise);
       assert.equal(questions.length, 3);
@@ -61,26 +61,26 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
   const cards = items.filter((e) => e.kind === "card");
   const graph = items.find((e) => e.kind === "graph");
   const { labs } = linkIndex(items);
-  assert.equal(courses.length, 2);
+  assert.equal(courses.length, 1);
   const starter = items.filter((e) => e.id.includes("-summit-"));
   assert.doesNotMatch(JSON.stringify(starter), /[а-яА-Я가-힣]/);
   const records = (await db.conn.query("SELECT data FROM lab_canvases WHERE owner='new'")).rows;
-  assert.equal(records.length, 2);
+  assert.equal(records.length, 1);
   for (const row of records) assert.doesNotMatch(row.data, /[а-яА-Я가-힣]/);
   assert.equal(courses[0].lessons.length, 3);
   assert.equal(courses[0].lessons[0].done, false);
   assert.equal(items.find((e) => e.kind === "profile").language, "bg");
+  assert.equal(versions[tutorialReleaseMarker], 1);
   assert.equal(labs.labs.length, 1);
-  assert.equal(labs.topics.length, 2);
+  assert.equal(labs.topics.length, 1);
   assert.equal(items.find((e) => e.kind === "profile").order.courses[0], tutorialId);
-  assert.equal(courses.find((c) => c.id === tutorialId).name, "How does an octopus think?");
-  assert.equal(courses.find((c) => c.id !== tutorialId).name, "How does the brain build knowledge?");
+  assert.equal(courses[0].name, "Inside and Outside an Octopus");
   assert.ok(labs.topics[0].created > 0);
   assert.equal(courses[0].createdAt, labs.topics[0].created);
   for (const item of cards) assert.equal(item.createdAt, labs.topics[0].created, item.name);
-  assert.equal(labs.activities.length, 2);
-  assert.equal(cards.filter((e) => e.type === "note").length, 2);
-  const note = cards.find((e) => e.id === "card-summit-octopus-note");
+  assert.equal(labs.activities.length, 1);
+  assert.equal(cards.filter((e) => e.type === "note").length, 1);
+  const note = cards.find((e) => e.id === "card-summit-octopus-anatomy-note");
   const graphView = effectiveGraph({ courses, cards, graph, labs, projects: [] });
   for (const course of courses) {
     const ref = course.id + ":intro";
@@ -93,7 +93,7 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
     assert.equal(labs.items(topic.id).length, 1);
     assert.ok(linked(graphView, topic.id).includes(practice.id));
   }
-  const sim = labs.activities.find((e) => e.id === "card-summit-octopus");
+  const sim = labs.activities.find((e) => e.id === "card-summit-octopus-anatomy");
   const getCanvas = (userId) =>
     handleLab(
       new Request("https://example.test/api/labs?card=" + sim.id),
@@ -148,4 +148,22 @@ test("Existing accounts retain default and customized paths and links, even with
       defaults("").find((e) => e.kind === "graph"),
     );
   }
+});
+
+
+test("Existing accounts receive the English octopus tutorial once and retire old starters", async (t) => {
+  const db = await testDatabase(t);
+  const old = { ...defaults("").find((e) => e.kind === "course"), id: retiredTutorialIds[1], name: "My edited old tutorial" };
+  await saveEntry(db, "existing", old.id, 0, old);
+  await ensureTutorial(db, "existing");
+  await ensureTutorial(db, "existing");
+  const rows = (await db.conn.query("SELECT entry_key AS key,version,data FROM summit.workspace_entries WHERE owner='existing'")).rows;
+  const { items, versions } = materialize("", rows);
+  assert.equal(versions[tutorialReleaseMarker], 1);
+  assert.equal(versions[old.id], 2);
+  assert.equal(items.some((entry) => entry.id === old.id), false);
+  assert.equal(items.find((entry) => entry.id === tutorialId)?.name, "Inside and Outside an Octopus");
+  assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.lab_canvases WHERE owner='existing'")).rows[0].n, 1);
+  assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.workspace_recovery WHERE owner='existing' AND ref=$1", [old.id])).rows[0].n, 1);
+  assert.equal(items.some((entry) => entry.id === "card-note"), true);
 });

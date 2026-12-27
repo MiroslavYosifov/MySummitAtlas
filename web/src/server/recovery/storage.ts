@@ -78,7 +78,7 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
       VALUES (${owner},${key},${nextVersion},${now},${data})
       ON CONFLICT (owner,entry_key) DO UPDATE SET version=excluded.version,updated=excluded.updated,data=excluded.data
     `);
-    if (entry && hasRecordTime(entry) && !entry.createdAt) entry.updatedAt = now;
+    if (entry && hasRecordTime(entry) && (entry.kind === "card" || !entry.createdAt)) entry.updatedAt = now;
     return { version: nextVersion, entry };
   });
 }

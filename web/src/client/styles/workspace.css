@@ -98,14 +98,6 @@
   max-height: 320px;
   overflow: auto;
 }
-.home-blocks .s-hero {
-  min-height: 145px;
-  padding: 20px 30px;
-}
-.home-blocks .s-hero h1 {
-  font-size: clamp(24px, 3vw, 34px);
-  margin-block: 8px;
-}
 .home-blocks .s-favorites {
   margin: 0;
 }
@@ -180,9 +172,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .home-blocks .s-hero {
-    padding: 18px;
-  }
   .home-layout .x-order {
     padding: 5px;
     gap: 2px;
@@ -226,63 +215,6 @@
   }
 }
 
-.home-blocks > .home-labs {
-  padding: 0;
-  overflow: hidden;
-  border: none;
-  background: #19304b;
-}
-.lab-spotlight {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px clamp(18px, 2.2vw, 32px);
-  gap: 16px 30px;
-  color: #f7fbff;
-  background:
-    radial-gradient(ellipse at 87% 120%, #306274, transparent 53%),
-    linear-gradient(110deg, #162e4b, #233e5d);
-}
-.lab-spotlight > div:first-child { flex: 1 1 390px; min-width: 0; }
-.lab-index { font-size: 14px; font-weight: 650; color: #ffba82; }
-.lab-spotlight h2 { margin: 6px 0; font-size: clamp(20px, 2vw, 25px); }
-.lab-spotlight h2 button { text-align: left; overflow-wrap: anywhere; max-width: 100%; }
-.lab-spotlight nav { display: flex; flex-wrap: wrap; column-gap: 14px; }
-.lab-spotlight nav button {
-  color: #e4f0ff;
-  font-size: 14px;
-  min-height: 36px;
-  gap: 7px;
-  font-weight: 550;
-}
-.lab-spotlight nav button + button::before { content: "›"; color: #93afc9; margin-right: 6px; }
-.lab-spotlight button:hover { color: #ffca96; }
-.demo-wrap { flex: 1 1 226px; max-width: 350px; text-align: center; }
-.demo-wrap small { display: block; color: #d3e6f4; margin-top: 8px; }
-.bit-demo { display: flex; align-items: center; justify-content: center; gap: 9px; }
-.bit-demo button, .bit-demo output { display: grid; justify-items: center; gap: 6px; }
-.bit-demo span { color: #c9e2f6; font-size: 13px; font-variant-numeric: tabular-nums; }
-.bit-demo b {
-  display: grid;
-  place-items: center;
-  background: #112840;
-  color: #e8f4ff;
-  font-size: 21px;
-  border-radius: 12px;
-  border: 1px solid #7996b3;
-  height: 48px;
-  width: 46px;
-}
-.bit-demo button[aria-pressed=true] b {
-  color: #261e1a;
-  border-color: #ffcb9c;
-  box-shadow: 0 3px 18px #ffa86128;
-  background: linear-gradient(#ffc28b, #ff9957);
-}
-.bit-demo button:hover b { border-color: #fff; }
-.bit-demo output { margin-left: 9px; }
-.bit-demo output b { background: none; width: auto; font-size: 26px; border: 0; }
 .lab-thumbnail { flex: none; background: #183451; width: 74px; border-radius: 9px; }
 .lab-graphic .lab-thumbnail { width: 138px; }
 .lb-topic-page > .x-head { gap: 5px; }
@@ -302,12 +234,7 @@
   .s-task-view .s-filterbar select { width: 100%; min-width: 0; max-width: none; font-size: 13px; }
   .s-task-view .s-filterbar .s-inline-search { grid-row: 1; grid-column: 1 / -1; width: calc(100% - 92px); justify-self: start; }
   .s-task-view .s-filterbar .s-btn { grid-row: 1; grid-column: -2 / -1; justify-self: end; z-index: 1; }
-  .lab-spotlight nav { display: grid; grid-template-columns: .8fr 1.2fr 1fr; gap: 4px; margin-top: 12px; }
-  .lab-spotlight nav button { flex-direction: column; font-size: 12px; border-radius: 8px; background: #ffffff0f; padding: 8px 1px; align-self: stretch; justify-content: flex-start; }
-  .lab-spotlight nav button svg { color: #ffba82; }
-  .lab-spotlight nav button + button::before { content: none; }
   .lab-thumbnail { width: 54px; }
-  .demo-wrap { margin: 0 auto; }
 }
 
 .library-tools .s-popup { min-width: 154px; }

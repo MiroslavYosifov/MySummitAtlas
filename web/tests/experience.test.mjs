@@ -39,11 +39,15 @@ test("learning trail follows actual progress and opens the first incomplete topi
 test("project cards fill their trail from completed tasks and keep project actions", async () => {
   const { Projects } = await import("../src/client/projects/Projects.tsx");
   const project = {
-    id: "project-one", name: "One", tone: "teal", archived: false,
-    createdAt: Date.UTC(2026, 11, 25), date: "2027-01-03",
+    id: "project-one",
+    name: "One",
+    tone: "teal",
+    archived: false,
+    createdAt: Date.UTC(2026, 11, 25),
+    date: "2027-01-03",
     todos: [{ status: "Done" }, { status: "In progress" }, { status: "Done" }, { status: "Done" }],
   };
-  const show = p => render(Projects, { ctx: { projects: [p] } });
+  const show = (p) => render(Projects, { ctx: { projects: [p] } });
   const html = show(project);
   assert.match(html, /75%/);
   assert.match(html, /3 от 4 задачи/);
@@ -82,4 +86,33 @@ test("home presents the tutorial switches and prioritizes a focused lab", async 
   assert.match(home([topic.id]), /Caching/);
   assert.doesNotMatch(home([topic.id]), /bit-demo/);
   assert.match(home(["missing"]), /bit-demo/);
+});
+
+test("home map uses real completion, opens a leaf and honors the focused lesson", async () => {
+  const { AtlasHero } = await import("../src/client/workspace/AtlasHero.tsx");
+  const map = (courses, focus = []) => render(AtlasHero, { ctx: { courses, prefs: { focus } } });
+  const a = {
+    id: "course-a",
+    name: "First",
+    tone: "blue",
+    lessons: [
+      { id: "parent", name: "Parent", done: false },
+      { id: "one", name: "Done", parentId: "parent", done: true },
+      { id: "two", name: "Next leaf", parentId: "parent", done: false },
+    ],
+  };
+  const b = {
+    id: "course-b",
+    name: "Second",
+    tone: "teal",
+    lessons: [{ id: "target", name: "Priority", done: false }],
+  };
+  const html = map([a, b]);
+  assert.match(html, /Next leaf/);
+  assert.match(html, /1 от 3/);
+  assert.equal(html.match(/class="climbed"/g).length, 1);
+  assert.match(map([a, b], ["course-b:target"]), /Priority/);
+  assert.match(map([]), /Нова учебна пътека/);
+  assert.match(map([{ ...a, lessons: [] }]), /Добави първата си тема/);
+  assert.match(map([{ ...a, lessons: a.lessons.map((l) => ({ ...l, done: true })) }]), /Завършена пътека/);
 });

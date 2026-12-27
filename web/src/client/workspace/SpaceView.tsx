@@ -16,7 +16,8 @@ import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
 import { Projects } from "../projects/Projects";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { add } from "./navigation";
+import { effectiveGraph } from "./relations";
+import { add, targets } from "./navigation";
 import { Menu } from "../ui/Menu";
 import { cardIcons } from "../ui/icons";
 import { pageNames } from "./pages";
@@ -119,6 +120,18 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
     setMode("");
     choose([]);
   }
+  const links = new Map<string, { name: string; run: () => void }>();
+  if (!personal) {
+    const byId = new Map(targets(ctx).map((target) => [target.id, target]));
+    for (const [a, b] of effectiveGraph(ctx).pairs) {
+      const first = byId.get(a),
+        second = byId.get(b);
+      if (first && second) {
+        if (!links.has(a)) links.set(a, second);
+        if (!links.has(b)) links.set(b, first);
+      }
+    }
+  }
   const specific = types.find((t) => t === current);
   return (
     <>
@@ -172,46 +185,49 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
       </Title>
       {!personal && (
         <>
-          <div className="x-tabs library-tabs">
-            {tabs.map(([k, label]) => (
-              <button key={k} aria-pressed={k === current} onClick={() => ctx.go(page, k)}>
-                {label}
+          <div className="library-bar">
+            <div className="library-tabs">
+              {tabs.map(([k, label]) => (
+                <button key={k} aria-pressed={k === current} onClick={() => ctx.go(page, k)}>
+                  {label}{" "}
+                  {ctx.cards.filter((c) => types.includes(c.type) && (k === "all" || k === c.type)).length}
+                </button>
+              ))}
+            </div>
+            <div className="x-tools library-tools">
+              <b>{specific ? uiText(labels[specific][0]) : uiText("Библиотека")}</b>
+              {filtered.length > 1 && !order && (
+                <OrderButton
+                  ctx={ctx}
+                  list={filtered}
+                  scope="cards"
+                  title={specific ? uiText(labels[specific][0]) : uiText(pageNames[page])}
+                />
+              )}
+              <LinkFilter value={mode} set={setMode} />
+              <button
+                type="button"
+                className="s-btn library-date-button"
+                aria-expanded={datesOpen}
+                aria-label={uiText("Дата на добавяне")}
+                title={uiText("Дата на добавяне")}
+                data-active={dateFilter || !!order}
+                onClick={() => toggleDates(!datesOpen)}
+              >
+                <CalendarDays size={18} aria-hidden="true" />
               </button>
-            ))}
-          </div>
-          <div className="x-tools library-tools">
-            <b>{specific ? uiText(labels[specific][0]) : uiText("Библиотека")}</b>
-            {filtered.length > 1 && !order && (
-              <OrderButton
-                ctx={ctx}
-                list={filtered}
-                scope="cards"
-                title={specific ? uiText(labels[specific][0]) : uiText(pageNames[page])}
-              />
-            )}
-            <LinkFilter value={mode} set={setMode} />
-            <button
-              type="button"
-              className="s-btn library-date-button"
-              aria-expanded={datesOpen}
-              aria-label={uiText("Дата на добавяне")}
-              title={uiText("Дата на добавяне")}
-              data-active={dateFilter || !!order}
-              onClick={() => toggleDates(!datesOpen)}
-            >
-              <CalendarDays size={18} aria-hidden="true" />
-            </button>
-            <LibrarySizeMenu ctx={ctx} />
-            <label className="s-inline-search" title={uiText("Филтрирай записи")}>
-              <Search size={17} aria-hidden="true" />
-              <input
-                type="search"
-                aria-label={uiText("Филтрирай записи")}
-                value={q}
-                placeholder={uiText("Филтрирай…")}
-                onChange={(e) => query(e.target.value)}
-              />
-            </label>
+              <LibrarySizeMenu ctx={ctx} />
+              <label className="s-inline-search" title={uiText("Филтрирай записи")}>
+                <Search size={17} aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label={uiText("Филтрирай записи")}
+                  value={q}
+                  placeholder={uiText("Филтрирай…")}
+                  onChange={(e) => query(e.target.value)}
+                />
+              </label>
+            </div>
           </div>
           {datesOpen && (
             <div className="library-dates" role="group" aria-label={uiText("Дата на добавяне")}>
@@ -288,9 +304,12 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
         </>
       )}
       {cards.length > 0 && (
-        <div className="x-grid" data-library-size={personal ? undefined : (ctx.prefs.librarySize ?? defaultLibrarySize)}>
+        <div
+          className="x-grid"
+          data-library-size={personal ? undefined : (ctx.prefs.librarySize ?? defaultLibrarySize)}
+        >
           {cards.slice(0, max).map((c) => (
-            <CardTile key={c.id} ctx={ctx} item={c} />
+            <CardTile key={c.id} ctx={ctx} item={c} link={links.get(c.id)} />
           ))}
         </div>
       )}

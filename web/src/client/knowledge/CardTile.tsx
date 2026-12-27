@@ -19,11 +19,27 @@ import type { Context } from "../workspace/context";
 
 type Ctx = { ctx: Context };
 
-export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
+export function CardTile({
+  ctx,
+  item: c,
+  link,
+}: Ctx & { item: Card; link?: { name: string; run: () => void } }) {
   const Icon = cardIcons[c.type];
   const lab = parent(c.type) === "labs";
   const stats = totals(c.steps);
   const category = ctx.categories.find((x) => x.id === c.group);
+  if (parent(c.type) === "knowledge") {
+    return (
+      <LibraryCard
+        item={c}
+        link={link}
+        togglePin={() => ctx.api.store({ ...c, pin: !c.pin })}
+        category={category?.name}
+        open={() => visit(ctx, c)}
+        edit={() => ctx.open({ type: "record", entry: c })}
+      />
+    );
+  }
   const actions = (
     <>
       {supportsStudio(c) && (
@@ -55,17 +71,6 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
       )}
     </>
   );
-  if (parent(c.type) === "knowledge") {
-    return (
-      <LibraryCard
-        item={c}
-        actions={actions}
-        category={category?.name}
-        open={() => visit(ctx, c)}
-        edit={() => ctx.open({ type: "record", entry: c })}
-      />
-    );
-  }
   return (
     <Tile
       icon={<Icon />}

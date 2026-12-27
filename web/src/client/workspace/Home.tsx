@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, Pin, X } from "lucide-react";
+import { useState } from "react";
+import { Plus, ArrowDownUp, Pin, X } from "lucide-react";
 import type { Context } from "./context";
 import { type Page } from "./pages";
-import { projectStats, homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
-import { uiLocale, t as uiText } from "../i18n";
+import { defaultHomeBlocks, homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
+import { t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
 import { LabSpotlight } from "./LabSpotlight";
-import { MountainScene } from "./MountainScene";
+import { AtlasHero } from "./AtlasHero";
+import { SavedRecords } from "./SavedRecords";
 import { Focus, selectedFocus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
@@ -17,56 +18,13 @@ import { Sign } from "../ui/Sign";
 import { SectionHeading } from "../ui/SectionHeading";
 import { OrderButton } from "../ui/ordering";
 
-function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
-  const [today, setToday] = useState("");
-  useEffect(() => {
-    function stamp() {
-      const text = new Date().toLocaleDateString(uiLocale(), {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-      setToday(text.charAt(0).toUpperCase() + text.slice(1));
-    }
-    stamp();
-    const timer = setInterval(stamp, 60000);
-    return () => clearInterval(timer);
-  }, []);
-  const active = ctx.tasks.filter((t) => t.status === "In progress").length;
-  const count = ctx.projects.filter((p) => !p.archived && projectStats(p.todos).percent !== 100).length;
-  return (
-    <section className="s-hero">
-      <MountainScene />
-      <div className="s-date">
-        <CalendarDays size={16} />
-        {today}
-      </div>
-      <h1>
-        {uiText("Здравей")}
-        {ctx.prefs.name ? ", " + ctx.prefs.name : ""}!
-      </h1>
-      <div className="s-summary">
-        <button onClick={() => go("engineering")}>
-          <FolderKanban size={17} />
-          {count === 1 ? uiText("1 активен проект") : count + uiText(" активни проекта")}
-        </button>
-        <i />
-        <button onClick={() => go("engineering")}>
-          <ClipboardCheck size={17} />
-          {active === 1 ? uiText("1 задача в ход") : active + uiText(" задачи в ход")}
-        </button>
-      </div>
-    </section>
-  );
-}
-
 export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
   const { apps, open } = ctx;
   const favorites = apps.filter((a) => a.star);
   const manageFavorites = () => open({ type: "favorites" });
   const names: Record<HomeBlock, string> = {
-    hero: "Поздрав",
+    hero: "Карта на обучението",
+    saved: "Последно записано",
     labs: "Лабове",
     focus: "На фокус",
     tasks: "Задачи в ход",
@@ -84,7 +42,8 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
   const active = !draft && enabled.includes("focus") ? selectedFocus(ctx) : [];
   function block(k: HomeBlock) {
-    if (k === "hero") return <Hero ctx={ctx} go={go} />;
+    if (k === "hero") return <AtlasHero ctx={ctx} />;
+    if (k === "saved") return <SavedRecords ctx={ctx} />;
     if (k === "labs") return <LabSpotlight ctx={ctx} />;
     if (k === "focus") return <Focus ctx={ctx} active={active} />;
     if (k === "favorites")
@@ -143,7 +102,11 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
       <div className="u-line home-layout-actions">
         {draft ? (
           <>
-            <button className="s-link" disabled={ctx.api.saving} onClick={() => setDraft([...homeBlocks])}>
+            <button
+              className="s-link"
+              disabled={ctx.api.saving}
+              onClick={() => setDraft([...defaultHomeBlocks])}
+            >
               {uiText("По подразбиране")}
             </button>
             <button className="s-btn" disabled={ctx.api.saving} onClick={() => setDraft(null)}>
@@ -155,7 +118,12 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
               onClick={async () => {
                 if (
                   await ctx.api.store(
-                    { ...ctx.prefs, homeLayout: ordered, hideHero: !draft.includes("hero"), hideLabs: !draft.includes("labs") },
+                    {
+                      ...ctx.prefs,
+                      homeLayout: ordered,
+                      hideHero: !draft.includes("hero"),
+                      hideLabs: !draft.includes("labs"),
+                    },
                     "",
                   )
                 )
@@ -212,11 +180,13 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
         </div>
       ) : (
         <div className="home-blocks">
-          {ordered.filter((k) => (k !== "agenda" || upcoming.length > 0) && (k !== "focus" || active.length > 0)).map((k) => (
-            <div key={k} className={"home-" + k + (k === "hero" ? "" : " s-panel")}>
-              {block(k)}
-            </div>
-          ))}
+          {ordered
+            .filter((k) => (k !== "agenda" || upcoming.length > 0) && (k !== "focus" || active.length > 0))
+            .map((k) => (
+              <div key={k} className={"home-" + k + (k === "hero" || k === "favorites" ? "" : " s-panel")}>
+                {block(k)}
+              </div>
+            ))}
         </div>
       )}
     </div>

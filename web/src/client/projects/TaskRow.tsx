@@ -46,7 +46,7 @@ export function TaskRow({
             .filter((x) => x.id === t.depends && x.status !== "Done")
             .map((x) => <small key={x.id}>{uiText("Изчаква ·")}{" "}{x.title}</small>)}
         {!!t.steps?.length && (
-          <small>
+          <small className={t.steps.every(x=>x.done) ? "checks-complete" : undefined}>
             {uiText("Чеклист ·")}{" "}{t.steps.filter((x) => x.done).length}/{t.steps.length}
           </small>
         )}

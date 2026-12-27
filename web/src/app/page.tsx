@@ -17,6 +17,7 @@ import "@/client/styles/forms.css";
 import "@/client/styles/workspace.css";
 import "@/client/styles/knowledge.css";
 import "@/client/styles/progress.css";
+import "@/client/styles/atlas.css";
 import "@/client/styles/sharing.css";
 export const dynamic = "force-dynamic";
 export default async function WorkspacePage({

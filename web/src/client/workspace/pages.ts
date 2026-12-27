@@ -1,4 +1,13 @@
-import { FolderKanban, House, LayoutDashboard, LayoutGrid, ListChecks, Tags } from "lucide-react";
+import {
+  FolderKanban,
+  Flag,
+  Route,
+  Waves,
+  LayoutDashboard,
+  LayoutGrid,
+  ListChecks,
+  Tags,
+} from "lucide-react";
 import { spaceIcons } from "../ui/icons";
 
 export const pageNames = {
@@ -17,16 +26,16 @@ export const pageNames = {
 export type Page = keyof typeof pageNames;
 
 export const pageIcons = {
-  home: House,
+  home: Flag,
   apps: LayoutGrid,
   projects: FolderKanban,
   tasks: ListChecks,
   boards: LayoutDashboard,
   categories: Tags,
   personal: spaceIcons.personal,
-  engineering: spaceIcons.engineering,
+  engineering: Route,
   learning: spaceIcons.learning,
-  knowledge: spaceIcons.knowledge,
+  knowledge: Waves,
   labs: spaceIcons.labs,
 };
 

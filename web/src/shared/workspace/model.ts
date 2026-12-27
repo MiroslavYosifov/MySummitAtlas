@@ -104,7 +104,8 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
-export const homeBlocks = ["hero", "focus", "labs", "tasks", "progress", "agenda", "favorites"] as const;
+export const defaultHomeBlocks = ["hero", "focus", "tasks", "saved", "labs", "agenda", "favorites"] as const;
+export const homeBlocks = [...defaultHomeBlocks, "progress"] as const;
 export type HomeBlock = typeof homeBlocks[number];
 export const librarySizes = ["large", "medium", "small"] as const;
 export type LibrarySize = typeof librarySizes[number];
@@ -131,7 +132,7 @@ export type Preferences = {
 };
 // Layouts saved before the Labs block existed have no explicit visibility choice.
 export function homeLayoutFor({ homeLayout, hideHero, hideLabs }: Preferences): HomeBlock[] {
-  const layout = homeLayout ?? homeBlocks.filter((k) => k !== "hero" || !hideHero);
+  const layout = homeLayout ?? defaultHomeBlocks.filter((k) => k !== "hero" || !hideHero);
   if (hideLabs) return layout.filter((k) => k !== "labs");
   if (layout.includes("labs")) return layout;
   const position = layout.indexOf(layout.includes("focus") ? "focus" : "hero") + 1;
@@ -369,7 +370,7 @@ export function readEntry(row: { data: string | null; version: number; updated?:
     if (!entry.createdAt && row.version === 1 && !samples.has(entry.id)) {
       entry.createdAt = Number(row.updated);
     }
-    if (!entry.createdAt) entry.updatedAt = Number(row.updated);
+    if (entry.kind === "card" || !entry.createdAt) entry.updatedAt = Number(row.updated);
   }
   return entry;
 }

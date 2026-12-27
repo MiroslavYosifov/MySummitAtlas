@@ -134,6 +134,7 @@ export function RecordEditor({
       if (study) ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
       else if (record.kind === "card" && record.type === "exercise" && record.topicId)
         ctx.go("labs", topicPath(record.topicId, "exercise"));
+      else if (!existing && record.kind === "card" && parent(record.type) === "personal") ctx.go("personal");
       else visit(ctx, record);
     }
   }

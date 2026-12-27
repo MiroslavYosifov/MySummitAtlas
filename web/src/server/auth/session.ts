@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { registrationLanguage, tutorialStart } from "@/shared/registration";
 
 export function authConfig() {
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = process.env;
@@ -31,7 +32,15 @@ export const getWorkspaceUser = cache(async () => {
   const { data: { user }, error } = await auth.auth.getUser();
   if (error || !user?.email || !user.email_confirmed_at) return null;
   const name = user.user_metadata.full_name ?? user.user_metadata.name;
-  return { freshStart: user.user_metadata.summitStart === "empty", userId: user.id, email: user.email, fullName: typeof name === "string" ? name : null };
+  const tutorialRegistration = user.user_metadata.summitStart === tutorialStart;
+  return {
+    freshStart: tutorialRegistration || user.user_metadata.summitStart === "empty",
+    tutorialRegistration,
+    language: registrationLanguage(user.user_metadata.summitLanguage),
+    userId: user.id,
+    email: user.email,
+    fullName: typeof name === "string" ? name : null,
+  };
 });
 
 export async function identity() {

@@ -6,19 +6,15 @@ import {
   ChevronDown,
   ChevronRight,
   CloudUpload,
-  FolderKanban,
-  GraduationCap,
-  LayoutGrid,
-  ListChecks,
+  FlaskConical,
   MoonStar,
   NotebookPen,
   PanelLeft,
-  Plus,
   Search,
   Sun,
 } from "lucide-react";
 import type { Extra } from "@/shared/workspace/catalog";
-import type { LabNode } from "@/shared/labs/labTree";
+import { looseLab, newTopic, type LabNode } from "@/shared/labs/labTree";
 import type { labLocation } from "../labs/paths";
 import { studyPath, type StudyLocation } from "../learning/lessons";
 import { pageNames, type Page } from "./pages";
@@ -83,11 +79,12 @@ export function Header({
             <button
               type="button"
               className="s-btn lb-back"
+              aria-label={uiText("Назад")}
               title={uiText("Назад към ") + labPage.label}
               onClick={() => go("labs", labPage.back)}
             >
               <ArrowLeft size={18} aria-hidden="true" />
-              {uiText("Назад")}
+              <span>{uiText("Назад")}</span>
             </button>
           ) : study && lesson ? (
             <nav className="study-trail" aria-label={uiText("Учебна тема")}>
@@ -142,69 +139,27 @@ export function Header({
         </button>
         <div className="s-create">
           {saving && <CloudUpload size={19} aria-label={uiText("Запазване")} />}
-          {page !== "labs" && (
-            <Menu
-              label={uiText("Добави")}
-              className="s-btn accent"
-              button={
-                <>
-                  <Plus size={19} />
-                  <span>{uiText("Добави")}</span>
-                  <ChevronDown size={16} />
-                </>
-              }
-            >
-              {(close) => (
-                <>
-                  {ctx.projects.some(p=>!p.archived) && (                  <button
-                    onClick={() => {
-                      close();
-                      ctx.addTask();
-                    }}
-                  >
-                    <ListChecks />
-                    {uiText("Задача")}
-                  </button>)}
-                  <button
-                    onClick={() => {
-                      close();
-                      ctx.addProject();
-                    }}
-                  >
-                    <FolderKanban />
-                    {uiText("Проект")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      close();
-                      ctx.addApp();
-                    }}
-                  >
-                    <LayoutGrid />
-                    {uiText("Приложение")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      close();
-                      ctx.addCourse();
-                    }}
-                  >
-                    <GraduationCap />
-                    {uiText("Учебна пътека")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      close();
-                      add(ctx, "note");
-                    }}
-                  >
-                    <NotebookPen />
-                    {uiText("Бележка")}
-                  </button>
-                </>
-              )}
-            </Menu>
-          )}
+          <button
+            type="button"
+            className="s-btn accent quick-create"
+            aria-label={uiText("Нова бележка")}
+            title={uiText("Нова бележка") + " · Alt+N"}
+            aria-keyshortcuts="Alt+N"
+            onClick={() => add(ctx, "note")}
+          >
+            <NotebookPen size={18} aria-hidden="true" />
+            <span>{uiText("Нова бележка")}</span>
+          </button>
+          <button
+            type="button"
+            className="s-btn accent quick-create"
+            aria-label={uiText("Нов лаб")}
+            title={uiText("Нов лаб")}
+            onClick={() => open({ type: "labNode", entry: newTopic(looseLab) })}
+          >
+            <FlaskConical size={18} aria-hidden="true" />
+            <span>{uiText("Нов лаб")}</span>
+          </button>
           <Menu
             className="appearance-trigger"
             label={uiText("Тема и език")}

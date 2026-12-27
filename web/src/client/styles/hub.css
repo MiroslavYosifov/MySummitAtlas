@@ -495,20 +495,18 @@ html:has(.summit[data-theme="dark"]),
   justify-content: flex-end;
   color: var(--muted);
 }
-.s-create .s-btn {
+.s-create .quick-create {
   padding: 9px 13px;
+  min-height: 40px;
+  white-space: nowrap;
 }
-.summit .s-content:has(.s-page :is(.s-head, .ep-heading) .s-btn.accent) .s-create .s-btn.accent {
-  color: var(--accent);
-  background: var(--faint);
-  border-color: transparent;
-  box-shadow: none;
-}
-.summit .s-content:has(.s-page :is(.s-head, .ep-heading) .s-btn.accent) .s-create .s-btn.accent:hover {
-  border-color: var(--accent);
-}
-.s-create .s-btn svg:last-child {
-  margin-left: 3px;
+@media (max-width: 1280px) {
+  .s-create .quick-create {
+    padding: 0;
+    width: 40px;
+    flex: none;
+  }
+  .quick-create span { display: none; }
 }
 .s-menu {
   display: inline-flex;
@@ -1928,6 +1926,12 @@ button.s-ident:hover b,
   .s-crumbs {
     flex: 1;
   }
+  .s-crumbs > button:not(.s-ib, .s-mobile, .lb-back) {
+    flex-shrink: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .s-global {
     background: transparent;
     border: 0;
@@ -1942,14 +1946,9 @@ button.s-ident:hover b,
   .s-global span {
     display: none;
   }
-  .s-create .s-btn {
-    padding: 8px 11px;
-    gap: 5px;
-    font-size: 13px;
-    min-height: 35px;
-  }
-  .s-create .s-btn svg:last-child {
-    display: none;
+  .s-create .quick-create {
+    min-height: 36px;
+    width: 36px;
   }
   .s-page {
     padding-top: 16px;
@@ -2371,20 +2370,16 @@ button.s-ident:hover b,
   .s-language > svg:last-of-type { display: none; }
 }
 @media (max-width: 420px) {
-  .s-create > .s-menu > .s-btn.accent > span { display: none; }
   .appearance-trigger svg:last-child { display: none; }
 }
 
 @media (max-width: 470px) {
-  .s-topline:has(.s-mobile.s-brand) .s-create .s-btn.accent span { display: none; }
   .s-crumbs:has(.s-mobile.s-brand) { gap: 5px; }
 }
 @media (max-width: 365px) {
   .summit .s-mobile.s-brand { gap: 4px; font-size: 14px; }
-  .s-mobile.s-brand img { width: 21px; height: 21px; }
   .s-topline:has(.s-mobile.s-brand) { gap: 5px; }
-}
-@media (max-width: 350px) {
+  .lb-back span,
   .s-mobile.s-brand .s-wordmark { display: none; }
 }
 

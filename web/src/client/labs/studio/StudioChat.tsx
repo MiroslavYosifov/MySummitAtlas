@@ -371,7 +371,7 @@ export function StudioChat({
                 ? uiText("Попитай за задачата или кода…")
                 : source
                   ? uiText("Опиши желаната промяна…")
-                  : uiText("Опиши графиката или симулацията…")
+                  : uiText("Опиши какво искаш да визуализираш…")
             }
             maxLength={MAX_PROMPT}
             value={prompt}

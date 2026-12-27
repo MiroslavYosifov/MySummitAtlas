@@ -48,7 +48,7 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
         <Empty
           icon={<LibraryBig />}
           title={uiText(mode ? "Няма съвпадения." : "Създай първия си лаб")}
-          text={mode ? "" : uiText("Всеки лаб има теория, симулации и упражнения.")}
+          text={mode ? "" : uiText("Всеки лаб има теория, AI визуализации и упражнения.")}
         />
       ) : (
         <div className="lb-list s-panel">

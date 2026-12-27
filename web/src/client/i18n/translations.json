@@ -22,7 +22,7 @@
   "Влез, за да задаваш въпроси и да пробваш промени в свое временно копие.": ["Sign in to ask questions and try changes in your own temporary copy.","로그인하여 질문하고 임시 사본에서 변경 사항을 시험해 보세요."],
   "Промени копието": ["Edit copy","사본 편집"],
   "Заявка към AI": ["AI request","AI 요청"],
-  "Как да променя симулацията?": ["How should I change the simulation?","시뮬레이션을 어떻게 바꿀까요?"],
+  "Как да променя визуализацията?": ["How should I change the visualization?","시각화를 어떻게 바꿀까요?"],
   "Как да променя текста?": ["How should I change the text?","텍스트를 어떻게 바꿀까요?"],
   "Текстът или кодът и заявката се изпращат на OpenAI. Промените изчезват при презареждане.": ["The text or code and your request go to OpenAI. Reloading clears your changes.","텍스트 또는 코드와 요청이 OpenAI에 전송됩니다. 새로고침하면 변경 사항이 사라집니다."],
   "Месечният лимит се изчислява по прогнозния разход и се споделя между всички AI действия.": ["Your monthly limit uses estimated costs across all AI actions.","월간 한도는 모든 AI 작업의 예상 비용을 합산해 계산합니다."],
@@ -48,7 +48,7 @@
   "Търси в лаба": ["Search lab","실습 검색"],
   "Търси в лаба…": ["Search lab…","실습 검색…"],
   "Лабове": ["Labs","실습"],
-  "Всеки лаб има теория, симулации и упражнения.": ["Each lab has theory, simulations and exercises.","각 실습에는 이론, 시뮬레이션 및 연습 문제가 있습니다."],
+  "Всеки лаб има теория, AI визуализации и упражнения.": ["Each lab has theory, AI visualizations and exercises.","각 실습에는 이론, AI 시각화 및 연습 문제가 있습니다."],
   "Отбелязвай ръчно завършените теми и подтеми.": ["Mark topics and subtopics complete manually.","주제와 하위 주제는 직접 완료로 표시하세요."],
   "Връзки на пътеката": ["Path links","학습 경로 연결"],
   "Завършена тема без свързани записи.": ["This completed topic has no linked records.","완료한 주제에 연결된 항목이 없습니다."],
@@ -1034,9 +1034,9 @@
     "Add your first topic",
     "첫 주제 추가"
   ],
-  "Всяка тема има теория, симулации и упражнения.": [
-    "Each topic has theory, simulations and exercises.",
-    "각 주제에는 이론, 시뮬레이션, 연습문제가 있습니다."
+  "Всяка тема има теория, AI визуализации и упражнения.": [
+    "Each topic has theory, AI visualizations and exercises.",
+    "각 주제에는 이론, AI 시각화, 연습문제가 있습니다."
   ],
   "Отвори тема · ": [
     "Open topic · ",
@@ -1074,9 +1074,9 @@
     "Loading…",
     "불러오는 중…"
   ],
-  "Симулация": [
-    "Simulation",
-    "시뮬레이션"
+  "AI визуализация": [
+    "AI visualization",
+    "AI 시각화"
   ],
   "Упражнение": [
     "Exercise",
@@ -1086,25 +1086,25 @@
     "Topic sections",
     "주제 섹션"
   ],
-  "Симулации": [
-    "Simulations",
-    "시뮬레이션"
+  "AI визуализации": [
+    "AI visualizations",
+    "AI 시각화"
   ],
   "Упражнения": [
     "Exercises",
     "연습문제"
   ],
-  "Все още няма симулации": [
-    "No simulations yet",
-    "아직 시뮬레이션이 없습니다"
+  "Все още няма AI визуализации": [
+    "No AI visualizations yet",
+    "아직 AI 시각화가 없습니다"
   ],
   "Все още няма упражнения": [
     "No exercises yet",
     "아직 연습문제가 없습니다"
   ],
-  "Създай симулация и отвори платното ѝ в AI студиото.": [
-    "Create a simulation and open its canvas in AI Studio.",
-    "시뮬레이션을 만들고 AI 스튜디오에서 캔버스를 여세요."
+  "Създай интерактивна визуализация в AI студиото.": [
+    "Create an interactive visualization in AI Studio.",
+    "AI 스튜디오에서 인터랙티브 시각화를 만드세요."
   ],
   "Събери въпросите и отговорите по темата в едно упражнение.": [
     "Collect questions and answers for this topic in one exercise.",
@@ -2932,9 +2932,9 @@
     "Describe the desired change…",
     "원하는 변경 사항을 설명하세요…"
   ],
-  "Опиши графиката или симулацията…": [
-    "Describe the graph or simulation…",
-    "그래프 또는 시뮬레이션을 설명하세요…"
+  "Опиши какво искаш да визуализираш…": [
+    "Describe what you want to visualize…",
+    "시각화할 내용을 설명하세요…"
   ],
   "Копирай заявката с текущия код": [
     "Copy prompt with current code",
@@ -3132,9 +3132,9 @@
     "New resource",
     "새 자료"
   ],
-  "Нова симулация": [
-    "New simulation",
-    "새 시뮬레이션"
+  "Нова AI визуализация": [
+    "New AI visualization",
+    "새 AI 시각화"
   ],
   "Експерименти": [
     "Experiments",

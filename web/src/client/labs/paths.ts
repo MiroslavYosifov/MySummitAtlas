@@ -40,7 +40,7 @@ export function labLocation(labs: LabIndex, detail: string) {
       return {
         current,
         back: topicPath(topic.id, activityTab(current)),
-        label: uiText(current.type === "exercise" ? "Упражнения" : "Симулации") + " · " + topic.name,
+        label: uiText(current.type === "exercise" ? "Упражнения" : "AI визуализации") + " · " + topic.name,
       };
   }
   if (current?.kind === "topic") {

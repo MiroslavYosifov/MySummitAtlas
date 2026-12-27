@@ -399,7 +399,7 @@ export function RecordEditor({
               patch({ type, tone: labels[type][3] });
             }}
           >
-            <option value="simulator">{uiText("Симулация")}</option>
+            <option value="simulator">{uiText("AI визуализация")}</option>
             <option value="experiment">{uiText("Експеримент")}</option>
           </select>
         </Label>

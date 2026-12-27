@@ -20,9 +20,9 @@ export function tutorial(language: Language, created: number) {
     "랩을 열고 스위치 세 개로 숫자 5를 표시하는 방법을 알아보세요.",
   );
   const steps = t(
-    "1. В **Теория** виж как се чете двоично число.\n2. В **Симулация** опитай да получиш 5, после 6.\n3. В **Упражнение** провери знанията си с три въпроса.\n4. Върни се тук, допълни примерната бележка и отбележи темата като завършена.",
-    "1. Read **Theory** to learn how to read binary numbers.\n2. Open **Simulation** and make 5, then 6.\n3. Try the three questions in **Exercise**.\n4. Return here, edit the sample note and mark this topic complete.",
-    "1. **이론**에서 이진수를 읽는 법을 확인하세요.\n2. **시뮬레이션**에서 5와 6을 차례로 만들어 보세요.\n3. **연습 문제**에서 세 문제를 풀어 보세요.\n4. 여기로 돌아와 예시 노트를 수정하고 주제를 완료로 표시하세요.",
+    "1. В **Теория** виж как се чете двоично число.\n2. В **AI визуализация** опитай да получиш 5, после 6.\n3. В **Упражнение** провери знанията си с три въпроса.\n4. Върни се тук, допълни примерната бележка и отбележи темата като завършена.",
+    "1. Read **Theory** to learn how to read binary numbers.\n2. Open **AI visualization** and make 5, then 6.\n3. Try the three questions in **Exercise**.\n4. Return here, edit the sample note and mark this topic complete.",
+    "1. **이론**에서 이진수를 읽는 법을 확인하세요.\n2. **AI 시각화**에서 5와 6을 차례로 만들어 보세요.\n3. **연습 문제**에서 세 문제를 풀어 보세요.\n4. 여기로 돌아와 예시 노트를 수정하고 주제를 완료로 표시하세요.",
   );
   const theory =
     t(
@@ -32,9 +32,9 @@ export function tutorial(language: Language, created: number) {
     ) +
     "\n\n| 4 | 2 | 1 |\n| --- | --- | --- |\n| 1 | 0 | 1 |\n\n**101₂ = 4 + 0 + 1 = 5**\n\n" +
     t(
-      "Трите бита дават 2 × 2 × 2 = **8 комбинации** от 000 до 111. В симулацията започни от 101, изключи 1 и включи 2. Как се променя сборът?",
-      "Three bits give 2 × 2 × 2 = **8 combinations** from 000 to 111. In the simulation, start at 101, turn off 1 and turn on 2. How does the sum change?",
-      "비트 세 개로 000부터 111까지 2 × 2 × 2 = **8가지 조합**을 만들 수 있습니다. 시뮬레이션에서 101을 만든 후 1을 끄고 2를 켜면 합이 어떻게 바뀔까요?",
+      "Трите бита дават 2 × 2 × 2 = **8 комбинации** от 000 до 111. Във визуализацията започни от 101, изключи 1 и включи 2. Как се променя сборът?",
+      "Three bits give 2 × 2 × 2 = **8 combinations** from 000 to 111. In the visualization, start at 101, turn off 1 and turn on 2. How does the sum change?",
+      "비트 세 개로 000부터 111까지 2 × 2 × 2 = **8가지 조합**을 만들 수 있습니다. 시각화에서 101을 만든 후 1을 끄고 2를 켜면 합이 어떻게 바뀔까요?",
     );
   const entries: Entry[] = [
     {

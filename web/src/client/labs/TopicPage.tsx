@@ -4,7 +4,7 @@ import { ShareButton } from "../sharing/ShareButton";
 
 import { FocusMenu } from "../workspace/Focus";
 import { type ReactNode, useState } from "react";
-import { LayoutGrid, BookOpen, Cpu, SquareCheck, Plus, Search } from "lucide-react";
+import { LayoutGrid, BookOpen, ChartNoAxesCombined, SquareCheck, Plus, Search } from "lucide-react";
 import { type Topic } from "@/shared/labs/labTree";
 import { type TopicTab, activityTab, topicPath, studioPath } from "./paths";
 import { card, type Card, labels } from "@/shared/workspace/catalog";
@@ -31,7 +31,7 @@ type TopicProps = Props & {
 const tabs = [
   { id: "overview", name: "Общ преглед", Icon: LayoutGrid },
   { id: "theory", name: "Теория", Icon: BookOpen },
-  { id: "simulation", name: "Симулация", Icon: Cpu },
+  { id: "simulation", name: "AI визуализация", Icon: ChartNoAxesCombined },
   { id: "exercise", name: "Упражнение", Icon: SquareCheck },
 ] as const;
 
@@ -125,7 +125,7 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
   const all = ctx.labs.items(topic.id).filter((c) => activityTab(c) === tab);
   const type = "simulator";
   const Icon = cardIcons[type];
-  const title = uiText("Симулации");
+  const title = uiText("AI визуализации");
   const create = () =>
     ctx.open({
       type: "record",
@@ -161,8 +161,8 @@ function Activities({ ctx, topic, tab, tile }: TopicProps) {
         <div className="lb-emblem">
           <Icon />
         </div>
-        <h2>{uiText("Все още няма симулации")}</h2>
-        <p>{uiText("Създай симулация и отвори платното ѝ в AI студиото.")}</p>
+        <h2>{uiText("Все още няма AI визуализации")}</h2>
+        <p>{uiText("Създай интерактивна визуализация в AI студиото.")}</p>
         {button}
       </div>
     );

@@ -1,3 +1,4 @@
+import type { LessonTree } from "@/shared/workspace/lessonTree";
 import type { Course, Lesson } from "@/shared/workspace/model";
 import { type Card, type Graph, linked } from "@/shared/workspace/catalog";
 
@@ -53,5 +54,15 @@ export function updateLessonLinks(l: Lesson, selected: string[], automatic: stri
     ...l,
     links: [...new Set(selected.filter((id) => !automatic.includes(id)))],
     hiddenLinks: [...new Set(automatic.filter((id) => !selected.includes(id)))],
+  };
+}
+
+// Subtopics are opened from the resource list. Continue past the current branch.
+export function topicNeighbors(tree: LessonTree, lesson: Lesson) {
+  const index = tree.ordered.findIndex(item => item.id === lesson.id);
+  const depth = tree.depth.get(lesson.id) ?? 0;
+  return {
+    previous: tree.ordered[index - 1],
+    next: tree.ordered.slice(index + 1).find(item => (tree.depth.get(item.id) ?? 0) <= depth),
   };
 }

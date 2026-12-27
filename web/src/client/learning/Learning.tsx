@@ -10,13 +10,14 @@ import { lessonTree } from "@/shared/workspace/lessonTree";
 import { studyPath, type StudyLocation } from "./lessons";
 import { t as uiText } from "../i18n";
 import { OrderButton } from "../ui/ordering";
-import { CourseCount, CourseMap, CourseRoute } from "./CourseRoute";
+import { CourseRoute } from "./CourseRoute";
 import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
 import { Connections } from "../ui/Connections";
 
 export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }) {
+  const [creating, create] = useState(false);
   const [topic, add] = useState("");
   const [confirm, reset] = useState(false);
   if (!study) {
@@ -73,46 +74,78 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
           <div className={"study-course-summary " + c.tone}>
             <div className="study-course-title">
               <h2>{c.name}</h2>
-              <CourseCount stats={stats} />
+              <span className="course-count">
+                {stats.done} {uiText("от")} {stats.total}{" "}
+                <span>{uiText(stats.total === 1 ? "тема" : "теми")}</span>
+              </span>
             </div>
-            <CourseMap course={c} stats={stats} />
+            <svg
+              className="course-map"
+              aria-hidden="true"
+              viewBox="-20 -20 40 40"
+              fill="none"
+              stroke="currentColor"
+            >
+              {[1, 0.72, 0.44].map((scale) => (
+                <path
+                  key={scale}
+                  transform={`scale(${scale})`}
+                  vectorEffect="non-scaling-stroke"
+                  strokeWidth="1.25"
+                  d="M0 -17 C18 -17 22 -11 14 4 S-2 23 -11 11 S-24 -16 0 -17Z"
+                />
+              ))}
+              <circle cy="-2" r="2.8" fill="var(--sunset)" stroke="none" />
+            </svg>
           </div>
         }
         footer={
           <>
             {c.lessons.length < 500 ? (
-              <form
-                className="study-add-topic"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const name = topic.trim();
-                  if (!name) {
-                    e.currentTarget.querySelector("input")?.focus();
-                    return;
-                  }
-                  const lesson = { id: idFor("topic"), name, done: false };
-                  if (await change([...c.lessons, lesson])) {
-                    add("");
-                    ctx.go("learning", studyPath(c.id, lesson.id));
-                  }
-                }}
-              >
-                <input
-                  value={topic}
-                  aria-label={uiText("Нова тема")}
-                  placeholder={uiText("Нова тема…")}
-                  maxLength={250}
-                  onChange={(e) => add(e.target.value)}
-                />
-                <button
-                  className="s-btn accent"
-                  aria-label={uiText("Нова тема")}
-                  title={uiText("Добави")}
-                  disabled={ctx.api.saving}
-                >
-                  <Plus size={20} aria-hidden="true" />
+              !creating ? (
+                <button className="s-link study-start-topic" onClick={() => create(true)}>
+                  <Plus size={18} />
+                  {uiText("Нова тема")}
                 </button>
-              </form>
+              ) : (
+                <form
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") create(false);
+                  }}
+                  className="study-add-topic"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const name = topic.trim();
+                    if (!name) {
+                      e.currentTarget.querySelector("input")?.focus();
+                      return;
+                    }
+                    const lesson = { id: idFor("topic"), name, done: false };
+                    if (await change([...c.lessons, lesson])) {
+                      add("");
+                      create(false);
+                      ctx.go("learning", studyPath(c.id, lesson.id));
+                    }
+                  }}
+                >
+                  <input
+                    autoFocus
+                    value={topic}
+                    aria-label={uiText("Нова тема")}
+                    placeholder={uiText("Нова тема…")}
+                    maxLength={250}
+                    onChange={(e) => add(e.target.value)}
+                  />
+                  <button
+                    className="s-btn accent"
+                    aria-label={uiText("Нова тема")}
+                    title={uiText("Добави")}
+                    disabled={ctx.api.saving}
+                  >
+                    <Plus size={20} aria-hidden="true" />
+                  </button>
+                </form>
+              )
             ) : (
               <p>{uiText("Пътеката съдържа максималните 500 теми. За още теми създай нова пътека.")}</p>
             )}

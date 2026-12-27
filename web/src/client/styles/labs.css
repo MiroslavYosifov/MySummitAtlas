@@ -222,7 +222,7 @@
   position: relative;
   z-index: 1;
 }
-.lb-page .read .lab-edit-tools + .th-part:not(:has(:is(h1,h2,h3))) {
+.lb-page .read .lab-edit-tools + .th-part:not(:has(:is(h1, h2, h3))) {
   clear: both;
 }
 .lb-page .read .s-btn {
@@ -483,7 +483,8 @@
   }
 }
 @container canvas-bar (max-width: 470px) {
-  .lb-page .ls-tabs button, .ls-bar .ls-new-canvas {
+  .lb-page .ls-tabs button,
+  .ls-bar .ls-new-canvas {
     font-size: 12px;
     padding: 7px 5px;
     gap: 3px;
@@ -550,12 +551,74 @@
 .lb-page .ls-compose textarea {
   min-height: 100px;
 }
-.lb-page .ls-box:not(.ls-full) {
-  height: clamp(540px, calc(100dvh - 252px), 900px);
+.ls-workspace {
+  --chat-inset: clamp(12px, 1.5vw, 24px);
+  --chat-base: calc(var(--mobile-bar, 0px) + var(--chat-inset));
+  --chat-layer: 15;
 }
-@media (min-width: 1100px) {
-  .lb-page .ls-grid {
-    grid-template-columns: minmax(0, 1fr) 36%;
+.ls-workspace[data-full="true"] {
+  --chat-base: var(--chat-inset);
+  --chat-layer: 501;
+}
+.ls-workspace .ls-view:not(.ls-full) {
+  margin-inline: calc(-1 * var(--gut));
+  border-inline: none;
+  border-radius: 0;
+  height: max(440px, calc(100dvh - var(--header) - var(--mobile-bar, 0px) - 128px));
+}
+.ls-workspace .ls-chat-toggle {
+  position: fixed;
+  z-index: var(--chat-layer);
+  right: var(--chat-inset);
+  bottom: var(--chat-base);
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  background: var(--solid);
+  color: white;
+  border: 1px solid #ffffff44;
+  border-radius: 50%;
+  box-shadow: 0 5px 18px #24156640;
+}
+.ls-workspace .ls-chat-toggle:hover {
+  filter: brightness(1.13);
+}
+.ls-workspace .ls-chat[hidden] {
+  display: none;
+}
+.ls-workspace .ls-chat.ls-box {
+  --bottom-gap: max(calc(var(--chat-base) + 60px), calc(var(--chat-bottom, 0px) + 6px));
+  position: fixed;
+  z-index: var(--chat-layer);
+  right: var(--chat-inset);
+  bottom: var(--bottom-gap);
+  width: min(460px, calc(100vw - 2 * var(--chat-inset)));
+  height: min(
+    710px,
+    calc(100dvh - var(--bottom-gap) - var(--header) - 10px),
+    calc(var(--chat-height, 100dvh) - 12px)
+  );
+  min-height: 0;
+  box-shadow: 0 12px 50px #060e253d;
+  overscroll-behavior: contain;
+}
+.ls-workspace .ls-chat .ls-bar {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+.ls-workspace .ls-view .ls-foot {
+  padding-right: 76px;
+}
+@media (max-width: 960px) {
+  .ls-workspace .ls-chat.ls-box {
+    height: min(680px, calc(100dvh - var(--bottom-gap) - 10px), calc(var(--chat-height, 100dvh) - 16px));
+    z-index: max(21, var(--chat-layer));
+  }
+  .ls-workspace .ls-view:not(.ls-full) {
+    height: max(400px, calc(100dvh - var(--header) - var(--mobile-bar) - 160px));
   }
 }
 @media (max-width: 1180px) {

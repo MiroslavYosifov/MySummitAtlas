@@ -3,6 +3,8 @@
 import { lazy, type ReactNode, useState, useRef, useEffect, Suspense } from "react";
 import {
   Eye,
+  MessageCircle,
+  LoaderCircle,
   Plus,
   CodeXml,
   History as HistoryIcon,
@@ -61,6 +63,16 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     [copied, mark] = useState(false);
   const pendingAction = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const chatToggle = useRef<HTMLButtonElement>(null);
+  function closeChat() {
+    setChatOpen(false);
+    chatToggle.current?.focus({ preventScroll: true });
+  }
+  function openChat() {
+    setChatOpen(true);
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
+  }
   const stage = useRef<HTMLElement>(null);
   const active = state?.active,
     src = sourceOf(state),
@@ -126,15 +138,20 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     }
   }
   useEffect(() => {
-    if (!full) return;
+    if (!chatOpen && !full) return;
     function close(e: KeyboardEvent) {
-      if (e.key === "Escape") expand(false);
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+      if (chatOpen) closeChat();
+      else expand(false);
     }
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [chatOpen, full]);
+  useEffect(() => {
+    if (!full) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", close);
     return () => {
-      window.removeEventListener("keydown", close);
       document.body.style.overflow = before;
     };
   }, [full]);
@@ -167,6 +184,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     return true;
   }
   function viewResult(tab: "preview" | "code") {
+    closeChat();
     show(tab);
     stage.current?.scrollIntoView({ block: "start" });
   }
@@ -336,7 +354,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
       {!state && busy && <p role="status">{uiText("Зареждане на платната…")}</p>}
       {state && (
         <>
-          <div className="ls-grid">
+          <div className="ls-workspace" data-full={full}>
             <section
               ref={stage}
               className={"ls-box ls-view" + (full ? " ls-full" : "")}
@@ -433,7 +451,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                       save={save}
                       select={(s) => {
                         opts.change({ selection: s });
-                        field.current?.focus();
+                        openChat();
                       }}
                       dirty={dirty}
                     />
@@ -487,7 +505,27 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                 </footer>
               )}
             </section>
+            <button
+              type="button"
+              ref={chatToggle}
+              className="ls-chat-toggle"
+              aria-expanded={chatOpen}
+              aria-controls="canvas-chat"
+              aria-label={uiText(chatOpen ? "Скрий AI чата" : "Покажи AI чата")}
+              title={uiText(chatOpen ? "Скрий AI чата" : "Покажи AI чата")}
+              onClick={chatOpen ? closeChat : openChat}
+            >
+              {chatOpen ? (
+                <X size={23} />
+              ) : pending ? (
+                <LoaderCircle className="ls-spin" size={23} />
+              ) : (
+                <MessageCircle size={23} />
+              )}
+            </button>
             <StudioChat
+              visible={chatOpen}
+              close={closeChat}
               prefs={opts}
               partial={partial}
               cancel={() => controller.current?.abort()}

@@ -1,5 +1,7 @@
 "use client";
 
+import { CardTime } from "../ui/RecordTime";
+
 import { Sparkles, PinOff, Pin, Pencil, Trash2 } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
@@ -92,6 +94,7 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
         </>
       }
     >
+      {lab && <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />}
       {!!stats.total && <Meter value={stats.percent} tone={c.tone} />}
     </Tile>
   );

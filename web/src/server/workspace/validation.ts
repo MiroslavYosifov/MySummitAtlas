@@ -80,6 +80,7 @@ const project = z.object({
 });
 const course = z.object({
   kind: z.literal("course"),
+  createdAt: z.number().int().positive().max(8640000000000000).optional(),
   group: key.optional(),
   id: key,
   name,

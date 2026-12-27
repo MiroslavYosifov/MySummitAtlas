@@ -481,3 +481,22 @@
   }
   .mobile-nav [aria-current=page] svg { stroke-width: 2.35; }
 }
+
+.summit .card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 480;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.card-time > span { display: inline-flex; gap: 4px; align-items: center; }
+.progress-open > .card-time { margin-top: 9px; }
+.progress-open > .card-time + .course-prompt { margin-top: 9px; }
+.lab-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; }
+.lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
+.lb-page > .card-time { display: flex; margin: -12px 0 18px; }

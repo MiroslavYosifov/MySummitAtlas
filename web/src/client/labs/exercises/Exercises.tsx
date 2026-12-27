@@ -1,4 +1,6 @@
 "use client";
+
+import { CardTime } from "../../ui/RecordTime";
 import { useState } from "react";
 import { Sparkles, Pencil, History, Search, Trash2 } from "lucide-react";
 import { card, type Card, statuses } from "@/shared/workspace/catalog";
@@ -111,6 +113,7 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
                   {t(modes[c.exerciseMode || "practice"][0])} · {t("Въпроси")} {rows.length}
                   {rows.length > 0 && " · " + [...new Set(rows.map(formatName))].join(", ")}
                 </small>
+                <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />
               </button>
               <div>
                 <small>

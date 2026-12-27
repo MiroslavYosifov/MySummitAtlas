@@ -1,5 +1,7 @@
 "use client";
 
+import { CardTime } from "../ui/RecordTime";
+
 import { useState } from "react";
 import { markdownPreview } from "../ui/markdownPreview";
 import { LabThumbnail } from "./LabThumbnail";
@@ -28,6 +30,7 @@ export function Topics({ ctx, lab }: Props & { lab: Lab }) {
       >
         {lab.created ? lab.name : uiText(lab.name)}
       </Title>
+      {!!lab.created && <CardTime createdAt={lab.created} />}
       {lab.details && <p className="lb-description">{lab.details}</p>}
       <LabList ctx={ctx} folder={lab.id} />
       {!!lab.created && <Connections ctx={ctx} id={lab.id} />}
@@ -74,7 +77,10 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                     {(t.details || t.theory) && (
                       <span className="lb-summary">{markdownPreview(t.details || t.theory)}</span>
                     )}
-                    <small>{activityCount(items.length)}</small>
+                    <span className="lab-meta">
+                      <small>{activityCount(items.length)}</small>
+                      {!!t.created && <CardTime createdAt={t.created} />}
+                    </span>
                   </span>
                   <span className="lb-symbols">
                     {t.theory?.trim() && (

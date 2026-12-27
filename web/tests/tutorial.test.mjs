@@ -61,6 +61,9 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
   assert.equal(labs.labs.length, 1);
   assert.equal(labs.topics.length, 1);
   assert.ok(labs.topics[0].theory);
+  assert.ok(labs.topics[0].created > 0);
+  assert.equal(courses[0].createdAt, labs.topics[0].created);
+  for (const item of cards) assert.equal(item.createdAt, labs.topics[0].created, item.name);
   assert.equal(labs.activities.length, 2);
   assert.equal(cards.filter((e) => e.type === "note").length, 1);
   const note = cards.find((e) => e.type === "note");

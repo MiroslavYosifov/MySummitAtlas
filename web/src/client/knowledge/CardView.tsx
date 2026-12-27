@@ -138,7 +138,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
             </div>
           </>
         )}
-        {parent(c.type) === "knowledge" && c.createdAt && <RecordTime createdAt={c.createdAt} />}
+        {parent(c.type) === "knowledge" && <RecordTime createdAt={c.createdAt} updatedAt={c.updatedAt} />}
         {c.requires &&
           ctx.cards
             .filter((x) => x.id === c.requires)

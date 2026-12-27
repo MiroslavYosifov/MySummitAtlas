@@ -395,3 +395,9 @@
 .lab-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; }
 .lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
 .lb-page > .card-time { display: flex; margin: -12px 0 18px; }
+.summit .quick-create .header-note-icon {
+  color: light-dark(#3564bd, #91b9ff);
+}
+.summit .quick-create .header-lab-icon {
+  color: light-dark(#087f70, #6fe0b0);
+}

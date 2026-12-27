@@ -147,7 +147,7 @@ export function Header({
             aria-keyshortcuts="Alt+N"
             onClick={() => add(ctx, "note")}
           >
-            <NotebookPen size={18} aria-hidden="true" />
+            <NotebookPen className="header-note-icon" size={18} aria-hidden="true" />
             <span>{uiText("Нова бележка")}</span>
           </button>
           <button
@@ -157,7 +157,7 @@ export function Header({
             title={uiText("Нов лаб")}
             onClick={() => open({ type: "labNode", entry: newTopic(looseLab) })}
           >
-            <FlaskConical size={18} aria-hidden="true" />
+            <FlaskConical className="header-lab-icon" size={18} aria-hidden="true" />
             <span>{uiText("Нов лаб")}</span>
           </button>
           <Menu

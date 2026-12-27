@@ -9,7 +9,7 @@ import {effectiveGraph} from "./relations";
 import { studyLocation } from "../learning/lessons";
 import { CheckCircle2 } from "lucide-react";
 import { type Page, pageNames, menuPages } from "./pages";
-import { type AppLink, type Workspace, type Project, type Course, type Preferences, simID, simProject, idFor } from "@/shared/workspace/model";
+import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject, idFor } from "@/shared/workspace/model";
 import type { Modal, Context } from "./context";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
@@ -77,7 +77,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
   );
   const projects = arrange(
     [
-      simProject(data.snapshot, prefs.simPin),
+      ...(data.snapshot.revision > 0 ? [simProject(data.snapshot, prefs.simPin)] : []),
       ...entries.filter((e): e is Project => e.kind === "project"),
     ],
     order.projects,
@@ -173,8 +173,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
     open,
     visitProject: (p) => go("engineering", p.id),
     visitCourse: (c) => go("learning", c.id),
-    addTask: (pid = project && !project.archived ? project.id : simID, links = {}) =>
-      open({
+    addTask: (pid = project && !project.archived ? project.id : projects.find(p=>!p.archived)?.id, links = {}) =>
+      !pid ? ctx.addProject() : open({
         type: "task",
         entry: {
           project: pid,
@@ -248,17 +248,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     q.addEventListener("change", update);
     return () => q.removeEventListener("change", update);
   }, []);
-  useEffect(() => {
-    if (!current) return;
-    try {
-      const key = "summit-recent-" + data.account;
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-      localStorage.setItem(
-        key,
-        JSON.stringify([current.id, ...list.filter((x: string) => x !== current.id)].slice(0, 8)),
-      );
-    } catch {}
-  }, [current?.id]);
   useEffect(() => {
     function quick(e: KeyboardEvent) {
       if (

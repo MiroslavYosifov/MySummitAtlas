@@ -203,8 +203,8 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
         <div className="u-stack u-hint">
           <b>{uiText("Преглед на архива")}</b>
           <span>
-            {file.workspace.length}{" "}{uiText("записа ·")}{" "}{file.canvases?.length || 0}{" "}{uiText("платна ·")}{" "}
-            {file.simPlan ? uiText("със") : uiText("без")}{" "}{uiText("плана на Simulation Editor")}
+            {file.workspace.length}{" "}{uiText("записа ·")}{" "}{file.canvases?.length || 0}{" "}{uiText(file.simPlan?"платна ·":"платна.")}{" "}
+            {file.simPlan && <>{uiText("със")}{" "}{uiText("плана на Simulation Editor")}</>}
           </span>
           <span>
             {uiText("Съвпадат")}{" "}{file.workspace.filter((x) => before.workspace.some((y) => x.id === y.id)).length}{" "}
@@ -214,7 +214,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
             {uiText("платна.")}
           </span>
           <label>
-            <input type="checkbox" checked={replace} onChange={(e) => mode(e.target.checked)} />{" "}{uiText("Замени съвпадащите записи и включения план на Simulation Editor")}
+            <input type="checkbox" checked={replace} onChange={(e) => mode(e.target.checked)} />{" "}{uiText(file.simPlan?"Замени съвпадащите записи и включения план на Simulation Editor":"Замени съвпадащите записи")}
           </label>
           <small>
             {uiText("При замяна автоматично изтегляме копие на текущото състояние. Записите извън архива остават.")}

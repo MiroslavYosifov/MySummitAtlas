@@ -39,6 +39,7 @@ export async function PUT(req: Request) {
   )
     return json({ error: "A linked record is missing." }, 400);
   const saved = await savePlan(getDb(), owner, revision, plan);
+  if(saved==="invalid")return json({error:"invalid_reference"},422);
   return saved
     ? json(saved)
     : json(

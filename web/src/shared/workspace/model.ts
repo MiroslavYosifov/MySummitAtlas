@@ -100,7 +100,7 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
-export const homeBlocks = ["hero", "focus", "recent", "tasks", "progress", "agenda", "favorites"] as const;
+export const homeBlocks = ["hero", "focus", "tasks", "progress", "agenda", "favorites"] as const;
 export type HomeBlock = typeof homeBlocks[number];
 export type Preferences = {
   homeLayout?: HomeBlock[];
@@ -326,6 +326,9 @@ export function defaults(name: string, legacyProgress = false): Entry[] {
 }
 // v12 and earlier saved the built-in SimPlan favorite with the old root URL.
 export function canonicalEntry(entry: Entry): Entry {
+  if (entry.kind === "profile" && entry.homeLayout) {
+    return {...entry, homeLayout: entry.homeLayout.filter(k => homeBlocks.includes(k))};
+  }
   return entry.kind === "app" &&
     entry.id === simAppID &&
     (entry.url === "/" || entry.url === "/simulator-editor")

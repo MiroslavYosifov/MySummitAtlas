@@ -1,4 +1,7 @@
 {
+  "Създай проект, за да добавиш задачи.": ["Create a project to add tasks.","작업을 추가하려면 프로젝트를 만드세요."],
+  "Замени съвпадащите записи": ["Replace matching records","일치하는 항목 바꾸기"],
+  "Някоя от връзките вече не е налична. Обнови данните и опитай отново.": ["A link is no longer available. Refresh and try again.","연결을 사용할 수 없습니다. 새로고침한 후 다시 시도하세요."],
   "Общ лаб": ["General lab","공통 실습"],
   "Проектите, приложенията и учебният прогрес са свързани с твоя акаунт.": ["Your projects, apps and learning progress are linked to your account.","프로젝트, 앱 및 학습 진도는 계정에 연결됩니다."],
   "Избери лаб.": ["Choose a lab.","실습을 선택하세요."],

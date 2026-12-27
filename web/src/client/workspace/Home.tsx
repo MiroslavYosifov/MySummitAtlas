@@ -1,7 +1,6 @@
 "use client";
 
-import { readPreference, useBrowser } from "../useBrowser";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, X } from "lucide-react";
 import type { Context } from "./context";
 import { type Page } from "./pages";
@@ -11,12 +10,9 @@ import { Focus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
 import { WidgetBody } from "../boards/Dashboard";
-import { visit } from "./navigation";
 import { Sign } from "../ui/Sign";
 import { SectionHeading } from "../ui/SectionHeading";
 import { OrderButton } from "../ui/ordering";
-import { ButtonIcon } from "../ui/ButtonIcon";
-import { AppCard } from "./AppCard";
 
 function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
   const [today, setToday] = useState("");
@@ -62,32 +58,12 @@ function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void })
 }
 
 export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
-  const { apps, projects, courses, open } = ctx;
+  const { apps, open } = ctx;
   const favorites = apps.filter((a) => a.star);
-  const browser = useBrowser();
-  const account = ctx.api.data.account;
-  const recent = useMemo<string[]>(() => {
-    if (!browser) return [];
-    try {
-      const ids = JSON.parse(readPreference("summit-recent-" + account) || "[]");
-      return Array.isArray(ids) ? ids : [];
-    } catch {
-      return [];
-    }
-  }, [account, browser]);
-  const last = recent
-    .flatMap((id) =>
-      [...projects, ...courses, ...ctx.cards, ...ctx.labs.labs, ...ctx.labs.topics].filter(
-        (x) => x.id === id,
-      ),
-    )
-    .slice(0, 3);
-  const fullRow = favorites.length > 0 && favorites.length % 6 === 0;
   const manageFavorites = () => open({ type: "favorites" });
   const names: Record<HomeBlock, string> = {
     hero: "Поздрав",
     focus: "На фокус",
-    recent: "Продължи",
     tasks: "Задачи в ход",
     progress: "Учебен прогрес",
     agenda: "Предстоящи срокове",
@@ -99,23 +75,6 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   function block(k: HomeBlock) {
     if (k === "hero") return <Hero ctx={ctx} go={go} />;
     if (k === "focus") return <Focus ctx={ctx} />;
-    if (k === "recent")
-      return (
-        <>
-          <h2>{uiText(names[k])}</h2>
-          <div className="u-line">
-            {last.map((x) => (
-              <button key={x.id} className="s-btn" onClick={() => visit(ctx, x)}>
-                <Sign item={x} />
-                {x.name}
-              </button>
-            ))}
-            {!last.length && (
-              <p className="x-muted">{uiText("Тук ще се показват последно отворените записи.")}</p>
-            )}
-          </div>
-        </>
-      );
     if (k === "favorites")
       return (
         <section className="s-favorites">
@@ -125,28 +84,32 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
             action={() => go("apps")}
           >
             <OrderButton ctx={ctx} scope="apps" list={favorites} title={uiText("Приложения")} />
-            {fullRow && (
-              <ButtonIcon label={uiText("Управлявай любимите приложения")} click={manageFavorites}>
-                <Plus size={19} />
-              </ButtonIcon>
-            )}
           </SectionHeading>
-          <div className="s-app-grid">
-            {favorites.map((a) => (
-              <AppCard app={a} key={a.id} ctx={ctx} />
-            ))}
-            {!fullRow && (
-              <button
-                className="s-add-app"
-                onClick={manageFavorites}
-                aria-label={uiText("Управлявай любимите приложения")}
+          <div className="home-app-icons">
+            {favorites.map((app) => (
+              <a
+                key={app.id}
+                href={app.url}
+                target={ctx.prefs.external ? "_blank" : "_self"}
+                rel="noreferrer"
+                title={app.name}
+                aria-label={uiText("Отвори ") + app.name}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  open({ type: "app", entry: app });
+                }}
               >
-                <span>
-                  <Plus size={22} />
-                </span>
-                {uiText("Добави")}
-              </button>
-            )}
+                <Sign item={app} />
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={manageFavorites}
+              title={uiText("Управлявай любимите приложения")}
+              aria-label={uiText("Управлявай любимите приложения")}
+            >
+              <Plus size={20} />
+            </button>
           </div>
         </section>
       );

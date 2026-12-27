@@ -4,6 +4,7 @@ import { getDb } from "../db";
 import { workspaceEntries } from "../db/schema";
 import { getWorkspaceUser } from "../auth/session";
 import { readPlan } from "../plan/store";
+import { cleanWorkspace } from "@/shared/workspace/references";
 import { materialize, type Workspace } from "@/shared/workspace/model";
 
 export async function partition(owner: string) {
@@ -29,7 +30,7 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
   ]);
   const candidate = user?.fullName?.trim().split(/\s+/)[0] || "";
   const firstName = /^(miro(slav)?|миро(слав)?)$/i.test(candidate) ? "Миро" : candidate;
-  return {
+  return cleanWorkspace({
     account: await partition(owner),
     library: materialize(
       firstName.slice(0, 40),
@@ -37,5 +38,5 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
       !user?.freshStart,
     ),
     snapshot,
-  };
+  });
 }

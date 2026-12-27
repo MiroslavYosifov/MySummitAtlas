@@ -72,6 +72,9 @@ export type Plan = {
   nextMilestone: number;
   nextDecision: number;
 };
+export function emptyPlan():Plan {
+  return {name:"Project",summary:"",tasks:[],decisions:[],milestones:[],nextTask:1,nextMilestone:1,nextDecision:1,lab:{...initialLab}};
+}
 export type Snapshot = { plan: Plan; revision: number };
 export function code(n: number) {
   return "SIM-" + String(n).padStart(3, "0");

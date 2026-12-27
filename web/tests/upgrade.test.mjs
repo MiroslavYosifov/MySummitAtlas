@@ -19,7 +19,8 @@ test("history is scoped, versioned and captured only for successful writes", asy
   assert.equal(await saveEntry(d, "a", note.id, 1, null), null);
   await saveEntry(d, "a", note.id, 2, null);
   await saveEntry(d, "a", "card-gates", 0, null);
-  await savePlan(d, "a", 0, { ...seed, tasks: seed.tasks.slice(1) });
+  await savePlan(d, "a", 0, seed);
+  await savePlan(d, "a", 1, { ...seed, tasks: seed.tasks.slice(1) });
   const rows = (await d.conn.query("select * from workspace_recovery order by created, ctid")).rows;
   assert.deepEqual(
     rows.map((x) => x.kind),
@@ -125,11 +126,11 @@ test("lab hierarchy survives backup and moves without re-keying the canvas; no c
     first = newTopic(lab.id, "Routing"),
     second = newTopic(lab.id, "Rate limits");
   const a = { ...card("card-client", "simulator", "Requests"), topicId: first.id };
-  assert.equal(await saveEntry(d, "a", first.id, 0, first), null);
+  assert.equal(await saveEntry(d, "a", first.id, 0, first), "invalid");
   for (const entry of [lab, first, second, a])
     assert.deepEqual(await saveEntry(d, "a", entry.id, 0, entry), { version: 1 });
-  assert.equal(await saveEntry(d, "b", first.id, 0, first), null);
-  assert.equal(await saveEntry(d, "b", a.id, 0, a), null);
+  assert.equal(await saveEntry(d, "b", first.id, 0, first), "invalid");
+  assert.equal(await saveEntry(d, "b", a.id, 0, a), "invalid");
   await d.conn.query(
     "INSERT INTO lab_canvases(owner,card,canvas,title,revision,data,updated) VALUES($1,$2,$3,$4,1,$5,1)",
     ["a", a.id, "canvas-1", "Test", JSON.stringify({ turns: [{ reply: "OK" }], versions: [{ n: 2 }] })],
@@ -140,7 +141,7 @@ test("lab hierarchy survives backup and moves without re-keying the canvas; no c
   const moved = { ...a, topicId: second.id };
   assert.deepEqual(await saveEntry(d, "a", a.id, 1, moved), { version: 2 });
   assert.deepEqual(await saveEntry(d, "a", first.id, 1, null), { version: 2 });
-  assert.equal(await saveEntry(d, "a", a.id, 2, a), null);
+  assert.equal(await saveEntry(d, "a", a.id, 2, a), "invalid");
   const { rows: [current] } = await d.conn.query(
     "SELECT c.data FROM workspace_entries w JOIN lab_canvases c ON c.owner=w.owner AND w.entry_key=c.card WHERE w.data::jsonb ->> 'topicId'=$1 AND w.owner='a'",
     [second.id],

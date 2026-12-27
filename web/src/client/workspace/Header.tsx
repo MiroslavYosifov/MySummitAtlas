@@ -157,7 +157,7 @@ export function Header({
             >
               {(close) => (
                 <>
-                  <button
+                  {ctx.projects.some(p=>!p.archived) && (                  <button
                     onClick={() => {
                       close();
                       ctx.addTask();
@@ -165,7 +165,7 @@ export function Header({
                   >
                     <ListChecks />
                     {uiText("Задача")}
-                  </button>
+                  </button>)}
                   <button
                     onClick={() => {
                       close();

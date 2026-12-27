@@ -195,7 +195,7 @@ export function card(
     name,
     details,
     extra,
-    tone: labels[type][3],
+    tone: type === "note" ? "orange" : labels[type][3],
     date: "",
     url: "",
     group: "",

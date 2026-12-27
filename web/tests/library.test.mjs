@@ -146,3 +146,14 @@ test("the library defaults to medium while explicit sizes are respected", async 
     assert.ok(select.includes('value="' + expected + '" selected'));
   }
 });
+
+test("Quick notes derive a short title without dropping long lines or Markdown", async () => {
+  const { noteText } = await import("../src/client/knowledge/noteText.ts");
+  assert.deepEqual(noteText("", "  Title\nA thought"), { name: "Title", details: "A thought" });
+  assert.deepEqual(noteText(" Title ", "First\nSecond"), { name: "Title", details: "First\nSecond" });
+  assert.deepEqual(noteText("", "One line"), { name: "One line", details: "One line" });
+  const long = "x".repeat(145);
+  assert.equal(noteText("", long).name.length, 120);
+  assert.equal(noteText("", long).details, long);
+  assert.deepEqual(noteText("", "## Header\nBody"), { name: "Header", details: "## Header\nBody" });
+});

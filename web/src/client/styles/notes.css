@@ -1,0 +1,339 @@
+.summit .s-dialog:has(.note-compose) {
+  padding: 0;
+  overflow: hidden;
+  max-height: calc(100dvh - 32px);
+  border-radius: 17px;
+  border-color: var(--control-border);
+  background: var(--surface);
+  box-shadow: 0 20px 55px #060e2530;
+}
+.summit .s-dialog:has(.note-quick) {
+  inset: auto max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(400px, calc(100vw - 32px));
+}
+.summit .s-dialog:has(.note-quick)::backdrop {
+  background: #080f2012;
+  backdrop-filter: none;
+}
+.summit .s-dialog:has(.note-full) {
+  width: min(780px, calc(100vw - 48px));
+  margin: auto;
+}
+.note-compose {
+  --side: 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 14px;
+}
+.note-full {
+  --side: 30px;
+  height: min(730px, 90dvh);
+}
+.note-top,
+.note-bottom,
+.note-meta,
+.note-tools,
+.note-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.note-top {
+  padding: 12px calc(var(--side) - 6px) 7px var(--side);
+  font-size: 13px;
+  color: var(--muted);
+}
+.note-top > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+  max-height: 92px;
+  overflow: auto;
+}
+.note-quick .note-top > div {
+  font-weight: 600;
+  color: var(--ink);
+}
+.note-top .u-hint,
+.note-draft .u-hint {
+  padding: 6px;
+  flex-wrap: wrap;
+}
+.note-draft {
+  font-size: 12px;
+  color: var(--muted);
+}
+.note-main {
+  padding: 0 var(--side) 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.summit .note-main :is(.note-body, input.note-title) {
+  background: transparent;
+  width: 100%;
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.summit .note-main input.note-title {
+  font:
+    800 clamp(23px, 3vw, 30px) / 1.3 Hubmanrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+  min-height: 44px;
+}
+.note-main :is(.note-body, .note-title)::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.summit .note-main .note-body,
+.note-preview {
+  font:
+    400 16px/1.6 Hubinter,
+    sans-serif;
+  resize: none;
+  min-height: 118px;
+  flex: 1 0 118px;
+  overflow: auto;
+}
+.note-quick .note-body {
+  height: 118px;
+}
+.note-preview {
+  overflow-wrap: anywhere;
+}
+.note-templates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: clamp(12px, 12dvh, 135px);
+  color: var(--muted);
+  font-size: 13px;
+}
+.note-templates > span {
+  grid-column: 1/-1;
+}
+.note-templates button {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  justify-items: start;
+  text-align: left;
+  padding: 15px;
+  gap: 5px;
+  background: light-dark(#f6f7fc, #232a40);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+}
+.note-templates b {
+  font-weight: 600;
+  font-size: 14px;
+}
+.note-templates button:hover,
+.note-chip:hover {
+  border-color: var(--accent);
+}
+.note-panel,
+.note-assist {
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.note-panel :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 9px;
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  border-radius: 9px;
+}
+.note-meta,
+.note-tools {
+  flex-wrap: wrap;
+}
+.note-meta {
+  margin-top: auto;
+}
+.note-chip {
+  min-height: 39px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  max-width: 100%;
+}
+.note-chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 134px;
+}
+.note-chip i {
+  width: 13px;
+  height: 13px;
+  background: var(--color);
+  border-radius: 50%;
+}
+.note-chip:is([data-linked="true"], [aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--accent);
+  background: var(--faint);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+.note-meta .tag-editor,
+.note-meta .tag-input {
+  display: contents;
+}
+.note-meta .tag-editor label,
+.note-meta .tag-input .s-ib:disabled {
+  display: none;
+}
+.note-meta .tag-options {
+  display: none;
+  order: 5;
+  flex-basis: 100%;
+}
+.note-meta .tag-editor:focus-within .tag-options:not(:empty) {
+  display: flex;
+}
+.note-meta .tag-input .s-ib {
+  margin: 0;
+}
+.note-meta .tag-input .tag-chip {
+  min-height: 39px;
+  color: var(--ink);
+  background: var(--hover);
+}
+.summit .note-meta .tag-input input:not([type="checkbox"]) {
+  flex: 0 1 124px;
+  font-size: 13px;
+  padding: 8px 10px;
+  min-height: 39px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+}
+.summit .note-meta .tag-input input:focus {
+  border-color: var(--accent);
+}
+.note-bottom {
+  padding: 10px 16px;
+  background: light-dark(#f8f9fc, #161c2c);
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.note-bottom .note-tools {
+  gap: 3px;
+}
+.note-bottom .s-ib {
+  width: 36px;
+  height: 36px;
+  color: var(--ink);
+}
+.note-bottom .s-ib:first-child {
+  color: var(--accent);
+  background: var(--faint);
+}
+.note-bottom .note-ai {
+  margin-left: auto;
+  font-size: 13px;
+}
+.note-bottom .note-save kbd {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.note-bottom .note-save {
+  gap: 10px;
+}
+.note-bottom .note-save:disabled {
+  opacity: 0.85;
+}
+.note-bottom kbd {
+  font:
+    500 11px Hubinter,
+    sans-serif;
+  opacity: 0.85;
+}
+@media (max-width: 960px) {
+  .summit .s-dialog:has(.note-quick) {
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom)) auto;
+    width: min(400px, calc(100vw - 24px));
+  }
+}
+@media (max-width: 660px) {
+  .summit .s-dialog:has(.note-full) {
+    width: calc(100vw - 16px);
+    max-width: none;
+  }
+  .note-compose {
+    --side: 15px;
+  }
+  .note-full {
+    height: 90dvh;
+  }
+  .note-bottom {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .note-bottom kbd {
+    display: none;
+  }
+  .note-bottom .note-tools {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .note-bottom .note-ai {
+    margin-left: 0;
+  }
+  .note-bottom .note-save {
+    margin-left: auto;
+  }
+  .note-quick .note-bottom small {
+    flex: 1;
+    min-width: 105px;
+  }
+  .note-templates {
+    grid-template-columns: 1fr;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  .note-templates button {
+    padding: 9px 12px;
+    gap: 1px;
+  }
+  .note-top {
+    gap: 4px;
+  }
+  .note-meta {
+    gap: 6px;
+  }
+  .note-meta .note-chip {
+    padding: 6px 9px;
+  }
+  .note-panel :is(input, select),
+  .summit .note-meta .tag-input input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+}

@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { tagKey, tagName, withTags } from "./tags";
 
 type Props = {
+  compact?: boolean;
   tags: string[];
   options: string[];
   pending: string;
@@ -13,7 +14,7 @@ type Props = {
   change: (tags: string[]) => void;
 };
 
-export function TagEditor({ tags, options, pending, type, change }: Props) {
+export function TagEditor({ compact, tags, options, pending, type, change }: Props) {
   const id = useId();
   const field = useRef<HTMLInputElement>(null);
   const selected = new Set(tags.map(tagKey));
@@ -51,7 +52,7 @@ export function TagEditor({ tags, options, pending, type, change }: Props) {
           id={id}
           ref={field}
           autoComplete="off"
-          placeholder={t("Нов етикет…")}
+          placeholder={compact ? "# " + t("Добави таг") : t("Нов етикет…")}
           value={pending}
           aria-invalid={invalid}
           onChange={(e) => {
@@ -60,7 +61,7 @@ export function TagEditor({ tags, options, pending, type, change }: Props) {
             else type(text);
           }}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
+            if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
             if (e.key === "Enter") {
               e.preventDefault();
               add(pending);

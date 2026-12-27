@@ -13,6 +13,8 @@ import {
   statuses,
 } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
+import { NoteComposer } from "./NoteComposer";
+import { noteText } from "./noteText";
 import { TagEditor } from "./TagEditor";
 import { CoverPicker } from "./BookCover";
 import { availableTags, withTags } from "./tags";
@@ -45,15 +47,17 @@ export function RecordEditor({
   generate?: boolean;
   study?: { courseId: string; lessonId: string };
 }) {
+  const [expanded, expand] = useState(false);
   const urlInput = useRef<HTMLInputElement>(null);
   const [blockField, showBlocks] = useState<"details" | "extra" | null>(null);
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
   const [pendingTag, setPendingTag] = useState("");
   const knowledge = v.kind === "card" && parent(v.type) === "knowledge";
-  const draft = v.kind === "card" && knowledge && pendingTag.trim()
-    ? { ...v, tags: withTags(v.tags ?? [], pendingTag) }
-    : v;
+  const draft =
+    v.kind === "card" && knowledge && pendingTag.trim()
+      ? { ...v, tags: withTags(v.tags ?? [], pendingTag) }
+      : v;
   const patch = (p: object) => {
     set({ ...v, ...p } as Extra);
     warn("");
@@ -84,7 +88,8 @@ export function RecordEditor({
         ? uiText("Ново табло")
         : uiText(labels[v.type][2]);
   async function save() {
-    const name = v.name.trim();
+    const note = v.kind === "card" && v.type === "note" ? noteText(v.name, v.details) : null;
+    const name = note?.name ?? v.name.trim();
     if (!name) {
       warn(uiText("Въведи име."));
       return;
@@ -121,7 +126,7 @@ export function RecordEditor({
           return warn(uiText("Текстът е прекалено дълъг. Раздели въпросите в две упражнения."));
       }
       const steps = clean(v.steps);
-      record = { ...v, name, url, steps };
+      record = { ...v, ...note, name, url, steps };
       if (knowledge && draft.kind === "card" && draft.tags) {
         if (draft.tags.length > 16 || draft.tags.some((tag) => tag.length > 40))
           return warn(uiText("До 16 етикета с до 40 символа всеки."));
@@ -143,11 +148,10 @@ export function RecordEditor({
       if (steps.length && ["goal", "plan", "exercise"].includes(v.type))
         record.status = steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0;
     }
-    if (
-      await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))
-    ) {
+    if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
       backup.clear();
-      if (study) ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
+      if (study && record.kind === "card" && record.lessonRef === study.courseId + ":" + study.lessonId)
+        ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
       else if (record.kind === "card" && record.type === "exercise" && record.topicId)
         ctx.go("labs", topicPath(record.topicId, "exercise"));
       else if (!existing && record.kind === "card" && parent(record.type) === "personal") ctx.go("personal");
@@ -184,11 +188,7 @@ export function RecordEditor({
         return ctx.go("engineering", project ? projectRecordPath(project.id, entry.type) : "");
       }
       ctx.go(
-        entry.kind === "category"
-          ? "categories"
-          : entry.kind === "board"
-            ? "boards"
-            : parent(entry.type),
+        entry.kind === "category" ? "categories" : entry.kind === "board" ? "boards" : parent(entry.type),
         entry.kind === "card" ? entry.type : "",
       );
     }
@@ -222,10 +222,11 @@ export function RecordEditor({
         {!ctx.labs.topicOf(c) && <option value="">{uiText("Избери лаб")}</option>}
         {ctx.labs.labs.map((l) =>
           ctx.labs.children(l.id).length ? (
-            <optgroup key={l.id} label={l.created?l.name:uiText("Без папка")}>
+            <optgroup key={l.id} label={l.created ? l.name : uiText("Без папка")}>
               {ctx.labs.children(l.id).map((t) => (
                 <option key={t.id} value={t.id}>
-                  {l.created?l.name+" / ":""}{t.created?t.name:uiText(t.name)}
+                  {l.created ? l.name + " / " : ""}
+                  {t.created ? t.name : uiText(t.name)}
                 </option>
               ))}
             </optgroup>
@@ -274,10 +275,7 @@ export function RecordEditor({
       )}
       {parent(c.type) === "personal" && (
         <Label title={uiText("Предходна цел или етап")}>
-          <select
-            value={c.requires || ""}
-            onChange={(e) => patch({ requires: e.target.value || undefined })}
-          >
+          <select value={c.requires || ""} onChange={(e) => patch({ requires: e.target.value || undefined })}>
             <option value="">{uiText("Без зависимост")}</option>
             {ctx.cards
               .filter((x) => x.id !== c.id && parent(x.type) === "personal" && x.requires !== c.id)
@@ -350,6 +348,42 @@ export function RecordEditor({
         />
       </Suspense>
     );
+  if (c?.type === "note") {
+    return (
+      <Form
+        icon={cardIcons.note}
+        ctx={ctx}
+        title={expanded || existing ? title : uiText("Бърза бележка")}
+        existing={existing}
+        confirmRemove={confirmRemove}
+        discard={backup.clear}
+        dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
+        save={save}
+        remove={remove}
+        info={uiText("Да изтрия ли „") + entry.name + "“?"}
+      >
+        {({ close, requestRemove }) => (
+          <NoteComposer
+            ctx={ctx}
+            note={c}
+            patch={patch}
+            existing={existing}
+            expanded={expanded}
+            expand={expand}
+            save={save}
+            close={close}
+            remove={requestRemove}
+            backup={backup.bar}
+            issue={issue}
+            pending={pendingTag}
+            typeTag={setPendingTag}
+            openBlocks={() => showBlocks("details")}
+            linkField={linkField}
+          />
+        )}
+      </Form>
+    );
+  }
   if (c?.type === "exercise" && !confirmRemove)
     return (
       <Builder
@@ -420,10 +454,9 @@ export function RecordEditor({
           </select>
         </Label>
       )}
-      <Label title={uiText(c?.type === "note" ? "Заглавие" : "Име")}>
+      <Label title={uiText("Име")}>
         <input
           data-start
-          placeholder={c?.type === "note" ? uiText("Заглавие на бележката") : undefined}
           required
           maxLength={v.kind === "category" ? 48 : 120}
           value={v.name}
@@ -443,10 +476,7 @@ export function RecordEditor({
       )}
       {v.kind === "category" && (
         <Label title={uiText("Родителска категория")}>
-          <select
-            value={v.parent || ""}
-            onChange={(e) => patch({ parent: e.target.value || undefined })}
-          >
+          <select value={v.parent || ""} onChange={(e) => patch({ parent: e.target.value || undefined })}>
             <option value="">{uiText("Основна")}</option>
             {ctx.categories
               .filter((x) => x.id !== v.id && x.parent !== v.id)
@@ -477,10 +507,7 @@ export function RecordEditor({
           <div className="s-pair">
             {state && !(c.steps.length && ["goal", "plan", "exercise"].includes(c.type)) && (
               <Label title={uiText("Статус")}>
-                <select
-                  value={c.status}
-                  onChange={(e) => patch({ status: Number(e.target.value) })}
-                >
+                <select value={c.status} onChange={(e) => patch({ status: Number(e.target.value) })}>
                   {state.map((s, i) => (
                     <option key={s} value={i}>
                       {uiText(s)}
@@ -501,26 +528,22 @@ export function RecordEditor({
               </Label>
             )}
           </div>
-          {c.type === "note" ? (
-            markdownField("details")
-          ) : (
-            <Label
-              title={
-                c.type === "book"
-                  ? uiText("Автор")
-                  : c.type === "decision"
-                    ? uiText("Контекст")
-                    : uiText("Описание")
-              }
-            >
-              <textarea
-                value={c.details}
-                rows={3}
-                maxLength={32000}
-                onChange={(e) => patch({ details: e.target.value })}
-              />
-            </Label>
-          )}
+          <Label
+            title={
+              c.type === "book"
+                ? uiText("Автор")
+                : c.type === "decision"
+                  ? uiText("Контекст")
+                  : uiText("Описание")
+            }
+          >
+            <textarea
+              value={c.details}
+              rows={3}
+              maxLength={32000}
+              onChange={(e) => patch({ details: e.target.value })}
+            />
+          </Label>
           {second && ["doc", "decision", "book", "sheet"].includes(c.type) ? (
             <>
               <b>{second}</b>

@@ -10,6 +10,7 @@ export function Dialog({
   children,
   close,
   icon: Icon,
+  custom = false,
   compact = false,
   fullscreen = false,
 }: {
@@ -17,6 +18,7 @@ export function Dialog({
   children: ReactNode;
   close: () => void;
   icon?: LucideIcon;
+  custom?: boolean;
   compact?: boolean;
   fullscreen?: boolean;
 }) {
@@ -50,7 +52,7 @@ export function Dialog({
       }}
     >
       <div className="s-modal">
-        {!fullscreen && (
+        {!fullscreen && !custom && (
           <div className="s-dialog-head">
             <h2>
               {Icon && (

@@ -149,7 +149,7 @@ function Topic({
     ctx.open({
       type: "record",
       entry: {
-        ...card(idFor("card"), "note", lesson.name.slice(0, 120)),
+        ...card(idFor("card"), "note"),
         lessonRef: ref,
       },
       study: { courseId: course.id, lessonId: lesson.id },

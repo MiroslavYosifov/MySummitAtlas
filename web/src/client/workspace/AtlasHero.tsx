@@ -7,6 +7,7 @@ import { keyFor, studyPath } from "../learning/lessons";
 import { Contours } from "../ui/Contours";
 import { uiLocale, t } from "../i18n";
 import type { Context } from "./context";
+import { AtlasTerrain } from "./AtlasTerrain";
 import { MountainScene } from "./MountainScene";
 
 function displayName(name: string) {
@@ -65,11 +66,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
           {ctx.prefs.name ? ", " + ctx.prefs.name : ""}!
         </h1>
       </div>
-      <div className="atlas-terrain" aria-hidden="true">
-        <Contours total={8} variant={2} />
-        <Contours total={6} variant={3} />
-        <Contours total={5} />
-      </div>
+      <AtlasTerrain key={selected.map((route) => route.course.id).join(":")} />
       {active && (
         <div className="atlas-map" data-peaks={selected.length} role="group" aria-label={t("Учебен прогрес")}>
           {selected.map(({ course, stats }, i) => {

@@ -1,6 +1,19 @@
 "use client";
 
-import { Check, ChevronDown, Flag, FlaskConical, Link2, ListTree, NotebookPen, Pencil, Plus, Search, TextAlignStart, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Flag,
+  FlaskConical,
+  Link2,
+  ListTree,
+  NotebookPen,
+  Pencil,
+  Plus,
+  Search,
+  TextAlignStart,
+  X,
+} from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
 import { AddSubtopic, Subtopics, TopicHeading } from "./Subtopics";
@@ -18,7 +31,9 @@ import { Dialog } from "../ui/Dialog";
 
 const Writer = lazy(() => import("../knowledge/Writing").then(({ Writer }) => ({ default: Writer })));
 const Reader = lazy(() => import("../knowledge/Writing").then(({ Reader }) => ({ default: Reader })));
-const BlockEditor = lazy(() => import("../knowledge/BlockEditor").then(({ BlockEditor }) => ({ default: BlockEditor })));
+const BlockEditor = lazy(() =>
+  import("../knowledge/BlockEditor").then(({ BlockEditor }) => ({ default: BlockEditor })),
+);
 const descriptionLimit = 8000;
 
 export function LessonLink({ ctx, id }: { ctx: Context; id?: string }) {
@@ -166,49 +181,41 @@ function Topic({
               aria-label={uiText("Приоритет")}
               value={priority}
               disabled={ctx.api.saving}
-              onChange={(event) => void save({ ...lesson, priority: event.target.value as Lesson["priority"] })}
+              onChange={(event) =>
+                void save({ ...lesson, priority: event.target.value as Lesson["priority"] })
+              }
             >
               {Object.entries(priorities).map(([value, name]) => (
-                <option key={value} value={value}>{uiText(name)}</option>
+                <option key={value} value={value}>
+                  {uiText(name)}
+                </option>
               ))}
             </select>
           </label>
         </div>
-        <div className="study-tools">
-          {description === undefined && (
-            <button type="button" onClick={() => changeDescription(savedDescription)}>
-              {savedDescription.trim() ? <Pencil size={15} /> : <TextAlignStart size={16} />}
-              {uiText(savedDescription.trim() ? "Редактирай описанието" : "Добави описание")}
-            </button>
-          )}
-          {canAdd && (
-            <button
-              type="button"
-              className="study-add-child"
-              ref={subtopicButton}
-              aria-expanded={addingChild}
-              onClick={() => setAddingChild(!addingChild)}
-            >
-              <ListTree size={16} />
-              {uiText("Добави подтема")}
-            </button>
-          )}
-        </div>
       </div>
-      {canAdd && addingChild && (
-        <AddSubtopic
-          ctx={ctx}
-          course={course}
-          lesson={lesson}
-          close={() => {
-            setAddingChild(false);
-            subtopicButton.current?.focus();
-          }}
-        />
-      )}
+      <div className="study-description-head">
+        {(savedDescription.trim() || description !== undefined) && <span>{uiText("Описание")}</span>}
+        {description === undefined && (
+          <button
+            type="button"
+            className={savedDescription.trim() ? "s-ib" : "s-link"}
+            title={uiText(savedDescription.trim() ? "Редактирай описанието" : "Добави описание")}
+            aria-label={uiText(savedDescription.trim() ? "Редактирай описанието" : "Добави описание")}
+            onClick={() => changeDescription(savedDescription)}
+          >
+            {savedDescription.trim() ? <Pencil size={15} /> : <TextAlignStart size={16} />}
+            {!savedDescription.trim() && uiText("Добави описание")}
+          </button>
+        )}
+      </div>
       {description !== undefined ? (
         <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
-          <fieldset className="study-description" disabled={ctx.api.saving} aria-label={uiText("Описание на темата")}>
+          <fieldset
+            className="study-description"
+            disabled={ctx.api.saving}
+            aria-label={uiText("Описание на темата")}
+          >
             <Writer
               ctx={ctx}
               value={description}
@@ -227,8 +234,14 @@ function Topic({
                 disabled={description === savedDescription || (!savedDescription && !description.trim())}
                 onClick={async () => {
                   const text = description.trim() ? description : "";
-                  if (!text && savedDescription.trim() && !window.confirm(uiText("Да изтрия ли целия текст?"))) return;
-                  if (await save({ ...lesson, description: text }, uiText("Описанието е запазено"))) clearDescription();
+                  if (
+                    !text &&
+                    savedDescription.trim() &&
+                    !window.confirm(uiText("Да изтрия ли целия текст?"))
+                  )
+                    return;
+                  if (await save({ ...lesson, description: text }, uiText("Описанието е запазено")))
+                    clearDescription();
                 }}
               >
                 {uiText("Запази описание")}
@@ -258,80 +271,115 @@ function Topic({
           </Suspense>
         </section>
       ) : null}
-      <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
-      <section className="study-records" aria-label={uiText("Свързани записи")}>
-        <h2>{uiText("Свързани записи")}</h2>
-        {records.length ? (
-          <ul className="study-record-list">
-            {records.map((item) => (
-              <li className="study-record" key={item.id}>
-                <button
-                  type="button"
-                  className="study-record-target"
-                  onClick={() => {
-                    if (item.kind === "note") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
-                    else item.run();
-                  }}
-                >
-                  <span className={"study-record-icon study-" + item.kind}>
-                    <item.icon size={17} aria-hidden="true" />
-                  </span>
-                  <span className="study-record-label">
-                    <strong>{item.name}</strong>
-                    <small>
-                      {item.label}
-                      {item.date ? " · " + displayDate(item.date) : ""}
-                    </small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="s-ib"
-                  title={uiText("Премахни връзката")}
-                  aria-label={uiText("Премахни връзката към ") + item.name}
-                  disabled={ctx.api.saving}
-                  onClick={() =>
-                    void saveLinks(
-                      ctx,
-                      ref,
-                      ids.filter((id) => id !== item.id),
-                    )
-                  }
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="study-empty-records">
-            {uiText(lesson.done ? "Завършена тема без свързани записи." : "Няма свързани записи.")}
-          </p>
-        )}
-        <div className="study-record-actions">
-          <button type="button" className="s-btn" onClick={addNote}>
-            <span className="study-record-icon" aria-hidden="true"><NotebookPen size={16} /></span>
-            {uiText("Бележка")}
-            <Plus size={14} aria-hidden="true" />
-          </button>
-          <button type="button" className="s-btn" onClick={addLab}>
-            <span className="study-record-icon study-lab" aria-hidden="true"><FlaskConical size={16} /></span>
-            {uiText("Лаб")}
-            <Plus size={14} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="s-link"
-            onClick={() => {
-              setPicked(ids);
-              setQuery("");
-            }}
-          >
-            <Link2 size={16} />
-            {uiText("Свържи съществуващ запис")}
-          </button>
+      <div className="study-sections">
+        <div className="study-child-group">
+          <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
+          <div className="study-tools">
+            {" "}
+            {canAdd && (
+              <button
+                type="button"
+                className="study-add-child"
+                hidden={addingChild}
+                ref={subtopicButton}
+                aria-expanded={addingChild}
+                onClick={() => setAddingChild(!addingChild)}
+              >
+                <ListTree size={16} />
+                {uiText("Добави подтема")}
+              </button>
+            )}
+          </div>
+          {canAdd && addingChild && (
+            <AddSubtopic
+              ctx={ctx}
+              course={course}
+              lesson={lesson}
+              close={() => {
+                setAddingChild(false);
+                requestAnimationFrame(() => subtopicButton.current?.focus());
+              }}
+            />
+          )}
         </div>
-      </section>
+        <section className="study-records" aria-label={uiText("Свързани записи")}>
+          <h2>{uiText("Свързани записи")}</h2>
+          {records.length ? (
+            <ul className="study-record-list">
+              {records.map((item) => (
+                <li className="study-record" key={item.id}>
+                  <button
+                    type="button"
+                    className="study-record-target"
+                    onClick={() => {
+                      if (item.kind === "note") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
+                      else item.run();
+                    }}
+                  >
+                    <span className={"study-record-icon study-" + item.kind}>
+                      <item.icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="study-record-label">
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.label}
+                        {item.date ? " · " + displayDate(item.date) : ""}
+                      </small>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="s-ib"
+                    title={uiText("Премахни връзката")}
+                    aria-label={uiText("Премахни връзката към ") + item.name}
+                    disabled={ctx.api.saving}
+                    onClick={() =>
+                      void saveLinks(
+                        ctx,
+                        ref,
+                        ids.filter((id) => id !== item.id),
+                      )
+                    }
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="study-empty-records">
+              {uiText(lesson.done ? "Завършена тема без свързани записи." : "Няма свързани записи.")}
+            </p>
+          )}
+          <div className="study-record-actions">
+            <button type="button" className="s-btn" onClick={addNote}>
+              <span className="study-record-icon" aria-hidden="true">
+                <NotebookPen size={16} />
+              </span>
+              {uiText("Бележка")}
+              <Plus size={14} aria-hidden="true" />
+            </button>
+            <button type="button" className="s-btn" onClick={addLab}>
+              <span className="study-record-icon study-lab" aria-hidden="true">
+                <FlaskConical size={16} />
+              </span>
+              {uiText("Лаб")}
+              <Plus size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="s-link"
+              onClick={() => {
+                setPicked(ids);
+                setQuery("");
+              }}
+            >
+              <Link2 size={16} />
+              {uiText("Свържи съществуващ запис")}
+            </button>
+          </div>
+        </section>
+      </div>
       {picked !== null && (
         <Dialog title={uiText("Свържи с учебната тема")} close={() => setPicked(null)} compact>
           <div className="u-stack study-picker">
@@ -416,10 +464,10 @@ export function Study({
 }) {
   const { course, lesson, note } = study;
   const tree = useMemo(() => lessonTree(course.lessons), [course.lessons]);
-  const [collapsed, setCollapsed] = useState(new Set<string>());
+  const [expanded, setExpanded] = useState(new Set<string>());
   const selected = useRef<HTMLButtonElement>(null);
   const ancestors = new Set(lesson ? tree.ancestors(lesson).map((x) => x.id) : []);
-  const isClosed = (id: string) => collapsed.has(id) && !ancestors.has(id);
+  const isClosed = (id: string) => !expanded.has(id) && !ancestors.has(id);
   const [showTopics, setShowTopics] = useState(!course.lessons.length);
   useEffect(() => {
     const button = selected.current;
@@ -452,23 +500,25 @@ export function Study({
   return (
     <div className="study-layout">
       <aside className="study-sidebar" aria-label={uiText("Учебни теми")}>
-        <button
-          type="button"
-          className="s-btn study-mobile-toggle"
-          aria-expanded={showTopics}
-          aria-controls="study-topics"
-          onClick={() => setShowTopics(!showTopics)}
-        >
-          <span>{course.name}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
-        <div id="study-topics" className="study-sidebar-body" data-open={showTopics}>
+        <div className="study-course-head">
           {header}
+          <button
+            type="button"
+            className="s-btn study-mobile-toggle"
+            aria-expanded={showTopics}
+            aria-controls="study-topics"
+            onClick={() => setShowTopics(!showTopics)}
+          >
+            {uiText("Всички теми")}
+          </button>
+        </div>
+        <div id="study-topics" className="study-sidebar-body" data-open={showTopics}>
           {!!topics.length && (
             <nav aria-label={uiText("Учебни теми")} className="study-topic-list">
               {visible.map(({ lesson: item, records }) => {
                 const children = tree.branches(item.id);
                 const closed = isClosed(item.id);
+                const completed = children.filter((x) => x.done).length;
                 return (
                   <div
                     className="study-branch"
@@ -486,21 +536,25 @@ export function Study({
                           uiText(closed ? "Разгъни подтемите" : "Свий подтемите") + " · " + item.name
                         }
                         onClick={() => {
-                          const next = new Set(collapsed);
-                          if (closed) next.delete(item.id);
+                          const next = new Set(expanded);
+                          if (closed) next.add(item.id);
                           else {
-                            next.add(item.id);
+                            next.delete(item.id);
                             if (ancestors.has(item.id)) ctx.go("learning", studyPath(course.id, item.id));
                           }
-                          setCollapsed(next);
+                          setExpanded(next);
                         }}
                       >
-                        <ChevronDown size={15} />
+                        <span>
+                          {completed}/{children.length}
+                        </span>
+                        <ChevronDown size={14} />
                       </button>
                     )}
                     <button
                       type="button"
                       className="study-topic-item"
+                      title={item.name + (records.length ? " · " + recordSummary(records) : "")}
                       ref={lesson?.id === item.id ? selected : undefined}
                       aria-current={item.id === lesson?.id ? "true" : undefined}
                       onClick={() => {
@@ -513,19 +567,24 @@ export function Study({
                         data-done={item.done}
                         title={uiText(item.done ? "Готово" : "Предстои")}
                       >
-                        {item.done && <Check size={11} aria-hidden="true" />}
+                        {item.done ? (
+                          <Check size={13} aria-hidden="true" />
+                        ) : (
+                          completed > 0 && (
+                            <svg viewBox="0 0 20 20" aria-hidden="true">
+                              <circle
+                                cx="10"
+                                cy="10"
+                                r="8.75"
+                                pathLength="100"
+                                strokeDasharray={(100 * completed) / children.length + " 100"}
+                              />
+                            </svg>
+                          )
+                        )}
                       </span>
                       <span className="study-topic-label">
                         <strong>{item.name}</strong>
-                        <small>
-                          {!!children.length && (
-                            <>
-                              {children.filter((x) => x.done).length}/{children.length} {uiText("подтеми")}
-                              {!!records.length && " · "}
-                            </>
-                          )}
-                          {(!children.length || !!records.length) && recordSummary(records)}
-                        </small>
                       </span>
                     </button>
                   </div>

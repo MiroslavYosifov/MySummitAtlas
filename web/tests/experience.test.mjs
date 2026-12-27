@@ -33,7 +33,12 @@ test("learning trail follows actual progress and opens the first incomplete topi
   const completed = view([lessons[0]]);
   assert.match(completed, /100%/);
   assert.match(completed, /Завършена пътека/);
-  assert.match(view([lessons[0], lessons[498]]), /<rect width="200"/);
+  const partial = view([lessons[0], lessons[498]]);
+  assert.match(partial, /50%/);
+  assert.equal(partial.match(/class="climbed"/g).length, 1);
+  assert.match(partial, /course-track/);
+  assert.match(partial, /course-position/);
+  assert.match(partial, /Step 499/);
 });
 
 test("project cards fill their trail from completed tasks and keep project actions", async () => {

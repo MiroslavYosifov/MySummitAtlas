@@ -5,7 +5,7 @@ import { plannerPath } from "@/shared/routes";
 import { bookCovers, questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
-import { homeBlocks, librarySizes, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
+import { homeBlocks, normalizeHomeBlocks, librarySizes, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
 const key = z.string().regex(/^[a-z][a-z0-9-]{0,80}$/);
 const name = z.string().trim().min(1).max(120);
 const tone = z.enum(tones);
@@ -263,9 +263,8 @@ const board = z.object({
 const profile = z.object({
   kind: z.literal("profile"),
   id: z.literal("profile"),
-  homeLayout: z.array(z.union([z.enum(homeBlocks),z.literal("recent")])).max(homeBlocks.length+1)
-    .transform(items => items.filter(k=>k!=="recent"))
-    .refine(a => new Set(a).size === a.length).optional(),
+  homeLayout: z.array(z.union([z.enum(homeBlocks), z.literal("recent"), z.literal("progress")])).max(homeBlocks.length + 2)
+    .refine(a => new Set(a).size === a.length).transform(normalizeHomeBlocks).optional(),
   focus: z.array(ref).max(3).refine(a => new Set(a).size === a.length).optional(),
   projectTabs: z.record(key, z.object({ decisions:z.boolean(), documentation:z.boolean() })).optional(),
   name: z.string().trim().max(40),

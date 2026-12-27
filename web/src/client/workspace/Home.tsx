@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, ArrowDownUp, Pin, X } from "lucide-react";
+import { Plus, ArrowDownUp, Pin, SlidersHorizontal, X } from "lucide-react";
+import { Menu } from "../ui/Menu";
 import type { Context } from "./context";
 import { type Page } from "./pages";
-import { defaultHomeBlocks, homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
+import { homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
 import { LabSpotlight } from "./LabSpotlight";
@@ -28,7 +29,6 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
     labs: "Лабове",
     focus: "На фокус",
     tasks: "Задачи в ход",
-    progress: "Учебен прогрес",
     agenda: "Предстоящи срокове",
     favorites: "Любими приложения",
   };
@@ -41,6 +41,37 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const sort = useSort(sortable, (next) => setDraft(pinned ? ["agenda", ...next] : next));
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
   const active = !draft && enabled.includes("focus") ? selectedFocus(ctx) : [];
+  const customize = (
+    <div className="home-customize">
+      <Menu label={uiText("Настройки на началния екран")} button={<SlidersHorizontal size={17} />}>
+        {(close) => (
+          <>
+            {enabled.includes("focus") && (
+              <button
+                onClick={() => {
+                  close();
+                  open({ type: "focus" });
+                }}
+              >
+                <Plus size={16} />
+                {uiText("Сложи на фокус")}
+              </button>
+            )}
+            <button
+              onClick={() => {
+                close();
+                setDraft([...layout]);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <ArrowDownUp size={16} />
+              {uiText("Подреди началния екран")}
+            </button>
+          </>
+        )}
+      </Menu>
+    </div>
+  );
   function block(k: HomeBlock) {
     if (k === "hero") return <AtlasHero ctx={ctx} />;
     if (k === "saved") return <SavedRecords ctx={ctx} />;
@@ -99,55 +130,36 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   }
   return (
     <div className="home-layout">
-      <div className="u-line home-layout-actions">
-        {draft ? (
-          <>
-            <button
-              className="s-link"
-              disabled={ctx.api.saving}
-              onClick={() => setDraft([...defaultHomeBlocks])}
-            >
-              {uiText("По подразбиране")}
-            </button>
-            <button className="s-btn" disabled={ctx.api.saving} onClick={() => setDraft(null)}>
-              {uiText("Отказ")}
-            </button>
-            <button
-              className="s-btn accent"
-              disabled={ctx.api.saving}
-              onClick={async () => {
-                if (
-                  await ctx.api.store(
-                    {
-                      ...ctx.prefs,
-                      homeLayout: ordered,
-                      hideHero: !draft.includes("hero"),
-                      hideLabs: !draft.includes("labs"),
-                    },
-                    "",
-                  )
+      {draft && (
+        <div className="u-line home-layout-actions">
+          <button className="s-link" disabled={ctx.api.saving} onClick={() => setDraft([...homeBlocks])}>
+            {uiText("По подразбиране")}
+          </button>
+          <button className="s-btn" disabled={ctx.api.saving} onClick={() => setDraft(null)}>
+            {uiText("Отказ")}
+          </button>
+          <button
+            className="s-btn accent"
+            disabled={ctx.api.saving}
+            onClick={async () => {
+              if (
+                await ctx.api.store(
+                  {
+                    ...ctx.prefs,
+                    homeLayout: ordered,
+                    hideHero: !draft.includes("hero"),
+                    hideLabs: !draft.includes("labs"),
+                  },
+                  "",
                 )
-                  setDraft(null);
-              }}
-            >
-              {uiText("Готово")}
-            </button>
-          </>
-        ) : (
-          <>
-            {enabled.includes("focus") && !active.length && (
-              <button className="s-link" onClick={() => open({ type: "focus" })}>
-                <Plus size={16} />
-                {uiText("Сложи на фокус")}
-              </button>
-            )}
-            <button className="s-link" onClick={() => setDraft([...layout])}>
-              <ArrowDownUp size={16} />
-              {uiText("Подреди началния екран")}
-            </button>
-          </>
-        )}
-      </div>
+              )
+                setDraft(null);
+            }}
+          >
+            {uiText("Готово")}
+          </button>
+        </div>
+      )}
       {draft ? (
         <div className="s-panel u-stack">
           {ordered.map((k, index) => {
@@ -185,8 +197,10 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
             .map((k) => (
               <div key={k} className={"home-" + k + (k === "hero" || k === "favorites" ? "" : " s-panel")}>
                 {block(k)}
+                {k === "hero" && customize}
               </div>
             ))}
+          {!enabled.includes("hero") && customize}
         </div>
       )}
     </div>

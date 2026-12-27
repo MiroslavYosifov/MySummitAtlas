@@ -32,7 +32,7 @@ test("Existing user overrides survive removal of samples, obsolete layout and st
   const view = cleanWorkspace({ library, snapshot: { plan, revision: 0 } });
   const find = (id) => view.library.items.find((e) => e.id === id);
   assert.equal(find("card-masters").name, mine.name);
-  assert.deepEqual(find("profile").homeLayout, ["focus", "progress"]);
+  assert.deepEqual(find("profile").homeLayout, ["focus", "saved"]);
   assert.deepEqual(find("profile").focus, ["card-masters"]);
   assert.deepEqual(find("graph-links").pairs, [["card-ddia", "card-masters"]]);
   assert.equal(

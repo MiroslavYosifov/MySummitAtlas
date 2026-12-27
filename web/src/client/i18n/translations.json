@@ -1,4 +1,8 @@
 {
+  "Настройки на началния екран": ["Home settings","홈 설정"],
+  "Предишна тема": ["Previous topic","이전 주제"],
+  "теми са изкачени": ["topics completed","개 주제 완료"],
+  "тема е изкачена": ["topic completed","개 주제 완료"],
   "Карта на обучението": ["Learning map","학습 지도"],
   "Последно записано": ["Recently saved","최근 저장한 항목"],
   "Завършени теми без запис": ["Completed topics without records","기록이 없는 완료 주제"],

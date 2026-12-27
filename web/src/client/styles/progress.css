@@ -29,7 +29,7 @@
   text-align: left;
 }
 .progress-open > :not(.progress-trail) { position: relative; }
-.progress-open strong, .course-next, .project-excerpt {
+.progress-open strong, .project-excerpt {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -37,11 +37,8 @@
   overflow-wrap: anywhere;
 }
 .progress-open strong { font-size: 16px; font-weight: 630; line-height: 1.3; max-width: calc(100% - 34px); }
-.progress-count, .course-prompt { color: var(--muted); font-size: 13px; margin-top: 5px; }
+.progress-count { color: var(--muted); font-size: 13px; margin-top: 5px; }
 .progress-count b { color: var(--ink); font-weight: 650; }
-.course-prompt { margin-top: 17px; }
-.course-next { max-width: 73%; font-size: 15px; line-height: 1.3; font-weight: 540; margin-top: 2px; }
-.progress-open:hover .course-next { color: var(--accent); }
 .progress-trail {
   position: absolute;
   pointer-events: none;

@@ -13,6 +13,7 @@ import type { Context } from "../workspace/context";
 import { savedQuestions, correctAnswer, questionFields } from "./questionRules";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";
+import { mistakes } from "../labs/exercises/rules";
 import { Player } from "../labs/exercises/Player";
 import { Notice } from "../ui/Notice";
 
@@ -292,16 +293,23 @@ function QuickPractice({ card }: { card: Card }) {
 }
 
 export function Practice({ card, ctx }: { card: Card; ctx: Context }) {
-  const [active, play] = useState(false);
+  const [active, play] = useState<"all" | "retry" | null>(null);
   const rows = savedQuestions(card);
+  const complete = !!card.results?.length && card.results.every(Boolean);
+  const errors = complete ? mistakes([card]).length : 0;
   if (!rows.length) return null;
   return (
     <>
       <div className="ex-flex">
-        <button className="s-btn accent" onClick={() => play(true)}>
-          {uiText("Започни")} · {rows.length}
+        <button className="s-btn accent" onClick={() => play("all")}>
+          {uiText(complete ? "Повтори всички" : card.results?.some(Boolean) ? "Продължи" : "Започни")} · {rows.length}
         </button>
-        {active && <Player card={card} ctx={ctx} close={() => play(false)} />}
+        {errors > 0 && (
+          <button className="s-btn" onClick={() => play("retry")}>
+            {uiText(errors === 1 ? "Повтори сгрешения въпрос" : "Повтори грешките")}
+          </button>
+        )}
+        {active && <Player card={card} ctx={ctx} retry={active === "retry"} close={() => play(null)} />}
       </div>
       {(!card.exerciseMode || card.exerciseMode === "practice") &&
         rows.every((q) => !q.format || q.format === "open") && <QuickPractice card={card} />}

@@ -24,9 +24,9 @@ export function tutorial(language: Language, created: number) {
     "랩을 열고 스위치 세 개로 숫자 5를 표시하는 방법을 알아보세요.",
   );
   const steps = t(
-    "1. В **Теория** виж как се чете двоично число.\n2. В **AI визуализация** опитай да получиш 5, после 6.\n3. В **Упражнение** провери знанията си с три въпроса.\n4. Върни се тук, допълни примерната бележка и отбележи темата като завършена.",
-    "1. Read **Theory** to learn how to read binary numbers.\n2. Open **AI visualization** and make 5, then 6.\n3. Try the three questions in **Exercise**.\n4. Return here, edit the sample note and mark this topic complete.",
-    "1. **이론**에서 이진수를 읽는 법을 확인하세요.\n2. **AI 시각화**에서 5와 6을 차례로 만들어 보세요.\n3. **연습 문제**에서 세 문제를 풀어 보세요.\n4. 여기로 돌아와 예시 노트를 수정하고 주제를 완료로 표시하세요.",
+    "Отвори лаба и получи 5, после 6. Върни се тук, реши упражнението и допълни бележката.",
+    "Open the lab and make 5, then 6. Return here to try the exercise and edit the note.",
+    "랩에서 5와 6을 차례로 만들어 보세요. 여기로 돌아와 연습 문제를 풀고 노트를 수정하세요.",
   );
   const theory =
     t(
@@ -51,7 +51,7 @@ export function tutorial(language: Language, created: number) {
       tone: "violet",
       url: "",
       pin: false,
-      lessons: [{ id: "bits", name: lesson, description: intro + "\n\n" + steps, done: false }],
+      lessons: [{ id: "bits", name: lesson, description: intro + "\n\n" + theory + "\n\n" + steps, done: false }],
     },
     { kind: "lab", id: labId, name: title, details: "", created },
     {
@@ -60,13 +60,8 @@ export function tutorial(language: Language, created: number) {
       labId,
       lessonRef,
       created,
-      theory,
       name: t("Лаб за двоични числа", "Binary numbers lab", "이진수 랩"),
-      details: t(
-        "Прочети теорията, изпробвай превключвателите и реши задачите.",
-        "Read the theory, try the switches and answer the questions.",
-        "이론을 읽고 스위치를 조작한 다음 문제를 풀어 보세요.",
-      ),
+      details: intro,
     },
     {
       createdAt: created,
@@ -110,6 +105,7 @@ export function tutorial(language: Language, created: number) {
         "101",
       ),
       topicId,
+      lessonRef,
       exerciseMode: "practice",
       firstQuestion: { format: "single", options: ["011", "101", "110"], explanation: "101₂ = 4 + 1 = 5" },
       moreQuestions: [

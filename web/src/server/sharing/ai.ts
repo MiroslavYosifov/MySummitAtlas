@@ -28,25 +28,19 @@ export function sharedPayload(item: SharedItem, action: z.infer<typeof sharedAct
   const selection = action.canvas;
   const simulation = item.kind === "lab" && selection ? item.simulations[selection.simulation] : null;
   const canvas = simulation && selection ? simulation.canvases[selection.index] : null;
-  if (selection && !canvas) return null;
-  const source = action.draft ?? canvas?.source ?? (item.kind === "lab" ? item.theory : item.details);
+  if ((selection || item.kind === "lab") && !canvas) return null;
+  const source = action.draft ?? canvas?.source ?? item.details;
   const history: History = { turns: [], versions: [] };
   if (source) history.versions.push({ n: 1, label: "Copy", source, time: 0 });
   const prompt = action.prompt;
-  const extra = canvas
-    ? undefined
-    : {
-        language: action.language,
-        field: item.kind === "lab" ? "lab theory" : "project description",
-        context:
-          item.kind === "project"
-            ? JSON.stringify({ tasks: item.tasks, milestones: item.milestones }).slice(0, 24000)
-            : JSON.stringify({
-                description: item.details,
-                activities: item.simulations.map((s) => s.name),
-                exercises: item.exercises.map((e) => e.name),
-              }).slice(0, 4000),
-      };
+  const extra =
+    item.kind === "project"
+      ? {
+          language: action.language,
+          field: "project description",
+          context: JSON.stringify({ tasks: item.tasks, milestones: item.milestones }).slice(0, 24000),
+        }
+      : undefined;
   return {
     history,
     ...makePayload(

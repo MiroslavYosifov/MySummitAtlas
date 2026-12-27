@@ -4,8 +4,8 @@ export const visibleSpaces = ["learning", "labs", "knowledge", "engineering", "p
 export type Space = (typeof visibleSpaces)[number];
 export const groups = {
   engineering: ["decision", "doc"],
-  knowledge: ["sheet", "note", "book", "resource"],
-  labs: ["simulator", "experiment", "exercise"],
+  knowledge: ["sheet", "note", "book", "resource", "exercise"],
+  labs: ["simulator", "experiment"],
   personal: ["goal", "plan", "application"],
 } as const;
 export const kinds = [

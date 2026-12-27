@@ -3,7 +3,11 @@
 import { CardTime } from "../ui/RecordTime";
 
 import { useState } from "react";
-import { labStatus, linkedLessons } from "./LabStatus";
+import { linkedLessons } from "./LabStatus";
+import { LabPin } from "./TopicPage";
+import { effectiveGraph } from "../workspace/relations";
+import { linked } from "@/shared/workspace/catalog";
+import { Link2, NotebookPen, SquareCheck } from "lucide-react";
 import { LabThumbnail } from "./LabThumbnail";
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { LibraryBig, Ellipsis } from "lucide-react";
@@ -39,7 +43,13 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
   const [mode, set] = useState("");
   const lessons = linkedLessons(ctx);
   const matches = linkMatches(ctx, mode);
-  const topics = (folder ? ctx.labs.children(folder) : ctx.labs.topics).filter((item) => matches(item.id));
+  const topics = (folder ? ctx.labs.children(folder) : ctx.labs.topics)
+    .filter((item) => matches(item.id))
+    .sort((a, b) => Number(!!b.pin) - Number(!!a.pin));
+  const graph = effectiveGraph(ctx);
+  const resources = new Map(
+    ctx.cards.filter((c) => c.type === "note" || c.type === "exercise").map((c) => [c.id, c]),
+  );
   return (
     <>
       <div className="lab-chips">
@@ -68,7 +78,7 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
         <Empty
           icon={<LibraryBig />}
           title={uiText(mode ? "Няма съвпадения." : "Създай първия си лаб")}
-          text={mode ? "" : uiText("Всеки лаб има теория, AI визуализации и упражнения.")}
+          text={mode ? "" : uiText("Платна и чат")}
         />
       ) : (
         <div className="lab-cards">
@@ -89,15 +99,25 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                       {lesson ? uiText("Към темата") + " „" + lesson.name + "“" : uiText("Без връзка с тема")}
                     </span>
                   </span>
-                  <span className="lab-steps">
-                    {labStatus(ctx, topic).map((step) => (
-                      <span key={step.id} className={step.tone}>
-                        {step.name}
-                        <small>{step.value}</small>
-                      </span>
-                    ))}
-                  </span>
                 </button>
+                <LabPin ctx={ctx} topic={topic} />
+                <div className="lab-resources">
+                  {linked(graph, topic.id)
+                    .flatMap((id) => resources.get(id) ?? [])
+                    .map((c) => (
+                      <button key={c.id} onClick={() => ctx.go("knowledge", c.id)}>
+                        {c.type === "note" ? <NotebookPen size={16} /> : <SquareCheck size={16} />}
+                        <span>{c.name}</span>
+                      </button>
+                    ))}
+                  <button
+                    className="s-link"
+                    onClick={() => ctx.open({ type: "connect", id: topic.id, labResources: true })}
+                  >
+                    <Link2 size={16} />
+                    {uiText("Свържи бележка или упражнение")}
+                  </button>
+                </div>
                 <button
                   className={"s-ib lab-options" + (binary ? " inverse" : "")}
                   aria-label={uiText("Редактирай · ") + topic.name}

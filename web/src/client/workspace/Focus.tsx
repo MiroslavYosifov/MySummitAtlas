@@ -36,7 +36,7 @@ function choices(ctx: Context) {
         .items(x.id)
         .flatMap((c) => c.steps)
         .find((step) => !step.done)?.name,
-      run: () => ctx.go("labs", x.id + "~overview"),
+      run: () => ctx.go("labs", x.id),
     })),
     ...ctx.cards
       .filter((c) => c.type === "goal")

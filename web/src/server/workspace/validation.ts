@@ -174,6 +174,7 @@ const lab = z.object({ ...baseNode, kind: z.literal("lab"), id: labId });
 const topic = z.object({
   ...baseNode,
   kind: z.literal("topic"),
+  pin: z.boolean().optional(),
   theory: z.string().max(32000).optional(),
   id: topicId,
   labId,
@@ -333,7 +334,7 @@ export const requestSchema = z
             (!e.moreQuestions.length || !!e.details.trim()) &&
             questionTextSize(e.moreQuestions) <=
               questionTextLimit)) &&
-        (!e.topicId || parent(e.type) === "labs") &&
+        (!e.topicId || e.type === "exercise" || parent(e.type) === "labs") &&
         (!e.projectId || parent(e.type) === "engineering") &&
         e.status < (statuses[e.type]?.length ?? 1)
       );

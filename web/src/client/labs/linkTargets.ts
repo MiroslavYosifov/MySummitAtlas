@@ -1,10 +1,9 @@
-import { BookOpen, FlaskConical, Folder } from "lucide-react";
+import { FlaskConical, Folder } from "lucide-react";
 import { labels, type Card } from "@/shared/workspace/catalog";
 import type { Context } from "../workspace/context";
-import { topicPath } from "./paths";
 import { t } from "../i18n";
 
-// Topics are the tabbed lab workspaces. Their parent labs are collections.
+// Topics are the lab workspaces. Their parent labs are collections.
 export function labTargets(ctx: Context) {
   const common = {
     group: "",
@@ -26,15 +25,7 @@ export function labTargets(ctx: Context) {
       name: x.created ? x.name : t(x.name),
       icon: FlaskConical,
       lessonRef: x.lessonRef,
-      label: [t("Цял лаб"), folderName(x.labId)].filter(Boolean).join(" · "),
-      run: () => ctx.go("labs", topicPath(x.id, "overview")),
-    })),
-    ...topics.map((x) => ({
-      ...common,
-      id: x.id.replace(/^topic-/, "read-"),
-      name: x.created ? x.name : t(x.name),
-      icon: BookOpen,
-      label: [t("Теория"), folderName(x.labId)].filter(Boolean).join(" · "),
+      label: [t("Лаб"), folderName(x.labId)].filter(Boolean).join(" · "),
       run: () => ctx.go("labs", x.id),
     })),
     ...ctx.labs.labs
@@ -52,5 +43,5 @@ export function labTargets(ctx: Context) {
 
 export function recordLabel(ctx: Context, card: Card) {
   const title = t(labels[card.type][1]);
-  return [title, card.topicId && ctx.labs.byTopic.get(card.topicId)?.name].filter(Boolean).join(" · ");
+  return [title, card.type !== "exercise" && card.topicId && ctx.labs.byTopic.get(card.topicId)?.name].filter(Boolean).join(" · ");
 }

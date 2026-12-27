@@ -2,7 +2,6 @@
 import { useState, useRef } from "react";
 import { RefreshCw, Minus, Plus } from "lucide-react";
 import type { Context } from "../../workspace/context";
-import type { Topic } from "@/shared/labs/labTree";
 import { questionTypes, type Question } from "@/shared/workspace/catalog";
 import { batchLimit } from "@/shared/labs/lesson";
 import { useLessonAI } from "../LessonAI";
@@ -91,24 +90,22 @@ function make(kind: Kind, source: string[], i: number, level: number): Question 
 
 export function Generator({
   ctx,
-  topic,
   capacity,
   add,
   back,
 }: {
   ctx: Context;
-  topic?: Topic;
   capacity: number;
   add: (rows: Question[]) => void;
   back: () => void;
 }) {
   const assistant = useLessonAI();
   const review = useRef<HTMLElement>(null);
-  const sections = (topic?.theory || "").split(/(?=^#{1,3}\s)/m).filter((s) => s.trim());
-  const missed = topic ? mistakes(ctx.labs.items(topic.id)) : [];
-  const [tab, switchTo] = useState(sections.length ? 0 : 1),
+  const notes = ctx.cards.filter(c => c.type === "note" && c.details.trim());
+  const missed = mistakes(ctx.cards.filter(c => c.type === "exercise"));
+  const [tab, switchTo] = useState(1),
     [text, set] = useState(""),
-    [selected, toggle] = useState(sections.map(() => true));
+    [noteId, pickNote] = useState("");
   const ai = assistant.ai && tab !== 2;
   const kinds = ai
     ? [...localKinds, ...questionTypes.filter((k) => !localKinds.some((x) => x === k))]
@@ -119,7 +116,7 @@ export function Generator({
     [level, choose] = useState(1),
     [focus, focusOn] = useState("");
   const [items, update] = useState<Item[]>([]);
-  const raw = tab === 1 ? text : sections.filter((_, i) => selected[i]).join("");
+  const raw = tab === 1 ? text : notes.find(c => c.id === noteId)?.details ?? "";
   const source = material(raw).filter((s) => s.toLowerCase().includes(focus.trim().toLowerCase()));
   const total =
     tab === 2
@@ -190,7 +187,7 @@ export function Generator({
             <div className="ex-stack">
               <b>{t("Източник")}</b>
               <div className="ex-switch">
-                {["Теория", "Текст", "Грешки"].map((x, i) => (
+                {["Бележка", "Текст", "Грешки"].map((x, i) => (
                   <button
                     key={x}
                     aria-pressed={tab === i}
@@ -204,24 +201,13 @@ export function Generator({
                 ))}
               </div>
               {tab === 0 ? (
-                sections.length ? (
-                  sections.map((s, i) => (
-                    <label className="ex-flex" key={i}>
-                      <input
-                        type="checkbox"
-                        checked={selected[i]}
-                        onChange={() => toggle(selected.map((v, j) => (i === j ? !v : v)))}
-                      />
-                      {s
-                        .trim()
-                        .split("\n")[0]
-                        .replace(/^#+\s*/, "")
-                        .slice(0, 80)}
-                    </label>
-                  ))
-                ) : (
-                  <p>{t("Първо добави теория или постави текст.")}</p>
-                )
+                <select aria-label={t("Бележка")} value={noteId} onChange={event => {
+                  pickNote(event.target.value);
+                  update([]);
+                }}>
+                  <option value="">{t(notes.length ? "Избери бележка" : "Няма записи.")}</option>
+                  {notes.map(note => <option key={note.id} value={note.id}>{note.name}</option>)}
+                </select>
               ) : tab === 1 ? (
                 <textarea
                   aria-label={t("Текст")}

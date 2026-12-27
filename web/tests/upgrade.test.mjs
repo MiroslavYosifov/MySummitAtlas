@@ -265,41 +265,41 @@ test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen 
   const state = async () => materialize("", (await d.conn.query(
     "SELECT entry_key as key,version,data FROM workspace_entries WHERE owner='a'",
   )).rows);
-  assert.equal(await removeLabTree(d, "a", first.id, versions(first, sim)), null);
+  assert.equal(await removeLabTree(d, "a", first.id, versions(first)), null);
   assert.equal(await removeLabTree(d, "a", first.id, versions(first, sim, exercise, note)), null);
   assert.equal(
-    await removeLabTree(d, "a", first.id, { ...versions(first, sim, exercise), [sim.id]: 0 }),
+    await removeLabTree(d, "a", first.id, { ...versions(first, sim), [sim.id]: 0 }),
     null,
   );
-  const update = saveEntry(d, "a", exercise.id, 1, exercise);
-  const staleDelete = removeLabTree(d, "a", first.id, versions(first, sim, exercise));
+  const update = saveEntry(d, "a", sim.id, 1, sim);
+  const staleDelete = removeLabTree(d, "a", first.id, versions(first, sim));
   const [saved, rejected] = await Promise.all([update, staleDelete]);
   assert.equal(saved.version, 2);
-  assert.equal(saved.entry.id, exercise.id);
+  assert.equal(saved.entry.id, sim.id);
   assert.equal(rejected, null);
   assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 0);
   assert.deepEqual(
-    await removeLabTree(d, "a", first.id, { ...versions(first, sim), [exercise.id]: 2 }),
-    { [first.id]: 2, [sim.id]: 2, [exercise.id]: 3 },
+    await removeLabTree(d, "a", first.id, { ...versions(first, sim), [sim.id]: 2 }),
+    { [first.id]: 2, [sim.id]: 3 },
   );
   let current = await state();
   assert.ok(
-    [lab, other, second, outside, note].every((e) => current.items.some((x) => x.id === e.id)),
+    [lab, other, second, outside, note, exercise].every((e) => current.items.some((x) => x.id === e.id)),
   );
-  assert.ok([first, sim, exercise].every((e) => !current.items.some((x) => x.id === e.id)));
+  assert.ok([first, sim].every((e) => !current.items.some((x) => x.id === e.id)));
   const trash = (await d.conn.query("SELECT ref,data FROM workspace_recovery WHERE owner='a'")).rows;
-  assert.equal(trash.length, 3);
+  assert.equal(trash.length, 2);
   assert.equal(JSON.parse(trash.find((x) => x.ref === first.id).data).theory, "Retain theory");
   assert.equal(
     (await d.conn.query("SELECT COUNT(*)::integer AS n FROM lab_canvases WHERE owner='a' AND card=$1", [sim.id])).rows[0].n,
     1,
   );
   assert.ok(await saveEntry(d, "a", first.id, 2, first));
-  assert.ok(await saveEntry(d, "a", sim.id, 2, sim));
-  assert.ok(await saveEntry(d, "a", exercise.id, 3, exercise));
+  assert.ok(await saveEntry(d, "a", sim.id, 3, sim));
+  assert.ok(await saveEntry(d, "a", exercise.id, 1, exercise));
   current = await state();
   const expected = Object.fromEntries(
-    [lab, first, second, sim, exercise].map((e) => [e.id, current.versions[e.id]]),
+    [lab, first, second, sim].map((e) => [e.id, current.versions[e.id]]),
   );
   assert.ok(await removeLabTree(d, "a", lab.id, expected));
   current = await state();
@@ -322,7 +322,7 @@ test("virtual legacy lab can be deleted without leaving its default activities b
   const { materialize } = await import("../src/shared/workspace/model.ts");
   const d = await testDatabase(t);
   assert.ok(
-    await removeLabTree(d, "a", looseLab, { "card-gates": 0, "card-bits": 0, "card-xor": 0 }),
+    await removeLabTree(d, "a", looseLab, { "card-gates": 0, "card-bits": 0 }),
   );
   const current = materialize(
     "",
@@ -335,5 +335,6 @@ test("virtual legacy lab can be deleted without leaving its default activities b
     ).byLab.has(looseLab),
     false,
   );
-  assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 3);
+  assert.ok(current.items.some(e => e.id === "card-xor"));
+  assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 2);
 });

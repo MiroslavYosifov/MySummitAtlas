@@ -11,7 +11,7 @@ const check = (entry, key = entry.id) => requestSchema.safeParse({ entry, key, v
 const get = (k) => defaults("M").find((x) => x.id === k);
 const { buildLabs, newLab, newTopic, looseLab, looseTopic } = await import("../src/shared/labs/labTree.ts");
 const gone = ["card-gates", "card-bits", "card-xor"].map((key) => ({ key, data: null, version: 1 }));
-function labsMarkup(extra = [], detail = "", remove = gone) {
+function labsMarkup(extra = [], detail = "", remove = gone, page = "labs") {
   const { items } = materialize("M", [
     ...remove,
     ...extra.map((e) => ({ key: e.id, version: 1, data: JSON.stringify(e) })),
@@ -31,7 +31,7 @@ function labsMarkup(extra = [], detail = "", remove = gone) {
     api: { saving: false, data: { snapshot: { plan: { decisions: [] } } } },
   };
   assert.ok(ctx.apps.some((app) => app.id === "app-hardware-lab" && app.star));
-  return renderToStaticMarkup(createElement(SpaceView, { ctx, page: "labs", detail }));
+  return renderToStaticMarkup(createElement(SpaceView, { ctx, page, detail }));
 }
 test("Labs starts at labs only, legacy tab URLs never create loose activities", () => {
   for (const route of ["", "all", "exercise", "experiment", "simulator"]) {
@@ -43,7 +43,7 @@ test("Labs starts at labs only, legacy tab URLs never create loose activities", 
     );
   }
 });
-test("labs have three tabs, keep old experiments visible and never mix activities", () => {
+test("labs open studio, keep old experiments selectable and show linked exercises below cards", () => {
   const a = { ...newLab(), name: "System Design" },
     b = { ...newLab(), name: "Algorithms" };
   const one = newTopic(a.id, "Latency"),
@@ -65,29 +65,23 @@ test("labs have three tabs, keep old experiments visible and never mix activitie
   assert.match(home, /System Design/);
   assert.match(home, /Algorithms/);
   for(const name of ["Latency","Caching","Graphs"]) assert.ok(home.includes(name));
-  assert.doesNotMatch(home, /Demo-|Нова тема|Нов експеримент/);
+  assert.doesNotMatch(home, /Demo-simulator|Demo-experiment|Нова тема|Нов експеримент/);
   const t = labsMarkup(all, a.id);
   assert.match(t, /Latency/);
   assert.match(t, /Caching/);
   assert.match(t, /Нов лаб/);
-  assert.doesNotMatch(t, /Graphs|Demo-|Ново упражнение/);
-  const theory = labsMarkup(all, one.id);
-  for (const label of ["Теория", "Визуализация", "Упражнение"]) assert.ok(theory.includes(label));
-  assert.doesNotMatch(theory, /Нова AI визуализация|Нов експеримент|Ново упражнение|Demo-/);
-  const sim = labsMarkup(all, one.id + "~simulation"),
-    practice = labsMarkup(all, one.id + "~exercise");
-  assert.match(sim, /Нова AI визуализация/);
-  assert.doesNotMatch(sim, /Нов експеримент/);
+  assert.doesNotMatch(t, /Graphs|Demo-simulator|Ново упражнение/);
+  assert.match(home, /Demo-exercise/);
+  assert.ok(check({ ...one, pin: true }));
+  const pinned = labsMarkup([...all.filter(x => x !== three), {...three, pin: true}]);
+  assert.ok(pinned.indexOf("Graphs") < pinned.indexOf("Latency"));
+  assert.match(pinned, /Откачи · Graphs/);
+  const sim = labsMarkup(all, one.id);
+  assert.match(sim, /Зареждане на (студиото|платната)/);
+  assert.match(sim, /Demo-experiment/);
+  assert.match(sim, /Demo-simulator/);
   assert.match(sim, /aria-label="Назад към System Design"/);
-  assert.match(sim, /Отвори в AI студио/);
-  assert.doesNotMatch(sim, /Demo-exercise|Ново упражнение/);
-  assert.match(practice, /Ново упражнение/);
-  assert.doesNotMatch(practice, /Demo-simulator|Demo-experiment|Нова AI визуализация|AI студио|Платна и чат/);
-  for (const type of ["simulator", "experiment", "exercise"]) {
-    const view = type === "exercise" ? practice : sim;
-    if (type !== "exercise") assert.ok(view.includes("AI студио · Demo-" + type));
-    for (const action of ["Редактирай", "Изтрий"]) assert.ok(view.includes(action + " · Demo-" + type));
-  }
+  assert.doesNotMatch(sim, /Demo-exercise|lab-nav|lab-overview/);
   for (const other of [two, three])
     for (const suffix of ["", "~simulation", "~exercise"])
       assert.doesNotMatch(labsMarkup(all, other.id + suffix), /Demo-/);
@@ -101,7 +95,7 @@ test("exercise details retain question checks but have no simulation or studio a
   assert.match(html, /Покажи решението/);
   assert.doesNotMatch(html, /AI студио|Платна и чат|Нова AI визуализация|ls-invite/);
 });
-test("back resolves the parent tab for cards, direct canvas URLs, and older unfiled content", async () => {
+test("back resolves the folder for cards, direct canvas URLs, and older unfiled content", async () => {
   const { labLocation, labActivity, supportsStudio } = await import("../src/client/labs/paths.ts");
   const lab = newLab(),
     t = newTopic(lab.id, "Routing");
@@ -111,7 +105,7 @@ test("back resolves the parent tab for cards, direct canvas URLs, and older unfi
   }));
   const tree = buildLabs([lab, t, ...cards], cards);
   const back = (path) => labLocation(tree, path).back;
-  assert.equal(back("card-exercise"), t.id + "~exercise");
+  assert.equal(back("card-exercise"), "");
   for (const path of [
     "card-simulator",
     "info-card-simulator",
@@ -120,12 +114,12 @@ test("back resolves the parent tab for cards, direct canvas URLs, and older unfi
     "studio-card-simulator~uuid",
     "card-experiment",
   ])
-    assert.equal(back(path), t.id + "~simulation");
+    assert.equal(back(path), lab.id);
   assert.equal(back(t.id + "~exercise"), lab.id);
   assert.equal(back(t.id + "~simulation"), lab.id);
   assert.equal(back(lab.id), "");
   assert.equal(labActivity(tree, "studio").type, "simulator");
-  assert.equal(labActivity(tree, "studio-card-exercise~uuid").id, "card-exercise");
+  assert.equal(labActivity(tree, "studio-card-exercise~uuid"), undefined);
   assert.deepEqual(
     tree
       .items(t.id)
@@ -135,17 +129,12 @@ test("back resolves the parent tab for cards, direct canvas URLs, and older unfi
   );
   const legacy = buildLabs([], [get("card-xor")]);
   assert.equal(labActivity(legacy, "studio"), undefined);
-  assert.equal(labLocation(legacy, "card-xor").back, looseTopic + "~exercise");
+  assert.equal(labLocation(legacy, "card-xor").back, "");
 });
-test("pre-hierarchy lab cards have an editable fallback only until the last activity is moved or removed", () => {
+test("unfiled exercises belong to Knowledge Base and do not create a lab", () => {
   const legacy = card("card-custom", "exercise", "Old example");
-  const a = { ...newLab(), name: "A" },
-    t = newTopic(a.id, "T");
-  assert.match(labsMarkup([legacy]), /Предишни записи/);
-  assert.match(labsMarkup([legacy], looseLab), /Общ лаб/);
-  assert.match(labsMarkup([legacy], looseTopic + "~exercise"), /Редактирай · Old example/);
-  assert.doesNotMatch(labsMarkup([{ ...legacy, topicId: t.id }, t, a]), /Предишни записи/);
-  assert.match(labsMarkup([{ ...legacy, topicId: t.id }], looseTopic + "~exercise"), /Old example/);
+  assert.doesNotMatch(labsMarkup([legacy]), /Предишни записи|Old example/);
+  assert.match(labsMarkup([legacy], "exercise", gone, "knowledge"), /Old example/);
   assert.match(labsMarkup([], looseTopic + "~simulation", []), /Логически елементи/);
   assert.doesNotMatch(labsMarkup([], looseTopic), /Логически елементи|Предишни записи/);
 });
@@ -179,12 +168,12 @@ test("simulation links open studio directly, exercise links retain their questio
   visit(ctx, get("card-xor"));
   assert.deepEqual(routes, [
     ["labs", "studio-card-gates"],
-    ["labs", "card-xor"],
+    ["knowledge", "card-xor"],
   ]);
   const markup = labsMarkup([], "card-gates", []);
   assert.doesNotMatch(markup, /Платна и чат|Свързани записи/);
-  assert.match(markup, /Зареждане на студиото/);
-  assert.match(markup, /aria-label="Назад към AI визуализации · Общ лаб"/);
+  assert.match(markup, /Зареждане на (студиото|платната)/);
+  assert.match(markup, /aria-label="Назад към Лабове"/);
 });
 test("v3 profile and course overrides stay unchanged alongside new initial content", () => {
   const old = { kind: "profile", id: "profile", name: "B", simPin: false, external: false };
@@ -287,7 +276,7 @@ test("interactive gates match truth tables", () => {
     ["0001", "0111", "0110", "1110", "1000", "1001", "1100"],
   );
 });
-test("topic tabs remain present for a direct canvas link and exercise details", () => {
+test("old lab routes and direct canvas links open studio without tabs", () => {
   const lab = newLab(),
     topic = newTopic(lab.id, "Routing");
   const entries = [
@@ -298,27 +287,13 @@ test("topic tabs remain present for a direct canvas link and exercise details", 
       topicId: topic.id,
     })),
   ];
-  for (const [route, tab] of [
-    [topic.id + "~overview", "Общ преглед"],
-    [topic.id, "Теория"],
-    [topic.id + "~exercise", "Упражнение"],
-    ["card-exercise", "Упражнение"],
-    ["studio-card-simulator~uuid", "Визуализация"],
-  ]) {
+  for (const route of [topic.id, topic.id+"~overview", topic.id+"~exercise", "studio-card-simulator~uuid"]) {
     const html = labsMarkup(entries, route);
     assert.match(html, /Routing/);
-    const nav = html.match(/<nav class="lab-nav".*?<\/nav>/g);
-    assert.equal(nav?.length, 1);
-    assert.equal(nav[0].match(/<button/g)?.length, 3);
-    if (route.endsWith("~overview")) {
-      assert.match(html, /Demo-simulator/);
-      assert.match(html, /Demo-exercise/);
-      assert.ok(html.includes(tab));
-      continue;
-    }
-    assert.match(nav[0].split('aria-current="page"')[1].split("</button>")[0], new RegExp(tab));
-    assert.doesNotMatch(html, /Към тема ·|Дейност в темата|ls-heading|ls-context/);
+    assert.match(html, /Зареждане на (студиото|платната)/);
+    assert.doesNotMatch(html, /lab-nav|lab-overview|Demo-exercise/);
   }
+  assert.match(labsMarkup(entries, "card-exercise"), /Demo-exercise/);
 });
 test("exercise footer manages questions independently of course progress", () => {
   const html = labsMarkup([], "card-xor", []);
@@ -347,7 +322,7 @@ test("removing any question including the last keeps the exercise reusable", asy
   assert.deepEqual(savedQuestions(save(empty, [rows[1]])), [rows[1]]);
 });
 
-test("Lab links default to the overview and retain explicitly selected activities", async () => {
+test("Lab links open the lab directly and retain explicitly selected activities", async () => {
   const { targets, wikiLink } = await import("../src/client/workspace/navigation.ts");
   const { assignedLinks, lessonLinkIds, updateLessonLinks } = await import("../src/client/learning/lessons.ts");
   const lab = newLab(), topic = newTopic(lab.id, "Routing");
@@ -368,20 +343,23 @@ test("Lab links default to the overview and retain explicitly selected activitie
     go:(page,path) => routes.push([page,path]) };
   const choices = targets(ctx);
   wikiLink(ctx, topic.name)();
-  assert.deepEqual(routes.pop(), ["labs",topic.id+"~overview"]);
+  assert.deepEqual(routes.pop(), ["labs",topic.id]);
   assert.equal(choices[0].id,topic.id);
-  for(const id of [topic.id,topic.id.replace("topic-","read-"),...ids]) choices.find(item => item.id === id).run();
-  assert.deepEqual(routes, [["labs",topic.id+"~overview"],["labs",topic.id],["labs","studio-card-simulator"],["labs","card-exercise"]]);
+  for(const id of [topic.id,...ids]) choices.find(item => item.id === id).run();
+  assert.deepEqual(routes, [["labs",topic.id],["labs","studio-card-simulator"],["knowledge","card-exercise"]]);
 });
 
-test("Lab cards show actual practice scores and conceal incomplete test grades", () => {
+test("Exercise cards show completion without exposing answers or grades", () => {
   const lab = newLab(), topic = newTopic(lab.id, "Bits");
   const task = { ...card("card-bits-review", "exercise", "Review", "1 + 1", "2"),
     topicId: topic.id, moreQuestions: [{ question: "1 + 2", answer: "3" }], results: ["correct", null] };
-  assert.match(labsMarkup([lab, topic, task]), /1 от 2/);
+  const html = labsMarkup([lab, topic, task], "exercise", gone, "knowledge");
+  assert.match(html, /library-exercise/);
+  assert.match(html, /1 от 2/);
+  assert.doesNotMatch(html, /correct|wrong/);
   const hidden = labsMarkup([lab, topic, { ...task, exerciseMode: "test" }]);
-  assert.doesNotMatch(hidden, /1 от 2/);
-  assert.match(hidden, /В ход/);
+  assert.match(hidden, /Review/);
+  assert.doesNotMatch(hidden, /1 от 2|lab-steps/);
 });
 test("Theory sketches round-trip through Markdown and reject unsupported shapes", async () => {
   const { sketch, blankSketch, Sketch } = await import("../src/client/labs/Sketch.tsx");

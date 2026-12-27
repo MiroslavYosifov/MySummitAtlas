@@ -37,12 +37,12 @@ export function initializeTutorial(
       for (const entry of defaults(name)) {
         if (
           entry.kind === "course" ||
-          (entry.kind === "card" && (entry.type === "note" || parent(entry.type) === "labs"))
+          (entry.kind === "card" && (entry.type === "note" || entry.type === "exercise" || parent(entry.type) === "labs"))
         ) {
           records.set(entry.id, null);
         }
         // Keep the first installation date even after a sample has been edited.
-        if (entry.kind === "card" && parent(entry.type) === "knowledge" && entry.type !== "note") {
+        if (entry.kind === "card" && parent(entry.type) === "knowledge" && entry.type !== "note" && entry.type !== "exercise") {
           records.set(entry.id, { ...entry, createdAt: now });
         }
         if (entry.kind === "graph") records.set(entry.id, { ...entry, pairs: [] });

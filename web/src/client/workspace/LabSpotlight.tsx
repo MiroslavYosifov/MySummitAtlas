@@ -2,15 +2,7 @@
 
 import { MountainScene } from "./MountainScene";
 import { useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  ChartNoAxesCombined,
-  ChevronRight,
-  FlaskConical,
-  SquareCheck,
-} from "lucide-react";
-import { activityTab, studioPath, topicPath } from "../labs/paths";
+import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react";
 import { LabThumbnail } from "../labs/LabThumbnail";
 import { t } from "../i18n";
 import type { Context } from "./context";
@@ -55,14 +47,6 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
     (demo && labs.topicOf(demo)) ??
     labs.topics.find((l) => labs.items(l.id).some((c) => c.type === "simulator")) ??
     labs.topics[0];
-  const items = topic ? labs.items(topic.id) : [];
-  const sims = items.filter((c) => activityTab(c) === "simulation");
-  const primary = sims.length === 1 && sims[0].type === "simulator" ? sims[0] : undefined;
-  const steps = [
-    { id: "theory", name: "Теория", icon: BookOpen },
-    { id: "simulation", name: "AI визуализация", icon: ChartNoAxesCombined },
-    { id: "exercise", name: "Упражнение", icon: SquareCheck },
-  ] as const;
   return (
     <section className="lab-spotlight summit-scene">
       <MountainScene />
@@ -75,23 +59,10 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
         {topic ? (
           <>
             <h2>
-              <button onClick={() => go("labs", topicPath(topic.id, "overview"))}>
+              <button onClick={() => go("labs", topic.id)}>
                 {topic.created ? topic.name : t(topic.name)}
               </button>
             </h2>
-            <nav aria-label={t("Раздели на лаба")}>
-              {steps.map(({ id, name, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() =>
-                    go("labs", id === "simulation" && primary ? studioPath(primary) : topicPath(topic.id, id))
-                  }
-                >
-                  <Icon size={16} />
-                  {t(name)}
-                </button>
-              ))}
-            </nav>
           </>
         ) : (
           <h2>
@@ -101,15 +72,13 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
           </h2>
         )}
       </div>
-      {demo && sims.includes(demo) ? (
+      {demo && topic && labs.items(topic.id).includes(demo) ? (
         <Switches />
       ) : (
         <button
           className="lab-graphic"
           aria-label={t("AI визуализация")}
-          onClick={() =>
-            go("labs", primary ? studioPath(primary) : topic ? topicPath(topic.id, "simulation") : undefined)
-          }
+          onClick={() => go("labs", topic?.id)}
         >
           <LabThumbnail binary={false} />
         </button>

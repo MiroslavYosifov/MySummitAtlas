@@ -29,7 +29,7 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
   ) : modal.type === "record" ? (
     <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
   ) : modal.type === "connect" ? (
-    <ConnectDialog ctx={ctx} id={modal.id} />
+    <ConnectDialog ctx={ctx} id={modal.id} labResources={modal.labResources} />
   ) : modal.type === "order" ? (
     <OrderDialog ctx={ctx} m={modal} />
   ) : modal.type === "widget" ? (

@@ -13,7 +13,7 @@ import { type Kind, card, type Extra, parent, taskId } from "@/shared/workspace/
 import { idFor, type Project, type Course, type AppLink, simID, type Tone } from "@/shared/workspace/model";
 import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
 import { labTargets, recordLabel } from "../labs/linkTargets";
-import { studioPath, topicPath } from "../labs/paths";
+import { studioPath } from "../labs/paths";
 import { cardIcons } from "../ui/icons";
 import { t as uiText } from "../i18n";
 import { collectDecisions } from "../projects/planning";
@@ -36,7 +36,7 @@ export function visit(
   x: Extra | Project | Course | AppLink | import("@/shared/labs/labTree").LabNode,
 ) {
   if (x.kind === "lab" || x.kind === "topic") {
-    ctx.go("labs", x.kind === "topic" ? topicPath(x.id, "overview") : x.id);
+    ctx.go("labs", x.id);
     return;
   }
   if (x.kind === "app") {
@@ -70,7 +70,7 @@ export function wikiLink(ctx: Context, title: string) {
   const match = ctx.cards.find((x) => x.name.toLowerCase() === name);
   if (!match || parent(match.type) === "labs") {
     const topic = ctx.labs.topics.find((x) => x.name.toLowerCase() === name);
-    if (topic) return () => ctx.go("labs", topicPath(topic.id, "overview"));
+    if (topic) return () => ctx.go("labs", topic.id);
   }
   return match ? () => visit(ctx, match) : null;
 }

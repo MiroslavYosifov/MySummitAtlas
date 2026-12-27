@@ -124,3 +124,22 @@ test("topic navigation continues past subtopics listed in the document", () => {
   assert.equal(topicNeighbors(tree, parent).previous, undefined);
   assert.equal(topicNeighbors(tree, last).next, undefined);
 });
+
+test("an exercise can be opened in Learning Path and unlinked from its legacy lab independently", () => {
+  const course = defaults("").find(x => x.kind === "course");
+  const lesson = course.lessons[0];
+  const ref = keyFor(course, lesson);
+  const lab = newTopic(looseLab, "Lab", ref);
+  const exercise = { ...card("card-review", "exercise", "Review"), topicId: lab.id, lessonRef: ref };
+  const ctx = {
+    courses: [course], projects: [], cards: [exercise], labs: buildLabs([lab], [exercise]),
+    graph: { id: "graph-links", kind: "graph", pairs: [] },
+  };
+  assert.deepEqual(new Set(linked(effectiveGraph(ctx), lab.id)), new Set([ref, exercise.id]));
+  ctx.graph = withLinks(ctx, lab.id, [ref]);
+  const graph = effectiveGraph(ctx);
+  assert.deepEqual(linked(graph, lab.id), [ref]);
+  assert.deepEqual(linked(graph, exercise.id), [ref]);
+  const route = [course.id, lesson.id, exercise.id].join("~");
+  assert.equal(studyLocation([course], ctx.cards, route, graph).note, exercise);
+});

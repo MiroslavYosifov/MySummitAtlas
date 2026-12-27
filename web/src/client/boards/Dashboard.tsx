@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House, ChevronDown, ChevronUp } from "lucide-react";
 import type { Context } from "../workspace/context";
 import type { Widget, Board } from "@/shared/workspace/catalog";
 import { TaskRow } from "../projects/TaskRow";
@@ -20,11 +20,53 @@ import { widgetTitle } from "./widgetTitle";
 import { icons } from "./icons";
 import { Empty } from "../ui/Empty";
 
+function WidgetList<T>({
+  items, previewLimit, className = "", empty, action, children,
+}: {
+  items: T[];
+  previewLimit?: number;
+  className?: string;
+  empty: string;
+  action?: ReactNode;
+  children: (item: T) => ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const canExpand = previewLimit !== undefined && items.length > previewLimit;
+  const visible = canExpand && !expanded ? items.slice(0, previewLimit) : items;
+  const Icon = expanded ? ChevronUp : ChevronDown;
+  return (
+    <>
+      <div id={id} className={("x-scroll " + className).trim()}>
+        {visible.map(children)}
+        {!items.length && <p className="x-muted">{empty}</p>}
+      </div>
+      {canExpand ? (
+        <div className="widget-list-actions">
+          {action}
+          <button
+            type="button"
+            className="s-link"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? uiText("Виж по-малко") : uiText("Виж повече")}
+            <Icon size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : action}
+    </>
+  );
+}
+
 export function WidgetBody({
   ctx,
   w,
   patch,
+  previewLimit,
 }: {
+  previewLimit?: number;
   ctx: Context;
   w: Widget;
   patch: (p: Partial<Widget>) => void;
@@ -39,34 +81,38 @@ export function WidgetBody({
             (w.filter === "active" ? t.status !== "Done" : t.status === w.filter)),
       );
       return (
-        <>
-          <div className="x-scroll">
-            {tasks.map((t) => (
-              <TaskRow key={t.project + ":" + t.id} t={t} ctx={ctx} showProject />
-            ))}
-            {!tasks.length && <p className="x-muted">{uiText(canAddTask?"Няма задачи с този филтър.":"Създай проект, за да добавиш задачи.")}</p>}
-          </div>
-          <button
-            className="s-link"
-            onClick={() =>
-              canAddTask ? ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id) : ctx.addProject()
-            }
-          >
-            <Plus size={16} />
-            {uiText(canAddTask?"Добави задача":"Нов проект")}
-          </button>
-        </>
+        <WidgetList
+          items={tasks}
+          previewLimit={previewLimit}
+          empty={uiText(canAddTask ? "Няма задачи с този филтър." : "Създай проект, за да добавиш задачи.")}
+          action={
+            <button
+              type="button"
+              className="s-link"
+              onClick={() =>
+                canAddTask ? ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id) : ctx.addProject()
+              }
+            >
+              <Plus size={16} />
+              {uiText(canAddTask ? "Добави задача" : "Нов проект")}
+            </button>
+          }
+        >
+          {(t) => <TaskRow key={t.project + ":" + t.id} t={t} ctx={ctx} showProject />}
+        </WidgetList>
       );
     }
     case "progress": {
       const courses = ctx.courses.filter((c) => !w.source || w.source === c.id);
       return (
-        <div className="s-course-list x-scroll">
-          {courses.map((c) => (
-            <CourseRow key={c.id} course={c} ctx={ctx} />
-          ))}
-          {!courses.length && <p className="x-muted">{uiText("Избери учебна пътека.")}</p>}
-        </div>
+        <WidgetList
+          className="s-course-list"
+          items={courses}
+          previewLimit={previewLimit}
+          empty={uiText("Избери учебна пътека.")}
+        >
+          {(c) => <CourseRow key={c.id} course={c} ctx={ctx} />}
+        </WidgetList>
       );
     }
     case "links":

@@ -29,11 +29,10 @@ export function deadlines(ctx: Context) {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function Agenda({ ctx }: { ctx: Context }) {
+export function Agenda({ ctx, items = deadlines(ctx) }: { ctx: Context; items?: ReturnType<typeof deadlines> }) {
   const data = targets(ctx);
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const items = deadlines(ctx);
   return items.length ? (
     <div className="x-list">
       {items.map((e) => (

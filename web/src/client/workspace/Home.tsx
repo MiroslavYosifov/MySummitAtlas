@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, X } from "lucide-react";
+import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, Pin, X } from "lucide-react";
 import type { Context } from "./context";
 import { type Page } from "./pages";
 import { projectStats, homeBlocks, type HomeBlock } from "@/shared/workspace/model";
 import { uiLocale, t as uiText } from "../i18n";
+import { Agenda, deadlines } from "./Agenda";
 import { Focus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
@@ -71,7 +72,12 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   };
   const layout = ctx.prefs.homeLayout ?? homeBlocks.filter((k) => k !== "hero" || !ctx.prefs.hideHero);
   const [draft, setDraft] = useState<HomeBlock[] | null>(null);
-  const sort = useSort(draft ?? layout, setDraft);
+  const enabled = draft ?? layout;
+  const pinned = enabled.includes("agenda");
+  const sortable = enabled.filter((k) => k !== "agenda");
+  const ordered: HomeBlock[] = pinned ? ["agenda", ...sortable] : sortable;
+  const sort = useSort(sortable, (next) => setDraft(pinned ? ["agenda", ...next] : next));
+  const upcoming = pinned && !draft ? deadlines(ctx) : [];
   function block(k: HomeBlock) {
     if (k === "hero") return <Hero ctx={ctx} go={go} />;
     if (k === "focus") return <Focus ctx={ctx} />;
@@ -118,7 +124,11 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
     return (
       <>
         <h2>{uiText(names[k])}</h2>
-        <WidgetBody w={w} ctx={ctx} patch={() => {}} />
+        {k === "agenda" ? (
+          <Agenda ctx={ctx} items={upcoming} />
+        ) : (
+          <WidgetBody w={w} ctx={ctx} patch={() => {}} previewLimit={3} />
+        )}
       </>
     );
   }
@@ -139,7 +149,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
               onClick={async () => {
                 if (
                   await ctx.api.store(
-                    { ...ctx.prefs, homeLayout: draft, hideHero: !draft.includes("hero") },
+                    { ...ctx.prefs, homeLayout: ordered, hideHero: !draft.includes("hero") },
                     "",
                   )
                 )
@@ -158,20 +168,23 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
       </div>
       {draft ? (
         <div className="s-panel u-stack">
-          {draft.map((k, i) => (
-            <div className="x-order" key={k} {...sort.row(i)}>
-              {sort.grip(i)}
-              <b>{uiText(names[k])}</b>
-              {sort.controls(i, uiText(names[k]))}
-              <button
-                className="s-ib"
-                title={uiText("Скрий") + " · " + uiText(names[k])}
-                onClick={() => setDraft(draft.filter((v) => v !== k))}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          ))}
+          {ordered.map((k, index) => {
+            const i = pinned ? index - 1 : index;
+            return (
+              <div className="x-order" key={k} {...(k === "agenda" ? {} : sort.row(i))}>
+                {k === "agenda" ? <Pin size={16} aria-label={uiText("Закачено")} /> : sort.grip(i)}
+                <b>{uiText(names[k])}</b>
+                {k !== "agenda" && sort.controls(i, uiText(names[k]))}
+                <button
+                  className="s-ib"
+                  title={uiText("Скрий") + " · " + uiText(names[k])}
+                  onClick={() => setDraft(draft.filter((v) => v !== k))}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            );
+          })}
           <div className="u-line">
             {homeBlocks
               .filter((k) => !draft.includes(k))
@@ -185,7 +198,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
         </div>
       ) : (
         <div className="home-blocks">
-          {layout.map((k) => (
+          {ordered.filter((k) => k !== "agenda" || upcoming.length > 0).map((k) => (
             <div key={k} className={"home-" + k + (k === "hero" ? "" : " s-panel")}>
               {block(k)}
             </div>

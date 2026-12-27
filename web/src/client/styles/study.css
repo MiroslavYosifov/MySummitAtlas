@@ -311,12 +311,40 @@
   padding: 7px 36px 7px 10px;
   border-radius: 8px;
 }
-.study-description textarea {
-  min-height: 87px;
-  padding: 10px 12px;
-  line-height: 1.6;
-  background: var(--bg);
+.study-document .study-description {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
+.study-description .entry-writer > textarea,
+.study-description .entry-reading {
+  height: clamp(165px, 26dvh, 320px);
+  min-height: 135px;
+}
+.study-description-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.study-description-toggle,
+.study-description-read > .s-link {
+  align-self: flex-start;
+}
+.study-description-read {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.study-description-read .u-md > :first-child { margin-top: 0; }
+.study-description-read .u-md > :last-child { margin-bottom: 0; }
+.study-record-actions .s-btn { gap: 7px; padding-inline: 7px 10px; }
+.study-record-actions .study-record-icon { flex-basis: 26px; width: 26px; height: 26px; border-radius: 7px; }
+.study-record-actions .s-btn > svg { color: var(--muted); }
 .study-records {
   display: grid;
   gap: 11px;

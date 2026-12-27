@@ -63,7 +63,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     [copied, mark] = useState(false);
   const pendingAction = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
   const chatToggle = useRef<HTMLButtonElement>(null);
   function closeChat() {
     setChatOpen(false);
@@ -71,12 +71,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
   }
   function openChat() {
     setChatOpen(true);
-    requestAnimationFrame(() => {
-      field.current?.focus({ preventScroll: true });
-      if (!full && window.matchMedia("(max-width: 960px)").matches) {
-        field.current?.scrollIntoView({ block: "center" });
-      }
-    });
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
   }
   const stage = useRef<HTMLElement>(null);
   const active = state?.active,

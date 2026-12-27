@@ -13,6 +13,7 @@ import { lessonTree } from "@/shared/workspace/lessonTree";
 import { projectStats } from "@/shared/workspace/model";
 import type { Context } from "./context";
 import { visit } from "./navigation";
+import type { Topic } from "@/shared/labs/labTree";
 
 const generalPages: (keyof typeof pageIcons)[] = ["home"];
 const mobilePages = ["home", "learning", "labs", "knowledge", "engineering"] as const;
@@ -84,7 +85,7 @@ export function Sidebar({
   page: Page;
   currentId?: string;
   ordered: { id: Space; name: string }[];
-  pinned: (Context["projects"] | Context["courses"] | Context["boards"] | Context["cards"])[number][];
+  pinned: (Context["projects"] | Context["courses"] | Context["boards"] | Context["cards"] | Topic[])[number][];
   close: () => void;
 }) {
   const { go, open, prefs } = ctx;

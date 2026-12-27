@@ -7,7 +7,7 @@ import { linkedLessons } from "./LabStatus";
 import { LabPin } from "./TopicPage";
 import { effectiveGraph } from "../workspace/relations";
 import { linked } from "@/shared/workspace/catalog";
-import { Link2, NotebookPen, SquareCheck } from "lucide-react";
+import { Link2, NotebookPen, Plus, SquareCheck } from "lucide-react";
 import { LabThumbnail } from "./LabThumbnail";
 import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { LibraryBig, Ellipsis } from "lucide-react";
@@ -128,6 +128,13 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
               </article>
             );
           })}
+          <button
+            className="s-add-project lab-add-card"
+            onClick={() => edit(ctx, newTopic(folder || looseLab))}
+          >
+            <Plus size={22} />
+            {uiText("Нов лаб")}
+          </button>
         </div>
       )}
     </>

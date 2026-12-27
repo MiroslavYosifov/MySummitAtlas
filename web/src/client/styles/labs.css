@@ -39,6 +39,10 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 20px;
 }
+.lab-cards .lab-add-card {
+  min-height: 245px;
+  display: flex;
+}
 .lab-card {
   display: flex;
   flex-direction: column;
@@ -692,37 +696,20 @@
   display: none;
 }
 
-/* Keep the canvas and its controls accessible while chat is open. */
 @media (min-width: 961px) {
   .lb-topic-page {
     --assistant-width: clamp(350px, 30vw, 460px);
-    --assistant-space: calc(var(--assistant-width) + 2 * clamp(12px, 1.5vw, 24px));
   }
   .ls-workspace .ls-chat.ls-box {
     width: var(--assistant-width);
   }
-  .lb-topic-page:has(.ls-chat:not([hidden])) .lab-head,
-  .ls-workspace:has(.ls-chat:not([hidden])) .ls-view:not(.ls-full) {
-    margin-right: calc(var(--assistant-space) - var(--gut));
-  }
-  .ls-workspace:has(.ls-chat:not([hidden])) .ls-view.ls-full {
-    right: var(--assistant-space);
-    width: auto;
-  }
 }
 @media (max-width: 960px) {
   .ls-workspace[data-full="false"] .ls-chat.ls-box {
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    width: 100%;
-    margin: 12px 0;
-    height: clamp(450px, 70dvh, 640px);
-  }
-  .ls-workspace[data-full="false"] .ls-chat-toggle[aria-expanded="true"] {
-    display: none;
-  }
-  .ls-workspace[data-full="false"]:has(.ls-chat:not([hidden])) .ls-view {
-    height: max(410px, 58dvh);
+    position: fixed;
+    right: var(--chat-inset);
+    bottom: var(--bottom-gap);
+    width: min(460px, calc(100vw - 2 * var(--chat-inset)));
+    height: min(680px, calc(100dvh - var(--bottom-gap) - 10px), calc(var(--chat-height, 100dvh) - 16px));
   }
 }

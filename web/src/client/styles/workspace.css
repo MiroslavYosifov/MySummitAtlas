@@ -294,8 +294,8 @@
   border-color: currentColor;
 }
 @media (max-width: 660px) {
-  .summit .library-tabs { gap: 0; justify-content: space-between; }
-  .summit .library-tabs button { font-size: clamp(11px, 3.2vw, 14px); padding-inline: 3px; }
+  .summit .library-tabs { gap: 4px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+  .summit .library-tabs button { flex: none; font-size: 12px; padding-inline: 9px; }
   .library-tools > b { display: none; }
   .library-tools > .s-ib { height: 40px; width: 36px; }
   .summit .library-tools select.link-mode {

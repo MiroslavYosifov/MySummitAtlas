@@ -91,7 +91,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     .filter((p) => !p.archived || p === project)
     .flatMap((p) => p.todos.map((t) => ({ ...t, project: p.id })));
   const pinned = arrange(
-    [...projects.filter((p) => !p.archived), ...courses, ...cards].filter((p) => p.pin),
+    [...projects.filter((p) => !p.archived), ...courses, ...labs.topics, ...cards].filter((p) => p.pin),
     order.pins,
   );
   const open = (m: Modal | null) => {
@@ -300,7 +300,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
       <Sidebar
         ctx={ctx}
         page={page}
-        currentId={study?.course.id ?? current?.id}
+        currentId={study?.course.id ?? (current?.kind === "card" && page === "labs" ? labs.topicOf(current)?.id : current?.id)}
         ordered={ordered}
         pinned={pinned}
         close={() => slide(false)}

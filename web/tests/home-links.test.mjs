@@ -5,7 +5,7 @@ const { defaults, materialize, homeBlocks, homeLayoutFor } = await import("../sr
 const { card, linked, visibleSpaces } = await import("../src/shared/workspace/catalog.ts");
 const { buildLabs, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
 const { toggleLesson, lessonTree, removeLesson } = await import("../src/shared/workspace/lessonTree.ts");
-const { studyLocation, keyFor } = await import("../src/client/learning/lessons.ts");
+const { studyLocation, keyFor, topicNeighbors } = await import("../src/client/learning/lessons.ts");
 const { requestSchema } = await import("../src/server/workspace/validation.ts");
 const { effectiveGraph, withLinks } = await import("../src/client/workspace/relations.ts");
 const { workspaceReturnTo } = await import("../src/shared/routes.ts");
@@ -112,4 +112,15 @@ test("many-to-many links, legacy detach, deletion and filters from both sides", 
   assert.equal(linkMatches(ctx, "free")(book.id), true);
   assert.equal(ctx.labs.topics.length, 1);
   assert.equal(ctx.cards.length, 2);
+});
+
+test("topic navigation continues past subtopics listed in the document", () => {
+  const parent = { id: "p", name: "Transactions", done: true };
+  const topic = { id: "t", parentId: "p", name: "Isolation", done: false };
+  const child = { id: "c", parentId: "t", name: "Levels", done: false };
+  const last = { id: "end", name: "Retries", done: false };
+  const tree = lessonTree([parent, topic, child, last]);
+  assert.deepEqual(topicNeighbors(tree, topic), { previous: parent, next: last });
+  assert.equal(topicNeighbors(tree, parent).previous, undefined);
+  assert.equal(topicNeighbors(tree, last).next, undefined);
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Ellipsis, FolderInput, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronRight, Ellipsis, FolderInput, Link2, ListTree, Pencil, Plus, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { lessonTree, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import type { Context } from "../workspace/context";
@@ -12,57 +12,63 @@ import { keyFor, studyPath } from "./lessons";
 
 type Props = { ctx: Context; course: Course; lesson: Lesson; tree: LessonTree };
 
-export function TopicHeading({ ctx, course, lesson, tree }: Props) {
+export function TopicHeading({
+  ctx,
+  course,
+  lesson,
+  tree,
+  priority,
+  connect,
+  edit,
+}: Props & {
+  priority: ReactNode;
+  connect: () => void;
+  edit: () => void;
+}) {
   const [moving, setMoving] = useState(false);
   const [destination, setDestination] = useState(lesson.parentId ?? "");
   const parents = tree.ancestors(lesson);
-  const position = tree.ordered.findIndex((item) => item.id === lesson.id);
-  const previous = tree.ordered[position - 1];
-  const next = tree.ordered[position + 1];
   return (
     <div className="study-heading">
-      {parents.length > 0 && (
-        <nav className="study-parents" aria-label={t("Път до темата")}>
-          {parents.map((parent) => (
-            <button
-              type="button"
-              className="s-link"
-              key={parent.id}
-              onClick={() => ctx.go("learning", studyPath(course.id, parent.id))}
-            >
-              {parent.name}
-              <ChevronRight size={14} />
-            </button>
-          ))}
-        </nav>
-      )}
-      <div className="study-heading-row">
-        <h1>{lesson.name}</h1>
-        <div className="study-navigation">
-          <button
-            type="button"
-            className="s-btn"
-            disabled={!previous}
-            aria-label={t("Предишна тема")}
-            title={previous?.name || t("Предишна тема")}
-            onClick={() => ctx.go("learning", studyPath(course.id, previous.id))}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
-            className="s-btn"
-            disabled={!next}
-            aria-label={t("Следваща тема")}
-            title={next?.name || t("Следваща тема")}
-            onClick={() => ctx.go("learning", studyPath(course.id, next.id))}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
+      <div className="study-meta">
+        {parents.length > 0 && (
+          <nav className="study-parents" aria-label={t("Път до темата")}>
+            {parents.map((parent) => (
+              <button
+                type="button"
+                className="s-link"
+                key={parent.id}
+                onClick={() => ctx.go("learning", studyPath(course.id, parent.id))}
+              >
+                {parent.name}
+                <ChevronRight size={14} />
+              </button>
+            ))}
+          </nav>
+        )}
+        <div className="study-desktop-priority">{priority}</div>
         <Menu label={t("Опции")} button={<Ellipsis size={19} />}>
           {(close) => (
             <>
+              <div className="study-mobile-priority">{priority}</div>
+              <button
+                onClick={() => {
+                  close();
+                  edit();
+                }}
+              >
+                <Pencil />
+                {t("Редактирай описанието")}
+              </button>
+              <button
+                onClick={() => {
+                  close();
+                  connect();
+                }}
+              >
+                <Link2 />
+                {t("Свържи съществуващ запис")}
+              </button>
               {course.lessons.length > 1 && (
                 <button
                   type="button"
@@ -80,6 +86,25 @@ export function TopicHeading({ ctx, course, lesson, tree }: Props) {
             </>
           )}
         </Menu>
+      </div>
+      <div className="study-heading-row">
+        <button
+          type="button"
+          className="study-completion"
+          role="checkbox"
+          aria-checked={lesson.done}
+          aria-label={t("Изпълнено")}
+          disabled={ctx.api.saving}
+          onClick={() =>
+            void ctx.api.store(
+              { ...course, lessons: toggleLesson(course.lessons, lesson.id) },
+              t("Прогресът е запазен"),
+            )
+          }
+        >
+          <span>{lesson.done && <Check size={17} />}</span>
+        </button>
+        <h1>{lesson.name}</h1>
       </div>
       {moving && (
         <form
@@ -170,48 +195,28 @@ export function AddSubtopic({ ctx, course, lesson, close }: Omit<Props, "tree"> 
 }
 
 export function Subtopics({ ctx, course, lesson, tree }: Props) {
-  const children = tree.branches(lesson.id);
-
-  return (
-    <section className="study-records study-subtopics" aria-label={t("Подтеми")}>
-      <h2>
-        {t("Подтеми")}{" "}
-        {!!children.length && (
-          <small>
-            {children.filter((child) => child.done).length}/{children.length}
-          </small>
-        )}
-      </h2>
-      {!!children.length && (
-        <ul className="study-record-list">
-          {children.map((child) => {
-            const nested = tree.branches(child.id);
-            return (
-              <li key={child.id} className="study-child" data-done={child.done}>
-                <input
-                  type="checkbox"
-                  checked={child.done}
-                  aria-label={child.name}
-                  disabled={ctx.api.saving}
-                  title={child.name}
-                  onChange={() =>
-                    void ctx.api.store({ ...course, lessons: toggleLesson(course.lessons, child.id) }, "")
-                  }
-                />
-                <button type="button" onClick={() => ctx.go("learning", studyPath(course.id, child.id))}>
-                  <span>{child.name}</span>
-                  {!!nested.length && (
-                    <small>
-                      {nested.filter((x) => x.done).length}/{nested.length}
-                    </small>
-                  )}
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
-  );
+  return tree.branches(lesson.id).map((child) => (
+    <li key={child.id} className="study-record">
+      <button
+        className="study-record-target"
+        onClick={() => ctx.go("learning", studyPath(course.id, child.id))}
+      >
+        <ListTree size={20} className="study-subtopic" />
+        <span className="study-record-label">
+          <strong>{child.name}</strong>
+          <small>{t("Подтема")}</small>
+        </span>
+      </button>
+      <button
+        className="study-row-check"
+        role="checkbox"
+        aria-checked={child.done}
+        aria-label={child.name}
+        disabled={ctx.api.saving}
+        onClick={() => void ctx.api.store({ ...course, lessons: toggleLesson(course.lessons, child.id) }, "")}
+      >
+        <span>{child.done && <Check size={13} />}</span>
+      </button>
+    </li>
+  ));
 }

@@ -157,12 +157,6 @@
   border-color: color-mix(in srgb, var(--accent), var(--surface) 55%);
   background: var(--faint);
 }
-.ls-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(325px, min(34%, 520px));
-  gap: 18px;
-  align-items: stretch;
-}
 .ls-box {
   display: flex;
   flex-direction: column;
@@ -503,9 +497,6 @@
   }
 }
 @media (max-width: 1190px) {
-  .ls-grid {
-    gap: 12px;
-  }
   .ls-tabs button {
     padding: 6px 8px;
   }
@@ -521,9 +512,6 @@
   }
 }
 @media (max-width: 1040px) and (min-width: 961px), (max-width: 790px) {
-  .ls-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .ls-view {
     height: 570px;
   }
@@ -583,9 +571,6 @@
   }
   .ls-chooser .ls-new-canvas {
     padding: 9px 12px;
-  }
-  .ls-grid {
-    gap: 16px;
   }
   .ls-view {
     height: 530px;

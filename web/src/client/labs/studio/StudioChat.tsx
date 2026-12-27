@@ -4,6 +4,7 @@ import { t as uiText } from "../../i18n";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   CircleHelp,
+  X,
   Copy,
   Sparkles,
   Check,
@@ -98,6 +99,8 @@ function ModelStatus({ open, model }: { open: () => void; model: Model }) {
 }
 
 export function StudioChat({
+  visible,
+  close,
   prefs,
   partial,
   cancel,
@@ -114,6 +117,8 @@ export function StudioChat({
   prompt,
   setPrompt,
 }: {
+  visible: boolean;
+  close: () => void;
   prefs: Picking;
   partial: string;
   cancel: () => void;
@@ -134,6 +139,29 @@ export function StudioChat({
     [setup, configure] = useState(false),
     [copied, mark] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const chat = panel.current;
+    if (!visible || !viewport || !chat) return;
+    const fit = () => {
+      chat.style.setProperty("--chat-height", viewport.height + "px");
+      chat.style.setProperty(
+        "--chat-bottom",
+        Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height) + "px",
+      );
+      if (field.current === document.activeElement && viewport.height < 500) {
+        chat.scrollTop = chat.scrollHeight;
+      }
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [visible, field]);
   const { active, access, usage } = data;
   const latest = activeVersion(active);
   const history = active?.turns || [],
@@ -143,7 +171,7 @@ export function StudioChat({
   useEffect(() => {
     const list = thread.current;
     if (list) list.scrollTop = pending || history.length ? list.scrollHeight : 0;
-  }, [partial, pending, history.length, active?.revision, active?.canvas]);
+  }, [visible, partial, pending, history.length, active?.revision, active?.canvas]);
   async function copy() {
     const value = [
       "Labs · " + card.name,
@@ -167,7 +195,13 @@ export function StudioChat({
     }
   }
   return (
-    <aside className="ls-chat ls-box" aria-label={uiText("Чат за платното")}>
+    <aside
+      id="canvas-chat"
+      ref={panel}
+      hidden={!visible}
+      className="ls-chat ls-box"
+      aria-label={uiText("Чат за платното")}
+    >
       <header className="ls-row ls-bar">
         <h2>{uiText("Промени с AI")}</h2>
         <span className="ls-gem">
@@ -187,7 +221,7 @@ export function StudioChat({
               </option>
             ))}
           </select>
-          {connected ? (
+          {visible && connected ? (
             <ModelStatus model={prefs.opt.model} key={prefs.opt.model} open={() => configure(true)} />
           ) : (
             <p>{uiText("Изчаква настройка")}</p>
@@ -195,6 +229,9 @@ export function StudioChat({
         </div>
         <ButtonIcon label={uiText("Как работи чатът")} extra="ls-push" click={() => details(!help)}>
           <CircleHelp size={19} />
+        </ButtonIcon>
+        <ButtonIcon label={uiText("Скрий AI чата")} click={close}>
+          <X size={18} />
         </ButtonIcon>
       </header>
       {help && (

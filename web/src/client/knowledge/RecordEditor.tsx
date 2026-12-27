@@ -24,6 +24,7 @@ import { Builder } from "../labs/exercises/Builder";
 import { PickLesson } from "../learning/Study";
 import { studyPath } from "../learning/lessons";
 
+const BlockEditor = lazy(() => import("./BlockEditor").then((m) => ({ default: m.BlockEditor })));
 const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));
 
 export function RecordEditor({
@@ -39,6 +40,7 @@ export function RecordEditor({
   generate?: boolean;
   study?: { courseId: string; lessonId: string };
 }) {
+  const [blockField, showBlocks] = useState<"details" | "extra" | null>(null);
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
   const patch = (p: object) => {
@@ -281,6 +283,31 @@ export function RecordEditor({
       )}
     </>
   );
+  const markdownField = (field: "details" | "extra") => c && (
+    <Suspense>
+      <button type="button" className="s-btn" onClick={() => showBlocks(field)}>
+        {uiText("Блокове, шаблони и AI")}
+      </button>
+      <Writer value={c[field]} change={(text) => patch({ [field]: text })} ctx={ctx} />
+    </Suspense>
+  );
+  if (blockField && c)
+    return (
+      <Suspense fallback={<p>{uiText("Зареждане…")}</p>}>
+        <BlockEditor
+          ctx={ctx}
+          original={c[blockField]}
+          name={c.name || second || uiText("Бележка")}
+          draftKey={["blocks", blockField, existing ? c.id : "new-" + c.type, study?.courseId, study?.lessonId].filter(Boolean).join("-")}
+          close={() => showBlocks(null)}
+          commit={async (text) => {
+            patch({ [blockField]: text });
+            showBlocks(null);
+            return true;
+          }}
+        />
+      </Suspense>
+    );
   if (c?.type === "exercise" && !confirmRemove)
     return (
       <Builder
@@ -413,9 +440,7 @@ export function RecordEditor({
             )}
           </div>
           {c.type === "note" ? (
-            <Suspense>
-              <Writer value={c.details} change={(details) => patch({ details })} ctx={ctx} />
-            </Suspense>
+            markdownField("details")
           ) : (
             <Label
               title={
@@ -437,9 +462,7 @@ export function RecordEditor({
           {second && ["doc", "decision", "book", "sheet"].includes(c.type) ? (
             <>
               <b>{second}</b>
-              <Suspense>
-                <Writer value={c.extra} change={(extra) => patch({ extra })} ctx={ctx} />
-              </Suspense>
+              {markdownField("extra")}
             </>
           ) : (
             second && (

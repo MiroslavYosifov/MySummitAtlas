@@ -7,7 +7,8 @@ import highlight from "rehype-highlight";
 import gfm from "remark-gfm";
 import type { Context } from "../workspace/context";
 import { type Card, parent } from "@/shared/workspace/catalog";
-import { visit } from "../workspace/navigation";
+import { visit, wikiLink } from "../workspace/navigation";
+import { blocks, quickCheck } from "../labs/theoryBlocks";
 import { Recovery } from "../recovery/Recovery";
 import "highlight.js/styles/github-dark.css";
 function Copy({ text }: { text: string }) {
@@ -96,9 +97,9 @@ export function Body({ text, ctx }: { text: string; ctx: Context }) {
               a: ({ href, children }) => {
                 if (href?.startsWith("#wiki-")) {
                   const title = decodeURIComponent(href.slice(6));
-                  const match = ctx.cards.find((x) => x.name.toLowerCase() === title.toLowerCase());
+                  const match = wikiLink(ctx, title);
                   return match ? (
-                    <button className="s-link" type="button" onClick={() => visit(ctx, match)}>
+                    <button className="s-link" type="button" onClick={match}>
                       {children}
                     </button>
                   ) : (
@@ -137,6 +138,28 @@ export function Body({ text, ctx }: { text: string; ctx: Context }) {
     </>
   );
 }
+export function Block({ value, ctx }: { value: string; ctx: Context }) {
+  const check = quickCheck(value);
+  const [open, show] = useState(false);
+  if (check)
+    return (
+      <div className="th-quick ex-stack">
+        <b>{check.question}</b>
+        <div>
+          <button type="button" className="s-btn ex-soft" aria-expanded={open} onClick={() => show(!open)}>
+            {uiText(open ? "Скрий решението" : "Покажи отговора")}
+          </button>
+        </div>
+        {open && <Body ctx={ctx} text={check.answer} />}
+      </div>
+    );
+  return <Body ctx={ctx} text={value} />;
+}
+
+function SectionBody({ text, ctx }: { text: string; ctx: Context }) {
+  if (!/^\?\? /m.test(text)) return <Body text={text} ctx={ctx} />;
+  return blocks(text).map((value, i) => <Block key={i} value={value} ctx={ctx} />);
+}
 export function Reader({ text, ctx }: { text: string; ctx: Context }) {
   const sections: { title: string; body: string[] }[] = [{ title: "", body: [] }];
   let fence = false;
@@ -171,11 +194,11 @@ export function Reader({ text, ctx }: { text: string; ctx: Context }) {
       )}
       {sections.map((s, i) =>
         i === 0 ? (
-          <Body key={i} ctx={ctx} text={s.body.join("\n")} />
+          <SectionBody key={i} ctx={ctx} text={s.body.join("\n")} />
         ) : (
           <details key={i} open>
             <summary>{s.title}</summary>
-            <Body ctx={ctx} text={s.body.join("\n")} />
+            <SectionBody ctx={ctx} text={s.body.join("\n")} />
           </details>
         ),
       )}
@@ -183,12 +206,12 @@ export function Reader({ text, ctx }: { text: string; ctx: Context }) {
   );
 }
 export function Writer({
-  theory = false,
+  expanded = false,
   value,
   change,
   ctx,
 }: {
-  theory?: boolean;
+  expanded?: boolean;
   value: string;
   change: (s: string) => void;
   ctx: Context;
@@ -199,7 +222,7 @@ export function Writer({
     ["B", "**", "**", "удебелен"],
     ["I", "*", "*", "курсив"],
     ["H2", "\n## ", "\n", uiText("Заглавие")],
-    ...(theory
+    ...(expanded
       ? [
           [uiText("Списък"), "\n- ", "\n", "Елемент"],
           ["Линк", "[", "](https://)", "Текст"],
@@ -208,7 +231,7 @@ export function Writer({
     [uiText("Код"), "`", "`", "код"],
     ["{ }", "\n```js\n", "\n```\n", ""],
     [uiText("Таблица"), "\n| Име | Стойност |\n| --- | --- |\n| ", " |  |\n", "Ред"],
-    [theory ? uiText("Бележка") : uiText("Връзка"), "[[", "]]", "Име на бележка"],
+    [expanded ? uiText("Бележка") : uiText("Връзка"), "[[", "]]", "Име на бележка"],
     [uiText("Снимка"), "![описание](", ")", "https://"],
     [uiText("Схема"), "\n```flow\n", "\n```\n", "Client → API → Database"],
   ];
@@ -261,7 +284,7 @@ export function Writer({
           ref={ref}
           rows={10}
           value={value}
-          aria-label={theory ? uiText("Теория") : "Markdown"}
+          aria-label="Markdown"
           maxLength={32000}
           onChange={(e) => change(e.target.value)}
           placeholder={uiText("Markdown · ## Заглавие, [[Връзка]], `код`")}

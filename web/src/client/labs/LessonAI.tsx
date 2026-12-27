@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { currentLanguage, t } from "../i18n";
 import { rates, type Model } from "@/shared/labs/models";
-import { LIMIT, money, type Access, type Usage } from "@/shared/labs/types";
+import { money, type Access, type Usage } from "@/shared/labs/types";
 import type { LessonInput, LessonResult } from "@/shared/labs/lesson";
 
 type Availability = { access: Access; model: Model; usage: Usage | null };
@@ -99,7 +99,7 @@ export function useLessonAI() {
       {ai && (
         <small>
           {rates[info.model]?.label} ·{" "}
-          {usage && t("Остават") + " " + money(Math.max(0, LIMIT - usage.held - usage.spent))}
+          {usage && t("Остават") + " " + money(Math.max(0, usage.limit - usage.held - usage.spent))}
           <br />
           {t("При генериране избраният текст се изпраща на OpenAI.")}
         </small>

@@ -17,7 +17,6 @@ import {
   Info,
 } from "lucide-react";
 import {
-  LIMIT,
   MAX_PROMPT,
   activeVersion,
   money,
@@ -201,9 +200,7 @@ export function StudioChat({
             />
           ) : (
             <p>
-              {access === "restricted"
-                ? uiText("Собственически достъп")
-                : uiText("Изчаква настройка")}
+              {uiText("Изчаква настройка")}
             </p>
           )}
         </div>
@@ -297,9 +294,7 @@ export function StudioChat({
           <div className="ls-alert">
             <LockKeyhole size={15} />
             <span>
-              {access === "restricted"
-                ? uiText("Само собственикът може да използва AI.")
-                : access === "no-key"
+              {access === "no-key"
                   ? uiText("Липсва API ключ за Summit.")
                   : uiText("AI не е свързан.")}{" "}
               {access === "no-key" ? (
@@ -427,12 +422,12 @@ export function StudioChat({
             <div className="ls-row">
               <span>{uiText("Labs · този месец")}</span>
               <strong className="ls-push">
-                ≈ {money(usage.spent, 3)} / {money(LIMIT)}
+                ≈ {money(usage.spent, 3)} / {money(usage.limit)}
               </strong>
             </div>
             <progress
-              value={Math.min(LIMIT, usage.spent + usage.held)}
-              max={LIMIT}
+              value={Math.min(usage.limit, usage.spent + usage.held)}
+              max={usage.limit}
               aria-label={uiText("Разход и заделени суми за Labs")}
             />
             {usage.held > 0 && (
@@ -511,7 +506,7 @@ export function StudioChat({
               {uiText(". При еднократно зареждане изключи")}{" "}<b>Use auto-reload</b>.
             </p>
             <p>
-              {uiText("Лимитът от $5 за Labs е по прогнозен месечен разход и не зарежда средства автоматично.")}
+              {uiText("Месечният лимит се изчислява по прогнозния разход и се споделя между всички AI действия.")}
             </p>
           </div>
           <div className="s-modal-actions">

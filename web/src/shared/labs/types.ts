@@ -2,6 +2,7 @@ export const MODEL = "gpt-6.2-sol";
 export const MAX_SOURCE = 72_000;
 export const MAX_PROMPT = 3000;
 export const LIMIT = 5_000_000;
+export const MEMBER_LIMIT = 1_000_000;
 export const MAX_VERSIONS = 10;
 export const MAX_TURNS = 24;
 export type Mode = "edit" | "ask";
@@ -25,8 +26,8 @@ export function nextVersionNumber(h: History) {
 }
 export type CanvasItem = { canvas: string; title: string; revision: number };
 export type CanvasData = CanvasItem & History;
-export type Usage = { month: string; spent: number; held: number };
-export type Access = "ready" | "no-key" | "restricted" | "unconfigured";
+export type Usage = { month: string; spent: number; held: number; limit: number };
+export type Access = "ready" | "no-key" | "unconfigured";
 export type ModelCheck = "available" | "rejected" | "denied" | "missing" | "unreachable" | "limited";
 export type LabState = {
   card: string;

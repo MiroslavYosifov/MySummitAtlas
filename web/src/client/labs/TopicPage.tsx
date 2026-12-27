@@ -1,5 +1,7 @@
 "use client";
 
+import { ShareButton } from "../sharing/ShareButton";
+
 import { FocusMenu } from "../workspace/Focus";
 import { type ReactNode, useState } from "react";
 import { LayoutGrid, BookOpen, Cpu, SquareCheck, Plus, Search } from "lucide-react";
@@ -70,6 +72,7 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
       <Title
         extra={
           <>
+            <ShareButton target={topic.id} name={topic.name} />
             <Edit ctx={ctx} node={topic} />
             <FocusMenu ctx={ctx} id={topic.id} />
           </>

@@ -92,7 +92,7 @@ function diagram(raw: string) {
     </div>
   );
 }
-export function Body({ text, ctx }: { text: string; ctx: Context }) {
+export function Body({ text, ctx }: { text: string; ctx?: Context }) {
   const blocks = text.split(/(^```flow\s*\n[\s\S]*?^```[ \t]*$)/gm);
   return (
     <>
@@ -108,11 +108,12 @@ export function Body({ text, ctx }: { text: string; ctx: Context }) {
             components={{
               pre: ({ children }) => <Code>{children}</Code>,
               img: ({ src, alt }) =>
-                typeof src === "string" && src.startsWith("https://") ? (
+                ctx && typeof src === "string" && src.startsWith("https://") ? (
                   <img loading="lazy" src={src} alt={alt || ""} referrerPolicy="no-referrer" />
                 ) : null,
               a: ({ href, children }) => {
                 if (href?.startsWith("#wiki-")) {
+                  if (!ctx) return <span>{children}</span>;
                   const title = decodeURIComponent(href.slice(6));
                   const match = wikiLink(ctx, title);
                   return match ? (
@@ -155,7 +156,7 @@ export function Body({ text, ctx }: { text: string; ctx: Context }) {
     </>
   );
 }
-export function Block({ value, ctx }: { value: string; ctx: Context }) {
+export function Block({ value, ctx }: { value: string; ctx?: Context }) {
   const check = quickCheck(value);
   const [open, show] = useState(false);
   if (check)
@@ -178,11 +179,11 @@ export function Block({ value, ctx }: { value: string; ctx: Context }) {
   return <Body ctx={ctx} text={value} />;
 }
 
-function SectionBody({ text, ctx }: { text: string; ctx: Context }) {
+function SectionBody({ text, ctx }: { text: string; ctx?: Context }) {
   if (!/^\?\? /m.test(text)) return <Body text={text} ctx={ctx} />;
   return blocks(text).map((value, i) => <Block key={i} value={value} ctx={ctx} />);
 }
-export function Reader({ text, ctx }: { text: string; ctx: Context }) {
+export function Reader({ text, ctx }: { text: string; ctx?: Context }) {
   const sections: { title: string; body: string[] }[] = [{ title: "", body: [] }];
   let fence = false;
   for (const line of text.split("\n")) {

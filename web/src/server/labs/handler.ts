@@ -1,3 +1,5 @@
+import { sharedItem } from "../sharing/handler";
+import { sharedAction, sharedPayload } from "../sharing/ai";
 import { lessonAction, lessonPayload, parseLesson } from "./lesson";
 import { requestOrigin } from "../request-origin";
 import { sql } from "drizzle-orm";
@@ -10,6 +12,7 @@ import { defaults } from "@/shared/workspace/model";
 import { parent, type Card } from "@/shared/workspace/catalog";
 import {
   LIMIT,
+  MEMBER_LIMIT,
   activeVersion,
   nextVersionNumber,
   size,
@@ -58,17 +61,16 @@ async function getCard(db: SqlSession, owner: string, id: string) {
   return card?.kind === "card" && card.id === id && parent(card.type) === "labs" ? (card as Card) : null;
 }
 
-export async function handleLab(
-  req: Request,
-  user: Session,
-  settings: Settings,
-  send: typeof fetch = fetch,
-) {
+export async function handleLab(req: Request, user: Session, settings: Settings, send: typeof fetch = fetch) {
   if (!user?.userId) return fail("Влез отново в Summit.", 401);
   const owner = user.userId;
   const db = settings.DB;
   if (!db) return fail("Липсва връзка с базата на Labs.", 503);
   const access = accessFor(user.email, settings.LABS_OWNER_EMAIL, !!settings.OPENAI_API_KEY?.trim());
+  const limit =
+    user.email?.trim() && user.email.trim().toLowerCase() === settings.LABS_OWNER_EMAIL?.trim().toLowerCase()
+      ? LIMIT
+      : MEMBER_LIMIT;
   const month = new Date().toISOString().slice(0, 7);
   const usage = async (): Promise<Usage> => {
     const {
@@ -78,7 +80,7 @@ export async function handleLab(
         COALESCE(SUM(cost) FILTER (WHERE state<>'done'),0)::text AS held
       FROM summit.lab_usage WHERE owner=${owner} AND month=${month}
     `);
-    return { month, spent: Number(totals.spent), held: Number(totals.held) };
+    return { month, limit, spent: Number(totals.spent), held: Number(totals.held) };
   };
   const load = async (card: string, id: string) => {
     const {
@@ -124,8 +126,7 @@ export async function handleLab(
     (req.headers.has("sec-fetch-site") && req.headers.get("sec-fetch-site") !== "same-origin")
   )
     return fail("Заявката е отказана.", 403);
-  if (Number(req.headers.get("content-length")) > 1100000)
-    return fail("Заявката е прекалено голяма.", 413);
+  if (Number(req.headers.get("content-length")) > 1100000) return fail("Заявката е прекалено голяма.", 413);
   const raw = await req.text();
   if (size(raw) > 1100000) return fail("Платното е прекалено голямо.", 413);
   let input;
@@ -134,14 +135,12 @@ export async function handleLab(
   } catch {
     return fail("Невалидни данни.");
   }
-  const check = action.or(lessonAction).safeParse(input);
+  const check = action.or(lessonAction).or(sharedAction).safeParse(input);
   if (!check.success) return fail("Провери името, текста и размера на кода.");
   const a = check.data;
-  if ((a.op === "send" || a.op === "check" || a.op === "lesson") && access !== "ready")
+  if ((a.op === "send" || a.op === "check" || a.op === "lesson" || a.op === "shared") && access !== "ready")
     return fail(
-      access === "no-key"
-        ? "Свържи проекта с OpenAI, за да използваш чата."
-        : "Чатът е достъпен само за собственика на Summit.",
+      access === "no-key" ? "Свържи проекта с OpenAI, за да използваш чата." : "AI не е свързан.",
       403,
     );
   if (a.op === "check") {
@@ -165,18 +164,15 @@ export async function handleLab(
       tx.execute(sql`
     INSERT INTO summit.lab_usage (owner,month,request,started,state,cost)
     SELECT ${owner},${month},${request},${now},'pending',${reserve}
-    WHERE (SELECT COALESCE(SUM(cost),0) FROM summit.lab_usage WHERE owner=${owner} AND month=${month}) + ${reserve}::integer <= ${LIMIT}
+    WHERE (SELECT COALESCE(SUM(cost),0) FROM summit.lab_usage WHERE owner=${owner} AND month=${month}) + ${reserve}::integer <= ${limit}
       AND ${idle} AND ${eligible}
     ON CONFLICT (owner,month,request) DO NOTHING
   `),
     );
     if (!hold.rowCount) {
       const u = await usage();
-      if (u.held + u.spent + reserve > LIMIT)
-        return fail(
-          "Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.",
-          429,
-        );
+      if (u.held + u.spent + reserve > limit)
+        return fail("Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.", 429);
       return fail(
         "Има активна заявка, повторно изпращане или по-нова версия. Изчакай и обнови платното.",
         409,
@@ -226,6 +222,25 @@ export async function handleLab(
     };
     return stream ? eventStream(generate) : generate(() => {}, req.signal);
   };
+  if (a.op === "shared") {
+    const item = await sharedItem(db, a.token);
+    const payload = item && sharedPayload(item, a);
+    if (!payload) return fail("Линкът не е активен.", 404);
+    // Charge the viewer, never the publisher. No workspace or canvas writes.
+    const exists = sql`EXISTS (SELECT 1 FROM summit.public_shares WHERE token=${a.token}::uuid)`;
+    return paid(a.request, payload, false, exists, async (data, settle) => {
+      const { history } = payload;
+      const { cost, error } = parseGeneration(data, history, a.prompt, a.mode);
+      await settle(db, cost);
+      if (error) return fail(error, 502);
+      const turn = history.turns.at(-1)!;
+      return result({
+        reply: turn.reply,
+        source: turn.version ? lastSource(history) : undefined,
+        usage: await usage(),
+      });
+    });
+  }
   if (a.op === "lesson") {
     return paid(a.request, lessonPayload(a), false, sql`TRUE`, async (data, settle) => {
       const parsed = parseLesson(data, a);

@@ -69,7 +69,7 @@ async function setup(t) {
   };
 }
 
-test("only the designated signed-in account can call the paid provider", async (t) => {
+test("paid requests require a configured account and an owned canvas", async (t) => {
   const { call, settings, count } = await setup(t);
   assert.equal((await call(create, null)).status, 401);
   assert.equal((await call(create, owner, "https://other.invalid")).status, 403);
@@ -77,7 +77,7 @@ test("only the designated signed-in account can call the paid provider", async (
   assert.equal((await call({ ...create, card: "card-does-not-exist" })).status, 404);
   assert.equal((await call(create)).status, 200);
   assert.equal((await call(create.card, visitor)).items.length, 0);
-  assert.equal((await call(ask, visitor)).status, 403);
+  assert.equal((await call(ask, visitor)).status, 409);
   assert.equal((await call(ask, owner, "null")).status, 403);
   assert.equal((await call({ ...ask, model: "other" })).status, 400);
   assert.equal((await call({ ...ask, prompt: " " })).status, 400);
@@ -90,11 +90,11 @@ test("only the designated signed-in account can call the paid provider", async (
   assert.equal(count(), 0);
   assert.equal(accessFor("Account@EXAMPLE.invalid", owner.email, true), "ready");
 });
-test("the model check requires same-origin owner access, sends no content and never generates", async (t) => {
+test("the model check requires same-origin signed-in access, sends no content and never generates", async (t) => {
   const { call, settings, simulate, count, conn } = await setup(t);
   const check = { op: "check" };
   assert.equal((await call(check, null)).status, 401);
-  assert.equal((await call(check, visitor)).status, 403);
+  assert.equal((await call(check, visitor, "https://other.invalid")).status, 403);
   assert.equal((await call(check, owner, "https://other.invalid")).status, 403);
   assert.equal((await call({ ...check, model: "other" })).status, 400);
   settings.OPENAI_API_KEY = "   ";
@@ -326,7 +326,7 @@ const quizRow = {
   hint: "Client error",
   explanation: "HTTP 404 Not Found",
 };
-test("lesson actions require the authorized account and share canvas cost limits without creating a canvas", async (t) => {
+test("lesson actions require sign-in and share each account's canvas budget", async (t) => {
   const { call, settings, simulate, count, conn } = await setup(t);
   const request = lesson(quizInput);
   const access = async (user) => {
@@ -334,10 +334,10 @@ test("lesson actions require the authorized account and share canvas cost limits
     return res.json();
   };
   assert.equal((await access(owner)).access, "ready");
-  assert.equal((await access(visitor)).access, "restricted");
-  assert.equal((await access(visitor)).usage, null);
+  assert.equal((await access(visitor)).access, "ready");
+  assert.equal((await access(visitor)).usage.limit, 1_000_000);
   assert.equal((await call(request, null)).status, 401);
-  assert.equal((await call(request, visitor)).status, 403);
+  assert.equal((await call(request, visitor, "https://other.invalid")).status, 403);
   assert.equal((await call(request, owner, "https://other.invalid")).status, 403);
   settings.OPENAI_API_KEY = "";
   assert.equal((await access(owner)).access, "no-key");
@@ -363,6 +363,8 @@ test("lesson actions require the authorized account and share canvas cost limits
   await conn.query("UPDATE lab_usage SET cost=$1", [LIMIT]);
   assert.equal((await call(lesson(quizInput))).status, 429);
   assert.equal(count(), 1);
+  assert.equal((await call(lesson(quizInput),visitor)).status,200);
+  assert.equal(count(),2);
 });
 test("lesson reviews reject malformed, unsafe or incomplete suggestions and preserve the original source", async (t) => {
   const { call, simulate } = await setup(t);

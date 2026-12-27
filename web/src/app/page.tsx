@@ -12,6 +12,7 @@ import "@/client/styles/study.css";
 import "@/client/styles/lessons.css";
 import "@/client/styles/forms.css";
 import "@/client/styles/workspace.css";
+import "@/client/styles/sharing.css";
 export const dynamic = "force-dynamic";
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ signIn?: string; registration?: string }> }) {
   const owner = await identity();

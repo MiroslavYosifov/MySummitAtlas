@@ -27,10 +27,8 @@ export function Player({
   preview = false,
 }: {
   card: Card;
-  ctx: Context;
   close: () => void;
-  preview?: boolean;
-}) {
+} & ({ ctx: Context; preview?: boolean } | { ctx?: never; preview: true })) {
   const baseline = useRef(JSON.stringify(card.results));
   const rows = savedQuestions(card);
   const mode = card.exerciseMode || "practice";
@@ -48,7 +46,7 @@ export function Player({
   const [dirty, mark] = useState(false);
   const [failed, fail] = useState(false);
   async function persist(values: Results) {
-    if (preview) return true;
+    if (preview || !ctx) return true;
     const current = ctx.cards.find((x) => x.id === card.id);
     if (
       !current ||
@@ -74,7 +72,7 @@ export function Player({
     return ok;
   }
   async function exit() {
-    if (ctx.api.saving) return;
+    if (ctx?.api.saving) return;
     if (!dirty || (await persist(results))) close();
   }
   function grade(verdict: Results[number]) {
@@ -145,7 +143,7 @@ export function Player({
               {results.includes("wrong") && (
                 <button
                   className="s-btn"
-                  disabled={ctx.api.saving}
+                  disabled={ctx?.api.saving}
                   onClick={() => {
                     record(history.filter((i) => results[i] !== "wrong"));
                     reorder(rows.map((_, i) => i).filter((i) => results[i] === "wrong"));
@@ -157,13 +155,13 @@ export function Player({
                   {t("Повтори грешките")}
                 </button>
               )}
-              <button className="s-btn accent" disabled={ctx.api.saving} onClick={() => void exit()}>
+              <button className="s-btn accent" disabled={ctx?.api.saving} onClick={() => void exit()}>
                 {t("Готово")}
               </button>
             </div>
           </div>
         )}
-        {failed && (
+        {failed && ctx && (
           <>
             {!ctx.api.error && (
               <p role="alert">{t("Има промяна в друг раздел. Обнови данните и повтори редакцията.")}</p>

@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, ChevronDown, Link2, Plus, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, FlaskConical, Link2, NotebookPen, Pencil, Plus, Search, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
 import { Subtopics, TopicHeading } from "./Subtopics";
 import type { Context } from "../workspace/context";
@@ -16,6 +16,11 @@ import { card, linked } from "@/shared/workspace/catalog";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
 import { Dialog } from "../ui/Dialog";
+
+const Writer = lazy(() => import("../knowledge/Writing").then(({ Writer }) => ({ default: Writer })));
+const Reader = lazy(() => import("../knowledge/Writing").then(({ Reader }) => ({ default: Reader })));
+const BlockEditor = lazy(() => import("../knowledge/BlockEditor").then(({ BlockEditor }) => ({ default: BlockEditor })));
+const descriptionLimit = 8000;
 
 export function LessonLink({ ctx, id }: { ctx: Context; id?: string }) {
   const c = ctx.courses.find((x) => id?.startsWith(x.id + ":"));
@@ -101,25 +106,26 @@ function Topic({
   lesson: Lesson;
   targets: Target[];
   records: Target[];
-  description: string;
+  description?: string;
   changeDescription: (value: string) => void;
   clearDescription: () => void;
 }) {
   const ref = keyFor(course, lesson);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
-  const [showDescription, toggleDescription] = useState(!!(lesson.description || description.trim()));
+  const [editingBlocks, showBlocks] = useState(false);
+  const savedDescription = lesson.description ?? "";
   const ids = records.map((r) => r.id);
   const matches = targets.filter((item) =>
     (item.name + " " + item.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
-  const save = (next: Lesson) =>
+  const save = (next: Lesson, message = uiText("Прогресът е запазен")) =>
     ctx.api.store(
       {
         ...course,
         lessons: lessonTree(course.lessons.map((item) => (item.id === lesson.id ? next : item))).ordered,
       },
-      uiText("Прогресът е запазен"),
+      message,
     );
   const addNote = () =>
     ctx.open({
@@ -172,38 +178,64 @@ function Topic({
           </select>
         </label>
       </div>
-      {!showDescription ? (
-        <button
-          type="button"
-          className="s-link study-description-toggle"
-          onClick={() => toggleDescription(true)}
-        >
-          + {uiText("Добави описание")}
-        </button>
-      ) : (
-        <form
-          className="study-description"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await save({ ...lesson, description: description.trim() })) clearDescription();
-          }}
-        >
-          <textarea
-            className="u-input"
-            aria-label={uiText("Описание на темата")}
-            placeholder={uiText("Описание на темата…")}
-            rows={3}
-            maxLength={8000}
-            value={description}
-            disabled={ctx.api.saving}
-            onChange={(e) => changeDescription(e.target.value)}
-          />
-          {description !== (lesson.description || "") && (
-            <button className="s-btn accent" disabled={ctx.api.saving}>
-              {uiText("Запази описание")}
-            </button>
+      {description !== undefined ? (
+        <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
+          <fieldset className="study-description" disabled={ctx.api.saving} aria-label={uiText("Описание на темата")}>
+            <Writer
+              ctx={ctx}
+              value={description}
+              change={changeDescription}
+              maxLength={descriptionLimit}
+              autoFocus
+              openBlocks={() => showBlocks(true)}
+            />
+            <div className="study-description-actions">
+              <button type="button" className="s-btn" onClick={clearDescription}>
+                {uiText("Отказ")}
+              </button>
+              <button
+                type="button"
+                className="s-btn accent"
+                disabled={description === savedDescription || (!savedDescription && !description.trim())}
+                onClick={async () => {
+                  const text = description.trim() ? description : "";
+                  if (!text && savedDescription.trim() && !window.confirm(uiText("Да изтрия ли целия текст?"))) return;
+                  if (await save({ ...lesson, description: text }, uiText("Описанието е запазено"))) clearDescription();
+                }}
+              >
+                {uiText("Запази описание")}
+              </button>
+            </div>
+          </fieldset>
+          {editingBlocks && (
+            <BlockEditor
+              ctx={ctx}
+              name={lesson.name}
+              original={description}
+              maxLength={descriptionLimit}
+              draftKey={"description-" + ref}
+              close={() => showBlocks(false)}
+              commit={async (text) => {
+                changeDescription(text);
+                showBlocks(false);
+                return true;
+              }}
+            />
           )}
-        </form>
+        </Suspense>
+      ) : savedDescription.trim() ? (
+        <section className="study-description-read" aria-label={uiText("Описание на темата")}>
+          <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
+            <Reader ctx={ctx} text={savedDescription} />
+          </Suspense>
+          <button type="button" className="s-link" onClick={() => changeDescription(savedDescription)}>
+            <Pencil size={15} aria-hidden="true" />{uiText("Редактирай описанието")}
+          </button>
+        </section>
+      ) : (
+        <button type="button" className="s-link study-description-toggle" onClick={() => changeDescription("")}>
+          <Plus size={16} aria-hidden="true" />{uiText("Добави описание")}
+        </button>
       )}
       <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <section className="study-records" aria-label={uiText("Свързани записи")}>
@@ -255,12 +287,14 @@ function Topic({
         )}
         <div className="study-record-actions">
           <button type="button" className="s-btn" onClick={addNote}>
-            <Plus size={16} />
+            <span className="study-record-icon" aria-hidden="true"><NotebookPen size={16} /></span>
             {uiText("Бележка")}
+            <Plus size={14} aria-hidden="true" />
           </button>
           <button type="button" className="s-btn" onClick={addLab}>
-            <Plus size={16} />
+            <span className="study-record-icon study-lab" aria-hidden="true"><FlaskConical size={16} /></span>
             {uiText("Лаб")}
+            <Plus size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -491,7 +525,7 @@ export function Study({
             tree={tree}
             targets={targets.filter((item) => item.id !== current.ref)}
             records={current.records}
-            description={drafts.get(current.lesson.id) ?? current.lesson.description ?? ""}
+            description={drafts.get(current.lesson.id)}
             changeDescription={(value) =>
               setDrafts((previous) => new Map(previous).set(current.lesson.id, value))
             }

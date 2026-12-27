@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Dialog } from "../ui/Dialog";
 import { useDraft } from "../recovery/useDraft";
-import { t } from "../i18n";
+import { t, uiLocale } from "../i18n";
 import type { Context } from "../workspace/context";
 import { blocks, heading, joinBlocks } from "../labs/theoryBlocks";
 import { move } from "@/shared/workspace/catalog";
@@ -28,6 +28,7 @@ export function BlockEditor({
   original,
   name,
   draftKey,
+  maxLength = 32000,
   navigation,
   sidebar,
   commit,
@@ -37,6 +38,7 @@ export function BlockEditor({
   original: string;
   name: string;
   draftKey: string;
+  maxLength?: number;
   navigation?: ReactNode;
   sidebar?: (dirty: boolean) => ReactNode;
   commit: (text: string) => Promise<boolean>;
@@ -92,8 +94,8 @@ export function BlockEditor({
   const dirty = text !== original,
     changed = !!draft && draft.base !== original && dirty;
   const change = (value: string, list = blocks(value)) => {
-    if (value.length > 32000) {
-      warn(t("Текстът е прекалено дълъг. Лимитът е 32 000 знака."));
+    if (value.length > maxLength) {
+      warn(t("Текстът е прекалено дълъг. Лимитът е {limit} знака.").replace("{limit}", maxLength.toLocaleString(uiLocale())));
       return false;
     }
     warn("");
@@ -283,6 +285,7 @@ export function BlockEditor({
             {mode === "markdown" ? (
               <fieldset className="ex-box th-markdown" disabled={ctx.api.saving}>
                 <Writer
+                  maxLength={maxLength}
                   ctx={ctx}
                   value={text}
                   change={(s) => {

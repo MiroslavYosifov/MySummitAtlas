@@ -15,28 +15,31 @@
 .home-blocks > .home-tasks,
 .home-blocks > .home-progress {
   grid-column: span 1;
-  height: clamp(460px, 58vh, 640px);
+  min-height: 180px;
+}
+.home-blocks:has(.widget-list-actions [aria-expanded="true"]) > :is(.home-tasks, .home-progress) {
+  align-self: start;
 }
 .home-blocks :is(.home-tasks, .home-progress) > .x-scroll {
-  min-height: 0;
   max-height: none;
+  overflow: visible;
   flex: 1;
-  overscroll-behavior: auto;
-  padding-inline-end: 6px;
   justify-content: flex-start;
 }
-.home-blocks :is(.home-tasks, .home-progress) > .x-scroll > * {
-  flex-shrink: 0;
-}
-.home-blocks > .home-tasks:has(.x-scroll > .x-muted) {
-  height: auto;
-  min-height: 185px;
-  align-self: stretch;
-}
-.home-blocks > .home-tasks:has(.x-scroll > .x-muted) .x-scroll {
+.home-blocks :is(.home-tasks, .home-progress) > .x-scroll:has(> .x-muted) {
   display: grid;
   place-items: center;
   text-align: center;
+}
+.widget-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.widget-list-actions .s-link {
+  min-height: 32px;
 }
 .home-app-icons {
   display: flex;
@@ -159,12 +162,6 @@
   }
   .home-blocks .s-hero {
     padding: 18px;
-  }
-  .home-blocks > .home-tasks,
-  .home-blocks > .home-progress {
-    height: auto;
-    max-height: min(65svh, 520px);
-    min-height: 180px;
   }
   .home-layout .x-order {
     padding: 5px;

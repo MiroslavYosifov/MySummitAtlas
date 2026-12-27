@@ -1,5 +1,5 @@
 "use client";
-import { t as uiText } from "../i18n";
+import { t as uiText, uiLocale } from "../i18n";
 
 import { useRef, useState, type ReactNode } from "react";
 import {
@@ -229,11 +229,15 @@ export function Reader({ text, ctx }: { text: string; ctx: Context }) {
 }
 export function Writer({
   openBlocks,
+  maxLength = 32000,
+  autoFocus = false,
   value,
   change,
   ctx,
 }: {
   openBlocks?: () => void;
+  maxLength?: number;
+  autoFocus?: boolean;
   value: string;
   change: (s: string) => void;
   ctx: Context;
@@ -271,7 +275,7 @@ export function Writer({
                 to = el.selectionEnd;
               const selection = value.slice(from, to) || s;
               const next = value.slice(0, from) + a + selection + b + value.slice(to);
-              if (next.length > 32000) return;
+              if (next.length > maxLength) return;
               change(next);
               requestAnimationFrame(() => {
                 el.focus();
@@ -301,7 +305,8 @@ export function Writer({
           rows={10}
           value={value}
           aria-label="Markdown"
-          maxLength={32000}
+          autoFocus={autoFocus}
+          maxLength={maxLength}
           onChange={(e) => change(e.target.value)}
           placeholder={uiText("Започни да пишеш…")}
         />
@@ -312,7 +317,7 @@ export function Writer({
             <Sparkles size={16} />
             {uiText("Блокове, шаблони и AI")}
           </button>
-          <small>{value.length} / 32 000</small>
+          <small>{value.length} / {maxLength.toLocaleString(uiLocale())}</small>
         </div>
       )}
     </div>

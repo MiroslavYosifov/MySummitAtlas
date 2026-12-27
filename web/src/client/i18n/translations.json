@@ -61,6 +61,9 @@
   "Бележки, област и корица": ["Notes, area and cover", "메모, 영역 및 표지"],
   "Бележки и външен вид": ["Notes and appearance", "메모 및 모양"],
   "Външен вид": ["Appearance", "모양"],
+  "Редактирай описанието": ["Edit description", "설명 편집"],
+  "Описанието е запазено": ["Description saved", "설명이 저장되었습니다"],
+  "Текстът е прекалено дълъг. Лимитът е {limit} знака.": ["Text is too long. The limit is {limit} characters.", "텍스트는 {limit}자까지만 입력할 수 있습니다."],
   "Добави описание": ["Add description", "설명 추가"],
   "План на текста": ["Text outline", "글 개요"],
   "Добави към текста": ["Add to text", "본문에 추가"],
@@ -2119,6 +2122,8 @@
     "All projects",
     "모든 프로젝트"
   ],
+  "Виж повече": ["Show more", "더 보기"],
+  "Виж по-малко": ["Show less", "접기"],
   "Задачи в ход": [
     "Tasks in progress",
     "진행 중인 작업"

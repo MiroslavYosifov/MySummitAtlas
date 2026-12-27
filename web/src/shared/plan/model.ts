@@ -62,6 +62,8 @@ export const initialLab = {
 };
 export type Lab = typeof initialLab;
 export type Plan = {
+  createdAt?: number;
+  updatedAt?: number;
   name: string;
   summary: string;
   tasks: Task[];

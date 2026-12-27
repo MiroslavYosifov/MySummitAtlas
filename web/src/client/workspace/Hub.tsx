@@ -14,7 +14,7 @@ import type { Modal, Context } from "./context";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
 import { ModalHost } from "./ModalHost";
-import { Sidebar } from "./Sidebar";
+import { Sidebar, MobileNav } from "./Sidebar";
 import { useWorkspace } from "./useWorkspace";
 import { Home } from "./Home";
 import { Apps } from "./Apps";
@@ -151,9 +151,12 @@ export default function Hub({ initial }: { initial: Workspace }) {
     };
     screen.addEventListener("change", closeOnDesktop);
     document.body.style.overflow = "hidden";
+    const opener = document.querySelector<HTMLElement>(".mobile-nav button");
+    document.querySelector<HTMLElement>(".s-brandline .s-mobile")?.focus();
     return () => {
       screen.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = old;
+      opener?.focus({ preventScroll: true });
     };
   }, [drawer]);
   const ctx: Context = {
@@ -309,7 +312,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
               localStorage.setItem("summit-folded", collapsed ? "0" : "1");
             } catch {}
           }}
-          openMenu={() => slide(true)}
         />
         <main className="s-page">
           {!modal && <Notice api={api} />}
@@ -352,6 +354,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
             <NotebookPen size={23} aria-hidden="true" />
           </button>
         )}
+        <MobileNav ctx={ctx} page={page} drawer={drawer} openMenu={() => slide(true)} />
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}
       {api.notice && !modal && (

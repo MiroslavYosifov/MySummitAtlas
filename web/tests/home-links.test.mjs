@@ -1,7 +1,7 @@
 import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { defaults, materialize, homeBlocks } = await import("../src/shared/workspace/model.ts");
+const { defaults, materialize, homeBlocks, homeLayoutFor } = await import("../src/shared/workspace/model.ts");
 const { card, linked, visibleSpaces } = await import("../src/shared/workspace/catalog.ts");
 const { buildLabs, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
 const { toggleLesson, lessonTree, removeLesson } = await import("../src/shared/workspace/lessonTree.ts");
@@ -14,7 +14,7 @@ const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");
   assert.deepEqual(visibleSpaces, ["learning", "labs", "knowledge", "engineering", "personal"]);
-  assert.deepEqual(homeBlocks, ["hero", "labs", "focus", "tasks", "progress", "agenda", "favorites"]);
+  assert.deepEqual(homeBlocks, ["hero", "focus", "labs", "tasks", "progress", "agenda", "favorites"]);
   const entry = {
     ...p,
     focus: ["project-sim", "course-one:l1", "topic-x"],
@@ -25,6 +25,12 @@ test("profile persists layout, focus and project sections without changing navig
     return requestSchema.safeParse({ entry: { ...entry, ...change }, key: p.id, version: 0 });
   }
   assert.deepEqual(validate({}).data.entry, entry);
+  assert.deepEqual(homeLayoutFor(entry), ["progress", "focus", "labs"]);
+  assert.deepEqual(homeLayoutFor({ ...entry, hideLabs: true }), entry.homeLayout);
+  assert.deepEqual(homeLayoutFor({ ...entry, homeLayout: ["labs", "focus"] }), ["labs", "focus"]);
+  assert.deepEqual(homeLayoutFor({ ...entry, homeLayout: ["hero", "tasks"] }), ["hero", "labs", "tasks"]);
+  assert.equal(validate({ librarySize: "small", hideLabs: true }).data.entry.librarySize, "small");
+  assert.equal(validate({ librarySize: "invalid" }).success, false);
   assert.deepEqual(validate({homeLayout:["progress","recent","focus"]}).data.entry,entry);
   assert.equal(validate({ focus: [...entry.focus, "card-x"] }).success, false);
   assert.equal(validate({ homeLayout: ["focus", "focus"] }).success, false);

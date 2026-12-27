@@ -53,8 +53,8 @@ test("Both endpoints must resolve inside the caller's transaction, including nes
   const read = topic.id.replace("topic-", "read-");
   const task = "task:project-sim:" + seed.tasks[0].id;
   const decision = "decision:" + seed.decisions[0].id;
-  for (const e of [note, topic, course]) assert.deepEqual(await save("a", e), { version: 1 });
-  assert.deepEqual(await savePlan(db, "a", 0, seed), { revision: 1 });
+  for (const e of [note, topic, course]) assert.equal((await save("a", e)).version, 1);
+  assert.equal((await savePlan(db, "a", 0, seed)).revision, 1);
   for (const key of [note.id, topic.id, read, ref, task, decision, "card-missing"]) {
     for (const pair of [
       [key, "card-ddia"],
@@ -77,11 +77,11 @@ test("Both endpoints must resolve inside the caller's transaction, including nes
   );
   assert.equal(await stamp(db, "b"), "0:0:0");
   const edges = graph([note.id, ref], [ref, read], [task, decision], ["card-ddia", topic.id]);
-  assert.deepEqual(await save("a", edges), { version: 1 });
-  assert.deepEqual(await saveEntry(db, "a", "card-ddia", 0, null), { version: 1 });
+  assert.equal((await save("a", edges)).version, 1);
+  assert.equal((await saveEntry(db, "a", "card-ddia", 0, null)).version, 1);
   assert.equal(await save("a", edges, 1), "invalid");
-  assert.deepEqual(await save("b", { ...note, name: "Same ID, different owner" }), { version: 1 });
-  assert.deepEqual(await save("b", graph([note.id, "card-ddia"])), { version: 1 });
+  assert.equal((await save("b", { ...note, name: "Same ID, different owner" })).version, 1);
+  assert.equal((await save("b", graph([note.id, "card-ddia"]))).version, 1);
 });
 test("Restore validates the resulting owner workspace, not skipped or foreign records", async (t) => {
   const db = await testDatabase(t);

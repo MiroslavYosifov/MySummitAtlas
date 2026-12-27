@@ -13,6 +13,8 @@ import {
   statuses,
 } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
+import { TagEditor } from "./TagEditor";
+import { availableTags, withTags } from "./tags";
 import { t as uiText } from "../i18n";
 import { groupNames, normalizeLink } from "@/shared/workspace/model";
 import { clean, StepFields } from "../ui/StepFields";
@@ -46,6 +48,11 @@ export function RecordEditor({
   const [blockField, showBlocks] = useState<"details" | "extra" | null>(null);
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
+  const [pendingTag, setPendingTag] = useState("");
+  const knowledge = v.kind === "card" && parent(v.type) === "knowledge";
+  const draft = v.kind === "card" && knowledge && pendingTag.trim()
+    ? { ...v, tags: withTags(v.tags ?? [], pendingTag) }
+    : v;
   const patch = (p: object) => {
     set({ ...v, ...p } as Extra);
     warn("");
@@ -62,8 +69,11 @@ export function RecordEditor({
               (study ? `-${study.courseId}:${study.lessonId}` : "")
             : entry.kind),
     entry,
-    v,
-    (x) => set({ ...x, id: entry.id }),
+    draft,
+    (x) => {
+      setPendingTag("");
+      set({ ...x, id: entry.id });
+    },
   );
   const title = existing
     ? uiText("Редактирай · ") + entry.name
@@ -111,6 +121,11 @@ export function RecordEditor({
       }
       const steps = clean(v.steps);
       record = { ...v, name, url, steps };
+      if (knowledge && draft.kind === "card" && draft.tags) {
+        if (draft.tags.length > 16 || draft.tags.some((tag) => tag.length > 40))
+          return warn(uiText("До 16 етикета с до 40 символа всеки."));
+        record.tags = draft.tags;
+      }
       if (v.type === "decision" || v.type === "doc") {
         const project = projectRecordOwner(v, ctx.projects, ctx.graph);
         if (!project) return warn(uiText("Избери проект."));
@@ -372,7 +387,7 @@ export function RecordEditor({
       existing={existing}
       confirmRemove={confirmRemove}
       discard={backup.clear}
-      dirty={JSON.stringify(v) !== JSON.stringify(entry)}
+      dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
       save={save}
       remove={remove}
       info={
@@ -415,6 +430,15 @@ export function RecordEditor({
         />
       </Label>
       {c?.type === "resource" && linkField}
+      {c && knowledge && (
+        <TagEditor
+          tags={c.tags ?? []}
+          options={availableTags(ctx.cards.filter((card) => parent(card.type) === "knowledge"))}
+          pending={pendingTag}
+          type={setPendingTag}
+          change={(tags) => patch({ tags })}
+        />
+      )}
       {v.kind === "category" && (
         <Label title={uiText("Родителска категория")}>
           <select
@@ -516,19 +540,19 @@ export function RecordEditor({
         </>
       )}
       {stepFields}
-      {c && (
+      {c && !(existing && c.type === "resource") && (
         <FormSection
           icon={Tags}
-          title={uiText("Етикети и връзки")}
+          title={uiText(knowledge ? "Връзки" : "Етикети и връзки")}
           summary={[
-            c.tags?.map((tag) => "#" + tag).join(" "),
+            !knowledge && c.tags?.map((tag) => "#" + tag).join(" "),
             c.lessonRef && uiText("Учебна тема"),
             c.url && c.type !== "resource" && uiText("Връзка"),
           ]
             .filter(Boolean)
             .join(" · ")}
         >
-          {tagField}
+          {!knowledge && tagField}
           {extras}
         </FormSection>
       )}

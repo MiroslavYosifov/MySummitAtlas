@@ -24,6 +24,7 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
       .select({
         key: workspaceEntries.key,
         data: workspaceEntries.data,
+        updated: workspaceEntries.updated,
         version: workspaceEntries.version,
       })
       .from(workspaceEntries)

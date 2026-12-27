@@ -19,6 +19,7 @@ const lab = z.object({
 export const schema = z.object({
   revision: z.number().int().nonnegative(),
   plan: z.object({
+    createdAt: z.number().int().positive().max(8640000000000000).optional(),
     name: title,
     summary,
     lab,

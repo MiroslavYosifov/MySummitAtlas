@@ -6,6 +6,7 @@ import { ArrowLeft, PinOff, Pin, Pencil, CalendarDays, Check, Copy, ExternalLink
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { type Lesson } from "@/shared/workspace/model";
+import { RecordTime } from "../ui/RecordTime";
 import { displayDate } from "../workspace/dates";
 import { keyFor, studyPath, type StudyLocation } from "../learning/lessons";
 import { t as uiText } from "../i18n";
@@ -137,6 +138,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
             </div>
           </>
         )}
+        {parent(c.type) === "knowledge" && c.createdAt && <RecordTime createdAt={c.createdAt} />}
         {c.requires &&
           ctx.cards
             .filter((x) => x.id === c.requires)

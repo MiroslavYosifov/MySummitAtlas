@@ -128,7 +128,7 @@ test("lab hierarchy survives backup and moves without re-keying the canvas; no c
   const a = { ...card("card-client", "simulator", "Requests"), topicId: first.id };
   assert.equal(await saveEntry(d, "a", first.id, 0, first), "invalid");
   for (const entry of [lab, first, second, a])
-    assert.deepEqual(await saveEntry(d, "a", entry.id, 0, entry), { version: 1 });
+    assert.equal((await saveEntry(d, "a", entry.id, 0, entry)).version, 1);
   assert.equal(await saveEntry(d, "b", first.id, 0, first), "invalid");
   assert.equal(await saveEntry(d, "b", a.id, 0, a), "invalid");
   await d.conn.query(
@@ -139,8 +139,8 @@ test("lab hierarchy survives backup and moves without re-keying the canvas; no c
   assert.equal(await saveEntry(d, "a", first.id, 1, null), null);
   assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 0);
   const moved = { ...a, topicId: second.id };
-  assert.deepEqual(await saveEntry(d, "a", a.id, 1, moved), { version: 2 });
-  assert.deepEqual(await saveEntry(d, "a", first.id, 1, null), { version: 2 });
+  assert.equal((await saveEntry(d, "a", a.id, 1, moved)).version, 2);
+  assert.equal((await saveEntry(d, "a", first.id, 1, null)).version, 2);
   assert.equal(await saveEntry(d, "a", a.id, 2, a), "invalid");
   const { rows: [current] } = await d.conn.query(
     "SELECT c.data FROM workspace_entries w JOIN lab_canvases c ON c.owner=w.owner AND w.entry_key=c.card WHERE w.data::jsonb ->> 'topicId'=$1 AND w.owner='a'",
@@ -168,7 +168,7 @@ test("archive and version history retain topic theory and independent question p
   };
   const parsed = archive.parse({ workspace: [lab, topic, activity] });
   for (const row of parsed.workspace)
-    assert.deepEqual(await saveEntry(d, "a", row.id, 0, row), { version: 1 });
+    assert.equal((await saveEntry(d, "a", row.id, 0, row)).version, 1);
   const read = async (id) => {
     const { rows: [row] } = await d.conn.query("select data from workspace_entries where owner='a' and entry_key=$1", [id]);
     return JSON.parse(row.data);
@@ -176,7 +176,7 @@ test("archive and version history retain topic theory and independent question p
   assert.equal((await read(topic.id)).theory, topic.theory);
   assert.deepEqual((await read(activity.id)).moreQuestions, activity.moreQuestions);
   const updated = { ...activity, moreQuestions: [{ question: "Next?", answer: "C" }] };
-  assert.deepEqual(await saveEntry(d, "a", activity.id, 1, updated), { version: 2 });
+  assert.equal((await saveEntry(d, "a", activity.id, 1, updated)).version, 2);
   assert.deepEqual(
     JSON.parse(
       (await d.conn.query("select data from workspace_recovery where owner='a' and ref=$1 and kind='version'", [activity.id])).rows[0].data,
@@ -273,7 +273,10 @@ test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen 
   );
   const update = saveEntry(d, "a", exercise.id, 1, exercise);
   const staleDelete = removeLabTree(d, "a", first.id, versions(first, sim, exercise));
-  assert.deepEqual(await Promise.all([update, staleDelete]), [{ version: 2 }, null]);
+  const [saved, rejected] = await Promise.all([update, staleDelete]);
+  assert.equal(saved.version, 2);
+  assert.equal(saved.entry.id, exercise.id);
+  assert.equal(rejected, null);
   assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 0);
   assert.deepEqual(
     await removeLabTree(d, "a", first.id, { ...versions(first, sim), [exercise.id]: 2 }),

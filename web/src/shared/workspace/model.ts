@@ -56,6 +56,8 @@ export type Todo = Partial<
 };
 export type Planning = Pick<Plan, "milestones" | "decisions" | "nextMilestone" | "nextDecision">;
 export type Project = {
+  createdAt?: number;
+  updatedAt?: number;
   planning?: Planning;
   requires?: string;
   kind: "project";
@@ -100,10 +102,14 @@ export type Course = {
   lessons: Lesson[];
   pin: boolean;
 };
-export const homeBlocks = ["hero", "labs", "focus", "tasks", "progress", "agenda", "favorites"] as const;
+export const homeBlocks = ["hero", "focus", "labs", "tasks", "progress", "agenda", "favorites"] as const;
 export type HomeBlock = typeof homeBlocks[number];
+export const librarySizes = ["large", "medium", "small"] as const;
+export type LibrarySize = typeof librarySizes[number];
 export type Preferences = {
   homeLayout?: HomeBlock[];
+  hideLabs?: boolean;
+  librarySize?: LibrarySize;
   focus?: string[];
   projectTabs?: Record<string, { decisions: boolean; documentation: boolean }>;
   kind: "profile";
@@ -120,6 +126,14 @@ export type Preferences = {
   start?: string;
   order?: Partial<Record<OrderKey, string[]>>;
 };
+// Layouts saved before the Labs block existed have no explicit visibility choice.
+export function homeLayoutFor({ homeLayout, hideHero, hideLabs }: Preferences): HomeBlock[] {
+  const layout = homeLayout ?? homeBlocks.filter((k) => k !== "hero" || !hideHero);
+  if (hideLabs) return layout.filter((k) => k !== "labs");
+  if (layout.includes("labs")) return layout;
+  const position = layout.indexOf(layout.includes("focus") ? "focus" : "hero") + 1;
+  return [...layout.slice(0, position), "labs", ...layout.slice(position)];
+}
 export type Entry =
   | import("../labs/labTree").LabNode
   | AppLink
@@ -165,6 +179,8 @@ export function simProject({ plan }: Snapshot, pin: boolean): Project {
   return {
     kind: "project",
     id: simID,
+    createdAt: plan.createdAt,
+    updatedAt: plan.updatedAt,
     name: plan.name,
     details: plan.summary,
     url: "",
@@ -336,9 +352,31 @@ export function canonicalEntry(entry: Entry): Entry {
     ? { ...entry, url: plannerPath }
     : entry;
 }
+// A virtual sample gets its first database row on edit, not on creation.
+const samples = new Set(spaceDefaults().filter(e => e.kind === "card").map(e => e.id));
+
+export function readEntry(row: { data: string | null; version: number; updated?: number | string }) {
+  if (!row.data) return null;
+  const entry: Entry = canonicalEntry(JSON.parse(row.data));
+  if ((entry.kind === "card" || entry.kind === "project") && row.updated) {
+    if (!entry.createdAt && row.version === 1 && !samples.has(entry.id)) {
+      entry.createdAt = Number(row.updated);
+    }
+    if (entry.kind === "project" && !entry.createdAt) entry.updatedAt = Number(row.updated);
+  }
+  return entry;
+}
+
+export function readStoredPlan(row: { data: string; revision: number; updated: number | string }): Plan {
+  const plan: Plan = JSON.parse(row.data);
+  if (!plan.createdAt && row.revision === 1) plan.createdAt = Number(row.updated);
+  if (!plan.createdAt) plan.updatedAt = Number(row.updated);
+  return plan;
+}
+
 export function materialize(
   name: string,
-  rows: { key: string; version: number; data: string | null }[],
+  rows: { key: string; version: number; data: string | null; updated?: number | string }[],
   legacyProgress = false,
 ): Store {
   const items = new Map(defaults(name, legacyProgress).map((e) => [e.id, e]));
@@ -346,8 +384,9 @@ export function materialize(
   for (const row of rows) {
     versions[row.key] = row.version;
     if (row.key === simAppID) continue;
-    if (row.data === null) items.delete(row.key);
-    else items.set(row.key, canonicalEntry(JSON.parse(row.data)));
+    const entry = readEntry(row);
+    if (entry) items.set(row.key, entry);
+    else items.delete(row.key);
   }
   return { items: Array.from(items.values()), versions };
 }

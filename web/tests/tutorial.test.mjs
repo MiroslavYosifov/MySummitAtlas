@@ -81,12 +81,12 @@ test("Tutorial is installed once, owner scoped, and respects edits and deletions
   assert.equal(state.items.length, 1);
   assert.match(state.active.versions[0].source, /aria-pressed/);
   const updated = { ...note, details: "My own observations" };
-  assert.deepEqual(await saveEntry(db, "new", note.id, versions[note.id], updated), { version: 2 });
+  assert.equal((await saveEntry(db, "new", note.id, versions[note.id], updated)).version, 2);
   const tree = [labs.labs[0], ...labs.topics, ...labs.activities];
   assert.ok(
     await removeLabTree(db, "new", tree[0].id, Object.fromEntries(tree.map((e) => [e.id, versions[e.id]]))),
   );
-  assert.deepEqual(await saveEntry(db, "new", tutorialId, versions[tutorialId], null), { version: 2 });
+  assert.equal((await saveEntry(db, "new", tutorialId, versions[tutorialId], null)).version, 2);
   await start();
   const after = await read("new");
   assert.equal(

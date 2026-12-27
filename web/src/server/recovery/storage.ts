@@ -1,7 +1,7 @@
 import { ownsReferences } from "../workspace/ownership";
 import { sql } from "drizzle-orm";
 import { buildLabs, labRemoval } from "@/shared/labs/labTree";
-import { defaults, materialize, type Entry } from "@/shared/workspace/model";
+import { defaults, materialize, readEntry, readStoredPlan, type Entry } from "@/shared/workspace/model";
 import type { Plan } from "@/shared/plan/model";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 
@@ -19,13 +19,15 @@ export function remember(
   `);
 }
 
-export function saveEntry(db: Database, owner: string, key: string, version: number, entry: Entry | null) {
+export function saveEntry(db: Database, owner: string, key: string, version: number, input: Entry | null) {
   return writeWorkspace(db, owner, async (tx) => {
-    const { rows: [previous] } = await tx.execute<{ version: number; data: string | null }>(sql`
-      SELECT version,data FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${key}
+    const { rows: [previous] } = await tx.execute<{ version: number; updated: string; data: string | null }>(sql`
+      SELECT version,data,updated FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${key}
     `);
     if ((previous?.version ?? 0) !== version) return null;
 
+    const now = Date.now();
+    const entry = input && { ...input };
     if (entry && !(await ownsReferences(tx, owner, [entry]))) return "invalid" as const;
     if (!entry && (key.startsWith("lab-") || key.startsWith("topic-"))) {
       const field = key.startsWith("lab-") ? "labId" : "topicId";
@@ -37,8 +39,13 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
 
     if (!entry || entry.kind === "project" || entry.kind === "card") {
       const prev: Entry | undefined = previous
-        ? previous.data ? JSON.parse(previous.data) : undefined
+        ? readEntry(previous) ?? undefined
         : defaults("").find((record) => record.id === key);
+      if (entry && (entry.kind === "project" || entry.kind === "card")) {
+        // Preserve the server's first write across edits. A restored tombstone carries its original date.
+        if (prev) entry.createdAt = prev.kind === "project" || prev.kind === "card" ? prev.createdAt : undefined;
+        else if (!previous) entry.createdAt = now;
+      }
       if (prev && prev.kind !== "graph") {
         if (!entry) await remember(tx, owner, "trash", key, prev.name, prev);
         else if (
@@ -67,18 +74,19 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
     const data = entry ? JSON.stringify(entry) : null;
     await tx.execute(sql`
       INSERT INTO summit.workspace_entries (owner,entry_key,version,updated,data)
-      VALUES (${owner},${key},${nextVersion},${Date.now()},${data})
+      VALUES (${owner},${key},${nextVersion},${now},${data})
       ON CONFLICT (owner,entry_key) DO UPDATE SET version=excluded.version,updated=excluded.updated,data=excluded.data
     `);
-    return { version: nextVersion };
+    if (entry?.kind === "project" && !entry.createdAt) entry.updatedAt = now;
+    return { version: nextVersion, entry };
   });
 }
 
 // Keep canvases attached to their activity IDs so recovery also restores them.
 export function removeLabTree(db: Database, owner: string, key: string, expected: Record<string, number>) {
   return writeWorkspace(db, owner, async (tx) => {
-    const { rows } = await tx.execute<{ key: string; version: number; data: string | null }>(sql`
-      SELECT entry_key AS key,version,data FROM summit.workspace_entries WHERE owner=${owner}
+    const { rows } = await tx.execute<{ key: string; version: number; updated: string; data: string | null }>(sql`
+      SELECT entry_key AS key,version,data,updated FROM summit.workspace_entries WHERE owner=${owner}
     `);
     const { items, versions } = materialize("", rows);
     const labs = buildLabs(items, items.filter((entry) => entry.kind === "card"));
@@ -105,19 +113,21 @@ export function removeLabTree(db: Database, owner: string, key: string, expected
 
 export function savePlan(db: Database, owner: string, revision: number, plan: Plan) {
   return writeWorkspace(db, owner, async (tx) => {
-    const { rows: [previous] } = await tx.execute<{ revision: number; data: string }>(sql`
-      SELECT revision,data FROM summit.plans WHERE owner=${owner}
+    const { rows: [previous] } = await tx.execute<{ revision: number; updated: string; data: string }>(sql`
+      SELECT revision,data,updated FROM summit.plans WHERE owner=${owner}
     `);
     if ((previous?.revision ?? 0) !== revision) return null;
     if (!(await ownsReferences(tx,owner,[],plan))) return "invalid" as const;
-    const previousPlan: Plan | undefined = previous ? JSON.parse(previous.data) : undefined;
+    const previousPlan: Plan | undefined = previous ? readStoredPlan(previous) : undefined;
+    const now = Date.now();
+    const createdAt = previous ? previousPlan?.createdAt : now;
     const removed = (previousPlan?.tasks ?? []).filter((task) => !plan.tasks.some((next) => task.id === next.id));
     if (removed.length) await remember(tx, owner, "task", "project-sim", removed[0].title, removed);
     const nextRevision = revision + 1;
     await tx.execute(sql`
-      INSERT INTO summit.plans (owner,revision,data,updated) VALUES (${owner},${nextRevision},${JSON.stringify(plan)},${Date.now()})
+      INSERT INTO summit.plans (owner,revision,data,updated) VALUES (${owner},${nextRevision},${JSON.stringify({ ...plan, createdAt })},${now})
       ON CONFLICT (owner) DO UPDATE SET revision=excluded.revision,data=excluded.data,updated=excluded.updated
     `);
-    return { revision: nextRevision };
+    return { revision: nextRevision, createdAt, updatedAt: createdAt ? undefined : now };
   });
 }

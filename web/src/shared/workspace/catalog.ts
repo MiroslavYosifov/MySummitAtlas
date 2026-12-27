@@ -73,6 +73,7 @@ export function questionTextSize(rows: Question[]) {
   );
 }
 export type Card = {
+  createdAt?: number;
   projectId?: string;
   moreQuestions?: Question[];
   firstQuestion?: QuestionOptions;

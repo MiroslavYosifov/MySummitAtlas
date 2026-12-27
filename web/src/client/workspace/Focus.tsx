@@ -49,11 +49,11 @@ function choices(ctx: Context) {
       })),
   ];
 }
-function selected(ctx: Context, items = choices(ctx)) {
+export function selectedFocus(ctx: Context, items = ctx.prefs.focus?.length ? choices(ctx) : []) {
   return (ctx.prefs.focus || []).flatMap((id) => items.find((x) => x.id === id) ?? []).slice(0, 3);
 }
 async function toggle(ctx: Context, id: string, replace?: string) {
-  const ids = selected(ctx).map((x) => x.id);
+  const ids = selectedFocus(ctx).map((x) => x.id);
   if (!ids.includes(id) && ids.length === 3 && !replace) {
     ctx.open({ type: "focus", candidate: id });
     return false;
@@ -90,7 +90,7 @@ export function FocusMenu({ ctx, id }: { ctx: Context; id: string }) {
 export function FocusPicker({ ctx, candidate }: { ctx: Context; candidate?: string }) {
   const [query, search] = useState("");
   const items = choices(ctx),
-    active = selected(ctx, items);
+    active = selectedFocus(ctx, items);
   const close = () => ctx.open(null);
   const list = candidate
     ? active
@@ -133,8 +133,7 @@ export function FocusPicker({ ctx, candidate }: { ctx: Context; candidate?: stri
     </Dialog>
   );
 }
-export function Focus({ ctx }: { ctx: Context }) {
-  const active = selected(ctx);
+export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof selectedFocus> }) {
   return (
     <>
       <div className="x-line">
@@ -144,7 +143,6 @@ export function Focus({ ctx }: { ctx: Context }) {
           {t("Избери запис")}
         </button>
       </div>
-      {active.length ? (
         <div className="home-focus">
           {active.map((i) => (
             <div key={i.id}>
@@ -164,9 +162,7 @@ export function Focus({ ctx }: { ctx: Context }) {
             </div>
           ))}
         </div>
-      ) : (
-        <p className="x-muted">{t("Избери до три проекта, учебни теми, лаба или цели за бърз достъп.")}</p>
-      )}
+
     </>
   );
 }

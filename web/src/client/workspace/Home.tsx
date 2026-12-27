@@ -4,12 +4,12 @@ import { useState, useEffect } from "react";
 import { CalendarDays, FolderKanban, ClipboardCheck, Plus, ArrowDownUp, Pin, X } from "lucide-react";
 import type { Context } from "./context";
 import { type Page } from "./pages";
-import { projectStats, homeBlocks, type HomeBlock } from "@/shared/workspace/model";
+import { projectStats, homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
 import { uiLocale, t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
 import { LabSpotlight } from "./LabSpotlight";
 import { MountainScene } from "./MountainScene";
-import { Focus } from "./Focus";
+import { Focus, selectedFocus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
 import { WidgetBody } from "../boards/Dashboard";
@@ -74,7 +74,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
     agenda: "Предстоящи срокове",
     favorites: "Любими приложения",
   };
-  const layout = ctx.prefs.homeLayout ?? homeBlocks.filter((k) => k !== "hero" || !ctx.prefs.hideHero);
+  const layout = homeLayoutFor(ctx.prefs);
   const [draft, setDraft] = useState<HomeBlock[] | null>(null);
   const enabled = draft ?? layout;
   const pinned = enabled.includes("agenda");
@@ -82,10 +82,11 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const ordered: HomeBlock[] = pinned ? ["agenda", ...sortable] : sortable;
   const sort = useSort(sortable, (next) => setDraft(pinned ? ["agenda", ...next] : next));
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
+  const active = !draft && enabled.includes("focus") ? selectedFocus(ctx) : [];
   function block(k: HomeBlock) {
     if (k === "hero") return <Hero ctx={ctx} go={go} />;
     if (k === "labs") return <LabSpotlight ctx={ctx} />;
-    if (k === "focus") return <Focus ctx={ctx} />;
+    if (k === "focus") return <Focus ctx={ctx} active={active} />;
     if (k === "favorites")
       return (
         <section className="s-favorites">
@@ -154,7 +155,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
               onClick={async () => {
                 if (
                   await ctx.api.store(
-                    { ...ctx.prefs, homeLayout: ordered, hideHero: !draft.includes("hero") },
+                    { ...ctx.prefs, homeLayout: ordered, hideHero: !draft.includes("hero"), hideLabs: !draft.includes("labs") },
                     "",
                   )
                 )
@@ -165,10 +166,18 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
             </button>
           </>
         ) : (
-          <button className="s-link" onClick={() => setDraft([...layout])}>
-            <ArrowDownUp size={16} />
-            {uiText("Подреди началния екран")}
-          </button>
+          <>
+            {enabled.includes("focus") && !active.length && (
+              <button className="s-link" onClick={() => open({ type: "focus" })}>
+                <Plus size={16} />
+                {uiText("Сложи на фокус")}
+              </button>
+            )}
+            <button className="s-link" onClick={() => setDraft([...layout])}>
+              <ArrowDownUp size={16} />
+              {uiText("Подреди началния екран")}
+            </button>
+          </>
         )}
       </div>
       {draft ? (
@@ -203,7 +212,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
         </div>
       ) : (
         <div className="home-blocks">
-          {ordered.filter((k) => k !== "agenda" || upcoming.length > 0).map((k) => (
+          {ordered.filter((k) => (k !== "agenda" || upcoming.length > 0) && (k !== "focus" || active.length > 0)).map((k) => (
             <div key={k} className={"home-" + k + (k === "hero" ? "" : " s-panel")}>
               {block(k)}
             </div>

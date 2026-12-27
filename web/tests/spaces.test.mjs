@@ -284,6 +284,7 @@ test("topic tabs remain present for a direct canvas link and exercise details", 
     })),
   ];
   for (const [route, tab] of [
+    [topic.id + "~overview", "Общ преглед"],
     [topic.id, "Теория"],
     [topic.id + "~exercise", "Упражнение"],
     ["card-exercise", "Упражнение"],
@@ -293,7 +294,11 @@ test("topic tabs remain present for a direct canvas link and exercise details", 
     assert.match(html, /Routing/);
     const nav = html.match(/<nav class="lb-tabs".*?<\/nav>/g);
     assert.equal(nav?.length, 1);
-    assert.equal(nav[0].match(/<button/g)?.length, 3);
+    assert.equal(nav[0].match(/<button/g)?.length, 4);
+    if (route.endsWith("~overview")) {
+      assert.match(html, /Demo-simulator/);
+      assert.match(html, /Demo-exercise/);
+    }
     assert.match(nav[0].split('aria-current="page"')[1].split("</button>")[0], new RegExp(tab));
     assert.doesNotMatch(html, /Към тема ·|Дейност в темата|ls-heading|ls-context/);
   }
@@ -323,4 +328,31 @@ test("removing any question including the last keeps the exercise reusable", asy
   assert.match(html, /Добави въпрос/);
   assert.doesNotMatch(html, /Премахни въпрос|Покажи решението/);
   assert.deepEqual(savedQuestions(save(empty, [rows[1]])), [rows[1]]);
+});
+
+test("Lab links default to the overview and retain explicitly selected activities", async () => {
+  const { targets, wikiLink } = await import("../src/client/workspace/navigation.ts");
+  const { assignedLinks, lessonLinkIds, updateLessonLinks } = await import("../src/client/learning/lessons.ts");
+  const lab = newLab(), topic = newTopic(lab.id, "Routing");
+  const cards = ["simulator", "exercise"].map(type => ({ ...card("card-" + type, type, type), topicId: topic.id }));
+  const owners = new Map(cards.map(c => [c.id, topic.id]));
+  const ids = [...owners.keys()];
+  const inherited = assignedLinks({}, [topic.id, ...ids], owners);
+  assert.deepEqual(inherited, [topic.id]);
+  assert.deepEqual(assignedLinks({}, ids, owners), [topic.id]);
+  const hidden = { hiddenLinks: ids };
+  const automatic = assignedLinks(hidden, ids, owners);
+  assert.deepEqual(lessonLinkIds(hidden, automatic), []);
+  assert.deepEqual(updateLessonLinks(hidden, [], automatic).hiddenLinks, ids);
+  const lesson = updateLessonLinks({}, ids, inherited);
+  assert.deepEqual(lessonLinkIds(lesson, inherited), ids);
+  const routes = [];
+  const ctx = { labs:buildLabs([lab,topic], cards), cards, projects:[], courses:[], apps:[], tasks:[], boards:[],
+    go:(page,path) => routes.push([page,path]) };
+  const choices = targets(ctx);
+  wikiLink(ctx, topic.name)();
+  assert.deepEqual(routes.pop(), ["labs",topic.id+"~overview"]);
+  assert.equal(choices[0].id,topic.id);
+  for(const id of [topic.id,topic.id.replace("topic-","read-"),...ids]) choices.find(item => item.id === id).run();
+  assert.deepEqual(routes, [["labs",topic.id+"~overview"],["labs",topic.id],["labs","studio-card-simulator"],["labs","card-exercise"]]);
 });

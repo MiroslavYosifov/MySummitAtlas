@@ -6,7 +6,7 @@ export function studioPath(card?: Card, canvas?: string) {
   return card ? "studio-" + card.id + (canvas ? "~" + canvas : "") : "studio";
 }
 
-export type TopicTab = "theory" | "simulation" | "exercise";
+export type TopicTab = "overview" | "theory" | "simulation" | "exercise";
 export function topicPath(id: string, tab: TopicTab = "theory") {
   return tab === "theory" ? id : id + "~" + tab;
 }
@@ -15,7 +15,7 @@ export function activityTab(c: Card) {
 }
 export function parseTopic(path: string) {
   const [id, suffix] = path.split("~");
-  const tab: TopicTab = suffix === "simulation" || suffix === "exercise" ? suffix : "theory";
+  const tab: TopicTab = suffix === "overview" || suffix === "simulation" || suffix === "exercise" ? suffix : "theory";
   return { id, tab };
 }
 

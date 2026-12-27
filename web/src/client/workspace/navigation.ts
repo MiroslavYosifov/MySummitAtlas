@@ -8,7 +8,7 @@ import {
   ListChecks,
 } from "lucide-react";
 import type { Context } from "./context";
-import { type Kind, card, type Extra, parent, labels, taskId } from "@/shared/workspace/catalog";
+import { type Kind, card, type Extra, parent, taskId } from "@/shared/workspace/catalog";
 import {
   idFor,
   type Project,
@@ -18,7 +18,8 @@ import {
   type Tone,
 } from "@/shared/workspace/model";
 import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
-import { studioPath } from "../labs/paths";
+import { labTargets, recordLabel } from "../labs/linkTargets";
+import { studioPath, topicPath } from "../labs/paths";
 import { cardIcons } from "../ui/icons";
 import { t as uiText } from "../i18n";
 import { collectDecisions } from "../projects/planning";
@@ -69,6 +70,17 @@ export function visit(
   );
 }
 
+// A named lab wins over a same-named activity. Preserve existing note references.
+export function wikiLink(ctx: Context, title: string) {
+  const name = title.toLowerCase();
+  const match = ctx.cards.find((x) => x.name.toLowerCase() === name);
+  if (!match || parent(match.type) === "labs") {
+    const topic = ctx.labs.topics.find((x) => x.name.toLowerCase() === name);
+    if (topic) return () => ctx.go("labs", topicPath(topic.id, "overview"));
+  }
+  return match ? () => visit(ctx, match) : null;
+}
+
 export function targets(ctx: Context) {
   const records = [
     ...ctx.projects,
@@ -78,6 +90,7 @@ export function targets(ctx: Context) {
     ...ctx.boards,
   ];
   return [
+    ...labTargets(ctx),
     ...records.map((e) => ({
       id: e.id,
       name: e.name,
@@ -95,7 +108,7 @@ export function targets(ctx: Context) {
             }[e.kind],
       label:
         e.kind === "card"
-          ? uiText(labels[e.type][1])
+          ? recordLabel(ctx,e)
           : {
               category: uiText("Категория"),
               board: uiText("Табло"),

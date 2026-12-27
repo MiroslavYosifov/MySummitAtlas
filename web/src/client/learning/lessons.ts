@@ -34,6 +34,16 @@ export function record(l: Lesson, result: string, success?: boolean) {
   };
 }
 
+// Only inherited assignments collapse to the lab. Manually picked activities remain direct.
+export function assignedLinks(lesson: Lesson, ids: string[], owners: ReadonlyMap<string, string>) {
+  return [...new Set(ids.flatMap(id => {
+    const owner = owners.get(id);
+    if (!owner) return [id];
+    // Keep dismissed legacy IDs in the automatic set so later saves retain their exclusion.
+    return [lesson.hiddenLinks?.includes(id) ? id : owner];
+  }))];
+}
+
 export function lessonLinkIds(l: Lesson, automatic: string[]) {
   return [...new Set([...(l.links || []), ...automatic.filter((id) => !l.hiddenLinks?.includes(id))])];
 }

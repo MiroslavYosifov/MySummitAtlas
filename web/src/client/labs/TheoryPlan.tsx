@@ -105,7 +105,7 @@ export function TheoryPlan({
   return (
     <div className="lesson">
       <div className="ex-between ex-header">
-        <h1>{t("План на теорията")}</h1>
+        <h1>{t("План на текста")}</h1>
         <button className="s-btn" onClick={close}>
           {t("Към редактора")}
         </button>
@@ -232,7 +232,7 @@ export function TheoryPlan({
                   {t("Отхвърли")}
                 </button>
                 <button className="s-btn accent" disabled={!draft.trim()} onClick={() => append(draft)}>
-                  {t("Добави в теорията")}
+                  {t("Добави към текста")}
                 </button>
               </div>
             </div>
@@ -303,7 +303,7 @@ export function TheoryPlan({
                   }
                   onClick={assistant.ai ? generate : write}
                 >
-                  {assistant.ai ? t("Създай чернова с AI") : t("Добави в теорията")}
+                  {assistant.ai ? t("Създай чернова с AI") : t("Добави към текста")}
                 </button>
               </div>
             </>

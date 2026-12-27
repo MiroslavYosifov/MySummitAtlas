@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, FlaskConical, Link2, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, Link2, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
 import { Subtopics, TopicHeading } from "./Subtopics";
@@ -8,10 +8,11 @@ import type { Context } from "../workspace/context";
 import { displayDate } from "../workspace/dates";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { keyFor, lessonLinkIds, studyPath, updateLessonLinks, type StudyLocation } from "./lessons";
+import { assignedLinks, keyFor, lessonLinkIds, studyPath, updateLessonLinks, type StudyLocation } from "./lessons";
+import { labTargets, recordLabel } from "../labs/linkTargets";
 import { visit } from "../workspace/navigation";
 import { cardIcons } from "../ui/icons";
-import { parent, labels, card } from "@/shared/workspace/catalog";
+import { parent, card } from "@/shared/workspace/catalog";
 import { newTopic, newLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
 import { Dialog } from "../ui/Dialog";
@@ -54,18 +55,11 @@ export function PickLesson({ ctx, value, change }: {
 
 function studyTargets(ctx: Context) {
   return [
-    ...ctx.labs.labs.map((x) => ({
-      id: x.id, name: x.name, label: uiText("Лаб"), icon: FlaskConical, kind: "lab",
-      selectable: true, lessonRef: undefined, date: "", run: () => visit(ctx, x),
-    })),
-    ...ctx.labs.topics.map((x) => ({
-      id: x.id, name: x.name, label: uiText("Тема в Labs · ") + (ctx.labs.labOf(x)?.name || ""),
-      icon: FlaskConical, kind: "lab", selectable: true, lessonRef: x.lessonRef, date: "", run: () => visit(ctx, x),
-    })),
+    ...labTargets(ctx),
     ...ctx.cards.map((x) => ({
-      id: x.id, name: x.name, label: uiText(labels[x.type][1]), icon: cardIcons[x.type],
+      id: x.id, name: x.name, label: recordLabel(ctx, x), icon: cardIcons[x.type],
       kind: x.type === "note" ? "note" : parent(x.type) === "labs" ? "lab" : "record",
-      selectable: parent(x.type) === "knowledge", lessonRef: x.lessonRef, date: x.date, run: () => visit(ctx, x),
+      selectable: parent(x.type) === "knowledge" || parent(x.type) === "labs", lessonRef: x.lessonRef, date: x.date, run: () => visit(ctx, x),
     })),
   ];
 }
@@ -241,6 +235,8 @@ export function Study({ ctx, study, header, footer }: {
   const [drafts, setDrafts] = useState(() => new Map<string, string>());
   const targets = studyTargets(ctx);
   const byId = new Map(targets.map((item) => [item.id, item]));
+  const owners = new Map(ctx.labs.activities.flatMap(c =>
+    c.topicId && ctx.labs.byTopic.has(c.topicId) ? [[c.id, c.topicId] as const] : []));
   const automatic = new Map<string, string[]>();
   for (const item of targets) {
     if (!item.lessonRef) continue;
@@ -250,7 +246,7 @@ export function Study({ ctx, study, header, footer }: {
   }
   const topics = tree.ordered.map((item) => {
     const ref = keyFor(course, item);
-    const assigned = automatic.get(ref) ?? [];
+    const assigned = assignedLinks(item, automatic.get(ref) ?? [], owners);
     const records = lessonLinkIds(item, assigned).flatMap((id) => {
       const target = byId.get(id);
       return target && (target.selectable || target.lessonRef === ref) ? [target] : [];

@@ -1,0 +1,184 @@
+.share-controls,
+.shared-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.share-controls {
+  padding: 22px 24px;
+  overflow: auto;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.share-controls p,
+.shared-page p {
+  margin: 0;
+  color: var(--muted);
+}
+.share-controls [role="alert"],
+.shared-page [role="alert"] {
+  color: #cc3757;
+}
+.share-row,
+.shared-page > header,
+.shared-page > header > a,
+.shared-page .x-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.share-controls .share-row,
+.shared-draft,
+.shared-page section.share-row,
+.shared-stack > div.share-row {
+  justify-content: space-between;
+}
+.shared-page > header {
+  justify-content: space-between;
+  padding: 15px max(5%, (100vw - 1200px)/2);
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--border);
+}
+.shared-page > header > a {
+  font-weight: 750;
+  font-size: 21px;
+  color: var(--ink);
+}
+.shared-page svg {
+  color: var(--accent);
+}
+.shared-page .accent svg {
+  color: inherit;
+}
+.shared-page select {
+  background: var(--surface, #fff);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.shared-main {
+  width: min(90%, 1200px);
+  margin: 0 auto;
+  padding: 36px 0 64px;
+  overflow-wrap: anywhere;
+}
+.shared-heading {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.shared-heading span {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.shared-page .x-tabs {
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.shared-page .x-tabs button {
+  gap: 7px;
+  min-height: 44px;
+}
+.shared-page .x-tabs button:not([aria-pressed="true"]) svg {
+  color: inherit;
+}
+.shared-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.shared-grid.with-ai {
+  grid-template-columns: minmax(0, 1fr) minmax(295px, 30%);
+}
+.shared-grid aside {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.shared-grid aside .s-btn {
+  white-space: normal;
+  min-height: 38px;
+  height: auto;
+}
+.shared-grid aside textarea {
+  padding: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.shared-grid aside p,
+.shared-heading p,
+.shared-task p {
+  white-space: pre-wrap;
+}
+.shared-grid .u-md p {
+  color: var(--ink);
+}
+.shared-grid .s-panel {
+  min-width: 0;
+}
+.shared-grid iframe {
+  width: 100%;
+  height: clamp(420px, 64dvh, 820px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.shared-task {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.shared-task svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.shared-task small {
+  display: block;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.shared-draft {
+  padding: 12px 16px;
+  background: var(--faint);
+  border-radius: 12px;
+  color: var(--accent);
+}
+@media (max-width: 850px) {
+  .shared-grid.with-ai {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shared-main {
+    padding-top: 22px;
+  }
+  .shared-page .x-tabs button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
+
+.shared-page > header .share-row {
+  flex-wrap: nowrap;
+}
+.shared-page > header select {
+  width: auto;
+}
+.shared-brand {
+  width: 30px;
+  height: 30px;
+  background: url("/hub/peak.svg") center/contain no-repeat;
+}
+.entry-dialog .s-modal-actions.share-row .s-btn.accent {
+  background: var(--accent);
+  color: white;
+}
+.share-controls > .share-row a.s-btn {
+  text-decoration: none;
+}

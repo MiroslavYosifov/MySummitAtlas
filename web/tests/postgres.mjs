@@ -3,12 +3,14 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../../supabase/migrations/20261225000100_summit_schema.sql", import.meta.url), "utf8");
+const sharing = await readFile(new URL("../../supabase/migrations/20261227000100_public_shares.sql", import.meta.url), "utf8");
 const dialect = new PgDialect();
 
 export async function testDatabase(t) {
   const conn = await PGlite.create();
   t.after(() => conn.close());
   await conn.exec(migration);
+  await conn.exec(sharing);
   await conn.exec("SET search_path TO summit, public");
 
   function session(client) {

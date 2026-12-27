@@ -1,4 +1,4 @@
-import { bigint, integer, pgSchema, primaryKey, text } from "drizzle-orm/pg-core";
+import { bigint, integer, pgSchema, primaryKey, text, uuid } from "drizzle-orm/pg-core";
 
 const summit = pgSchema("summit");
 export const plans = summit.table("plans", {
@@ -18,6 +18,17 @@ export const workspaceEntries = summit.table(
     updated: bigint("updated", { mode: "number" }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.owner, table.key] })],
+);
+
+export const publicShares = summit.table(
+  "public_shares",
+  {
+    owner: text("owner").notNull(),
+    target: text("target").notNull(),
+    token: uuid("token").notNull().unique(),
+    snapshot: text("snapshot").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.owner, t.target] })],
 );
 
 // Studio history is loaded only for the open canvas, never with the dashboard.

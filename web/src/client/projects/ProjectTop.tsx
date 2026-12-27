@@ -1,5 +1,7 @@
 "use client";
 
+import { ShareButton } from "../sharing/ShareButton";
+
 import { Ellipsis, Pencil, PinOff, Pin, Plus } from "lucide-react";
 import { type Project, projectStats, simID } from "@/shared/workspace/model";
 import type { Context } from "../workspace/context";
@@ -32,6 +34,7 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
           >
             {p.archived ? uiText("Архив") : stats.percent === 100 ? uiText("Завършен") : uiText("Активен")}
           </span>
+          <ShareButton target={p.id} name={p.name} />
           <Menu label={uiText("Опции · ") + p.name} button={<Ellipsis size={19} />}>
             {(close) => (
               <>

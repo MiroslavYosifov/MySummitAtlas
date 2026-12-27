@@ -1,4 +1,32 @@
 {
+  "Сподели": ["Share","공유"],
+  "Публичен линк": ["Public link","공개 링크"],
+  "Всеки с линка може да отвори копието без регистрация. Споделят се само запазените промени. Обновявай копието ръчно.": ["Anyone with the link can open this copy without signing in. Only saved changes are included. Update the copy manually.","링크가 있는 누구나 로그인 없이 사본을 볼 수 있습니다. 저장된 내용만 포함되며 사본은 직접 업데이트해야 합니다."],
+  "Включва описанието, задачите, списъците за проверка, етапите и сроковете. Личните бележки и свързаните записи остават скрити.": ["Includes the description, tasks, checklists, milestones and deadlines. Personal notes and linked records stay private.","설명, 작업, 체크리스트, 마일스톤과 마감일을 포함합니다. 개인 노트와 연결된 기록은 비공개로 유지됩니다."],
+  "Включва теорията, упражненията с отговори и активния код на всяко платно. Чатовете, историята и резултатите остават скрити.": ["Includes theory, exercises with answers and the active code on each canvas. Chats, version history and results stay private.","이론, 정답이 포함된 연습 문제와 각 캔버스의 현재 코드를 포함합니다. 채팅, 버전 기록과 결과는 공개되지 않습니다."],
+  "Съдържанието е твърде голямо за един линк.": ["This content is too large for one link.","한 링크로 공유하기에는 내용이 너무 큽니다."],
+  "Линкът е променен. Отвори отново прозореца.": ["The link changed. Reopen this dialog.","링크가 변경되었습니다. 창을 다시 여세요."],
+  "Споделянето е недостъпно. Опитай отново.": ["Sharing is unavailable. Try again.","지금은 공유할 수 없습니다. 다시 시도하세요."],
+  "Споделянето е спряно.": ["Sharing stopped.","공유를 중지했습니다."],
+  "Копието е обновено.": ["Copy updated.","사본을 업데이트했습니다."],
+  "Линкът е готов.": ["Link ready.","링크가 준비되었습니다."],
+  "Да спра ли достъпа през този линк?": ["Revoke access through this link?","이 링크를 통한 접근을 해제할까요?"],
+  "Спри споделянето": ["Stop sharing","공유 중지"],
+  "Обнови копието": ["Update copy","사본 업데이트"],
+  "Създай линк": ["Create link","링크 만들기"],
+  "Линкът не е активен.": ["This link is inactive.","비활성 링크입니다."],
+  "Споделен лаб": ["Shared lab","공유된 랩"],
+  "Споделен проект": ["Shared project","공유된 프로젝트"],
+  "Временно копие": ["Temporary copy","임시 사본"],
+  "Върни оригинала": ["Restore original","원본 복원"],
+  "Влез, за да задаваш въпроси и да пробваш промени в свое временно копие.": ["Sign in to ask questions and try changes in your own temporary copy.","로그인하여 질문하고 임시 사본에서 변경 사항을 시험해 보세요."],
+  "Промени копието": ["Edit copy","사본 편집"],
+  "Заявка към AI": ["AI request","AI 요청"],
+  "Как да променя симулацията?": ["How should I change the simulation?","시뮬레이션을 어떻게 바꿀까요?"],
+  "Как да променя текста?": ["How should I change the text?","텍스트를 어떻게 바꿀까요?"],
+  "Текстът или кодът и заявката се изпращат на OpenAI. Промените изчезват при презареждане.": ["The text or code and your request go to OpenAI. Reloading clears your changes.","텍스트 또는 코드와 요청이 OpenAI에 전송됩니다. 새로고침하면 변경 사항이 사라집니다."],
+  "Месечният лимит се изчислява по прогнозния разход и се споделя между всички AI действия.": ["Your monthly limit uses estimated costs across all AI actions.","월간 한도는 모든 AI 작업의 예상 비용을 합산해 계산합니다."],
+  "Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.": ["This request exceeds your remaining Labs budget. Try a shorter prompt.","남은 Labs 한도를 초과합니다. 더 짧은 요청을 시도하세요."],
   "Създай проект, за да добавиш задачи.": ["Create a project to add tasks.","작업을 추가하려면 프로젝트를 만드세요."],
   "Замени съвпадащите записи": ["Replace matching records","일치하는 항목 바꾸기"],
   "Някоя от връзките вече не е налична. Обнови данните и опитай отново.": ["A link is no longer available. Refresh and try again.","연결을 사용할 수 없습니다. 새로고침한 후 다시 시도하세요."],
@@ -2820,10 +2848,6 @@
     "Model",
     "모델"
   ],
-  "Собственически достъп": [
-    "Owner access",
-    "소유자 접근"
-  ],
   "Изчаква настройка": [
     "Awaiting setup",
     "설정 대기 중"
@@ -2863,10 +2887,6 @@
   "Подготвям нова версия…": [
     "Preparing new version…",
     "새 버전 준비 중…"
-  ],
-  "Само собственикът може да използва AI.": [
-    "Only the owner can use AI.",
-    "소유자만 AI를 사용할 수 있습니다."
   ],
   "Липсва API ключ за Summit.": [
     "Summit API key is missing.",
@@ -2999,10 +3019,6 @@
   ". При еднократно зареждане изключи": [
     ". For a one-time top-up, disable",
     ". 일회성 충전의 경우 다음을 끄세요:"
-  ],
-  "Лимитът от $5 за Labs е по прогнозен месечен разход и не зарежда средства автоматично.": [
-    "The $5 Labs limit is an estimated monthly spending limit and does not automatically add funds.",
-    "실습실의 $5 한도는 예상 월간 지출 한도이며 자동으로 충전되지 않습니다."
   ],
   "Тази задача вече не е налична.": [
     "This task is no longer available.",

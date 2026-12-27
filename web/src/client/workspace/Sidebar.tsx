@@ -8,6 +8,9 @@ import { t as uiText } from "../i18n";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { OrderButton } from "../ui/ordering";
 import { Sign } from "../ui/Sign";
+import { Contours } from "../ui/Contours";
+import { lessonTree } from "@/shared/workspace/lessonTree";
+import { projectStats } from "@/shared/workspace/model";
 import type { Context } from "./context";
 import { visit } from "./navigation";
 
@@ -44,7 +47,13 @@ export function MobileNav({
               ctx.go(key);
             }}
           >
-            <Icon size={21} aria-hidden="true" />
+            {key === "learning" ? (
+              <span className="nav-contour">
+                <Contours total={2} variant={1} />
+              </span>
+            ) : (
+              <Icon size={21} aria-hidden="true" />
+            )}
             {label}
           </a>
         );
@@ -126,7 +135,13 @@ export function Sidebar({
                   }
                   title={uiText(pageNames[k])}
                 >
-                  <Icon size={20} />
+                  {k === "learning" ? (
+                    <span className="nav-contour">
+                      <Contours total={2} variant={1} />
+                    </span>
+                  ) : (
+                    <Icon size={20} />
+                  )}
                   <span>{uiText(pageNames[k])}</span>
                   {k === "tasks" && count > 0 && <small title={uiText("В ход")}>{count}</small>}
                 </a>
@@ -150,10 +165,24 @@ export function Sidebar({
               title={item.name}
               aria-label={item.name}
             >
-              <Sign item={item} />
+              {item.kind === "course" || item.kind === "project" ? (
+                <span className={"pin-contour " + item.tone}>
+                  <Contours total={3} variant={1} />
+                </span>
+              ) : (
+                <Sign item={item} />
+              )}
               <span className="s-pin-title">
                 {item.name === "Алгоритми и структури от данни" ? uiText("Алгоритми") : item.name}
               </span>
+              {(item.kind === "course" || item.kind === "project") && (
+                <em className="pin-percent">
+                  {item.kind === "course"
+                    ? lessonTree(item.lessons).stats.percent
+                    : projectStats(item.todos).percent}
+                  %
+                </em>
+              )}
             </button>
           ))}
           {!pinned.length && (

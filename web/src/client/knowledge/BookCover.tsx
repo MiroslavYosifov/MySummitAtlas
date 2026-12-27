@@ -23,7 +23,11 @@ function colors(cover: BookCover) {
 }
 
 function selected(book: Card) {
-  return book.cover && Object.hasOwn(palette, book.cover) ? book.cover : "night";
+  return book.cover && Object.hasOwn(palette, book.cover)
+    ? book.cover
+    : book.id === "card-systems"
+      ? "petrol"
+      : "night";
 }
 
 export function coverColors(book: Card) {

@@ -55,6 +55,7 @@ test("database creation times survive edits, pinning and archiving, including re
     assert.ok(first.entry.createdAt >= start);
     const second = await saveEntry(d, "a", item.id, 1, { ...item, createdAt: 2, pin: true });
     assert.equal(first.entry.createdAt, second.entry.createdAt);
+    if (item.kind === "card") assert.ok(second.entry.updatedAt >= first.entry.createdAt);
     const stored = await d.conn.query(
       "select entry_key as key, version, updated, data from workspace_entries where owner='a'",
     );
@@ -76,6 +77,9 @@ test("database creation times survive edits, pinning and archiving, including re
     assert.equal(edited.createdAt, undefined);
     assert.equal(edited.updatedAt, 456);
   }
+  const saved = readEntry({data:JSON.stringify({...note,createdAt:100}),version:2,updated:456});
+  assert.equal(saved.createdAt,100);
+  assert.equal(saved.updatedAt,456);
   const older = readEntry({ data: JSON.stringify(project), version: 3, updated: "123" });
   assert.equal(older.createdAt, undefined);
   assert.equal(older.updatedAt, 123);

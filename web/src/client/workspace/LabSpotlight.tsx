@@ -1,5 +1,6 @@
 "use client";
 
+import { MountainScene } from "./MountainScene";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -18,6 +19,7 @@ function Switches() {
   const [value, setValue] = useState(5);
   return (
     <div className="demo-wrap">
+      <div className="bit-goal">{t("Превключи битовете, за да получиш 6.")}</div>
       <div className="bit-demo" role="group" aria-label={t("Двоични превключватели")}>
         {[4, 2, 1].map((weight) => (
           <button
@@ -32,12 +34,13 @@ function Switches() {
           </button>
         ))}
         <output aria-live="polite">
-          <span>{value.toString(2).padStart(3, "0")}₂</span>
           <b>= {value}</b>
         </output>
       </div>
       <small role="status">
-        {t(value === 6 ? "Точно така! 4 + 2 = 6." : "Превключи битовете, за да получиш 6.")}
+        {value === 6
+          ? t("Точно така! 4 + 2 = 6.")
+          : value.toString(2).padStart(3, "0") + "₂ = " + value + "₁₀"}
       </small>
     </div>
   );
@@ -61,8 +64,9 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
     { id: "exercise", name: "Упражнение", icon: SquareCheck },
   ] as const;
   return (
-    <section className="lab-spotlight">
-      <div>
+    <section className="lab-spotlight summit-scene">
+      <MountainScene />
+      <div className="spotlight-title">
         <button type="button" className="lab-index" onClick={() => go("labs")}>
           <FlaskConical size={17} />
           {t("Лабове")}

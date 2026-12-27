@@ -32,8 +32,6 @@ function dot(ctx: Brush, x: number, y: number, r: number, color: string) {
 
 // Draw the landscape once per size and palette. Only the layer offsets change on pointer movement.
 function landscape(width: number, scale: number, night: boolean) {
-  let seed = 193;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function layer(paint: (ctx: Brush) => void) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil((width + 2 * pad) * scale);
@@ -46,193 +44,88 @@ function landscape(width: number, scale: number, night: boolean) {
     return canvas;
   }
 
-  function ridge(a: Point, b: Point, roughness: number, depth: number): Point[] {
-    if (!depth) return [a];
-    const mid: Point = [
-      (a[0] + b[0]) / 2 + (random() - 0.5) * roughness * 0.5,
-      (a[1] + b[1]) / 2 + (random() - 0.5) * roughness,
-    ];
-    return [...ridge(a, mid, roughness * 0.58, depth - 1), ...ridge(mid, b, roughness * 0.58, depth - 1)];
-  }
-
-  function hills(ctx: Brush, color: string, anchors: Point[], detail: number) {
-    const points = anchors.flatMap(([x, y], i) => {
-      if (!i) return [];
-      const [prevX, prevY] = anchors[i - 1];
-      return ridge([prevX, prevY], [x, y], detail, 6);
-    });
-    shape(ctx, color, [...points, [width + pad, height + pad], [-pad, height + pad]]);
-  }
-
+  const peak = width * 0.835;
+  const top = width > 235 ? 70 : 86;
   const sky = layer((ctx) => {
-    const gradient = ctx.createLinearGradient(0, 0, 0, 122);
-    gradient.addColorStop(0, night ? "#17244b" : "#92b8eb");
-    gradient.addColorStop(0.55, night ? "#515790" : "#f4d2c7");
-    gradient.addColorStop(1, night ? "#c48ba0" : "#ffdaac");
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, night ? "#102138" : "#14283e");
+    gradient.addColorStop(1, "#193e58");
     ctx.fillStyle = gradient;
-    ctx.fillRect(-pad, -pad, width + pad * 2, height + pad * 2);
-    const sun = width * 0.64;
-    glow(ctx, sun, 57, 147, night ? "#aa9cff70" : "#ffca76be");
-    glow(ctx, sun, 57, 50, night ? "#dce9ff88" : "#fff3aad4");
-    dot(ctx, sun, 57, 19, night ? "#eef3ff" : "#fffbe1");
-    for (let i = 0; i < width / 7; i++) {
-      const x = random() * width;
-      const y = random() * 85;
-      if (night) {
-        const r = 0.2 + random() ** 3;
-        dot(ctx, x, y, r, "#effaffb0");
-        if (r > 1) glow(ctx, x, y, 6, "#bedbff7a");
-      } else {
-        const length = 6 + random() * 80;
-        shape(ctx, "#fffbf41c", [
-          [x, y],
-          [x + length * 0.68, y - 2],
-          [x + length, y - 1],
-          [x + length * 0.8, y + 1],
-        ]);
-      }
+    ctx.fillRect(-pad, -pad, width + 2 * pad, height + 2 * pad);
+    const stars = [
+      [-36, 28],
+      [-18, 10],
+      [13, 18],
+      [30, 8],
+      [13, 18],
+      [25, 45],
+      [-2, 53],
+      [13, 18],
+      [-36, 28],
+    ];
+    for (const [x, y] of stars) {
+      const px = peak + x;
+      glow(ctx, px, y, 4, "#ffffff55");
+      dot(ctx, px, y, 1, "#ffffff77");
     }
-    hills(
-      ctx,
-      night ? "#55578a" : "#bbaec9",
-      [
-        [-pad, 92],
-        [width * 0.36, 69],
-        [width * 0.43, 93],
-        [width * 0.52, 47],
-        [width * 0.61, 94],
-        [width * 0.69, 71],
-        [width * 0.74, 76],
-        [width * 0.86, 50],
-        [width * 0.94, 68],
-        [width + pad, 39],
-      ],
-      24,
-    );
+    // A faint fixed constellation stays visible between pointer interactions.
+    ctx.beginPath();
+    for (const [x, y] of stars) ctx.lineTo(peak + x, y);
+    ctx.strokeStyle = "#ffffff24";
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
   });
-
-  const peaks = layer((ctx) => {
-    function summit(x: number, y: number, span: number) {
-      const top: Point = [x, y];
-      const base = y + 105;
-      const center = ridge(top, [x + span * 0.12, base], 24, 6);
-      for (const side of [-1, 1]) {
-        const sunlit = side === -1;
-        const edge = ridge(top, [x + side * span, base], 21, 6);
-        const rock = night ? (sunlit ? "#59659c" : "#303f6e") : sunlit ? "#a991a7" : "#5c70a1";
-        const ice = night ? (sunlit ? "#c6d6ff" : "#899ada") : sunlit ? "#fff3de" : "#c2cfef";
-        ctx.save();
-        shape(ctx, rock, [...edge, ...center.slice().reverse()]);
-        ctx.clip();
-        // Broken ribbons of snow follow the individual folds of each face.
-        for (let i = 0; i < 54; i += 2) {
-          const [sx, sy] = edge[i];
-          const [cx, cy] = center[i];
-          const depth = 1 - i / 54;
-          shape(ctx, sunlit ? "#ffded245" : "#151b4459", [
-            [sx, sy],
-            edge[Math.min(63, i + 6)],
-            [cx + side * span * random() * 0.62, cy + random() * 65],
-          ]);
-          if (i > 28 && random() > 0.25) continue;
-          const extent = Math.min(1, depth * (0.45 + random() * 0.85));
-          const tip: Point = [sx + (cx - sx) * extent, sy + random() * depth * 46 + 2];
-          shape(ctx, ice, [edge[i], edge[i + 1], ...ridge(edge[i + 2], tip, 4, 3), tip]);
-        }
-        ctx.restore();
-      }
-    }
-    const span = Math.min(205, width * 0.19);
-    summit(width * 0.47, 62, span * 0.84);
-    summit(width * 0.57, 83, span * 0.9);
-    summit(width * 0.94, 44, span * 0.78);
-    summit(width * 0.735, 53, span * 0.65);
-    summit(width * 0.814, 22, span);
-    hills(
-      ctx,
-      night ? "#323e70" : "#7986b8",
-      [
-        [-pad, 98],
-        [width * 0.34, 61],
-        [width * 0.48, 110],
-        [width * 0.55, 86],
-        [width * 0.67, 124],
-        [width * 0.8, 87],
-        [width * 0.86, 103],
-        [width * 0.98, 67],
-        [width + pad, 82],
-      ],
-      17,
-    );
-    const mist = ctx.createLinearGradient(0, 84, 0, 148);
-    mist.addColorStop(0, "#c1cfff00");
-    mist.addColorStop(1, night ? "#858ad9ad" : "#ffe5dacc");
-    ctx.fillStyle = mist;
-    ctx.fillRect(-pad, 84, width + 2 * pad, 108);
-  });
-
-  const forest = layer((ctx) => {
-    const shade = night ? "#141f40" : "#384d7a";
-    hills(
-      ctx,
-      night ? "#242e53" : "#526791",
-      [
-        [-pad, 111],
-        [width * 0.45, 117],
-        [width * 0.53, 136],
-        [width * 0.58, 114],
-        [width * 0.72, 153],
-        [width * 0.81, 137],
-        [width + pad, 65],
-      ],
-      14,
-    );
-    const crest = width * 0.872;
-    hills(
-      ctx,
-      shade,
-      [
-        [-pad, 104],
-        [width * 0.4, 109],
-        [width * 0.62, 186],
-        [crest - 42, 137],
-        [crest - 11, 114],
-        [crest + 10, 114],
-        [width * 0.926, 130],
-        [width + pad, 89],
-      ],
-      8,
-    );
-    function pine(x: number, size: number) {
-      const y = 144 - ((x - width * 0.926) / (width * 0.074 + pad)) * 41;
-      ctx.fillStyle = shade;
-      ctx.fillRect(x - 1, y - size, 2, size + 5);
-      for (let j = 0; j < 8; j++) {
-        const w = size * (0.04 + j * 0.018);
-        const tip = y - size + j * size * 0.1;
-        shape(ctx, shade, [
-          [x, tip],
-          [x + w, tip + size * 0.26],
-          [x + w * 0.48, tip + size * 0.23],
-          [x, tip + size * 0.29],
-          [x - w * 0.72, tip + size * 0.21],
-          [x - w, tip + size * 0.24],
-        ]);
-      }
-    }
-    for (let x = width * 0.924; x < width + pad; x += 3) pine(x, 12 + random() * 28);
-    pine(width * 0.945, 52);
-    pine(width * 0.968, 82);
-    pine(width * 0.998, 64);
-    ctx.fillStyle = night ? "#dce4ff" : "#233866";
-    ctx.fillRect(crest, 89, 1.4, 28);
-    shape(ctx, "#ff7657", [
-      [crest + 1, 89],
-      [crest + 18, 94],
-      [crest + 1, 99],
+  const mountains = layer((ctx) => {
+    ctx.fillStyle = "#1d4359";
+    ctx.beginPath();
+    ctx.moveTo(-pad, 113);
+    ctx.bezierCurveTo(width * 0.24, 104, width * 0.44, 151, peak, 104);
+    ctx.quadraticCurveTo(width * 0.96, 92, width + pad, 115);
+    ctx.lineTo(width + pad, height + pad);
+    ctx.lineTo(-pad, height + pad);
+    ctx.fill();
+    shape(ctx, "#2d536a", [
+      [peak - 86, 159],
+      [peak - 29, top + 34],
+      [peak, top],
+      [peak + 19, top + 21],
+      [peak + 30, 165],
+    ]);
+    shape(ctx, "#17384c", [
+      [peak, top],
+      [peak + 17, top + 15],
+      [width + pad, top + 50],
+      [width + pad, 184],
+      [peak + 15, 171],
+    ]);
+    shape(ctx, "#bad2e2", [
+      [peak - 12, top + 14],
+      [peak, top],
+      [peak + 14, top + 15],
+      [peak + 7, top + 13],
+      [peak + 3, top + 22],
+      [peak - 3, top + 11],
+      [peak - 7, top + 19],
     ]);
   });
-  return [sky, peaks, forest];
+  const foreground = layer((ctx) => {
+    ctx.fillStyle = "#8daaba";
+    ctx.fillRect(peak + 3, top + 25, 1.3, 25);
+    shape(ctx, "#ff833d", [
+      [peak + 4, top + 25],
+      [peak + 15, top + 29],
+      [peak + 4, top + 33],
+    ]);
+    ctx.fillStyle = "#0d1f31";
+    ctx.beginPath();
+    ctx.moveTo(-pad, 130);
+    ctx.bezierCurveTo(width * 0.31, 128, width * 0.58, 158, width * 0.86, 129);
+    ctx.quadraticCurveTo(width, 114, width + pad, 120);
+    ctx.lineTo(width + pad, height + pad);
+    ctx.lineTo(-pad, height + pad);
+    ctx.fill();
+  });
+  return [sky, mountains, foreground];
 }
 
 export function MountainScene() {
@@ -265,14 +158,14 @@ export function MountainScene() {
       const dx = (x - 0.5) * strength,
         dy = (y - 0.5) * strength;
       layers.forEach((layer, i) => {
-        const depth = [5, 16, 36][i];
+        const depth = [5, 14, 17][i];
         ctx.drawImage(layer, -pad - dx * depth, -pad - dy * depth * 0.38, width + pad * 2, height + pad * 2);
       });
       if (strength > 0.005) {
         const px = x * width,
           py = y * height;
         ctx.globalAlpha = strength;
-        glow(ctx, px, py, 95, night ? "#a4dbff85" : "#fff3adbc");
+        glow(ctx, px, py, 84, night ? "#a4dbff63" : "#ffd99455");
         // Constellation points react locally to the moving light.
         let previous: Point | undefined;
         for (let i = Math.floor((px - 115) / 24); i <= (px + 115) / 24; i++) {

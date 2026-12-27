@@ -15,7 +15,8 @@ export function activityTab(c: Card) {
 }
 export function parseTopic(path: string) {
   const [id, suffix] = path.split("~");
-  const tab: TopicTab = suffix === "overview" || suffix === "simulation" || suffix === "exercise" ? suffix : "theory";
+  const tab: TopicTab =
+    suffix === "overview" || suffix === "simulation" || suffix === "exercise" ? suffix : "theory";
   return { id, tab };
 }
 
@@ -34,17 +35,10 @@ export function labActivity(labs: LabIndex, detail: string) {
 export function labLocation(labs: LabIndex, detail: string) {
   const { id } = parseTopic(detail);
   const current = labs.byLab.get(id) || labs.byTopic.get(id) || labActivity(labs, detail);
-  if (current?.kind === "card") {
-    const topic = labs.topicOf(current);
-    if (topic)
-      return {
-        current,
-        back: topicPath(topic.id, activityTab(current)),
-        label: uiText(current.type === "exercise" ? "Упражнения" : "AI визуализации") + " · " + topic.name,
-      };
-  }
-  if (current?.kind === "topic") {
-    const lab = labs.labOf(current);
+  const topic =
+    current?.kind === "card" ? labs.topicOf(current) : current?.kind === "topic" ? current : undefined;
+  if (topic) {
+    const lab = labs.labOf(topic);
     if (lab?.created) return { current, back: lab.id, label: lab.name };
   }
   return { current, back: "", label: uiText("Лабове") };

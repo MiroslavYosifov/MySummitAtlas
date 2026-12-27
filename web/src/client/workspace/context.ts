@@ -8,7 +8,7 @@ export type ExtraModal =
   | { type: "focus"; candidate?: string }
   | { type: "labNode"; entry: LabNode; pendingTopic?: Topic }
   | { type: "record"; entry: Extra; generate?: boolean; confirmRemove?: boolean; study?: { courseId: string; lessonId: string } }
-  | { type: "connect"; id: string }
+  | { type: "connect"; id: string; labResources?: boolean }
   | { type: "widget"; board: Board; widget?: Widget }
   | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };
 

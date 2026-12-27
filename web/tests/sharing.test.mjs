@@ -75,7 +75,7 @@ test("Project links are explicit, owner-only snapshots. Anonymous reads are scop
   await saveEntry(db, "one", key, 2, null);
   assert.equal((await call(db, null, view(next.token))).status, 404);
 });
-test("A shared lab includes selected canvas versions and exercises, never chat, results or sibling records", async (t) => {
+test("A shared lab includes selected canvas versions, never exercises, chat, results or sibling records", async (t) => {
   const db = await testDatabase(t);
   await initializeTutorial(db, "one", "en", true, "PRIVATE");
   const key = "topic-summit-bits";
@@ -94,12 +94,12 @@ test("A shared lab includes selected canvas versions and exercises, never chat, 
   const { token } = await call(db, "one", publish(key));
   const item = await call(db, null, view(token));
   assert.equal(item.kind, "lab");
-  assert.ok(item.theory);
+  assert.equal(item.theory, undefined);
   assert.equal(item.simulations[0].canvases.length, 1);
   assert.equal(item.simulations[0].canvases[0].source, history.versions[0].source);
-  assert.equal(item.exercises[0].extra, "101");
+  assert.equal(item.exercises, undefined);
   assert.doesNotMatch(JSON.stringify(item), /PRIVATE|results|turns|lessonRef|My observations/);
-  await removeLabTree(db, "one", key, { [key]: 1, "card-summit-practice": 1, "card-summit-switches": 1 });
+  await removeLabTree(db, "one", key, { [key]: 1, "card-summit-switches": 1 });
   assert.equal((await call(db, null, view(token))).status, 404);
 });
 test("Only authenticated viewers spend their own budget, and shared edits are transient", async (t) => {
@@ -135,6 +135,7 @@ test("Only authenticated viewers spend their own budget, and shared edits are tr
         mode: "edit",
         request: crypto.randomUUID(),
         language: "en",
+        canvas: { simulation: 0, index: 0 },
         prompt: "Change the example",
         ...fields,
       }),

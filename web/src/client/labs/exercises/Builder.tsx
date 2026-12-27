@@ -25,7 +25,6 @@ type Props = {
   ctx: Context;
   card: Card;
   patch: (p: Partial<Card>) => void;
-  topicPicker: ReactNode;
   extras: ReactNode;
   backup: ReactNode;
   issue: string;
@@ -40,7 +39,6 @@ export function Builder({
   ctx,
   card,
   patch,
-  topicPicker,
   extras,
   backup,
   issue,
@@ -51,8 +49,7 @@ export function Builder({
   discard,
   dirty,
 }: Props) {
-  const rows = questions(card),
-    topic = ctx.labs.topicOf(card);
+  const rows = questions(card);
   const [selected, select] = useState(0),
     [picker, pick] = useState(!existing && !generate),
     [creating, generateMore] = useState(!!generate),
@@ -120,7 +117,7 @@ export function Builder({
       >
         <div className="ex-between">
           <div className="lb-trail">
-            {t("Лабове")} › {topic && ctx.labs.labOf(topic)?.name} › <b>{topic?.name}</b>
+            {t("База знания")} › <b>{t("Упражнения")}</b>
           </div>
           <button className="s-ib" onClick={close} aria-label={t("Затвори")}>
             <X size={20} />
@@ -129,7 +126,6 @@ export function Builder({
         {creating ? (
           <Generator
             ctx={ctx}
-            topic={topic}
             back={() => generateMore(false)}
             capacity={capacity}
             add={add}
@@ -325,7 +321,6 @@ export function Builder({
                   {t("Разбъркай въпросите")}
                 </label>
                 <div className="ex-divider" />
-                {topicPicker}
                 {!card.steps.length && (
                   <label>
                     {t("Статус")}

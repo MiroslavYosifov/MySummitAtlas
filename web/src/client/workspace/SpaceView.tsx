@@ -44,7 +44,6 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
       <LabLibrary
         detail={detail}
         ctx={ctx}
-        tile={(c) => <CardTile key={c.id} ctx={ctx} item={c} />}
         renderCard={(c) => <CardView key={c.id} c={c} ctx={ctx} />}
       />
     );

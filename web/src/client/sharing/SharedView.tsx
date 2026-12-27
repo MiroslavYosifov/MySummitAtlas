@@ -4,26 +4,19 @@ import { Wordmark } from "@/client/ui/Wordmark";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
-  BookOpen,
   CheckCircle2,
   Circle,
   FlaskConical,
   FolderKanban,
   Globe2,
-  Play,
   RotateCcw,
   Sparkles,
-  SquareCheck,
-  ChartNoAxesCombined,
 } from "lucide-react";
 import { type SharedItem } from "@/shared/sharing";
 import { priorityBG, stageBG } from "@/shared/workspace/model";
-import { card } from "@/shared/workspace/catalog";
 import { MAX_PROMPT, preview, money, type Usage } from "@/shared/labs/types";
 import { currentLanguage, languages, languageNames, subscribeLanguage, setUiLanguage, t } from "../i18n";
 import { Reader } from "../knowledge/Writing";
-import { Player } from "../labs/exercises/Player";
-import { savedQuestions } from "../learning/questionRules";
 import { displayDate } from "../workspace/dates";
 import { Meter } from "../ui/Meter";
 
@@ -119,8 +112,6 @@ export default function SharedView() {
 }
 
 function Content({ item, token }: { item: SharedItem; token: string }) {
-  const [tab, setTab] = useState<"theory" | "simulation" | "exercise">("theory");
-  const [playing, play] = useState<number | null>(null);
   const [selected, choose] = useState(0);
   const [copies, save] = useState<Record<string, string>>({});
   const lab = item.kind === "lab";
@@ -142,20 +133,12 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
           : [{ name: s.name, details: s.details, source: "", canvas: undefined }],
       )
     : [];
-  const sim = lab && tab === "simulation" ? simulations[selected] : undefined;
+  const sim = simulations[selected];
   const key = sim ? "sim-" + selected : "document";
-  const source = copies[key] ?? sim?.source ?? (lab ? item.theory : item.details);
-  const ready = !lab || tab === "theory" || !!sim?.canvas;
+  const source = copies[key] ?? sim?.source ?? (lab ? "" : item.details);
+  const ready = !lab || !!sim?.canvas;
   const done = lab ? 0 : item.tasks.filter((x) => x.status === "Done").length;
   const percent = lab || !item.tasks.length ? 0 : Math.round((done * 100) / item.tasks.length);
-  const exercises = lab
-    ? item.exercises.map((e, i) => ({ ...card("card-public-" + i, "exercise"), ...e }))
-    : [];
-  const controls = [
-    ["theory", "Теория", BookOpen],
-    ["simulation", "AI визуализация", ChartNoAxesCombined],
-    ["exercise", "Упражнение", SquareCheck],
-  ] as const;
   return (
     <>
       <div className="shared-heading">
@@ -171,16 +154,6 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
           </small>
         )}
       </div>
-      {lab && (
-        <nav className="x-tabs">
-          {controls.map(([id, label, TabIcon]) => (
-            <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
-              <TabIcon size={16} />
-              {t(label)}
-            </button>
-          ))}
-        </nav>
-      )}
       <div className={"shared-grid" + (ready ? " with-ai" : "")}>
         <div className="shared-stack">
           {copies[key] !== undefined && ready && (
@@ -249,12 +222,7 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
               )}
             </>
           )}
-          {lab && tab === "theory" && (
-            <section className="s-panel">
-              {source ? <Reader text={source} /> : <p>{t("Няма съдържание за преглед.")}</p>}
-            </section>
-          )}
-          {lab && tab === "simulation" && (
+          {lab && (
             <section className="s-panel shared-stack">
               {sim ? (
                 <>
@@ -285,27 +253,6 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
                 <p>{t("Няма записи.")}</p>
               )}
             </section>
-          )}
-          {lab && tab === "exercise" && (
-            <>
-              {exercises.map((exercise, i) => (
-                <section className="s-panel share-row" key={i}>
-                  <strong>
-                    {exercise.name} · {savedQuestions(exercise).length}
-                  </strong>
-                  <button
-                    className="s-btn accent"
-                    disabled={!savedQuestions(exercise).length}
-                    onClick={() => play(i)}
-                  >
-                    <Play size={16} />
-                    {t("Започни")}
-                  </button>
-                </section>
-              ))}
-              {!exercises.length && <p>{t("Няма записи.")}</p>}
-              {playing !== null && <Player card={exercises[playing]} preview close={() => play(null)} />}
-            </>
           )}
         </div>
         {ready && (

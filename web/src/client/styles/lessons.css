@@ -1218,34 +1218,6 @@
 .th-after::after {
   bottom: -10px;
 }
-.lab-overview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 14px;
-}
-.lab-overview .s-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  justify-items: start;
-  text-align: left;
-  padding: 22px;
-  gap: 12px;
-  overflow-wrap: anywhere;
-}
-.lab-overview svg {
-  color: var(--accent);
-}
-.lab-overview .s-panel:hover {
-  border-color: var(--accent);
-}
-.lab-overview small {
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 @media (max-width: 720px) {
   .th-sortable {
     padding-right: 0;

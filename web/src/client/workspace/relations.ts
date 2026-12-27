@@ -22,11 +22,18 @@ function inherited({ courses, cards, labs }: Records): Edge[] {
       refs.set(record.lessonRef, list);
     }
   }
-  return courses.flatMap((c) =>
-    c.lessons.flatMap((l) => {
-      const id = keyFor(c, l);
-      return lessonLinkIds(l, assignedLinks(l, refs.get(id) ?? [], owners)).map((other): Edge => [id, other]);
-    }),
+  const exerciseLinks = cards.flatMap((c): Edge[] =>
+    c.type === "exercise" && c.topicId && labs.byTopic.has(c.topicId) ? [[c.topicId, c.id]] : [],
+  );
+  return exerciseLinks.concat(
+    courses.flatMap((c) =>
+      c.lessons.flatMap((l) => {
+        const id = keyFor(c, l);
+        return lessonLinkIds(l, assignedLinks(l, refs.get(id) ?? [], owners)).map(
+          (other): Edge => [id, other],
+        );
+      }),
+    ),
   );
 }
 // Ignore deleted endpoints immediately. Prune their graph rows on the next link edit.

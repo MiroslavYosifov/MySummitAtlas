@@ -245,7 +245,7 @@
   padding: 24px;
   text-align: center;
   background:
-    radial-gradient(var(--border) 0.8px, transparent 1px) 0 0/17px 17px,
+    radial-gradient(light-dark(#a6afc8, var(--border)) 1px, transparent 1.25px) 0 0/17px 17px,
     var(--bg);
 }
 .ls-empty h2 {

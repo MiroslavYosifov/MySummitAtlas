@@ -157,7 +157,10 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
         setData((prev) => ({
           ...prev,
           library: {
-            items: prev.library.items.filter((e) => !Object.hasOwn(versions, e.id)),
+            items: prev.library.items.filter((e) => !Object.hasOwn(versions, e.id)).map(e =>
+              e.kind === "card" && e.type === "exercise" && e.topicId && Object.hasOwn(versions, e.topicId)
+                ? { ...e, topicId: undefined } : e
+            ),
             versions: { ...prev.library.versions, ...versions },
           },
         }));

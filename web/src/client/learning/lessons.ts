@@ -14,7 +14,7 @@ export function studyLocation(courses: Course[], cards: Card[], detail: string, 
   if (!course) return;
   const selectedLesson = course.lessons.find((item) => item.id === lessonId);
   const lesson = selectedLesson ?? course.lessons[0];
-  const note = cards.find((item) => item.id === noteId && item.type === "note");
+  const note = cards.find((item) => item.id === noteId && (item.type === "note" || item.type === "exercise"));
   const linkedNote = selectedLesson && note && (graph ? linked(graph,keyFor(course,selectedLesson)) : lessonLinkIds(
     selectedLesson,
     note.lessonRef === keyFor(course, selectedLesson) ? [note.id] : [],

@@ -72,7 +72,7 @@ export function LabNodeEditor({
         });
         return;
       }
-      ctx.go("labs", entry.id+(isLab?"":"~overview"));
+      ctx.go("labs", entry.id);
     }
   };
   const remove = async () => {

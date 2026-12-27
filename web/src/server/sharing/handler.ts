@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import type { SharedItem, PublicSimulation, PublicExercise } from "@/shared/sharing";
+import type { SharedItem, PublicSimulation } from "@/shared/sharing";
 import { size } from "@/shared/labs/types";
 import { buildLabs, looseTopic } from "@/shared/labs/labTree";
 import { materialize, simID, simProject, type Project } from "@/shared/workspace/model";
@@ -73,7 +73,7 @@ async function snapshot(tx: Session, owner: string, key: string): Promise<Shared
   const topic = labs.byTopic.get(key);
   if (!topic) return null;
   const activities = labs.items(key);
-  const ids = activities.filter((c) => c.type !== "exercise").map((c) => c.id);
+  const ids = activities.map((c) => c.id);
   const { rows: canvases } = await tx.execute<{ card: string; title: string; source: string | null }>(sql`
  SELECT card,title,COALESCE(
    (SELECT v->>'source' FROM jsonb_array_elements(data::jsonb->'versions') v WHERE v->'n'=data::jsonb->'currentVersion' LIMIT 1),
@@ -82,27 +82,20 @@ async function snapshot(tx: Session, owner: string, key: string): Promise<Shared
  FROM summit.lab_canvases WHERE owner=${owner} AND card IN (SELECT jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))
  ORDER BY updated DESC,canvas LIMIT 501`);
   if (canvases.length > 500) throw new RangeError();
-  const exercises: PublicExercise[] = [],
-    simulations: PublicSimulation[] = [];
+  const simulations: PublicSimulation[] = [];
   for (const c of activities) {
-    const { name, details, extra, firstQuestion, moreQuestions, exerciseMode, shuffle } = c;
-    if (c.type === "exercise")
-      exercises.push({ name, details, extra, firstQuestion, moreQuestions, exerciseMode, shuffle });
-    else
-      simulations.push({
-        name,
-        details,
-        canvases: canvases.flatMap((row) =>
-          row.card === c.id && row.source ? [{ title: row.title, source: row.source }] : [],
-        ),
-      });
+    simulations.push({
+      name: c.name,
+      details: c.details,
+      canvases: canvases.flatMap((row) =>
+        row.card === c.id && row.source ? [{ title: row.title, source: row.source }] : [],
+      ),
+    });
   }
   return {
     kind: "lab",
     name: topic.name,
     details: topic.details,
-    theory: topic.theory ?? "",
-    exercises,
     simulations,
   };
 }

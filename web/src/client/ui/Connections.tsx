@@ -89,15 +89,20 @@ export function Choose({
   ids,
   set,
   exclude,
+  allowed,
 }: {
   ctx: Context;
   ids: string[];
   set: (ids: string[]) => void;
   exclude: string;
+  allowed?: Set<string>;
 }) {
   const [q, query] = useState("");
   const list = targets(ctx).filter(
-    (t) => t.id !== exclude && (t.name + " " + t.label).toLowerCase().includes(q.trim().toLowerCase()),
+    (t) =>
+      (!allowed || allowed.has(t.id)) &&
+      t.id !== exclude &&
+      (t.name + " " + t.label).toLowerCase().includes(q.trim().toLowerCase()),
   );
   return (
     <div className="x-pick">
@@ -135,17 +140,29 @@ export function Choose({
   );
 }
 
-export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
+export function ConnectDialog({
+  ctx,
+  id,
+  labResources,
+}: {
+  ctx: Context;
+  id: string;
+  labResources?: boolean;
+}) {
+  const allowed = labResources
+    ? new Set(ctx.cards.filter((c) => c.type === "note" || c.type === "exercise").map((c) => c.id))
+    : undefined;
+  const existing = linked(effectiveGraph(ctx), id);
   const list = targets(ctx);
   const [ids, set] = useState(() =>
-    linked(effectiveGraph(ctx), id).filter((k) => list.some((x) => x.id === k)),
+    existing.filter((k) => (allowed ? allowed.has(k) : list.some((x) => x.id === k))),
   );
   const close = () => ctx.open(null);
   return (
-    <Dialog title={uiText("Свържи записи")} close={close}>
+    <Dialog title={uiText(labResources ? "Свържи бележка или упражнение" : "Свържи записи")} close={close}>
       <div className="s-fields">
         <b>{list.find((t) => t.id === id)?.name}</b>
-        <Choose ctx={ctx} ids={ids} set={set} exclude={id} />
+        <Choose ctx={ctx} ids={ids} set={set} exclude={id} allowed={allowed} />
         <Notice inline api={ctx.api} />
       </div>
       <div className="s-modal-actions">
@@ -159,7 +176,8 @@ export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
           className="s-btn accent"
           disabled={ctx.api.saving}
           onClick={async () => {
-            if (await saveLinks(ctx, id, ids)) close();
+            const keep = allowed ? existing.filter((k) => !allowed.has(k)) : [];
+            if (await saveLinks(ctx, id, [...keep, ...ids])) close();
           }}
         >
           {uiText("Запази")}

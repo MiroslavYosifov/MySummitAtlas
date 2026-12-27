@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ListTree,
+  SquareCheck,
   NotebookPen,
   Pencil,
   Search,
@@ -88,8 +89,8 @@ function studyTargets(ctx: Context) {
     return {
       ...item,
       kind:
-        c?.type === "note"
-          ? "note"
+        c?.type === "note" || c?.type === "exercise"
+          ? c.type
           : "kind" in item || (c && ctx.labs.activities.includes(c))
             ? "lab"
             : "record",
@@ -152,6 +153,11 @@ function Topic({
       },
       study: { courseId: course.id, lessonId: lesson.id },
     });
+  const addExercise = () => ctx.open({
+    type: "record",
+    entry: { ...card(idFor("card"), "exercise"), lessonRef: ref },
+    study: { courseId: course.id, lessonId: lesson.id },
+  });
   const addLab = () => ctx.open({ type: "labNode", entry: newTopic(looseLab, lesson.name, ref) });
 
   const { previous, next } = topicNeighbors(tree, lesson);
@@ -275,7 +281,7 @@ function Topic({
                 <button
                   className="study-record-target"
                   onClick={() => {
-                    if (item.kind === "note") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
+                    if (item.kind === "note" || item.kind === "exercise") ctx.go("learning", studyPath(course.id, lesson.id, item.id));
                     else item.run();
                   }}
                 >
@@ -342,6 +348,10 @@ function Topic({
           <button className="s-btn" onClick={addNote}>
             <NotebookPen className="study-note" size={20} />
             <span>+ {uiText("Бележка")}</span>
+          </button>
+          <button className="s-btn" onClick={addExercise}>
+            <SquareCheck size={20} />
+            <span>+ {uiText("Упражнение")}</span>
           </button>
           <button className="s-btn" onClick={addLab}>
             <FlaskConical className="study-lab" size={20} />

@@ -22,17 +22,16 @@ test("language preference round-trips and does not change content or enum values
   assert.equal(translate("Настройки","bg"),"Настройки");
   assert.equal(translate("My private content","ko"),"My private content");
 });
-test("Labs renders translated tabs while user content stays unchanged",()=>{
+test("Labs renders translated studio while user content stays unchanged",()=>{
   const lab={...newLab(), name:"My actual lab"}, topic=newTopic(lab.id,"Моя реална тема");
   const ctx={labs:buildLabs([lab,topic],[]),api:{saving:false,data:{library:{items:[lab,topic]}}}};
   globalThis.window={};
   try {
-    for(const [language,expected,locale] of [["en","Theory","en-GB"],["ko","이론","ko-KR"],["bg","Теория","bg-BG"]]){
+    for(const [language,expected,locale] of [["en","Loading Studio…","en-GB"],["ko","스튜디오 불러오는 중…","ko-KR"],["bg","Зареждане на студиото…","bg-BG"]]){
       setUiLanguage(language);
       const html=renderToStaticMarkup(createElement(LabLibrary,{ ctx, detail:topic.id+"~exercise",tile:()=>null,renderCard:()=>null }));
       assert.ok(html.includes(expected),language);
-      const visualization = { bg: "AI визуализация", en: "AI visualization", ko: "AI 시각화" };
-      assert.ok(html.includes(visualization[language]),language);
+      assert.doesNotMatch(html,/lab-nav/);
       assert.ok(html.includes(topic.name));
       assert.equal(uiLocale(),locale);
     }

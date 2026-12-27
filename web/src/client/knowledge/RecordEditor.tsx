@@ -152,8 +152,6 @@ export function RecordEditor({
       backup.clear();
       if (study && record.kind === "card" && record.lessonRef === study.courseId + ":" + study.lessonId)
         ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
-      else if (record.kind === "card" && record.type === "exercise" && record.topicId)
-        ctx.go("labs", topicPath(record.topicId, "exercise"));
       else if (!existing && record.kind === "card" && parent(record.type) === "personal") ctx.go("personal");
       else visit(ctx, record);
     }
@@ -391,7 +389,6 @@ export function RecordEditor({
         card={c}
         patch={patch}
         generate={generate}
-        topicPicker={topicPicker}
         extras={
           <>
             {tagField}

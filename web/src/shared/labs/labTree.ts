@@ -6,6 +6,7 @@ export type Lab = Named & { kind: "lab" };
 export type Topic = Named & {
   kind: "topic";
   labId: string;
+  pin?: boolean;
   theory?: string;
   lessonRef?: string;
 };

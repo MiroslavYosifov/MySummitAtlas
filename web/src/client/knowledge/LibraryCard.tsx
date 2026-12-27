@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { CardTime } from "../ui/RecordTime";
 
 import {
+  SquareCheck,
   BookOpen,
   Code,
   Ellipsis,
@@ -18,6 +19,9 @@ import { t } from "../i18n";
 import { markdownPreview } from "../ui/markdownPreview";
 import { Menu } from "../ui/Menu";
 import { Contours } from "../ui/Contours";
+import { savedQuestions } from "../learning/questionRules";
+import { modes } from "../labs/exercises/rules";
+import { score } from "../labs/LabStatus";
 import { coverColors } from "./BookCover";
 
 function resourceInfo(url: string) {
@@ -39,6 +43,25 @@ function resourceInfo(url: string) {
 
 function Preview({ item }: { item: Card }) {
   const text = markdownPreview(item.details, 320);
+  if (item.type === "exercise") {
+    const total = savedQuestions(item).length;
+    const answered = item.results?.filter(Boolean).length ?? 0;
+    return (
+      <>
+        <span className="entry-heading">
+          <SquareCheck size={20} />
+          <strong>{item.name}</strong>
+        </span>
+        <span className="entry-copy">
+          <b>
+            {t(modes[item.exerciseMode ?? "practice"][0])} · {score(answered, total)}
+          </b>
+          <progress value={answered} max={total || 1} aria-label={t("Въпроси")} />
+          <span>{text}</span>
+        </span>
+      </>
+    );
+  }
   if (item.type === "book") {
     const { backgroundColor, color } = coverColors(item);
     return (

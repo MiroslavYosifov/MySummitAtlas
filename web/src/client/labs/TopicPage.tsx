@@ -1,68 +1,44 @@
 "use client";
 
-import { labStatus, linkedLessons } from "./LabStatus";
-
-import { markdownPreview } from "../ui/markdownPreview";
+import { linkedLessons } from "./LabStatus";
+import { useEffect, useRef, useState } from "react";
+import { Ellipsis, Pencil, Link2, ChevronLeft, Pin, PinOff } from "lucide-react";
+import { StudioPage } from "./studio/StudioEntry";
+import { labLocation, studioPath } from "./paths";
 import { ShareButton } from "../sharing/ShareButton";
 
 import { Menu } from "../ui/Menu";
 import { FocusAction } from "../workspace/Focus";
-import { type ReactNode, useState } from "react";
-import {
-  LayoutGrid,
-  Ellipsis,
-  Pencil,
-  Link2,
-  ChevronLeft,
-  BookOpen,
-  ChartNoAxesCombined,
-  SquareCheck,
-  Plus,
-  Search,
-} from "lucide-react";
 import { type Topic } from "@/shared/labs/labTree";
-import { type TopicTab, activityTab, topicPath, type labLocation } from "./paths";
-import { card, type Card, labels } from "@/shared/workspace/catalog";
-
-import { Connections } from "../ui/Connections";
-
+import { card, type Card } from "@/shared/workspace/catalog";
 import { edit } from "./common";
 import { t as uiText } from "../i18n";
-import { Exercises } from "./exercises/Exercises";
-import { Theory } from "./Theory";
-import { cardIcons } from "../ui/icons";
 import { idFor } from "@/shared/workspace/model";
-import { OrderButton } from "../ui/ordering";
 import type { Context } from "../workspace/context";
 
-type Props = { ctx: Context };
+type Props = { ctx: Context; topic: Topic };
 
-type TopicProps = Props & {
-  topic: Topic;
-  tab: TopicTab;
-  tile: (card: Card) => ReactNode;
-};
+export function LabPin({ ctx, topic }: Props) {
+  const label = uiText(topic.pin ? "Откачи" : "Закачи");
+  return (
+    <button
+      className="s-ib lab-pin"
+      aria-label={label + " · " + topic.name}
+      title={label}
+      aria-pressed={!!topic.pin}
+      disabled={ctx.api.saving}
+      onClick={() => ctx.api.store({ ...topic, pin: !topic.pin }, "")}
+    >
+      {topic.pin ? <PinOff size={17} /> : <Pin size={17} />}
+    </button>
+  );
+}
 
-const tabs = [
-  { id: "theory", name: "Теория", Icon: BookOpen },
-  { id: "simulation", name: "AI визуализация", Icon: ChartNoAxesCombined },
-  { id: "exercise", name: "Упражнение", Icon: SquareCheck },
-] as const;
-
-export function TopicPage({
-  ctx,
-  topic,
-  tab,
-  tile,
-  children,
-  location,
-}: TopicProps & { children?: ReactNode; location: ReturnType<typeof labLocation> }) {
+// Older labs can have several independent sets of canvases and chat histories.
+export function TopicPage({ ctx, topic, selected, detail }: Props & { selected?: Card; detail: string }) {
   const items = ctx.labs.items(topic.id);
-  const sims = items.filter((c) => activityTab(c) === "simulation");
-  function select(next: TopicTab) {
-    if (tab === next && !children) return;
-    ctx.go("labs", topicPath(topic.id, next), true);
-  }
+  const current = selected ?? items.find((c) => c.type === "simulator") ?? items[0];
+  const location = labLocation(ctx.labs, topic.id);
   const lesson = linkedLessons(ctx).get(topic.id);
   const backLabel = uiText("Назад към ") + location.label;
   return (
@@ -86,32 +62,25 @@ export function TopicPage({
             <small>{topic.details || uiText("Без връзка с тема")}</small>
           )}
         </div>
-        <nav className="lab-nav" aria-label={uiText("Раздели на лаба")}>
-          {labStatus(ctx, topic).map((step) => (
-            <button
-              key={step.id}
-              title={step.id === "simulation" ? uiText("AI визуализация") : step.name}
-              aria-current={tab === step.id ? "page" : undefined}
-              onClick={() => select(step.id)}
-            >
-              {step.name}
-              <small className={step.tone}>{step.value}</small>
-            </button>
-          ))}
-        </nav>
+        {items.length > 1 && (
+          <select
+            className="u-input lab-source"
+            aria-label={uiText("AI визуализация")}
+            value={current.id}
+            onChange={(e) => ctx.go("labs", studioPath(items.find((c) => c.id === e.target.value)))}
+          >
+            {items.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <LabPin ctx={ctx} topic={topic} />
         <ShareButton target={topic.id} name={topic.name} />
         <Menu label={uiText("Опции")} button={<Ellipsis size={18} />}>
           {(close) => (
             <>
-              <button
-                onClick={() => {
-                  close();
-                  select("overview");
-                }}
-              >
-                <LayoutGrid />
-                {uiText("Общ преглед")}
-              </button>
               <button
                 onClick={() => {
                   close();
@@ -135,120 +104,35 @@ export function TopicPage({
           )}
         </Menu>
       </header>
-      {children ??
-        (tab === "overview" ? (
-          <div className="lab-overview" aria-label={uiText("Общ преглед")}>
-            {tabs.map(({ id, name, Icon }) => (
-              <button type="button" className="s-panel" key={id} onClick={() => select(id)}>
-                <Icon size={22} />
-                <strong>{uiText(name)}</strong>
-                <small>
-                  {id === "theory"
-                    ? markdownPreview(topic.theory, 160) || uiText("Добави текст")
-                    : (id === "simulation" ? sims : items.filter((c) => activityTab(c) === "exercise"))
-                        .map((c) => markdownPreview(c.name))
-                        .join(" · ") || uiText("Няма записи.")}
-                </small>
-              </button>
-            ))}
-          </div>
-        ) : tab === "theory" ? (
-          <Theory
-            ctx={ctx}
-            topic={topic}
-            navigation={
-              <button className="s-btn accent lab-next" onClick={() => select("simulation")}>
-                {uiText("Към визуализацията")}
-              </button>
-            }
-          />
-        ) : tab === "exercise" ? (
-          <Exercises ctx={ctx} topic={topic} />
-        ) : (
-          <Activities key={tab} ctx={ctx} topic={topic} tab={tab} tile={tile} />
-        ))}
-      {!children && (tab === "overview" || tab === "theory") && (
-        <details className="lab-related">
-          <summary>{uiText("Свързани записи")}</summary>
-          <Connections ctx={ctx} id={topic.id} theory={tab === "theory"} />
-        </details>
+      {current ? (
+        <StudioPage ctx={ctx} detail={selected ? detail : studioPath(current)} />
+      ) : (
+        <StartStudio ctx={ctx} topic={topic} />
       )}
     </section>
   );
 }
 
-function Activities({ ctx, topic, tab, tile }: TopicProps) {
-  const [q, set] = useState(""),
-    [max, more] = useState(36);
-  const all = ctx.labs.items(topic.id).filter((c) => activityTab(c) === tab);
-  const type = "simulator";
-  const Icon = cardIcons[type];
-  const title = uiText("AI визуализации");
-  const create = () =>
-    ctx.open({
-      type: "record",
-      entry: {
-        ...card(idFor("card"), type),
-        topicId: topic.id,
-        lessonRef: topic.lessonRef,
-      },
+// Create the backing record once for a new or previously empty lab.
+function StartStudio({ ctx, topic }: Props) {
+  const started = useRef(false);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (started.current || ctx.api.saving || failed) return;
+    started.current = true;
+    const entry = { ...card(idFor("card"), "simulator", topic.name, topic.details), topicId: topic.id };
+    void ctx.api.store(entry, "").then((ok) => {
+      if (!ok) {
+        started.current = false;
+        fail(true);
+      }
     });
-  const visible = all.filter((x) =>
-    [
-      x.name,
-      x.details,
-      uiText(labels[x.type][1]),
-      x.extra,
-      ...x.steps.map((s) => s.name),
-      ctx.categories.find((c) => c.id === x.group)?.name,
-      ...(x.tags || []),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()),
-  );
-  const button = (
-    <button className="s-btn accent" onClick={create}>
-      <Plus size={17} />
-      {uiText(labels[type][2])}
+  }, [ctx.api, topic, failed]);
+  return failed ? (
+    <button className="s-btn" onClick={() => fail(false)}>
+      {uiText("Опитай отново.")}
     </button>
-  );
-  if (!all.length)
-    return (
-      <div className="lb-empty">
-        <div className="lb-emblem">
-          <Icon />
-        </div>
-        <h2>{uiText("Все още няма AI визуализации")}</h2>
-        <p>{uiText("Създай интерактивна визуализация в AI студиото.")}</p>
-        {button}
-      </div>
-    );
-  return (
-    <>
-      <div className="x-tools lb-tools">
-        <b>{title}</b>
-        {all.length > 1 && <OrderButton ctx={ctx} list={all} scope="cards" title={topic.name} />}
-        {(all.length > 3 || q) && (
-          <div className="s-inline-search">
-            <Search size={16} />
-            <input
-              aria-label={uiText("Търси в лаба")}
-              placeholder={uiText("Търси в лаба…")}
-              value={q}
-              onChange={(e) => set(e.target.value)}
-            />
-          </div>
-        )}
-        {button}
-      </div>
-      <div className="x-grid">{visible.slice(0, max).map(tile)}</div>
-      {visible.length > max && (
-        <button className="s-btn" onClick={() => more(max + 36)}>
-          {uiText("Още дейности")}
-        </button>
-      )}
-      {!visible.length && <p className="u-muted">{uiText("Няма съвпадащи дейности.")}</p>}
-    </>
+  ) : (
+    <p role="status">{uiText("Зареждане на студиото…")}</p>
   );
 }

@@ -39,7 +39,7 @@ test("Labs starts at labs only, legacy tab URLs never create loose activities", 
     assert.match(empty, /Нов лаб/);
     assert.doesNotMatch(
       empty,
-      /Нова симулация|Нов експеримент|Ново упражнение|Нова тема|Предишни записи|AI студио|Storage lab|Hardware Lab|view=lab|x-tile|x-tabs/,
+      /Нова AI визуализация|Нов експеримент|Ново упражнение|Нова тема|Предишни записи|AI студио|Storage lab|Hardware Lab|view=lab|x-tile|x-tabs/,
     );
   }
 });
@@ -72,15 +72,15 @@ test("labs have four tabs, keep old experiments visible and never mix activities
   assert.match(t, /Нов лаб/);
   assert.doesNotMatch(t, /Graphs|Demo-|Ново упражнение/);
   const theory = labsMarkup(all, one.id);
-  for (const label of ["Общ преглед","Теория", "Симулация", "Упражнение"]) assert.ok(theory.includes(label));
-  assert.doesNotMatch(theory, /Нова симулация|Нов експеримент|Ново упражнение|Demo-/);
+  for (const label of ["Общ преглед","Теория", "AI визуализация", "Упражнение"]) assert.ok(theory.includes(label));
+  assert.doesNotMatch(theory, /Нова AI визуализация|Нов експеримент|Ново упражнение|Demo-/);
   const sim = labsMarkup(all, one.id + "~simulation"),
     practice = labsMarkup(all, one.id + "~exercise");
-  assert.match(sim, /Нова симулация/);
+  assert.match(sim, /Нова AI визуализация/);
   assert.match(sim, /Отвори в AI студио/);
   assert.doesNotMatch(sim, /Demo-exercise|Ново упражнение/);
   assert.match(practice, /Ново упражнение/);
-  assert.doesNotMatch(practice, /Demo-simulator|Demo-experiment|Нова симулация|AI студио|Платна и чат/);
+  assert.doesNotMatch(practice, /Demo-simulator|Demo-experiment|Нова AI визуализация|AI студио|Платна и чат/);
   for (const type of ["simulator", "experiment", "exercise"]) {
     const view = type === "exercise" ? practice : sim;
     if (type !== "exercise") assert.ok(view.includes("AI студио · Demo-" + type));
@@ -97,7 +97,7 @@ test("exercise details retain question checks but have no simulation or studio a
   const html = labsMarkup([], "card-xor", []);
   assert.match(html, /Провери/);
   assert.match(html, /Покажи решението/);
-  assert.doesNotMatch(html, /AI студио|Платна и чат|Нова симулация|ls-invite/);
+  assert.doesNotMatch(html, /AI студио|Платна и чат|Нова AI визуализация|ls-invite/);
 });
 test("back resolves the parent tab for cards, direct canvas URLs, and older unfiled content", async () => {
   const { labLocation, labActivity, supportsStudio } = await import("../src/client/labs/paths.ts");
@@ -288,7 +288,7 @@ test("topic tabs remain present for a direct canvas link and exercise details", 
     [topic.id, "Теория"],
     [topic.id + "~exercise", "Упражнение"],
     ["card-exercise", "Упражнение"],
-    ["studio-card-simulator~uuid", "Симулация"],
+    ["studio-card-simulator~uuid", "AI визуализация"],
   ]) {
     const html = labsMarkup(entries, route);
     assert.match(html, /Routing/);

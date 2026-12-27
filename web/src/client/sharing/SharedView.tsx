@@ -14,7 +14,7 @@ import {
   RotateCcw,
   Sparkles,
   SquareCheck,
-  Cpu,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { type SharedItem } from "@/shared/sharing";
 import { priorityBG, stageBG } from "@/shared/workspace/model";
@@ -153,7 +153,7 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
     : [];
   const controls = [
     ["theory", "Теория", BookOpen],
-    ["simulation", "Симулация", Cpu],
+    ["simulation", "AI визуализация", ChartNoAxesCombined],
     ["exercise", "Упражнение", SquareCheck],
   ] as const;
   return (
@@ -260,7 +260,7 @@ function Content({ item, token }: { item: SharedItem; token: string }) {
                 <>
                   <select
                     className="u-input"
-                    aria-label={t("Симулация")}
+                    aria-label={t("AI визуализация")}
                     value={selected}
                     onChange={(e) => choose(Number(e.target.value))}
                   >
@@ -442,7 +442,7 @@ function Assistant({
               mode === "ask"
                 ? "Какво искаш да разбереш?"
                 : canvas
-                  ? "Как да променя симулацията?"
+                  ? "Как да променя визуализацията?"
                   : "Как да променя текста?",
             )}
           />

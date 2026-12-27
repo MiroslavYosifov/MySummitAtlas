@@ -1225,6 +1225,7 @@
 }
 .lab-overview .s-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: start;
   text-align: left;
@@ -1259,5 +1260,28 @@
   }
   .lb-topic-page .lb-tabs {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .lb-topic-page .lb-tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .lb-topic-page .lb-tabs button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 4px;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .lb-topic-page .lb-tabs button[aria-current] {
+    background: var(--faint);
   }
 }

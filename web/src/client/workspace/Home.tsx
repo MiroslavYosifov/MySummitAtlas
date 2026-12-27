@@ -7,6 +7,7 @@ import { type Page } from "./pages";
 import { projectStats, homeBlocks, type HomeBlock } from "@/shared/workspace/model";
 import { uiLocale, t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
+import { MountainScene } from "./MountainScene";
 import { Focus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
@@ -35,6 +36,7 @@ function Hero({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void })
   const count = ctx.projects.filter((p) => !p.archived && projectStats(p.todos).percent !== 100).length;
   return (
     <section className="s-hero">
+      <MountainScene />
       <div className="s-date">
         <CalendarDays size={16} />
         {today}

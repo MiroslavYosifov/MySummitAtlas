@@ -31,6 +31,8 @@ test("Labs renders translated tabs while user content stays unchanged",()=>{
       setUiLanguage(language);
       const html=renderToStaticMarkup(createElement(LabLibrary,{ ctx, detail:topic.id+"~exercise",tile:()=>null,renderCard:()=>null }));
       assert.ok(html.includes(expected),language);
+      const visualization = { bg: "AI визуализация", en: "AI visualization", ko: "AI 시각화" };
+      assert.ok(html.includes(visualization[language]),language);
       assert.ok(html.includes(topic.name));
       assert.equal(uiLocale(),locale);
     }

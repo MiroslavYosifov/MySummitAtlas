@@ -1,5 +1,6 @@
 "use client";
 
+import { markdownPreview } from "../ui/markdownPreview";
 import { ShareButton } from "../sharing/ShareButton";
 
 import { FocusMenu } from "../workspace/Focus";
@@ -72,8 +73,8 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
       <Title
         extra={
           <>
-            <ShareButton target={topic.id} name={topic.name} />
             <Edit ctx={ctx} node={topic} />
+            <ShareButton target={topic.id} name={topic.name} />
             <FocusMenu ctx={ctx} id={topic.id} />
           </>
         }
@@ -84,37 +85,31 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
       {tab !== "theory" && navigation}
       {children ??
         (tab === "overview" ? (
-          <>
-            <div className="lab-overview">
-              {tabs.slice(1).map(({ id, name, Icon }) => (
-                <button type="button" className="s-panel" key={id} onClick={() => select(id)}>
-                  <Icon size={22} />
-                  <strong>{uiText(name)}</strong>
-                  <small>
-                    {id === "theory"
-                      ? topic.theory
-                          ?.trim()
-                          .replace(/^#+\s*/, "")
-                          .slice(0, 120) || uiText("Добави текст")
-                      : (id === "simulation" ? sims : items.filter((c) => activityTab(c) === "exercise"))
-                          .map((c) => c.name)
-                          .join(" · ") || uiText("Няма записи.")}
-                  </small>
-                </button>
-              ))}
-            </div>
-            <Connections ctx={ctx} id={topic.id} />
-          </>
+          <div className="lab-overview">
+            {tabs.slice(1).map(({ id, name, Icon }) => (
+              <button type="button" className="s-panel" key={id} onClick={() => select(id)}>
+                <Icon size={22} />
+                <strong>{uiText(name)}</strong>
+                <small>
+                  {id === "theory"
+                    ? markdownPreview(topic.theory, 160) || uiText("Добави текст")
+                    : (id === "simulation" ? sims : items.filter((c) => activityTab(c) === "exercise"))
+                        .map((c) => markdownPreview(c.name))
+                        .join(" · ") || uiText("Няма записи.")}
+                </small>
+              </button>
+            ))}
+          </div>
         ) : tab === "theory" ? (
-          <>
-            <Theory ctx={ctx} topic={topic} navigation={navigation} />
-            <Connections ctx={ctx} id={topic.id.replace(/^topic-/, "read-")} />
-          </>
+          <Theory ctx={ctx} topic={topic} navigation={navigation} />
         ) : tab === "exercise" ? (
           <Exercises ctx={ctx} topic={topic} />
         ) : (
           <Activities key={tab} ctx={ctx} topic={topic} tab={tab} tile={tile} />
         ))}
+      {!children && (tab === "overview" || tab === "theory") && (
+        <Connections ctx={ctx} id={topic.id} theory={tab === "theory"} />
+      )}
     </section>
   );
 }

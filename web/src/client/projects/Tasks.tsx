@@ -84,7 +84,7 @@ export function Tasks({
             if (!board) set("all");
           }}
         >
-          {board ? uiText("Списък") : uiText("Kanban")}
+          {board ? uiText("Списък") : uiText("Канбан")}
         </button>
         {!!plan?.milestones.length && (
           <select

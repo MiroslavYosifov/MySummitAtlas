@@ -15,18 +15,43 @@ const registrationErrors: Record<string, string> = {
   unavailable: "Регистрацията временно не е достъпна.",
 };
 
+const recoveryErrors: Record<string, string> = {
+  invalid: "Въведи валиден имейл.",
+  unavailable: "Възстановяването временно не е достъпно.",
+  "rate-limit": registrationErrors["rate-limit"],
+  expired: "Връзката е невалидна или е изтекла. Поискай нова и я отвори в същия браузър.",
+  mismatch: registrationErrors.mismatch,
+  weak: "Избери по-силна парола с поне 8 символа.",
+  same: "Новата парола трябва да се различава от старата.",
+  retry: "Паролата не беше променена. Опитай отново.",
+};
+
 export function WorkspaceSignIn({
   status,
   registration,
+  recovery,
+  reset = false,
 }: {
   status?: string;
   registration?: string;
+  recovery?: string;
+  reset?: boolean;
 }) {
+  const updating = !!recovery && ["update", "mismatch", "weak", "same", "retry"].includes(recovery);
+  const changing = updating && reset;
+  const recovering = !!recovery && recovery !== "changed";
+  const recoveryError =
+    updating && !reset
+      ? recoveryErrors.expired
+      : recovery && Object.hasOwn(recoveryErrors, recovery)
+        ? recoveryErrors[recovery]
+        : "";
   const registrationError =
     registration && Object.hasOwn(registrationErrors, registration)
       ? registrationErrors[registration]
       : undefined;
-  const registering = registration === "form" || !!registrationError;
+  const registering = !recovering && (registration === "form" || !!registrationError);
+  const newPassword = registering || changing;
   const [failure, setFailure] = useState(status);
   const [pending, setPending] = useState(false);
   const [returnTo, setReturnTo] = useState("/");
@@ -35,7 +60,7 @@ export function WorkspaceSignIn({
   const language = choice ?? languages.find((item) => item === stored) ?? "bg";
   const uiText = (message: string) => translate(message, language);
   const error =
-    registrationError ||
+    (recovering ? recoveryError : registrationError) ||
     (!failure && registration === "confirm-failed"
       ? "Ако вече потвърди имейла си, влез с паролата си. Иначе опитай да се регистрираш отново."
       : !registering && failure === "invalid"
@@ -84,9 +109,13 @@ export function WorkspaceSignIn({
     <div lang={language}>
       <p>
         {uiText(
-          registering
-            ? "Създай акаунт с имейл и парола."
-            : "Влез, за да отвориш своите табла, проекти и учебни теми.",
+          changing
+            ? "Избери нова парола."
+            : recovering
+              ? "Въведи имейла си, за да получиш връзка за нова парола."
+              : registering
+                ? "Създай акаунт с имейл и парола."
+                : "Влез, за да отвориш своите табла, проекти и учебни теми.",
         )}
       </p>
       <label className="s-language" title={uiText("Език")}>
@@ -111,7 +140,15 @@ export function WorkspaceSignIn({
           ))}
         </select>
       </label>
-      {!failure && registration === "check-email" && (
+      {recovery === "sent" && (
+        <p role="status">
+          {uiText("Ако има акаунт с този имейл, ще получиш връзка. Отвори я в същия браузър.")}
+        </p>
+      )}
+      {!failure && recovery === "changed" && (
+        <p role="status">{uiText("Паролата е променена. Влез с новата парола.")}</p>
+      )}
+      {!failure && !recovering && registration === "check-email" && (
         <p role="status">
           {uiText(
             "Провери имейла си за връзка за потвърждение и я отвори в този браузър. Ако вече имаш акаунт, влез.",
@@ -120,37 +157,47 @@ export function WorkspaceSignIn({
       )}
       <form
         className="s-fields sign-in-fields"
-        onSubmit={registering ? undefined : signIn}
+        onSubmit={registering || recovering ? undefined : signIn}
         method="post"
-        action={registering ? "/auth/sign-up" : "/auth/sign-in"}
+        action={recovering ? "/auth/password" : registering ? "/auth/sign-up" : "/auth/sign-in"}
       >
         <input type="hidden" name="returnTo" value={returnTo} />
         {registering && <input type="hidden" name="language" value={language} />}
-        <label>
-          {uiText("Имейл")}
-          <input
-            readOnly={pending}
-            name="email"
-            type="email"
-            autoComplete="username"
-            maxLength={254}
-            required
-          />
-        </label>
-        <label>
-          {uiText("Парола")}
-          <input
-            readOnly={pending}
-            aria-describedby={registering ? "password-help" : undefined}
-            name="password"
-            type="password"
-            autoComplete={registering ? "new-password" : "current-password"}
-            minLength={registering ? registrationPasswordLength : undefined}
-            maxLength={256}
-            required
-          />
-        </label>
-        {registering && (
+        {recovering && <input type="hidden" name="action" value={changing ? "update" : "request"} />}
+        {!changing && (
+          <label>
+            {uiText("Имейл")}
+            <input
+              readOnly={pending}
+              name="email"
+              type="email"
+              autoComplete="username"
+              maxLength={254}
+              required
+            />
+          </label>
+        )}
+        {(!recovering || changing) && (
+          <label>
+            {uiText(changing ? "Нова парола" : "Парола")}
+            <input
+              readOnly={pending}
+              aria-describedby={newPassword ? "password-help" : undefined}
+              name="password"
+              type="password"
+              autoComplete={newPassword ? "new-password" : "current-password"}
+              minLength={newPassword ? registrationPasswordLength : undefined}
+              maxLength={256}
+              required
+            />
+          </label>
+        )}
+        {!registering && !recovering && (
+          <a className="s-link forgot-link" href="?recovery=request">
+            {uiText("Забравена парола?")}
+          </a>
+        )}
+        {newPassword && (
           <small id="password-help">
             {uiText("Използвай между {min} и 256 символа. Паролите трябва да съвпадат.").replace(
               "{min}",
@@ -158,7 +205,7 @@ export function WorkspaceSignIn({
             )}
           </small>
         )}
-        {registering && (
+        {newPassword && (
           <label>
             {uiText("Повтори паролата")}
             <input
@@ -178,13 +225,21 @@ export function WorkspaceSignIn({
           </p>
         )}
         <button disabled={pending} className="s-btn accent" type="submit">
-          {uiText(registering ? "Регистрация" : "Вход")}
+          {uiText(
+            changing
+              ? "Запази паролата"
+              : recovering
+                ? "Изпрати връзка"
+                : registering
+                  ? "Регистрация"
+                  : "Вход",
+          )}
         </button>
         <a
           className="s-link"
-          href={(registering ? "/" : "/?registration=form") + returnTo.slice(1)}
+          href={(registering || recovering ? "/" : "/?registration=form") + returnTo.slice(1)}
         >
-          {uiText(registering ? "Върни се към входа" : "Създай акаунт")}
+          {uiText(changing ? "Отказ" : registering || recovering ? "Върни се към входа" : "Създай акаунт")}
         </a>
       </form>
     </div>

@@ -14,7 +14,7 @@ const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");
   assert.deepEqual(visibleSpaces, ["learning", "labs", "knowledge", "engineering", "personal"]);
-  assert.deepEqual(homeBlocks, ["hero", "focus", "tasks", "progress", "agenda", "favorites"]);
+  assert.deepEqual(homeBlocks, ["hero", "labs", "focus", "tasks", "progress", "agenda", "favorites"]);
   const entry = {
     ...p,
     focus: ["project-sim", "course-one:l1", "topic-x"],

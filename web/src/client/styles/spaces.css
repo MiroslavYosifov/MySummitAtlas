@@ -296,6 +296,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
 }
 .x-ref {
+  justify-content: flex-start;
   gap: 12px;
   text-align: left;
   padding: 10px;

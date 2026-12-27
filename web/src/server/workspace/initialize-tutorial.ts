@@ -41,6 +41,10 @@ export function initializeTutorial(
         ) {
           records.set(entry.id, null);
         }
+        // Keep the first installation date even after a sample has been edited.
+        if (entry.kind === "card" && parent(entry.type) === "knowledge" && entry.type !== "note") {
+          records.set(entry.id, { ...entry, createdAt: now });
+        }
         if (entry.kind === "graph") records.set(entry.id, { ...entry, pairs: [] });
         if (entry.kind === "profile") records.set(entry.id, { ...entry, language });
       }

@@ -1,5 +1,7 @@
 "use client";
 
+import { CardTime } from "../ui/RecordTime";
+
 import { markdownPreview } from "../ui/markdownPreview";
 import { ShareButton } from "../sharing/ShareButton";
 
@@ -81,6 +83,7 @@ export function TopicPage({ ctx, topic, tab, tile, children }: TopicProps & { ch
       >
         {topic.created ? topic.name : uiText(topic.name)}
       </Title>
+      {!!topic.created && <CardTime createdAt={topic.created} />}
       {topic.details && <p className="lb-description">{topic.details}</p>}
       {tab !== "theory" && navigation}
       {children ??

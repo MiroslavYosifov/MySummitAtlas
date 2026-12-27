@@ -1,3 +1,4 @@
+import { CardTime } from "../ui/RecordTime";
 import type { ReactNode } from "react";
 import { AlignLeft, BookOpen, CodeXml, Database, FileText, Globe, ImageIcon, Video } from "lucide-react";
 import { labels, statuses, type Card } from "@/shared/workspace/catalog";
@@ -28,13 +29,14 @@ function Resource({ item }: { item: Card }) {
     <>
       <span className="resource-window">
         <span>
-          <i />
+          <i>
+            <span className="resource-kind">{kind}</span>
+          </i>
           <Icon aria-hidden="true" size={62} strokeWidth={0.85} />
         </span>
       </span>
       <strong>{item.name}</strong>
       <span className="resource-host">{domain || item.details}</span>
-      <span className="resource-kind">{kind}</span>
     </>
   );
 }
@@ -119,6 +121,7 @@ export function LibraryCard({
         ) : (
           <Paper item={item} />
         )}
+        <CardTime createdAt={item.createdAt} updatedAt={item.updatedAt} />
       </button>
       <div className="library-actions" data-pinned={item.pin}>
         {actions}

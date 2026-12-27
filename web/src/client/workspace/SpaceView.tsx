@@ -7,6 +7,7 @@ import { addedBetween, byCreation } from "./dates";
 import { DateOrder } from "../ui/DateOrder";
 import { LibrarySizeMenu } from "../knowledge/LibrarySize";
 import { availableTags, hasTags } from "../knowledge/tags";
+import { defaultLibrarySize } from "@/shared/workspace/model";
 import { groups, type Kind, labels } from "@/shared/workspace/catalog";
 import { LabLibrary } from "../labs/LabLibrary";
 import { CardTile } from "../knowledge/CardTile";
@@ -287,7 +288,7 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
         </>
       )}
       {cards.length > 0 && (
-        <div className="x-grid" data-library-size={personal ? undefined : (ctx.prefs.librarySize ?? "large")}>
+        <div className="x-grid" data-library-size={personal ? undefined : (ctx.prefs.librarySize ?? defaultLibrarySize)}>
           {cards.slice(0, max).map((c) => (
             <CardTile key={c.id} ctx={ctx} item={c} />
           ))}

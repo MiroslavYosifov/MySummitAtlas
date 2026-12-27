@@ -1,5 +1,7 @@
 "use client";
 
+import { CardTime } from "../ui/RecordTime";
+
 import { useState } from "react";
 import { Pencil, Plus, PinOff, Pin, ExternalLink } from "lucide-react";
 import type { Context } from "../workspace/context";
@@ -58,6 +60,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
                 {stats.done}{" "}{uiText("от")}{" "}{stats.total} {stats.total === 1 ? uiText("тема") : uiText("теми")}
               </small>
           </div>
+          <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />
           <Meter value={stats.percent} tone={c.tone} />
         </div>
       } footer={<>

@@ -91,6 +91,8 @@ export type Lesson = {
   done: boolean;
 };
 export type Course = {
+  createdAt?: number;
+  updatedAt?: number;
   kind: "course";
   group?: string;
   id: string;
@@ -106,6 +108,7 @@ export const homeBlocks = ["hero", "focus", "labs", "tasks", "progress", "agenda
 export type HomeBlock = typeof homeBlocks[number];
 export const librarySizes = ["large", "medium", "small"] as const;
 export type LibrarySize = typeof librarySizes[number];
+export const defaultLibrarySize: LibrarySize = "medium";
 export type Preferences = {
   homeLayout?: HomeBlock[];
   hideLabs?: boolean;
@@ -352,17 +355,21 @@ export function canonicalEntry(entry: Entry): Entry {
     ? { ...entry, url: plannerPath }
     : entry;
 }
-// A virtual sample gets its first database row on edit, not on creation.
-const samples = new Set(spaceDefaults().filter(e => e.kind === "card").map(e => e.id));
+export function hasRecordTime(entry: Entry): entry is Extract<Entry, {kind: "card" | "project" | "course"}> {
+  return entry.kind === "card" || entry.kind === "course" || entry.kind === "project";
+}
+
+// Older virtual samples first got a database row when edited.
+const samples = new Set(defaults("").filter(hasRecordTime).map((e) => e.id));
 
 export function readEntry(row: { data: string | null; version: number; updated?: number | string }) {
   if (!row.data) return null;
   const entry: Entry = canonicalEntry(JSON.parse(row.data));
-  if ((entry.kind === "card" || entry.kind === "project") && row.updated) {
+  if (hasRecordTime(entry) && row.updated) {
     if (!entry.createdAt && row.version === 1 && !samples.has(entry.id)) {
       entry.createdAt = Number(row.updated);
     }
-    if (entry.kind === "project" && !entry.createdAt) entry.updatedAt = Number(row.updated);
+    if (!entry.createdAt) entry.updatedAt = Number(row.updated);
   }
   return entry;
 }

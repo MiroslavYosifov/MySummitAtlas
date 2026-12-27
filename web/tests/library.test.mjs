@@ -46,7 +46,10 @@ test("database creation times survive edits, pinning and archiving, including re
   const d = await testDatabase(t);
   const note = card("card-custom", "note", "Note", "First");
   const project = { ...simProject({ plan: seed, revision: 0 }, false), id: "project-client" };
-  for (const item of [note, project]) {
+  const course = { ...materialize("", []).items.find((item) => item.kind === "course"), id: "course-client" };
+  const sheet = card("card-custom-sheet", "sheet", "Sheet", "Sample");
+  const resource = card("card-custom-resource", "resource", "Resource", "Sample");
+  for (const item of [note, project, course, sheet, resource]) {
     const start = Date.now();
     const first = await saveEntry(d, "a", item.id, 0, { ...item, createdAt: 1 });
     assert.ok(first.entry.createdAt >= start);
@@ -66,6 +69,13 @@ test("database creation times survive edits, pinning and archiving, including re
   );
   const archived = await saveEntry(d, "b", project.id, 1, { ...project, archived: true });
   assert.equal(archived.entry.createdAt, 123);
+  for (const record of [note, course]) {
+    const data = JSON.stringify(record);
+    assert.equal(readEntry({ data, version: 1, updated: "123" }).createdAt, 123);
+    const edited = readEntry({ data, version: 2, updated: "456" });
+    assert.equal(edited.createdAt, undefined);
+    assert.equal(edited.updatedAt, 456);
+  }
   const older = readEntry({ data: JSON.stringify(project), version: 3, updated: "123" });
   assert.equal(older.createdAt, undefined);
   assert.equal(older.updatedAt, 123);
@@ -115,4 +125,20 @@ test("library previews use local text, commands and host names without fetching 
   assert.match(render(card("card-s", "sheet", "Git", "", "git status")), /git status/);
   assert.match(render(card("card-n", "note", "Note", "**bold**")), />bold</);
   assert.match(render({ ...card("card-b", "book", "Book"), cover: "wine" }), /#8a1b4c/i);
+});
+
+test("the library defaults to medium while explicit sizes are respected", async () => {
+  const { LibrarySizeSelect, LibrarySizeMenu } = await import("../src/client/knowledge/LibrarySize.tsx");
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  for (const [librarySize, expected, name] of [
+    [undefined, "medium", "Средни"],
+    ["large", "large", "Големи"],
+    ["small", "small", "Малки"],
+  ]) {
+    const menu = renderToStaticMarkup(createElement(LibrarySizeMenu, { ctx: { prefs: { librarySize } } }));
+    const select = renderToStaticMarkup(createElement(LibrarySizeSelect, { value: librarySize }));
+    assert.ok(menu.includes(name));
+    assert.ok(select.includes('value="' + expected + '" selected'));
+  }
 });

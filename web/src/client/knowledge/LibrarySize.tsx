@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Grid2X2, LayoutGrid, Rows3 } from "lucide-react";
-import { librarySizes, type LibrarySize } from "@/shared/workspace/model";
+import { defaultLibrarySize, librarySizes, type LibrarySize } from "@/shared/workspace/model";
 import { t } from "../i18n";
 import { Menu } from "../ui/Menu";
 import type { Context } from "../workspace/context";
@@ -10,7 +10,7 @@ const labels = { large: "Големи", medium: "Средни", small: "Малк
 const icons = { large: Grid2X2, medium: LayoutGrid, small: Rows3 };
 
 export function LibrarySizeSelect({
-  value = "large",
+  value = defaultLibrarySize,
   change,
 }: {
   value?: LibrarySize;
@@ -28,7 +28,7 @@ export function LibrarySizeSelect({
 }
 
 export function LibrarySizeMenu({ ctx }: { ctx: Context }) {
-  const current = ctx.prefs.librarySize ?? "large";
+  const current = ctx.prefs.librarySize ?? defaultLibrarySize;
   const Icon = icons[current];
   return (
     <Menu

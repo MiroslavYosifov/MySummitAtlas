@@ -77,6 +77,7 @@ export type BookCover = typeof bookCovers[number];
 export type Card = {
   cover?: BookCover;
   createdAt?: number;
+  updatedAt?: number;
   projectId?: string;
   moreQuestions?: Question[];
   firstQuestion?: QuestionOptions;

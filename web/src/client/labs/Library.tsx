@@ -1,4 +1,6 @@
 "use client";
+
+import { CardTime } from "../ui/RecordTime";
 import { Folder, FolderPlus } from "lucide-react";
 import { Title } from "../ui/Title";
 import { t } from "../i18n";
@@ -29,7 +31,10 @@ export function Library({ ctx }: { ctx: Context }) {
           {folders.map((f) => (
             <button className="s-btn" key={f.id} title={f.details} onClick={() => ctx.go("labs", f.id)}>
               <Folder size={16} />
-              {f.created ? f.name : t(f.name)} · {ctx.labs.children(f.id).length}
+              <span>
+                {f.created ? f.name : t(f.name)} · {ctx.labs.children(f.id).length}
+                {!!f.created && <CardTime createdAt={f.created} />}
+              </span>
             </button>
           ))}
         </div>

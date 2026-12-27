@@ -1,7 +1,7 @@
 import { ownsReferences } from "../workspace/ownership";
 import { sql } from "drizzle-orm";
 import { buildLabs, labRemoval } from "@/shared/labs/labTree";
-import { defaults, materialize, readEntry, readStoredPlan, type Entry } from "@/shared/workspace/model";
+import { defaults, hasRecordTime, materialize, readEntry, readStoredPlan, type Entry } from "@/shared/workspace/model";
 import type { Plan } from "@/shared/plan/model";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 
@@ -37,13 +37,14 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
       if (rowCount) return null;
     }
 
-    if (!entry || entry.kind === "project" || entry.kind === "card") {
+    if (!entry || hasRecordTime(entry)) {
       const prev: Entry | undefined = previous
         ? readEntry(previous) ?? undefined
         : defaults("").find((record) => record.id === key);
-      if (entry && (entry.kind === "project" || entry.kind === "card")) {
+      if (entry) {
         // Preserve the server's first write across edits. A restored tombstone carries its original date.
-        if (prev) entry.createdAt = prev.kind === "project" || prev.kind === "card" ? prev.createdAt : undefined;
+        delete entry.updatedAt;
+        if (prev) entry.createdAt = hasRecordTime(prev) ? prev.createdAt : undefined;
         else if (!previous) entry.createdAt = now;
       }
       if (prev && prev.kind !== "graph") {
@@ -77,7 +78,7 @@ export function saveEntry(db: Database, owner: string, key: string, version: num
       VALUES (${owner},${key},${nextVersion},${now},${data})
       ON CONFLICT (owner,entry_key) DO UPDATE SET version=excluded.version,updated=excluded.updated,data=excluded.data
     `);
-    if (entry?.kind === "project" && !entry.createdAt) entry.updatedAt = now;
+    if (entry && hasRecordTime(entry) && !entry.createdAt) entry.updatedAt = now;
     return { version: nextVersion, entry };
   });
 }

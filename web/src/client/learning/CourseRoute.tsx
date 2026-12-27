@@ -1,5 +1,7 @@
 "use client";
 
+import { CardTime } from "../ui/RecordTime";
+
 import { ProgressCard } from "../ui/ProgressCard";
 import { Pencil } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
@@ -38,6 +40,7 @@ export function CourseRoute({
         </ButtonIcon>
       }
     >
+      <CardTime createdAt={course.createdAt} updatedAt={course.updatedAt} />
       <span className="course-prompt">{prompt}</span>
       {!!stats.total && (
         <span className="course-next" title={next?.name}>

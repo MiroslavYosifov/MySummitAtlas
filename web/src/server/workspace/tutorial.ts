@@ -39,6 +39,7 @@ export function tutorial(language: Language, created: number) {
   const entries: Entry[] = [
     {
       kind: "course",
+      createdAt: created,
       id: tutorialId,
       name: title,
       details: intro,
@@ -64,6 +65,7 @@ export function tutorial(language: Language, created: number) {
       ),
     },
     {
+      createdAt: created,
       ...card(
         "card-summit-note",
         "note",
@@ -77,6 +79,7 @@ export function tutorial(language: Language, created: number) {
       lessonRef,
     },
     {
+      createdAt: created,
       ...card(
         simulationId,
         "simulator",
@@ -90,6 +93,7 @@ export function tutorial(language: Language, created: number) {
       topicId,
     },
     {
+      createdAt: created,
       ...card(
         "card-summit-practice",
         "exercise",

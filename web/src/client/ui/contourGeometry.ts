@@ -2,9 +2,10 @@
 export function radius(angle: number, variant: number) {
   const phase = variant * 1.65;
   return (
-    0.85 +
-    0.078 * Math.cos(3 * angle + phase) +
-    0.055 * Math.sin(2 * angle - phase) +
+    0.78 +
+    0.095 * Math.sin(angle + phase + 0.8) +
+    0.105 * Math.cos(3 * angle + phase + 0.45) +
+    0.09 * Math.sin(2 * angle - phase) +
     0.022 * Math.cos(5 * angle - phase)
   );
 }

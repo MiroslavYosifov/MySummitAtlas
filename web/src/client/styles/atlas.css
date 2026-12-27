@@ -153,6 +153,10 @@
 .home-tasks .x-scroll {
   gap: 0;
 }
+.home-blocks > .home-focus {
+  border-inline-start: 3px solid color-mix(in srgb, var(--accent) 62%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface) 72%);
+}
 .home-focus > .x-line {
   justify-content: space-between;
   margin-bottom: 12px;

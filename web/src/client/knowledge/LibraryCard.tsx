@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { CardTime } from "../ui/RecordTime";
 
 import {
+  Trash2,
   SquareCheck,
   BookOpen,
   Code,
@@ -114,6 +115,7 @@ export function LibraryCard({
   item,
   category,
   link,
+  remove,
   togglePin,
   open,
   edit,
@@ -121,6 +123,7 @@ export function LibraryCard({
   item: Card;
   category?: string;
   link?: { name: string; run: () => void };
+  remove: () => void;
   togglePin: () => void;
   open: () => void;
   edit: () => void;
@@ -181,6 +184,10 @@ export function LibraryCard({
               >
                 {item.pin ? <PinOff /> : <Pin />}
                 {t(item.pin ? "Откачи" : "Закачи")}
+              </button>
+              <button onClick={() => { close(); remove(); }}>
+                <Trash2 />
+                {t("Изтрий")}
               </button>
             </>
           )}

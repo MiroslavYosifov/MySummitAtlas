@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Ellipsis, FolderInput, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { lessonTree, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import type { Context } from "../workspace/context";
 import { t } from "../i18n";
-import { studyPath } from "./lessons";
+import { Menu } from "../ui/Menu";
+import { FocusAction } from "../workspace/Focus";
+import { keyFor, studyPath } from "./lessons";
 
 type Props = { ctx: Context; course: Course; lesson: Lesson; tree: LessonTree };
 
@@ -33,19 +35,26 @@ export function TopicHeading({ ctx, course, lesson, tree }: Props) {
       )}
       <div className="study-heading-row">
         <h1>{lesson.name}</h1>
-        {course.lessons.length > 1 && (
-          <button
-            type="button"
-            className="s-link"
-            aria-expanded={moving}
-            onClick={() => {
-              setDestination(lesson.parentId ?? "");
-              setMoving(!moving);
-            }}
-          >
-            {t("Премести темата")}
-          </button>
-        )}
+        <Menu label={t("Опции")} button={<Ellipsis size={19} />}>
+          {(close) => (
+            <>
+              {course.lessons.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    setDestination(lesson.parentId ?? "");
+                    setMoving(true);
+                  }}
+                >
+                  <FolderInput />
+                  {t("Премести темата")}
+                </button>
+              )}
+              <FocusAction ctx={ctx} id={keyFor(course, lesson)} close={close} />
+            </>
+          )}
+        </Menu>
       </div>
       {moving && (
         <form
@@ -61,6 +70,7 @@ export function TopicHeading({ ctx, course, lesson, tree }: Props) {
           }}
         >
           <select
+            autoFocus
             aria-label={t("Родителска тема")}
             value={destination}
             onChange={(event) => setDestination(event.target.value)}
@@ -91,73 +101,88 @@ export function TopicHeading({ ctx, course, lesson, tree }: Props) {
   );
 }
 
-export function Subtopics({ ctx, course, lesson, tree }: Props) {
+export function AddSubtopic({ ctx, course, lesson, close }: Omit<Props, "tree"> & { close: () => void }) {
   const [name, setName] = useState("");
+  return (
+    <form
+      className="study-new-child"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && !ctx.api.saving) close();
+      }}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!name.trim() || ctx.api.saving || course.lessons.length >= 500) return;
+        const item = { id: idFor("topic"), name: name.trim(), parentId: lesson.id, done: false };
+        const { ordered } = lessonTree([...course.lessons, item]);
+        if (await ctx.api.store({ ...course, lessons: ordered }, "")) close();
+      }}
+    >
+      <input
+        autoFocus
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        maxLength={250}
+        readOnly={ctx.api.saving}
+        placeholder={t("Нова подтема…")}
+        aria-label={t("Нова подтема")}
+      />
+      <button className="s-btn accent" disabled={!name.trim() || ctx.api.saving}>
+        <Plus size={16} aria-hidden="true" />
+        {t("Добави")}
+      </button>
+      <button
+        type="button"
+        className="s-ib"
+        disabled={ctx.api.saving}
+        onClick={close}
+        title={t("Отказ")}
+        aria-label={t("Отказ")}
+      >
+        <X size={17} />
+      </button>
+    </form>
+  );
+}
+
+export function Subtopics({ ctx, course, lesson, tree }: Props) {
   const children = tree.branches(lesson.id);
-  const canAdd = course.lessons.length < 500;
-  if (!children.length && !canAdd) return null;
+  if (!children.length) return null;
   return (
     <section className="study-records study-subtopics" aria-label={t("Подтеми")}>
-      <h2>{t("Подтеми")}</h2>
-      {children.length > 0 && (
-        <ul className="study-record-list">
-          {children.map((child) => {
-            const nested = tree.branches(child.id);
-            return (
-              <li key={child.id} className="study-child">
-                <input
-                  type="checkbox"
-                  checked={child.done}
-                  aria-label={child.name}
-                  disabled={ctx.api.saving}
-                  title={child.name}
-                  onChange={() =>
-                    void ctx.api.store({ ...course, lessons: toggleLesson(course.lessons, child.id) }, "")
-                  }
-                />
-                <button type="button" onClick={() => ctx.go("learning", studyPath(course.id, child.id))}>
-                  <span>{child.name}</span>
-                  {!!nested.length && (
-                    <small>
-                      {nested.filter((x) => x.done).length}/{nested.length}
-                    </small>
-                  )}
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {canAdd && (
-        <form
-          className="study-add-topic"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (!name.trim() || ctx.api.saving) return;
-            const item = { id: idFor("topic"), name: name.trim(), parentId: lesson.id, done: false };
-            const { ordered } = lessonTree([...course.lessons, item]);
-            if (await ctx.api.store({ ...course, lessons: ordered }, "")) setName("");
-          }}
-        >
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={250}
-            readOnly={ctx.api.saving}
-            placeholder={t("Нова подтема…")}
-            aria-label={t("Нова подтема")}
-          />
-          <button
-            className="s-btn"
-            disabled={!name.trim() || ctx.api.saving}
-            title={t("Добави подтема")}
-            aria-label={t("Добави подтема")}
-          >
-            <Plus size={16} />
-          </button>
-        </form>
-      )}
+      <h2>
+        {t("Подтеми")}{" "}
+        <small>
+          {children.filter((child) => child.done).length}/{children.length}
+        </small>
+      </h2>
+      <ul className="study-record-list">
+        {children.map((child) => {
+          const nested = tree.branches(child.id);
+          return (
+            <li key={child.id} className="study-child">
+              <input
+                type="checkbox"
+                checked={child.done}
+                aria-label={child.name}
+                disabled={ctx.api.saving}
+                title={child.name}
+                onChange={() =>
+                  void ctx.api.store({ ...course, lessons: toggleLesson(course.lessons, child.id) }, "")
+                }
+              />
+              <button type="button" onClick={() => ctx.go("learning", studyPath(course.id, child.id))}>
+                <span>{child.name}</span>
+                {!!nested.length && (
+                  <small>
+                    {nested.filter((x) => x.done).length}/{nested.length}
+                  </small>
+                )}
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

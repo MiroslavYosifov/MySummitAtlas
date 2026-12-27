@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, ChevronDown, FlaskConical, Link2, NotebookPen, Pencil, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, Flag, FlaskConical, Link2, ListTree, NotebookPen, Pencil, Plus, Search, TextAlignStart, X } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
-import { Subtopics, TopicHeading } from "./Subtopics";
+import { AddSubtopic, Subtopics, TopicHeading } from "./Subtopics";
 import type { Context } from "../workspace/context";
 import { displayDate } from "../workspace/dates";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
@@ -11,7 +11,6 @@ import { t as uiText } from "../i18n";
 import { keyFor, studyPath, type StudyLocation } from "./lessons";
 import { targets as allTargets } from "../workspace/navigation";
 import { effectiveGraph, saveLinks } from "../workspace/relations";
-import { FocusMenu } from "../workspace/Focus";
 import { card, linked } from "@/shared/workspace/catalog";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
@@ -114,6 +113,10 @@ function Topic({
   const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
   const [editingBlocks, showBlocks] = useState(false);
+  const [addingChild, setAddingChild] = useState(false);
+  const subtopicButton = useRef<HTMLButtonElement>(null);
+  const canAdd = course.lessons.length < 500;
+  const priority = lesson.priority || "Medium";
   const savedDescription = lesson.description ?? "";
   const ids = records.map((r) => r.id);
   const matches = targets.filter((item) =>
@@ -142,42 +145,67 @@ function Topic({
     <article className="s-panel study-document">
       <TopicHeading ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <div className="study-controls">
-        <label>
-          <input
-            type="checkbox"
-            checked={lesson.done}
-            disabled={ctx.api.saving}
-            onChange={(e) => {
-              const done = e.target.checked;
-              void save({ ...lesson, done, progress: [done, done, done] });
-            }}
-          />
-          {uiText("Изпълнено")}
-        </label>
-        <FocusMenu ctx={ctx} id={ref} />
-        {lesson.done && !records.length && (
-          <small className="x-muted">{uiText("Завършена тема без свързани записи.")}</small>
-        )}
-        <label>
-          {uiText("Приоритет")}
-          <select
-            value={lesson.priority || "Medium"}
-            disabled={ctx.api.saving}
-            onChange={(e) =>
-              void save({
-                ...lesson,
-                priority: e.target.value as Lesson["priority"],
-              })
-            }
-          >
-            {Object.entries(priorities).map(([value, name]) => (
-              <option key={value} value={value}>
-                {uiText(name)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="study-properties">
+          <label className="study-completion">
+            <input
+              type="checkbox"
+              checked={lesson.done}
+              disabled={ctx.api.saving}
+              onChange={(event) => {
+                const done = event.target.checked;
+                void save({ ...lesson, done, progress: [done, done, done] });
+              }}
+            />
+            {uiText("Изпълнено")}
+          </label>
+          <label className="study-priority" data-priority={priority} title={uiText("Приоритет")}>
+            <Flag size={14} aria-hidden="true" />
+            {uiText(priorities[priority])}
+            <ChevronDown size={14} aria-hidden="true" />
+            <select
+              aria-label={uiText("Приоритет")}
+              value={priority}
+              disabled={ctx.api.saving}
+              onChange={(event) => void save({ ...lesson, priority: event.target.value as Lesson["priority"] })}
+            >
+              {Object.entries(priorities).map(([value, name]) => (
+                <option key={value} value={value}>{uiText(name)}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="study-tools">
+          {description === undefined && (
+            <button type="button" onClick={() => changeDescription(savedDescription)}>
+              {savedDescription.trim() ? <Pencil size={15} /> : <TextAlignStart size={16} />}
+              {uiText(savedDescription.trim() ? "Редактирай описанието" : "Добави описание")}
+            </button>
+          )}
+          {canAdd && (
+            <button
+              type="button"
+              className="study-add-child"
+              ref={subtopicButton}
+              aria-expanded={addingChild}
+              onClick={() => setAddingChild(!addingChild)}
+            >
+              <ListTree size={16} />
+              {uiText("Добави подтема")}
+            </button>
+          )}
+        </div>
       </div>
+      {canAdd && addingChild && (
+        <AddSubtopic
+          ctx={ctx}
+          course={course}
+          lesson={lesson}
+          close={() => {
+            setAddingChild(false);
+            subtopicButton.current?.focus();
+          }}
+        />
+      )}
       {description !== undefined ? (
         <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
           <fieldset className="study-description" disabled={ctx.api.saving} aria-label={uiText("Описание на темата")}>
@@ -228,15 +256,8 @@ function Topic({
           <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
             <Reader ctx={ctx} text={savedDescription} />
           </Suspense>
-          <button type="button" className="s-link" onClick={() => changeDescription(savedDescription)}>
-            <Pencil size={15} aria-hidden="true" />{uiText("Редактирай описанието")}
-          </button>
         </section>
-      ) : (
-        <button type="button" className="s-link study-description-toggle" onClick={() => changeDescription("")}>
-          <Plus size={16} aria-hidden="true" />{uiText("Добави описание")}
-        </button>
-      )}
+      ) : null}
       <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
       <section className="study-records" aria-label={uiText("Свързани записи")}>
         <h2>{uiText("Свързани записи")}</h2>
@@ -283,7 +304,9 @@ function Topic({
             ))}
           </ul>
         ) : (
-          <p className="u-hint">{uiText("Няма свързани записи.")}</p>
+          <p className="study-empty-records">
+            {uiText(lesson.done ? "Завършена тема без свързани записи." : "Няма свързани записи.")}
+          </p>
         )}
         <div className="study-record-actions">
           <button type="button" className="s-btn" onClick={addNote}>

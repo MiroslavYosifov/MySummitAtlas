@@ -7,7 +7,7 @@ export const pageNames = {
   projects: "Проекти",
   tasks: "Моите задачи",
   learning: "Learning",
-  engineering: "Engineering",
+  engineering: "Проекти",
   knowledge: "Knowledge Base",
   labs: "Labs",
   personal: "Personal",
@@ -23,7 +23,11 @@ export const pageIcons = {
   tasks: ListChecks,
   boards: LayoutDashboard,
   categories: Tags,
-  ...spaceIcons,
+  personal: spaceIcons.personal,
+  engineering: spaceIcons.engineering,
+  learning: spaceIcons.learning,
+  knowledge: spaceIcons.knowledge,
+  labs: spaceIcons.labs,
 };
 
 export const menuPages = Object.keys(pageIcons) as Page[];

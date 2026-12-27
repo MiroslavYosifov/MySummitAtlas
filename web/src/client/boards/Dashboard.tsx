@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Minus, Pencil, PinOff, Pin, Check, House } from "lucide-react";
+import { useState } from "react";
+import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House } from "lucide-react";
 import type { Context } from "../workspace/context";
 import type { Widget, Board } from "@/shared/workspace/catalog";
 import { TaskRow } from "../projects/TaskRow";
@@ -15,10 +16,11 @@ import { ButtonIcon } from "../ui/ButtonIcon";
 import { Meter } from "../ui/Meter";
 import { useSort } from "../ui/ordering";
 import { Title } from "../ui/Title";
+import { widgetTitle } from "./widgetTitle";
 import { icons } from "./icons";
 import { Empty } from "../ui/Empty";
 
-function WidgetBody({
+export function WidgetBody({
   ctx,
   w,
   patch,
@@ -32,7 +34,8 @@ function WidgetBody({
       const tasks = ctx.tasks.filter(
         (t) =>
           (!w.source || w.source === t.project) &&
-          (w.filter === "all" || (w.filter === "active" ? t.status !== "Done" : t.status === w.filter)),
+          (w.filter === "all" ||
+            (w.filter === "active" ? t.status !== "Done" : t.status === w.filter)),
       );
       return (
         <>
@@ -44,7 +47,9 @@ function WidgetBody({
           </div>
           <button
             className="s-link"
-            onClick={() => ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id)}
+            onClick={() =>
+              ctx.addTask(ctx.projects.find((p) => p.id === w.source && !p.archived)?.id)
+            }
           >
             <Plus size={16} />
             {uiText("Добави задача")}
@@ -83,7 +88,9 @@ function WidgetBody({
     case "agenda":
       return <Agenda ctx={ctx} />;
     case "note":
-      return <p className="x-pre">{w.details || uiText("Добави текст от редактора на уиджета.")}</p>;
+      return (
+        <p className="x-pre">{w.details || uiText("Добави текст от редактора на уиджета.")}</p>
+      );
     case "checklist":
       return (
         <Steps
@@ -96,7 +103,8 @@ function WidgetBody({
     case "date": {
       const now = new Date(),
         days = Math.round(
-          (Date.parse(w.date) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000,
+          (Date.parse(w.date) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) /
+            86400000,
         );
       return (
         <>
@@ -145,6 +153,7 @@ export function Dashboard({ ctx, b }: { ctx: Context; b: Board }) {
   const store = (widgets: Widget[]) => {
     if (!ctx.api.saving) void ctx.api.store({ ...b, widgets }, "");
   };
+  const [sorting, setSorting] = useState(false);
   const sort = useSort(b.widgets, store);
   const make = () => ctx.open({ type: "widget", board: b });
   const active = ctx.prefs.start === b.id;
@@ -157,6 +166,17 @@ export function Dashboard({ ctx, b }: { ctx: Context; b: Board }) {
         {b.name}
       </Title>
       <div className="x-tools">
+        {b.widgets.length > 1 && (
+          <button
+            type="button"
+            className="s-link"
+            aria-pressed={sorting}
+            onClick={() => setSorting(!sorting)}
+          >
+            <ArrowDownUp size={15} />
+            {uiText(sorting ? "Готово" : "Пренареди")}
+          </button>
+        )}
         <button className="s-link" onClick={() => ctx.open({ type: "record", entry: b })}>
           <Pencil size={15} />
           {uiText("Редактирай таблото")}
@@ -186,6 +206,7 @@ export function Dashboard({ ctx, b }: { ctx: Context; b: Board }) {
         <div className="x-board">
           {b.widgets.map((w, i) => {
             const Icon = icons[w.type];
+            const title = widgetTitle(w);
             return (
               <section
                 className={"s-panel x-widget " + w.tone + (w.wide ? " x-wide" : "")}
@@ -194,13 +215,13 @@ export function Dashboard({ ctx, b }: { ctx: Context; b: Board }) {
                 style={w.height ? { height: w.height, overflow: "auto" } : undefined}
               >
                 <div className="x-line">
-                  {sort.grip(i)}
+                  {sorting && b.widgets.length > 1 && sort.grip(i)}
                   <Icon size={19} />
-                  <h2>{w.name}</h2>
+                  <h2>{title}</h2>
                   <div className="x-actions">
-                    {sort.controls(i, w.name)}
+                    {sorting && b.widgets.length > 1 && sort.controls(i, title)}
                     <ButtonIcon
-                      label={uiText("Редактирай · ") + w.name}
+                      label={uiText("Редактирай · ") + title}
                       click={() => ctx.open({ type: "widget", board: b, widget: w })}
                     >
                       <Pencil size={16} />

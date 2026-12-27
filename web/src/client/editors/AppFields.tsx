@@ -2,44 +2,41 @@
 
 import { groupNames, simAppID, type AppLink } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { CheckField, Label, Shade } from "../ui/fields";
+import { Palette } from "lucide-react";
+import { CheckField, FormSection, Label, Shade } from "../ui/fields";
 import { NameFields } from "./itemFields";
 
-export function AppFields({
-  item,
-  patch,
-}: {
-  item: AppLink;
-  patch: (change: object) => void;
-}) {
+export function AppFields({ item, patch }: { item: AppLink; patch: (change: object) => void }) {
   return (
     <>
       <NameFields item={item} patch={patch} />
       <Label title={uiText("Група")}>
         <select
-          value={
-            item.group.startsWith("category-")
-              ? "Други"
-              : item.group
-          }
+          value={item.group.startsWith("category-") ? "Други" : item.group}
           onChange={(e) => patch({ group: e.target.value })}
         >
           {groupNames.map((g) => (
-            <option key={g} value={g}>{uiText(g)}</option>
+            <option key={g} value={g}>
+              {uiText(g)}
+            </option>
           ))}
         </select>
       </Label>
-      {item.id !== simAppID && (
-        <Label title={uiText("Икона или инициали")}>
-          <input
-            maxLength={8}
-            placeholder="⚡"
-            value={item.glyph || ""}
-            onChange={(e) => patch({ glyph: e.target.value })}
-          />
-        </Label>
+      {(item.id !== simAppID || item.icon === "globe") && (
+        <FormSection icon={Palette} title={uiText("Външен вид")}>
+          {item.id !== simAppID && (
+            <Label title={uiText("Икона или инициали")}>
+              <input
+                maxLength={8}
+                placeholder="⚡"
+                value={item.glyph || ""}
+                onChange={(e) => patch({ glyph: e.target.value })}
+              />
+            </Label>
+          )}
+          {item.icon === "globe" && <Shade value={item.tone} choose={(tone) => patch({ tone })} />}
+        </FormSection>
       )}
-      {item.icon === "globe" && <Shade value={item.tone} choose={(tone) => patch({ tone })} />}
       <CheckField
         title={uiText("Покажи в любими приложения")}
         value={item.star}

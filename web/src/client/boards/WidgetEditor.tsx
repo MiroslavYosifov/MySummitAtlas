@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelsTopLeft } from "lucide-react";
 import { useState } from "react";
 import type { Context } from "../workspace/context";
 import {
@@ -15,6 +16,7 @@ import { clean, StepFields } from "../ui/StepFields";
 import { t as uiText } from "../i18n";
 import { Form } from "../ui/RecordForm";
 import { Label, Shade, CheckField } from "../ui/fields";
+import { widgetTitle } from "./widgetTitle";
 import { Choose } from "../ui/Connections";
 
 export function WidgetEditor({
@@ -58,6 +60,7 @@ export function WidgetEditor({
   }
   return (
     <Form
+      icon={PanelsTopLeft}
       ctx={ctx}
       existing={!!initial}
       title={initial ? uiText("Редактирай уиджет") : uiText("Нов уиджет")}
@@ -66,7 +69,7 @@ export function WidgetEditor({
       remove={() => store(board.widgets.filter((x) => x.id !== w.id))}
       info={
         uiText("Да изтрия ли уиджета „") +
-        w.name +
+        widgetTitle(w) +
         uiText("“ заедно със съдържанието му? Свързаните записи ще се запазят.")
       }
     >
@@ -83,7 +86,7 @@ export function WidgetEditor({
         <input
           required
           maxLength={120}
-          value={w.name}
+          value={widgetTitle(w)}
           onChange={(e) => patch({ name: e.target.value })}
         />
       </Label>
@@ -106,7 +109,7 @@ export function WidgetEditor({
               <option value="active">{uiText("Незавършени")}</option>
               {Object.entries(stageBG).map(([v, n]) => (
                 <option key={v} value={v}>
-                  {n}
+                  {uiText(n)}
                 </option>
               ))}
               <option value="all">{uiText("Всички")}</option>

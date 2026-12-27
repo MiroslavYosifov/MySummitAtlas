@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { LinkFilter, linkMatches } from "../ui/LinkFilter";
 import { LibraryBig, BookOpen, ChevronRight } from "lucide-react";
 import { type Lab, newTopic } from "@/shared/labs/labTree";
+import { Connections } from "../ui/Connections";
 import { LabTrail } from "./LabTrail";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
@@ -13,23 +16,39 @@ import type { Context } from "../workspace/context";
 type Props = { ctx: Context };
 
 export function Topics({ ctx, lab }: Props & { lab: Lab }) {
-  const topics = ctx.labs.children(lab.id);
   return (
     <section className="lb-page">
       <LabTrail ctx={ctx} lab={lab} />
       <Title
-        button={uiText("Нова тема")}
+        button={uiText("Нов лаб")}
         action={() => edit(ctx, newTopic(lab.id))}
         extra={<Edit ctx={ctx} node={lab} />}
       >
-        {lab.name}
+        {lab.created ? lab.name : uiText(lab.name)}
       </Title>
       {lab.details && <p className="lb-description">{lab.details}</p>}
+      <LabList ctx={ctx} folder={lab.id} />
+      {!!lab.created && <Connections ctx={ctx} id={lab.id} />}
+    </section>
+  );
+}
+export function LabList({ ctx, folder }: Props & { folder?: string }) {
+  const [mode, set] = useState("");
+  const matches = linkMatches(ctx, mode);
+  const topics = (folder ? ctx.labs.children(folder) : ctx.labs.topics).filter((item) => matches(item.id));
+  return (
+    <>
+      <div className="x-line lab-controls">
+        <h2>
+          {uiText("Лабове")} · {topics.length}
+        </h2>
+        <LinkFilter value={mode} set={set} />
+      </div>
       {!topics.length ? (
         <Empty
           icon={<LibraryBig />}
-          title={uiText("Добави първата тема")}
-          text={uiText("Всяка тема има теория, симулации и упражнения.")}
+          title={uiText(mode ? "Няма съвпадения." : "Създай първия си лаб")}
+          text={mode ? "" : uiText("Всеки лаб има теория, симулации и упражнения.")}
         />
       ) : (
         <div className="lb-list s-panel">
@@ -40,12 +59,12 @@ export function Topics({ ctx, lab }: Props & { lab: Lab }) {
               <div key={t.id} className="lb-row">
                 <button
                   className="lb-topic"
-                  aria-label={uiText("Отвори тема · ") + t.name}
-                  onClick={() => ctx.go("labs", t.id)}
+                  aria-label={uiText("Отвори лаб · ") + t.name}
+                  onClick={() => ctx.go("labs", t.id + "~overview")}
                 >
                   <span className="lb-number">{String(i + 1).padStart(2, "0")}</span>
                   <span className="lb-name">
-                    <strong>{t.name}</strong>
+                    <strong>{t.created ? t.name : uiText(t.name)}</strong>
                     {t.details && <span className="lb-summary">{t.details}</span>}
                     <small>{activityCount(items.length)}</small>
                   </span>
@@ -72,6 +91,6 @@ export function Topics({ ctx, lab }: Props & { lab: Lab }) {
           })}
         </div>
       )}
-    </section>
+    </>
   );
 }

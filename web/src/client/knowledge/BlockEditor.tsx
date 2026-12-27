@@ -1,7 +1,15 @@
 "use client";
 
 import { lazy, useId, useState, Suspense, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Trash2, Sparkles, GripVertical, Plus } from "lucide-react";
+import {
+  ArrowDownUp,
+  ArrowDown,
+  ArrowUp,
+  Trash2,
+  Sparkles,
+  GripVertical,
+  Plus,
+} from "lucide-react";
 import { Dialog } from "../ui/Dialog";
 import { useDraft } from "../recovery/useDraft";
 import { t } from "../i18n";
@@ -35,6 +43,7 @@ export function BlockEditor({
   close?: () => void;
 }) {
   const prefix = useId();
+  const [sorting, setSorting] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const [mode, view] = useState<"edit" | "read" | "markdown">(
@@ -131,6 +140,7 @@ export function BlockEditor({
       remember([]);
       setDraft(null);
       edit(null);
+      setSorting(false);
       view(text.trim() ? "read" : "edit");
     }
   }
@@ -145,9 +155,12 @@ export function BlockEditor({
       return;
     }
     edit(original ? null : 0);
+    setSorting(false);
     view(original ? "read" : "edit");
     warn("");
   }
+  const arranging = sorting && mode === "edit" && parts.length > 1;
+  const canEdit = mode === "edit" && !arranging;
   const titles = parts.map(heading),
     editing = mode === "edit";
   const tools = [
@@ -198,6 +211,7 @@ export function BlockEditor({
                     key={k}
                     aria-pressed={mode === k}
                     onClick={() => {
+                      setSorting(false);
                       view(k);
                       edit(k === "edit" && !text ? 0 : null);
                     }}
@@ -211,12 +225,27 @@ export function BlockEditor({
                 disabled={ctx.api.saving}
                 onClick={() => {
                   assistant.cancel();
+                  setSorting(false);
                   show(true);
                 }}
               >
                 <Sparkles size={16} />
                 {t("Създай план")}
               </button>
+              {editing && parts.length > 1 && (
+                <button
+                  type="button"
+                  className="s-btn"
+                  aria-pressed={arranging}
+                  onClick={() => {
+                    edit(null);
+                    setSorting(!arranging);
+                  }}
+                >
+                  <ArrowDownUp size={15} />
+                  {t(arranging ? "Готово" : "Пренареди")}
+                </button>
+              )}
               {editing && at === null && history.length > 0 && (
                 <button className="s-btn" disabled={ctx.api.saving} onClick={undo}>
                   {t("Отмени действие")}
@@ -234,7 +263,13 @@ export function BlockEditor({
               >
                 {close
                   ? t("Приложи промените")
-                  : t(ctx.api.saving ? "Запазване…" : dirty || !original ? "Запази" : "Запазено")}
+                  : t(
+                      ctx.api.saving
+                        ? "Запазване…"
+                        : dirty || !original || backup.hasDraft
+                          ? "Запази"
+                          : "Запазено",
+                    )}
               </button>
             </div>
           </div>
@@ -249,7 +284,6 @@ export function BlockEditor({
               <fieldset className="ex-box th-markdown" disabled={ctx.api.saving}>
                 <Writer
                   ctx={ctx}
-                  expanded
                   value={text}
                   change={(s) => {
                     if (change(s)) remember([]);
@@ -294,7 +328,7 @@ export function BlockEditor({
                       key={i}
                       className={
                         "th-part" +
-                        (editing && parts.length > 1 ? " th-sortable" : "") +
+                        (arranging ? " th-sortable" : "") +
                         (over === i && drag !== null && drag !== i
                           ? drag < i
                             ? " th-after"
@@ -316,7 +350,7 @@ export function BlockEditor({
                         }
                       }}
                     >
-                      {editing && parts.length > 1 && (
+                      {arranging && (
                         <div className="th-move">
                           <span
                             draggable={!ctx.api.saving}
@@ -347,7 +381,7 @@ export function BlockEditor({
                           ))}
                         </div>
                       )}
-                      {editing && at === i ? (
+                      {canEdit && at === i ? (
                         <>
                           <div className="th-edit ex-stack">
                             <div className="ex-between">
@@ -355,7 +389,9 @@ export function BlockEditor({
                                 <button type="button" className="s-link" onClick={undo}>
                                   {t("Отмени действие")}
                                 </button>
-                              ) : <small>{t("Текст")}</small>}
+                              ) : (
+                                <small>{t("Текст")}</small>
+                              )}
                               <div className="ex-flex">
                                 <button
                                   className="s-ib ex-wrong"
@@ -463,15 +499,15 @@ export function BlockEditor({
                         </>
                       ) : (
                         <div
-                          className={editing ? "th-select" : ""}
-                          role={editing ? "button" : undefined}
-                          tabIndex={editing ? 0 : undefined}
+                          className={canEdit ? "th-select" : ""}
+                          role={canEdit ? "button" : undefined}
+                          tabIndex={canEdit ? 0 : undefined}
                           onClick={(e) => {
-                            if (editing && !(e.target as HTMLElement).closest("a,button")) edit(i);
+                            if (canEdit && !(e.target as HTMLElement).closest("a,button")) edit(i);
                           }}
                           onKeyDown={(e) => {
                             if (
-                              editing &&
+                              canEdit &&
                               e.currentTarget === e.target &&
                               (e.key === "Enter" || e.key === " ")
                             ) {
@@ -489,14 +525,14 @@ export function BlockEditor({
                       )}
                     </div>
                   ))}
-                  {editing && (
+                  {canEdit && (
                     <button className="s-btn ex-dashed" onClick={() => add(parts.length)}>
                       <Plus size={16} />
                       {t("Добави текст")}
                     </button>
                   )}
                 </fieldset>
-                {editing && (
+                {canEdit && (
                   <aside className="ex-stack th-aside">
                     <b>{t("Добави блок")}</b>
                     <div className="ex-flex">

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef, useEffect } from "react";
-import { X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 import { ButtonIcon } from "./ButtonIcon";
 import { t as uiText } from "../i18n";
 
@@ -9,12 +9,14 @@ export function Dialog({
   title,
   children,
   close,
+  icon: Icon,
   compact = false,
   fullscreen = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
+  icon?: LucideIcon;
   compact?: boolean;
   fullscreen?: boolean;
 }) {
@@ -34,7 +36,11 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
-      className={"s-dialog" + (fullscreen ? " fullscreen" : compact ? " compact" : "")}
+      className={
+        "s-dialog" +
+        (fullscreen ? " fullscreen" : compact ? " compact" : "") +
+        (Icon ? " entry-dialog" : "")
+      }
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -46,7 +52,14 @@ export function Dialog({
       <div className="s-modal">
         {!fullscreen && (
           <div className="s-dialog-head">
-            <h2>{title}</h2>
+            <h2>
+              {Icon && (
+                <span className="entry-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+              )}
+              {title}
+            </h2>
             <ButtonIcon label={uiText("Затвори")} click={close}>
               <X size={20} />
             </ButtonIcon>

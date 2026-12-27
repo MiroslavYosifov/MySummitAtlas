@@ -26,7 +26,7 @@ export function Apps({ ctx }: { ctx: Context }) {
   );
   return (
     <>
-      <Head name="Приложения" button={uiText("Ново приложение")} action={ctx.addApp} />
+      <Head name={uiText("Приложения")} button={uiText("Ново приложение")} action={ctx.addApp} />
       <div className="s-filterbar">
         <div className="s-tabs">
           {["Всички", "Любими", ...groupNames].map((k) => (

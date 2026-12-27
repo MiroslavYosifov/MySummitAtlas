@@ -1,6 +1,6 @@
 "use client";
 
-import { GripVertical, ChevronUp, ChevronDown } from "lucide-react";
+import { ArrowDownUp, GripVertical, ChevronUp, ChevronDown } from "lucide-react";
 import { useRef, useState, type PointerEvent } from "react";
 import type { Context, ExtraModal } from "../workspace/context";
 import { type OrderKey, move } from "@/shared/workspace/catalog";
@@ -25,7 +25,7 @@ export function OrderButton({
       label={uiText("Подреди · ") + title}
       click={() => ctx.open({ type: "order", scope, list, title })}
     >
-      <GripVertical size={17} />
+      <ArrowDownUp size={17} />
     </ButtonIcon>
   ) : null;
 }

@@ -1,52 +1,33 @@
 "use client";
 
 import { useRef } from "react";
-import { Plus, X } from "lucide-react";
+import { Palette, Plus, X } from "lucide-react";
 import { idFor, symbols, type Course } from "@/shared/workspace/model";
 import { lessonTree, removeLesson, toggleLesson } from "@/shared/workspace/lessonTree";
 import { t as uiText } from "../i18n";
+import { FormSection } from "../ui/fields";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { symbolsMap } from "../ui/Sign";
 import { DetailsFields, NameFields, PinField } from "./itemFields";
 
-export function CourseFields({
-  item,
-  patch,
-}: {
-  item: Course;
-  patch: (change: object) => void;
-}) {
+export function CourseFields({ item, patch }: { item: Course; patch: (change: object) => void }) {
   const last = useRef<HTMLInputElement>(null);
   const tree = lessonTree(item.lessons);
   return (
     <>
       <NameFields item={item} patch={patch} />
-      <div className="s-pick">
-        {symbols.map((k) => {
-          const Icon = symbolsMap[k];
-          return (
-            <button
-              key={k}
-              type="button"
-              aria-label={k}
-              className={k === item.symbol ? "on" : ""}
-              onClick={() => patch({ symbol: k })}
-            >
-              <Icon size={19} />
-            </button>
-          );
-        })}
-      </div>
-      <DetailsFields item={item} patch={patch} />
       <div className="s-steps">
         <b>{uiText("Теми")}</b>
         {tree.ordered.map((l, i) => (
-          <div className="s-step" key={l.id} style={{ paddingInlineStart: Math.min(tree.depth.get(l.id)! * 14, 84) }}>
+          <div
+            className="s-step"
+            key={l.id}
+            style={{ paddingInlineStart: Math.min(tree.depth.get(l.id)! * 14, 84) }}
+          >
             <input
               type="checkbox"
               aria-label={uiText("Разгледана тема ") + (i + 1)}
               checked={l.done}
-              disabled={tree.branches(l.id).length > 0}
               onChange={() => patch({ lessons: toggleLesson(item.lessons, l.id) })}
             />
             <input
@@ -86,7 +67,26 @@ export function CourseFields({
           {uiText("Добави тема")}
         </button>
       </div>
-      <PinField item={item} patch={patch} />
+      <FormSection icon={Palette} title={uiText("Бележки и външен вид")}>
+        <div className="s-pick">
+          {symbols.map((k) => {
+            const Icon = symbolsMap[k];
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-label={k}
+                className={k === item.symbol ? "on" : ""}
+                onClick={() => patch({ symbol: k })}
+              >
+                <Icon size={19} />
+              </button>
+            );
+          })}
+        </div>
+        <DetailsFields item={item} patch={patch} />
+        <PinField item={item} patch={patch} />
+      </FormSection>
     </>
   );
 }

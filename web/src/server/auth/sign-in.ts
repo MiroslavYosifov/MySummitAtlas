@@ -5,8 +5,10 @@ import { workspaceReturnTo } from "@/shared/routes";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
-  if (request.headers.get("origin") !== requestOrigin(request) ||
-    request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded") {
+  if (
+    request.headers.get("origin") !== requestOrigin(request) ||
+    request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded"
+  ) {
     return new Response(null, { status: 403 });
   }
   const body = await request.text();
@@ -23,8 +25,19 @@ export async function POST(request: Request) {
     const { error } = await auth.auth.signInWithPassword({ email, password });
     if (error) destination.searchParams.set("signIn", "invalid");
   }
-  return new NextResponse(null, { status: 303, headers: {
-    Location: destination.pathname + destination.search + destination.hash,
-    "Cache-Control": "private, no-store",
-  } });
+  if (request.headers.get("accept") === "application/json") {
+    return NextResponse.json(
+      { error: destination.searchParams.get("signIn") },
+      {
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  }
+  return new NextResponse(null, {
+    status: 303,
+    headers: {
+      Location: destination.pathname + destination.search + destination.hash,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }

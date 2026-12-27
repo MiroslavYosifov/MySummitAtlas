@@ -8,7 +8,6 @@ import {
   FolderKanban,
   Globe2,
   GraduationCap,
-  LayoutDashboard,
   LayoutGrid,
   ListChecks,
   Menu as MenuIcon,
@@ -93,19 +92,19 @@ export function Header({
                 {uiText("Learning")}
               </button>
               <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
-              <button type="button" className="s-desktop" onClick={() => go("learning", study.course.id)}>
+              <button type="button" className="s-desktop" title={study.course.name} onClick={() => go("learning", study.course.id)}>
                 {study.course.name}
               </button>
               <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
               {study.note ? (
                 <>
-                  <button type="button" className="s-desktop" onClick={() => go("learning", studyPath(study.course.id, lesson.id))}>
+                  <button type="button" className="s-desktop" title={lesson.name} onClick={() => go("learning", studyPath(study.course.id, lesson.id))}>
                     {lesson.name}
                   </button>
                   <ChevronRight className="s-desktop" size={14} aria-hidden="true" />
-                  <b aria-current="page">{study.note.name}</b>
+                  <b aria-current="page" title={study.note.name}>{study.note.name}</b>
                 </>
-              ) : <b aria-current="page">{lesson.name}</b>}
+              ) : <b aria-current="page" title={lesson.name}>{lesson.name}</b>}
             </nav>
           ) : current && page !== "labs" ? (
             <>
@@ -202,15 +201,6 @@ export function Header({
                   >
                     <NotebookPen />
                     {uiText("Бележка")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      close();
-                      add(ctx, "board");
-                    }}
-                  >
-                    <LayoutDashboard />
-                    {uiText("Табло")}
                   </button>
                 </>
               )}

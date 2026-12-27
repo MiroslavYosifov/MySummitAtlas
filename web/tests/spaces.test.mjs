@@ -43,7 +43,7 @@ test("Labs starts at labs only, legacy tab URLs never create loose activities", 
     );
   }
 });
-test("topics have three tabs, keep old experiments visible and never mix activities", () => {
+test("labs have four tabs, keep old experiments visible and never mix activities", () => {
   const a = { ...newLab(), name: "System Design" },
     b = { ...newLab(), name: "Algorithms" };
   const one = newTopic(a.id, "Latency"),
@@ -64,14 +64,15 @@ test("topics have three tabs, keep old experiments visible and never mix activit
   const home = labsMarkup(all);
   assert.match(home, /System Design/);
   assert.match(home, /Algorithms/);
-  assert.doesNotMatch(home, /Latency|Demo-|Нова тема|Нов експеримент/);
+  for(const name of ["Latency","Caching","Graphs"]) assert.ok(home.includes(name));
+  assert.doesNotMatch(home, /Demo-|Нова тема|Нов експеримент/);
   const t = labsMarkup(all, a.id);
   assert.match(t, /Latency/);
   assert.match(t, /Caching/);
-  assert.match(t, /Нова тема/);
+  assert.match(t, /Нов лаб/);
   assert.doesNotMatch(t, /Graphs|Demo-|Ново упражнение/);
   const theory = labsMarkup(all, one.id);
-  for (const label of ["Теория", "Симулация", "Упражнение"]) assert.ok(theory.includes(label));
+  for (const label of ["Общ преглед","Теория", "Симулация", "Упражнение"]) assert.ok(theory.includes(label));
   assert.doesNotMatch(theory, /Нова симулация|Нов експеримент|Ново упражнение|Demo-/);
   const sim = labsMarkup(all, one.id + "~simulation"),
     practice = labsMarkup(all, one.id + "~exercise");
@@ -139,7 +140,7 @@ test("pre-hierarchy lab cards have an editable fallback only until the last acti
   const a = { ...newLab(), name: "A" },
     t = newTopic(a.id, "T");
   assert.match(labsMarkup([legacy]), /Предишни записи/);
-  assert.match(labsMarkup([legacy], looseLab), /Обща тема/);
+  assert.match(labsMarkup([legacy], looseLab), /Общ лаб/);
   assert.match(labsMarkup([legacy], looseTopic + "~exercise"), /Редактирай · Old example/);
   assert.doesNotMatch(labsMarkup([{ ...legacy, topicId: t.id }, t, a]), /Предишни записи/);
   assert.match(labsMarkup([{ ...legacy, topicId: t.id }], looseTopic + "~exercise"), /Old example/);

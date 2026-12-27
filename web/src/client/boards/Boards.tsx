@@ -2,6 +2,7 @@
 
 import { LayoutDashboard, Pencil, Plus } from "lucide-react";
 import type { Context } from "../workspace/context";
+import { widgetTitle } from "./widgetTitle";
 import { Dashboard } from "./Dashboard";
 import { add, visit } from "../workspace/navigation";
 import { Title } from "../ui/Title";
@@ -36,7 +37,7 @@ export function Boards({ ctx, detail }: { ctx: Context; detail: string }) {
             sub={ctx.prefs.start === b.id ? uiText("Начален екран") : uiText("Уиджети · ") + b.widgets.length}
             details={b.widgets
               .slice(0, 5)
-              .map((w) => w.name)
+              .map(widgetTitle)
               .join(" · ")}
             actions={
               <ButtonIcon

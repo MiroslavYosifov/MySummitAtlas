@@ -1,3 +1,4 @@
+import { keyFor, studyPath } from "../learning/lessons";
 import {
   Tags,
   LayoutDashboard,
@@ -9,14 +10,7 @@ import {
 } from "lucide-react";
 import type { Context } from "./context";
 import { type Kind, card, type Extra, parent, taskId } from "@/shared/workspace/catalog";
-import {
-  idFor,
-  type Project,
-  type Course,
-  type AppLink,
-  simID,
-  type Tone,
-} from "@/shared/workspace/model";
+import { idFor, type Project, type Course, type AppLink, simID, type Tone } from "@/shared/workspace/model";
 import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
 import { labTargets, recordLabel } from "../labs/linkTargets";
 import { studioPath, topicPath } from "../labs/paths";
@@ -42,7 +36,7 @@ export function visit(
   x: Extra | Project | Course | AppLink | import("@/shared/labs/labTree").LabNode,
 ) {
   if (x.kind === "lab" || x.kind === "topic") {
-    ctx.go("labs", x.id);
+    ctx.go("labs", x.kind === "topic" ? topicPath(x.id, "overview") : x.id);
     return;
   }
   if (x.kind === "app") {
@@ -82,15 +76,20 @@ export function wikiLink(ctx: Context, title: string) {
 }
 
 export function targets(ctx: Context) {
-  const records = [
-    ...ctx.projects,
-    ...ctx.courses,
-    ...ctx.cards,
-    ...ctx.apps,
-    ...ctx.boards,
-  ];
+  const records = [...ctx.projects, ...ctx.courses, ...ctx.cards, ...ctx.apps, ...ctx.boards];
   return [
     ...labTargets(ctx),
+    ...ctx.courses.flatMap((course) =>
+      course.lessons.map((l) => ({
+        id: keyFor(course, l),
+        name: l.name,
+        group: "",
+        tone: course.tone,
+        icon: GraduationCap,
+        label: uiText("Учебна тема") + " · " + course.name,
+        run: () => ctx.go("learning", studyPath(course.id, l.id)),
+      })),
+    ),
     ...records.map((e) => ({
       id: e.id,
       name: e.name,
@@ -108,7 +107,7 @@ export function targets(ctx: Context) {
             }[e.kind],
       label:
         e.kind === "card"
-          ? recordLabel(ctx,e)
+          ? recordLabel(ctx, e)
           : {
               category: uiText("Категория"),
               board: uiText("Табло"),

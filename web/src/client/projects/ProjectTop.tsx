@@ -1,11 +1,12 @@
 "use client";
 
-import { Ellipsis, Pencil, FolderKanban, ClipboardList, PinOff, Pin, Plus } from "lucide-react";
+import { Ellipsis, Pencil, PinOff, Pin, Plus } from "lucide-react";
 import { type Project, projectStats, simID } from "@/shared/workspace/model";
 import type { Context } from "../workspace/context";
 import { Sign } from "../ui/Sign";
 import { t as uiText } from "../i18n";
 import { Menu } from "../ui/Menu";
+import { FocusAction } from "../workspace/Focus";
 import { Meter } from "../ui/Meter";
 
 export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
@@ -47,24 +48,7 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
                   <Pencil />
                   {uiText("Редактирай")}
                 </button>
-                <button
-                  onClick={() => {
-                    close();
-                    ctx.go("engineering", p.id + "~roadmap");
-                  }}
-                >
-                  <FolderKanban />
-                  {uiText("Roadmap")}
-                </button>
-                <button
-                  onClick={() => {
-                    close();
-                    ctx.go("engineering", p.id + "~decisions");
-                  }}
-                >
-                  <ClipboardList />
-                  {uiText("Decisions")}
-                </button>
+                <FocusAction ctx={ctx} id={p.id} close={close} />
                 <button
                   onClick={() => {
                     close();

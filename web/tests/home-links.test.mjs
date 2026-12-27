@@ -1,0 +1,98 @@
+import "tsx/esm";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+const { defaults, materialize, homeBlocks } = await import("../src/shared/workspace/model.ts");
+const { card, linked, visibleSpaces } = await import("../src/shared/workspace/catalog.ts");
+const { buildLabs, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
+const { toggleLesson, lessonTree, removeLesson } = await import("../src/shared/workspace/lessonTree.ts");
+const { studyLocation, keyFor } = await import("../src/client/learning/lessons.ts");
+const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { effectiveGraph, withLinks } = await import("../src/client/workspace/relations.ts");
+const { workspaceReturnTo } = await import("../src/shared/routes.ts");
+const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
+
+test("profile persists layout, focus and project sections without changing navigation routes", () => {
+  const p = defaults("").find((x) => x.kind === "profile");
+  assert.deepEqual(visibleSpaces, ["learning", "labs", "knowledge", "engineering", "personal"]);
+  assert.deepEqual(homeBlocks, ["hero", "focus", "recent", "tasks", "progress", "agenda", "favorites"]);
+  const entry = {
+    ...p,
+    focus: ["project-sim", "course-one:l1", "topic-x"],
+    homeLayout: ["progress", "focus"],
+    projectTabs: { "project-sim": { documentation: true, decisions: false } },
+  };
+  function validate(change) {
+    return requestSchema.safeParse({ entry: { ...entry, ...change }, key: p.id, version: 0 });
+  }
+  assert.deepEqual(validate({}).data.entry, entry);
+  assert.equal(validate({ focus: [...entry.focus, "card-x"] }).success, false);
+  assert.equal(validate({ homeLayout: ["focus", "focus"] }).success, false);
+  assert.equal(validate({ focus: ["topic-x", "topic-x"] }).success, false);
+});
+
+test("clean defaults and legacy progress coexist, including checked parents with unfinished children", () => {
+  const lessons = (old) =>
+    materialize("", [], old)
+      .items.filter((x) => x.kind === "course")
+      .flatMap((x) => x.lessons);
+  assert.ok(lessons(true).some((l) => l.done));
+  assert.ok(lessons(false).every((l) => !l.done));
+  const items = [
+    { id: "a", done: true },
+    { id: "b", parentId: "a", done: false },
+  ];
+  assert.equal(lessonTree(items).stats.percent, 50);
+  assert.equal(toggleLesson(items, "a")[0].done, false);
+  assert.equal(toggleLesson([{ ...items[0], done: false }, items[1]], "b")[0].done, false);
+});
+
+test("many-to-many links, legacy detach, deletion and filters from both sides", () => {
+  const course = defaults("").find((x) => x.kind === "course");
+  const [first, second] = course.lessons;
+  const a = keyFor(course, first),
+    b = keyFor(course, second);
+  const lab = newTopic(looseLab, "Lab", a);
+  const url = "/#labs/" + lab.id + "~overview";
+  assert.equal(workspaceReturnTo(url), url);
+  const note = { ...card("card-notes", "note", "Notes"), lessonRef: a };
+  const book = card("card-book", "book", "Book");
+  const ctx = {
+    courses: [course],
+    cards: [book, note],
+    labs: buildLabs([lab], []),
+    apps: [],
+    boards: [],
+    tasks: [],
+    projects: [{ id: "project-a" }, { id: "project-b" }],
+    graph: { id: "graph-links", kind: "graph", pairs: [] },
+  };
+  const links = (id) => linked(effectiveGraph(ctx), id);
+  function save(id, ids) {
+    const entry = withLinks(ctx, id, ids);
+    ctx.graph = requestSchema.parse({ key: entry.id, version: 0, entry }).entry;
+  }
+  assert.deepEqual(links(lab.id), [a]);
+  assert.equal(linkMatches(ctx, "free")(book.id), true);
+  save(lab.id, [b, "project-a", "project-b"]);
+  assert.deepEqual(links(a), [note.id]);
+  assert.ok(links(b).includes(lab.id));
+  save(a, [lab.id, book.id]);
+  assert.deepEqual(links(note.id), []);
+  assert.equal(linkMatches(ctx, "linked")(book.id), true);
+  save(note.id, [b]);
+  assert.equal(
+    studyLocation([course], ctx.cards, [course.id, second.id, note.id].join("~"), effectiveGraph(ctx)).note,
+    note,
+  );
+  assert.equal(
+    studyLocation([course], ctx.cards, [course.id, first.id, note.id].join("~"), effectiveGraph(ctx)).note,
+    undefined,
+  );
+  ctx.courses = [{ ...course, lessons: removeLesson(course.lessons, first) }];
+  ctx.projects.shift();
+  assert.deepEqual(links(lab.id), [b, "project-b"]);
+  assert.deepEqual(links(book.id), []);
+  assert.equal(linkMatches(ctx, "free")(book.id), true);
+  assert.equal(ctx.labs.topics.length, 1);
+  assert.equal(ctx.cards.length, 2);
+});

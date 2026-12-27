@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { Flag, GitFork, FolderKanban, Trash2 } from "lucide-react";
 import type { Modal, Context } from "../workspace/context";
 import { getPlanning, dropItem, saveItem } from "./planning";
 import { type Decision, type Milestone, states } from "@/shared/plan/model";
@@ -82,6 +82,7 @@ export function PlanEditor({ ctx, modal }: { ctx: Context; modal: PlanModal }) {
   }
   return (
     <Dialog
+      icon={ask ? undefined : kind === "milestone" ? Flag : kind === "decision" ? GitFork : FolderKanban}
       title={ask === "delete" ? uiText("Потвърди изтриването") : ask ? uiText("Незапазени промени") : title}
       close={close}
     >

@@ -34,6 +34,7 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
     library: materialize(
       firstName.slice(0, 40),
       rows,
+      !user?.freshStart,
     ),
     snapshot,
   };

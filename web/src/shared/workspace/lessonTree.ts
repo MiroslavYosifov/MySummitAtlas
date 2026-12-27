@@ -28,19 +28,8 @@ export function lessonTree(lessons: Lesson[]) {
 
   // Every valid topic is reachable from exactly one root.
   const valid = ordered.length === lessons.length;
-  const completed = new Set<string>();
-  for (let i = ordered.length - 1; i >= 0; i--) {
-    const item = ordered[i];
-    const group = children.get(item.id);
-    if (group) {
-      const done = group.every((child) => completed.has(child.id));
-      ordered[i] = { ...item, done, progress: [done, done, done] };
-      byId.set(item.id, ordered[i]);
-    }
-    if (ordered[i].done) completed.add(item.id);
-  }
   const leaves = ordered.filter((item) => !children.has(item.id));
-  const stats = totals(leaves);
+  const stats = totals(ordered);
   if (stats.done < stats.total) stats.percent = Math.min(99, stats.percent);
   function ancestors(item: Lesson) {
     const path: Lesson[] = [];

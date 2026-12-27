@@ -11,11 +11,9 @@ import { t as uiText } from "../i18n";
 export function CourseRow({
   course: c,
   ctx,
-  showMeter = true,
 }: {
   course: Course;
   ctx: Context;
-  showMeter?: boolean;
 }) {
   const { stats, ordered } = lessonTree(c.lessons);
   const next = ordered.find((lesson) => !lesson.done);
@@ -30,7 +28,7 @@ export function CourseRow({
           <b>{c.name}</b>
           <strong>{stats.percent}%</strong>
         </span>
-        {showMeter && <Meter tone={c.tone} value={stats.percent} />}
+        <Meter tone={c.tone} value={stats.percent} />
         <small>
           {stats.done} {uiText("от")} {stats.total} {stats.total === 1 ? uiText("тема") : uiText("теми")}
         </small>

@@ -1,0 +1,81 @@
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(345px, 100%), 1fr));
+  gap: 20px;
+}
+.progress-card {
+  position: relative;
+  min-width: 0;
+  border-radius: 17px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.progress-card:hover { border-color: color-mix(in srgb, var(--color) 40%, var(--border)); }
+.progress-card:focus-within { outline: 2px solid var(--color); outline-offset: 2px; }
+.progress-actions { display: flex; position: absolute; top: 13px; right: 13px; }
+.progress-open {
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  gap: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  padding: 19px 20px 78px;
+  text-align: left;
+}
+.progress-open > :not(.progress-trail) { position: relative; }
+.progress-open strong, .course-next, .project-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.progress-open strong { font-size: 16px; font-weight: 630; line-height: 1.3; max-width: calc(100% - 34px); }
+.progress-count, .course-prompt { color: var(--muted); font-size: 13px; margin-top: 5px; }
+.progress-count b { color: var(--ink); font-weight: 650; }
+.course-prompt { margin-top: 17px; }
+.course-next { max-width: 73%; font-size: 15px; line-height: 1.3; font-weight: 540; margin-top: 2px; }
+.progress-open:hover .course-next { color: var(--accent); }
+.progress-trail {
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 144px;
+}
+.progress-trail svg { width: 100%; height: 100%; }
+.trail-rest { color: light-dark(#cdd4e3, #43526f); }
+.trail-dot {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%,50%);
+  background: var(--surface);
+  border-radius: 50%;
+  border: 2px solid var(--quiet);
+}
+.trail-dot[data-started=true] { border-color: var(--surface); background: var(--color); }
+.progress-grid .s-add-project { min-height: 100px; }
+@media (max-width: 600px) {
+  .progress-grid { gap: 12px; }
+  .progress-open { min-height: 182px; padding: 17px 16px 68px; }
+  .progress-trail { height: 126px; }
+}
+
+.project-grid .progress-open strong { max-width: calc(100% - 65px); }
+.project-grid .record-time { margin-top: 13px; }
+.project-grid .record-time, .project-due { font-size: 12px; }
+.project-due { margin-top: 4px; color: var(--ridge); }
+.project-excerpt {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 7px;
+  max-width: 72%;
+}
+.progress-open:hover strong { color: var(--accent); }

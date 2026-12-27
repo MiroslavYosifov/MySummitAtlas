@@ -6,6 +6,7 @@ import { cardIcons } from "../ui/icons";
 import { totals } from "@/shared/workspace/model";
 import { displayDate } from "../workspace/dates";
 import { markdownPreview } from "../ui/markdownPreview";
+import { LibraryCard } from "./LibraryCard";
 import { Tile } from "../ui/Tile";
 import { t as uiText } from "../i18n";
 import { visit } from "../workspace/navigation";
@@ -21,6 +22,48 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
   const lab = parent(c.type) === "labs";
   const stats = totals(c.steps);
   const category = ctx.categories.find((x) => x.id === c.group);
+  const actions = (
+    <>
+      {supportsStudio(c) && (
+        <ButtonIcon label={uiText("AI студио · ") + c.name} click={() => ctx.go("labs", studioPath(c))}>
+          <Sparkles size={16} />
+        </ButtonIcon>
+      )}
+      <ButtonIcon
+        label={(c.pin ? uiText("Откачи · ") : uiText("Закачи · ")) + c.name}
+        click={() => ctx.api.store({ ...c, pin: !c.pin })}
+      >
+        {c.pin ? <PinOff size={16} /> : <Pin size={16} />}
+      </ButtonIcon>
+      <ButtonIcon
+        label={uiText("Редактирай · ") + c.name}
+        click={() => ctx.open({ type: "record", entry: c })}
+      >
+        <Pencil size={15} />
+      </ButtonIcon>
+      {lab && (
+        <ButtonIcon
+          label={uiText("Изтрий · ") + c.name}
+          extra="ls-remove"
+          disabled={ctx.api.saving}
+          click={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
+        >
+          <Trash2 size={15} />
+        </ButtonIcon>
+      )}
+    </>
+  );
+  if (parent(c.type) === "knowledge") {
+    return (
+      <LibraryCard
+        item={c}
+        actions={actions}
+        category={category?.name}
+        open={() => visit(ctx, c)}
+        edit={() => ctx.open({ type: "record", entry: c })}
+      />
+    );
+  }
   return (
     <Tile
       icon={<Icon />}
@@ -31,37 +74,7 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
       tone={c.tone}
       details={markdownPreview(c.details, 320)}
       go={() => visit(ctx, c)}
-      actions={
-        <>
-          {supportsStudio(c) && (
-            <ButtonIcon label={uiText("AI студио · ") + c.name} click={() => ctx.go("labs", studioPath(c))}>
-              <Sparkles size={16} />
-            </ButtonIcon>
-          )}
-          <ButtonIcon
-            label={(c.pin ? uiText("Откачи · ") : uiText("Закачи · ")) + c.name}
-            click={() => ctx.api.store({ ...c, pin: !c.pin })}
-          >
-            {c.pin ? <PinOff size={16} /> : <Pin size={16} />}
-          </ButtonIcon>
-          <ButtonIcon
-            label={uiText("Редактирай · ") + c.name}
-            click={() => ctx.open({ type: "record", entry: c })}
-          >
-            <Pencil size={15} />
-          </ButtonIcon>
-          {lab && (
-            <ButtonIcon
-              label={uiText("Изтрий · ") + c.name}
-              extra="ls-remove"
-              disabled={ctx.api.saving}
-              click={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
-            >
-              <Trash2 size={15} />
-            </ButtonIcon>
-          )}
-        </>
-      }
+      actions={actions}
       foot={
         <>
           {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}
@@ -72,7 +85,9 @@ export function CardTile({ ctx, item: c }: Ctx & { item: Card }) {
             </strong>
           )}
           {!stats.total && !statuses[c.type] && (
-            <span className="s-link">{c.type === "simulator" ? uiText("Отвори в AI студио") : uiText("Отвори")}</span>
+            <span className="s-link">
+              {c.type === "simulator" ? uiText("Отвори в AI студио") : uiText("Отвори")}
+            </span>
           )}
         </>
       }

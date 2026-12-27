@@ -17,18 +17,42 @@ test("summaries retain text, links and numbers without Markdown or question mark
   assert.equal(markdownPreview(undefined), "");
 });
 
-test("route immediately shows the first incomplete stage, including long and completed paths", () => {
+test("learning trail follows actual progress and opens the first incomplete topic on long paths", () => {
+  const view = (lessons) => render(CourseRoute, { course: { name: "Course", tone: "teal", lessons } });
   const lessons = Array.from({ length: 500 }, (_, i) => ({
     id: String(i),
     name: "Step " + (i + 1),
     done: i !== 498,
   }));
-  const html = render(CourseRoute, { lessons });
+  const html = view(lessons);
   assert.match(html, /Step 499/);
-  assert.match(html, /route-flag/);
-  assert.match(html, /class="next"/);
-  assert.equal(render(CourseRoute, { lessons: [] }), "");
-  assert.doesNotMatch(render(CourseRoute, { lessons: lessons.slice(0, 1) }), /class="next"/);
+  assert.match(html, /99%/);
+  assert.match(html, /data-started="true"/);
+  assert.match(view([]), /Добави първата си тема/);
+  assert.match(view([lessons[498]]), /data-started="false"/);
+  const completed = view([lessons[0]]);
+  assert.match(completed, /100%/);
+  assert.match(completed, /Завършена пътека/);
+  assert.match(view([lessons[0], lessons[498]]), /<rect width="200"/);
+});
+
+test("project cards fill their trail from completed tasks and keep project actions", async () => {
+  const { Projects } = await import("../src/client/projects/Projects.tsx");
+  const project = {
+    id: "project-one", name: "One", tone: "teal", archived: false,
+    createdAt: Date.UTC(2026, 11, 25), date: "2027-01-03",
+    todos: [{ status: "Done" }, { status: "In progress" }, { status: "Done" }, { status: "Done" }],
+  };
+  const show = p => render(Projects, { ctx: { projects: [p] } });
+  const html = show(project);
+  assert.match(html, /75%/);
+  assert.match(html, /3 от 4 задачи/);
+  assert.match(html, /<rect width="300"/);
+  assert.match(html, /2026-12-25/);
+  assert.match(html, /Срок до/);
+  assert.match(html, /Сподели/);
+  assert.match(html, /Опции/);
+  assert.match(show({ ...project, todos: [] }), /data-started="false"/);
 });
 
 test("recovery requires a verified session before showing new password fields", () => {

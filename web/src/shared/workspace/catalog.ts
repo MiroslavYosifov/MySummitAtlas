@@ -72,7 +72,10 @@ export function questionTextSize(rows: Question[]) {
     0,
   );
 }
+export const bookCovers = ["wine", "rose", "brick", "mustard", "forest", "petrol", "sky", "night", "plum", "graphite"] as const;
+export type BookCover = typeof bookCovers[number];
 export type Card = {
+  cover?: BookCover;
   createdAt?: number;
   projectId?: string;
   moreQuestions?: Question[];

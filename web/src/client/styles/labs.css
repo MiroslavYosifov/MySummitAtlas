@@ -542,17 +542,105 @@
   }
 }
 
-.lb-page .ls-chat {
-  overflow: auto;
-}
 .lb-page .ls-chat .ls-bar {
   flex-shrink: 0;
 }
+/* The chat itself never scrolls: messages give way first, then the open settings.
+   The text field and the send button always keep their place. */
 .lb-page .ls-chat .ls-thread {
-  min-height: 110px;
+  flex: 1 1 0;
+  min-height: 60px;
+  max-height: none;
 }
 .lb-page .ls-chat .ls-compose {
+  flex: 0 1 auto;
   padding-bottom: 18px;
+}
+.lb-page .ls-chat :is(.ls-compose, .ls-compose form) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.lb-page .ls-chat .ls-compose form {
+  flex: 0 1 auto;
+}
+.lb-page .ls-chat :is(.ls-compose, .ls-compose form) > * {
+  flex-shrink: 0;
+}
+.lb-page .ls-chat .ls-compose > form,
+.lb-page .ls-chat .ls-compose .lab-chat-tools[open] {
+  flex-shrink: 1;
+}
+.lb-page .ls-chat .ls-compose .lab-chat-tools[open] {
+  min-height: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lb-page .ls-workspace[data-full] .ls-chat.ls-box[data-compact] {
+  inset: calc(var(--chat-top, 0px) + 6px) 6px auto auto;
+  width: min(560px, calc(100vw - 12px));
+  height: calc(var(--chat-height, 100dvh) - 12px);
+  z-index: max(21, var(--chat-layer));
+}
+.ls-workspace:has(.ls-chat[data-compact]:not([hidden])) .ls-chat-toggle {
+  visibility: hidden;
+}
+.ls-chat[data-compact] .ls-bar {
+  flex-wrap: nowrap;
+  min-height: 48px;
+  padding: 4px 8px 4px 12px;
+}
+.ls-chat[data-compact] .ls-model-name {
+  order: 0;
+  flex: 1 1 0;
+}
+.ls-chat[data-compact] :is(.ls-model-name > :not(select), .ls-total) {
+  display: none;
+}
+.ls-chat[data-compact] .ls-help {
+  flex-shrink: 100;
+  min-height: 0;
+  padding-block: 6px;
+  max-height: 64px;
+}
+.lb-page .ls-chat[data-compact] .ls-thread {
+  min-height: 0;
+  padding-block: 8px;
+}
+.lb-page .ls-chat[data-compact] .ls-compose {
+  padding: 6px 8px 8px;
+}
+.ls-chat[data-compact] .ls-alert {
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.ls-chat[data-compact] .ls-compose form {
+  padding: 6px 8px;
+  gap: 4px;
+}
+.lb-page .ls-chat[data-compact] .ls-compose textarea {
+  flex-shrink: 1;
+  min-height: 28px;
+  height: 66px;
+}
+.ls-chat[data-compact="tight"] :is(.ls-help, .ls-thread, .lab-chat-tools) {
+  display: none;
+}
+.lb-page .ls-chat[data-compact="tight"] .ls-compose {
+  flex-grow: 1;
+}
+.lb-page .ls-chat[data-compact="tight"] .ls-compose form {
+  flex-grow: 1;
+}
+.lb-page .ls-chat[data-compact="tight"] .ls-compose textarea {
+  flex-grow: 1;
+}
+@media (max-width: 960px) {
+  /* Smaller text makes iPhone zoom the page when the field is focused. */
+  .lb-page .ls-chat .ls-compose textarea {
+    font-size: 16px;
+  }
 }
 .lab-planning .ex-generate summary {
   color: var(--accent);

@@ -376,6 +376,10 @@
     "Full width",
     "전체 너비"
   ],
+  "Задачите, по които работиш в момента, ще се показват тук.": [
+    "Tasks you are working on right now will show up here.",
+    "지금 진행 중인 작업이 여기에 표시됩니다."
+  ],
   "Няма задачи с този филтър.": [
     "No tasks match this filter.",
     "조건에 맞는 작업이 없습니다."

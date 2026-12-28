@@ -49,6 +49,11 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
     )
     .at(-1);
   const topic = latest ?? labs.byTopic.get("topic-summit-octopus-anatomy") ?? labs.topics.at(-1);
+  // The starter lab is a step in a learning path, so show the path first.
+  const guided =
+    topic?.id === "topic-summit-octopus-anatomy" &&
+    ctx.courses.some((course) => course.id === "course-summit-octopus-anatomy");
+  const openTopic = () => (guided ? go("learning") : go("labs", topic?.id));
   return (
     <section className="lab-spotlight summit-scene">
       <MountainScene />
@@ -61,7 +66,7 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
         {topic ? (
           <>
             <h2>
-              <button onClick={() => go("labs", topic.id)}>
+              <button onClick={openTopic}>
                 {topic.created ? topic.name : t(topic.name)}
               </button>
             </h2>
@@ -79,8 +84,8 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
       ) : (
         <button
           className="lab-graphic"
-          aria-label={t("AI визуализация")}
-          onClick={() => go("labs", topic?.id)}
+          aria-label={t(guided ? "Отвори пътеката" : "AI визуализация")}
+          onClick={openTopic}
         >
           <LabThumbnail binary={false} topicId={topic?.id} />
         </button>

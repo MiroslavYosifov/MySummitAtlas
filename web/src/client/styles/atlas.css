@@ -153,9 +153,60 @@
 .home-tasks .x-scroll {
   gap: 0;
 }
-.home-blocks > .home-focus {
-  border-inline-start: 3px solid color-mix(in srgb, var(--accent) 62%, var(--border));
-  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface) 72%);
+.home-blocks > :is(.home-focus, .home-tasks) {
+  --tone: var(--accent);
+  border-inline-start: 3px solid color-mix(in srgb, var(--tone) 62%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 8%, var(--surface)), var(--surface) 72%);
+}
+.home-blocks > .home-tasks {
+  --tone: var(--success);
+}
+.home-blocks > .home-tasks .s-link {
+  color: var(--tone);
+}
+.home-tasks .x-scroll:has(.home-empty) + * {
+  margin-top: 12px;
+}
+.home-focus h2::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: light-dark(#e0263f, #ff5a6b);
+  animation: focus-live 2.2s ease-out infinite;
+}
+@keyframes focus-live {
+  from {
+    box-shadow: 0 0 0 0 #f0364f80;
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 9px #f0364f00;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-focus h2::before {
+    animation: none;
+    box-shadow: 0 0 0 4px #f0364f33;
+  }
+}
+.home-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 34ch;
+  margin-inline: auto;
+  text-align: center;
+}
+.home-empty svg {
+  box-sizing: content-box;
+  padding: 11px;
+  border-radius: 14px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
 }
 .home-focus > .x-line {
   justify-content: space-between;
@@ -163,7 +214,7 @@
 }
 .home-focus > .x-line h2 { font-size: 20px; }
 .focus-empty {
-  margin-block: auto;
+  margin: auto;
   color: var(--muted);
   text-align: center;
   font-size: 14px;
@@ -657,9 +708,7 @@
     gap: 20px;
   }
   .home-blocks > :is(.home-tasks, .home-focus) {
-    background: none;
-    padding: 4px;
-    border: none;
+    padding: 16px;
     min-height: 0;
   }
   .atlas-hero {

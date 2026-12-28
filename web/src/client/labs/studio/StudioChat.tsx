@@ -150,9 +150,11 @@ export function StudioChat({
         "--chat-bottom",
         Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height) + "px",
       );
-      if (field.current === document.activeElement && viewport.height < 500) {
-        chat.scrollTop = chat.scrollHeight;
-      }
+      chat.style.setProperty("--chat-top", viewport.offsetTop + "px");
+      // Little height left (an open keyboard, a phone on its side): keep only the essentials.
+      const room = viewport.height * viewport.scale;
+      if (room < 560) chat.dataset.compact = room < 270 ? "tight" : "";
+      else delete chat.dataset.compact;
     };
     fit();
     viewport.addEventListener("resize", fit);
@@ -161,7 +163,7 @@ export function StudioChat({
       viewport.removeEventListener("resize", fit);
       viewport.removeEventListener("scroll", fit);
     };
-  }, [visible, field]);
+  }, [visible]);
   const { active, access, usage } = data;
   const latest = activeVersion(active);
   const history = active?.turns || [],

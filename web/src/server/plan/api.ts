@@ -1,34 +1,24 @@
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
+import { json } from "../http/respond";
 import { identity } from "../auth/session";
 import { readPlan } from "./store";
 import { schema } from "./schema";
 import { savePlan } from "../recovery/storage";
 import { getDb } from "../db";
 
-const json = (data: unknown, status = 200) =>
-  Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 export async function GET() {
   const owner = await identity();
   if (!owner) return json({ error: "Please sign in again." }, 401);
   return json(await readPlan(owner));
 }
 export async function PUT(req: Request) {
+  if (!trustedJson(req)) return json({ error: "Invalid request." }, 403);
   const owner = await identity();
   if (!owner) return json({ error: "Please sign in again." }, 401);
-  if (
-    !req.headers.get("content-type")?.startsWith("application/json") ||
-    (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req)) ||
-    req.headers.get("sec-fetch-site") === "cross-site"
-  )
-    return json({ error: "Invalid request." }, 403);
-  const payload = await req.text();
-  if (new TextEncoder().encode(payload).length > 1450000)
+  const payload = await readBody(req, bodyLimits.record);
+  if (payload === null)
     return json({ error: "Plan size limit reached. Export a copy and shorten long notes." }, 413);
-  const result = schema.safeParse(
-    await Promise.resolve()
-      .then(() => JSON.parse(payload))
-      .catch(() => null),
-  );
+  const result = schema.safeParse(parseJson(payload));
   if (!result.success)
     return json({ error: "Review the most recent changes. An entry exceeds its allowed range." }, 400);
   const { revision, plan } = result.data;

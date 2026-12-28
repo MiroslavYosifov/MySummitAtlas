@@ -1,18 +1,13 @@
 import { NextResponse } from "next/server";
 import { authClient } from "./session";
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, readBody, trustedForm } from "../http/guard";
 import { workspaceReturnTo } from "@/shared/routes";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
-  if (
-    request.headers.get("origin") !== requestOrigin(request) ||
-    request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded"
-  ) {
-    return new Response(null, { status: 403 });
-  }
-  const body = await request.text();
-  if (body.length > 8192) return new Response(null, { status: 413 });
+  if (!trustedForm(request)) return new Response(null, { status: 403 });
+  const body = await readBody(request, bodyLimits.form);
+  if (body === null) return new Response(null, { status: 413 });
   const fields = new URLSearchParams(body);
   const destination = new URL(workspaceReturnTo(fields.get("returnTo")), url);
   const email = fields.get("email")?.trim();

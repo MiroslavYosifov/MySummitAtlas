@@ -1,7 +1,8 @@
 import { sharedItem } from "../sharing/handler";
 import { sharedAction, sharedPayload } from "../sharing/ai";
 import { lessonAction, lessonPayload, parseLesson } from "./lesson";
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
+import { json } from "../http/respond";
 import { sql } from "drizzle-orm";
 import { writeWorkspace, type Database, type Session as SqlSession } from "../db/transaction";
 import { eventStream, collect } from "./stream";
@@ -15,7 +16,6 @@ import {
   MEMBER_LIMIT,
   activeVersion,
   nextVersionNumber,
-  size,
   type CanvasItem,
   type CanvasSummary,
   type History,
@@ -38,15 +38,7 @@ import {
 type Session = { userId: string; email: string } | null;
 type Settings = { DB?: Database; OPENAI_API_KEY?: string; LABS_OWNER_EMAIL?: string };
 type Row = CanvasItem & { data: string };
-const result = (data: unknown, status = 200) =>
-  Response.json(data, {
-    status,
-    headers: {
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-const fail = (error: string, status = 400) => result({ error }, status);
+const fail = (error: string, status = 400) => json({ error }, status);
 const conflict = () => fail("Платното е променено в друг раздел. Обнови го, преди да продължиш.", 409);
 const recent = 180_000;
 async function getCard(db: SqlSession, owner: string, id: string) {
@@ -109,7 +101,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     const active = row
       ? { canvas: row.canvas, title: row.title, revision: row.revision, ...history }
       : null;
-    return result({
+    return json({
       card,
       items: rows,
       active,
@@ -137,29 +129,18 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
   const url = new URL(req.url);
   if (req.method === "GET") {
     if (url.searchParams.get("lesson") === "access")
-      return result({ access, model: standard.model, usage: access === "ready" ? await usage() : null });
-    if (url.searchParams.has("cover")) return result(await cover(url.searchParams.getAll("cover")));
+      return json({ access, model: standard.model, usage: access === "ready" ? await usage() : null });
+    if (url.searchParams.has("cover")) return json(await cover(url.searchParams.getAll("cover")));
     const id = cardKey.safeParse(url.searchParams.get("card"));
     if (!id.success || !(await getCard(db, owner, id.data)))
       return fail("Задачата не е намерена в Labs.", 404);
     return view(id.data, url.searchParams.get("canvas"));
   }
-  if (
-    req.method !== "POST" ||
-    req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-    (req.headers.has("origin") && req.headers.get("origin") !== requestOrigin(req)) ||
-    (req.headers.has("sec-fetch-site") && req.headers.get("sec-fetch-site") !== "same-origin")
-  )
-    return fail("Заявката е отказана.", 403);
-  if (Number(req.headers.get("content-length")) > 1100000) return fail("Заявката е прекалено голяма.", 413);
-  const raw = await req.text();
-  if (size(raw) > 1100000) return fail("Платното е прекалено голямо.", 413);
-  let input;
-  try {
-    input = JSON.parse(raw);
-  } catch {
-    return fail("Невалидни данни.");
-  }
+  if (req.method !== "POST" || !trustedJson(req)) return fail("Заявката е отказана.", 403);
+  const raw = await readBody(req, bodyLimits.labs);
+  if (raw === null) return fail("Платното е прекалено голямо.", 413);
+  const input = parseJson(raw);
+  if (input === undefined) return fail("Невалидни данни.");
   const check = action.or(lessonAction).or(sharedAction).safeParse(input);
   if (!check.success) return fail("Провери името, текста и размера на кода.");
   const a = check.data;
@@ -170,7 +151,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     );
   if (a.op === "check") {
     const status = await checkModel(settings.OPENAI_API_KEY!, send, a.model);
-    return result({ status });
+    return json({ status });
   }
   const now = Date.now();
   const idle = sql`NOT EXISTS (SELECT 1 FROM summit.lab_usage WHERE owner=${owner} AND state='pending' AND started>${now - recent})`;
@@ -259,7 +240,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
       await settle(db, cost);
       if (error) return fail(error, 502);
       const turn = history.turns.at(-1)!;
-      return result({
+      return json({
         reply: turn.reply,
         source: turn.version ? lastSource(history) : undefined,
         usage: await usage(),
@@ -270,7 +251,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     return paid(a.request, lessonPayload(a), false, sql`TRUE`, async (data, settle) => {
       const parsed = parseLesson(data, a);
       await settle(db, parsed.cost);
-      return parsed.result ? result(parsed.result) : fail(parsed.error!, 502);
+      return parsed.result ? json(parsed.result) : fail(parsed.error!, 502);
     });
   }
   const card = await getCard(db, owner, a.card);

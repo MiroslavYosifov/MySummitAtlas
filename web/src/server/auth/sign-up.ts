@@ -1,21 +1,17 @@
 import { authClient } from "./session";
 import { cookies } from "next/headers";
 import { recoveryCookie } from "./password";
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, readBody, trustedForm } from "../http/guard";
+import { requestOrigin } from "../http/origin";
 import { workspaceReturnTo } from "@/shared/routes";
 import { registrationLanguage, registrationPasswordLength, tutorialStart } from "@/shared/registration";
 
 export async function POST(request: Request) {
   const origin = requestOrigin(request);
-  if (
-    request.headers.get("origin") !== origin ||
-    request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded"
-  ) {
-    return new Response(null, { status: 403 });
-  }
+  if (!trustedForm(request)) return new Response(null, { status: 403 });
 
-  const body = await request.text();
-  if (body.length > 8192) return new Response(null, { status: 413 });
+  const body = await readBody(request, bodyLimits.form);
+  if (body === null) return new Response(null, { status: 413 });
   const fields = new URLSearchParams(body);
   const destination = new URL(workspaceReturnTo(fields.get("returnTo")), origin);
   const redirect = (status: string) => {

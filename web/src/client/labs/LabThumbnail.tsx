@@ -1,19 +1,30 @@
+import type { CSSProperties } from "react";
 import { memoryArt, octopusArt } from "@/shared/labs/tutorialArt";
 
+const image = (art: string) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}")`;
+
+// The light theme shows the octopus alone, without the deep sea painted behind it.
+const octopusDaylight = octopusArt.replace(
+  /<rect width="360" height="218"[\s\S]*?<g fill="#93cec7"[\s\S]*?<\/g>/,
+  '<ellipse cx="180" cy="176" rx="150" ry="30" fill="url(#shadow)" opacity=".2"/>',
+);
+const octopusCover = {
+  "--cover-dark": image(octopusArt),
+  "--cover-light": image(octopusDaylight),
+} as CSSProperties;
+const memoryCover = { "--cover": image(memoryArt), backgroundColor: "#1e2146" } as CSSProperties;
+
 export function LabThumbnail({ binary, topicId }: { binary: boolean; topicId?: string }) {
-  const art =
+  const cover =
     topicId === "topic-summit-octopus-anatomy" || topicId === "topic-summit-octopus"
-      ? octopusArt
-      : topicId === "topic-summit-memory" ? memoryArt : null;
-  if (art)
+      ? octopusCover
+      : topicId === "topic-summit-memory" ? memoryCover : null;
+  if (cover)
     return (
       <span
         aria-hidden="true"
-        className="lab-cover tutorial-cover"
-        style={{
-          backgroundColor: art === octopusArt ? "#0e2b43" : "#1e2146",
-          backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}")`,
-        }}
+        className={"lab-cover tutorial-cover" + (cover === octopusCover ? " octopus-cover" : "")}
+        style={cover}
       />
     );
   return (

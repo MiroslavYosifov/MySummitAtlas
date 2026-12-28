@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { Link2, Maximize2, Minimize2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { normalizeLink } from "@/shared/workspace/model";
 import { parent, type Card } from "@/shared/workspace/catalog";
@@ -12,6 +12,7 @@ import { useLessonAI } from "../labs/LessonAI";
 import { Notice } from "../ui/Notice";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { toneNames, Shade } from "../ui/fields";
+import { useKeyboardSpace } from "./useKeyboardSpace";
 import { MarkdownTools } from "./MarkdownTools";
 import { TagEditor } from "./TagEditor";
 import { availableTags } from "./tags";
@@ -93,6 +94,8 @@ type Props = {
   typeTag: (tag: string) => void;
   openBlocks: () => void;
   linkField: ReactNode;
+  /** Record type switcher, shown while adding. */
+  tabs?: ReactNode;
 };
 
 export function NoteComposer({
@@ -111,25 +114,10 @@ export function NoteComposer({
   typeTag,
   openBlocks,
   linkField,
+  tabs,
 }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const dialog = field.current?.closest("dialog");
-    if (expanded || !viewport || !dialog) return;
-    // Mobile keyboards can shrink and pan the visual viewport without resizing the page.
-    const update = () => {
-      dialog.style.setProperty("--note-height", viewport.height + "px");
-      dialog.style.setProperty("--note-offset", viewport.offsetTop + "px");
-    };
-    update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
-    return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
-    };
-  }, [expanded]);
+  useKeyboardSpace(field, !expanded);
   const [preview, show] = useState(false);
   const [panel, setPanel] = useState<"links" | "color" | "tools" | "ai" | null>(null);
   const [courseId, lessonId] = note.lessonRef?.split(":") ?? [];
@@ -168,6 +156,7 @@ export function NoteComposer({
         }
       }}
     >
+      {tabs}
       <header className="note-top">
         <div role="status">{expanded ? status : note.name.trim() || t("Бърза бележка")}</div>
         {expanded && (

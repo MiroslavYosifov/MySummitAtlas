@@ -5,6 +5,8 @@ import { WidgetEditor } from "../boards/WidgetEditor";
 import { Editor } from "../editors/Editor";
 import { PickList } from "../editors/PickList";
 import { RecordEditor } from "../knowledge/RecordEditor";
+import { QuickAdd } from "../knowledge/QuickAdd";
+import { isQuickCard } from "../knowledge/quickRecord";
 import { LabNodeEditor } from "../labs/LabNodeEditor";
 import { PlanEditor } from "../projects/PlanEditor";
 import { ConnectDialog } from "../ui/Connections";
@@ -26,6 +28,9 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
       entry={modal.entry}
       pendingTopic={modal.pendingTopic}
     />
+  ) : modal.type === "record" && !modal.generate && isQuickCard(modal.entry) &&
+    !ctx.api.data.library.items.some((item) => item.id === modal.entry.id) ? (
+    <QuickAdd key={modal.entry.id} ctx={ctx} entry={modal.entry} study={modal.study} />
   ) : modal.type === "record" ? (
     <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
   ) : modal.type === "connect" ? (

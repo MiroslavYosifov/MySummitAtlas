@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
-import { ArrowUp, ArrowDown, Copy, Trash2, Sparkles, X } from "lucide-react";
+import { ArrowUp, ArrowDown, Copy, Minimize2, Trash2, Sparkles, X } from "lucide-react";
 import {
   move,
   exerciseModes,
@@ -34,6 +34,8 @@ type Props = {
   remove: () => Promise<void>;
   discard: () => void;
   dirty: boolean;
+  /** Returns to the short form. Offered only while it can show every question. */
+  collapse?: () => void;
 };
 export function Builder({
   ctx,
@@ -48,10 +50,11 @@ export function Builder({
   remove,
   discard,
   dirty,
+  collapse,
 }: Props) {
   const rows = questions(card);
   const [selected, select] = useState(0),
-    [picker, pick] = useState(!existing && !generate),
+    [picker, pick] = useState(!existing && !generate && rows.length === 1 && !rows[0].question),
     [creating, generateMore] = useState(!!generate),
     [preview, tryIt] = useState(false),
     [error, warn] = useState("");
@@ -119,9 +122,16 @@ export function Builder({
           <div className="lb-trail">
             {t("База знания")} › <b>{t("Упражнения")}</b>
           </div>
-          <button className="s-ib" onClick={close} aria-label={t("Затвори")}>
-            <X size={20} />
-          </button>
+          <div className="ex-flex">
+            {collapse && !creating && rows.every((row) => !row.format || row.format === "open") && (
+              <button className="s-ib" onClick={collapse} aria-label={t("Кратък вид")} title={t("Кратък вид")}>
+                <Minimize2 size={18} />
+              </button>
+            )}
+            <button className="s-ib" onClick={close} aria-label={t("Затвори")}>
+              <X size={20} />
+            </button>
+          </div>
         </div>
         {creating ? (
           <Generator

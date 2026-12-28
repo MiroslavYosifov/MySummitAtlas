@@ -74,7 +74,24 @@ export function questionTextSize(rows: Question[]) {
 }
 export const bookCovers = ["wine", "rose", "brick", "mustard", "forest", "petrol", "sky", "night", "plum", "graphite"] as const;
 export type BookCover = typeof bookCovers[number];
+export const resourceKinds = {
+  docs: "Документация",
+  article: "Статия",
+  video: "Видео",
+  course: "Курс",
+  tool: "Инструмент",
+  other: "Друго",
+} as const;
+export const reviewStates = { todo: "За преглед", doing: "Преглеждам", done: "Прегледан" } as const;
+export const difficulties = { easy: "Лесно", medium: "Средно", hard: "Трудно" } as const;
+export const repeats = { daily: "Всеки ден", weekly: "Всяка седмица", monthly: "Всеки месец" } as const;
 export type Card = {
+  /** Book: the page reached so far. */
+  page?: number;
+  resourceKind?: keyof typeof resourceKinds;
+  review?: keyof typeof reviewStates;
+  difficulty?: keyof typeof difficulties;
+  repeat?: keyof typeof repeats;
   cover?: BookCover;
   createdAt?: number;
   updatedAt?: number;

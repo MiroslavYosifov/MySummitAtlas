@@ -140,36 +140,43 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
             {personal && cards.length > 1 && (
               <OrderButton ctx={ctx} list={cards} scope="cards" title={uiText(pageNames[page])} />
             )}
-            <Menu
-              label={uiText("Добави запис")}
-              className="s-btn accent"
-              button={
-                <>
-                  <Plus size={16} />
-                  {uiText("Нов запис")}
-                </>
-              }
-            >
-              {(close) => (
-                <>
-                  {types.map((k) => {
-                    const Icon = cardIcons[k];
-                    return (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          close();
-                          add(ctx, k);
-                        }}
-                      >
-                        <Icon />
-                        {uiText(labels[k][1])}
-                      </button>
-                    );
-                  })}
-                </>
-              )}
-            </Menu>
+            {page === "knowledge" ? (
+              <button className="s-btn accent" onClick={() => add(ctx, specific || "note")}>
+                <Plus size={16} />
+                {uiText(specific ? labels[specific][2] : "Нов запис")}
+              </button>
+            ) : (
+              <Menu
+                label={uiText("Добави запис")}
+                className="s-btn accent"
+                button={
+                  <>
+                    <Plus size={16} />
+                    {uiText("Нов запис")}
+                  </>
+                }
+              >
+                {(close) => (
+                  <>
+                    {types.map((k) => {
+                      const Icon = cardIcons[k];
+                      return (
+                        <button
+                          key={k}
+                          onClick={() => {
+                            close();
+                            add(ctx, k);
+                          }}
+                        >
+                          <Icon />
+                          {uiText(labels[k][1])}
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </Menu>
+            )}
           </>
         }
       >

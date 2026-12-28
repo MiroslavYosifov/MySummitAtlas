@@ -342,3 +342,325 @@
     font-size: 16px;
   }
 }
+
+/* One add form for every knowledge record. */
+.summit .s-dialog:has(.quick-add.note-quick) {
+  width: min(540px, calc(100vw - 32px));
+}
+.quick-add {
+  --side: 22px;
+}
+.quick-add.note-quick {
+  min-height: min(434px, 100dvh - 32px);
+}
+.quick-add.note-full {
+  --side: 30px;
+  height: min(680px, 90dvh);
+}
+.quick-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 12px 8px;
+}
+.quick-tabs {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.note-compose > .quick-tabs {
+  flex: none;
+  padding: 14px calc(var(--side) - 10px) 0;
+}
+.quick-tabs button {
+  --type: light-dark(#283a70, #b9cbff);
+  --type-bg: light-dark(#e2e9f6, #2b3857);
+  flex: none;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.quick-tabs .quick-note {
+  --type: light-dark(#93400e, #ffbe8a);
+  --type-bg: light-dark(#ffecdb, #4a3122);
+}
+.quick-tabs .quick-sheet {
+  --type: light-dark(#17603f, #8fe3bd);
+  --type-bg: light-dark(#def3e8, #1d4338);
+}
+.quick-tabs .quick-resource {
+  --type: light-dark(#1b5bb5, #9ccbff);
+  --type-bg: light-dark(#deecfd, #20405f);
+}
+.quick-tabs .quick-exercise {
+  --type: light-dark(#5b3fd0, #c7bcff);
+  --type-bg: light-dark(#ebe5ff, #38305e);
+}
+.quick-tabs button:hover {
+  background: var(--hover);
+}
+.quick-tabs button[aria-pressed="true"] {
+  color: var(--type);
+  background: var(--type-bg);
+}
+.summit .quick-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+.quick-add .note-main {
+  padding-top: 8px;
+}
+.quick-add .note-main > * {
+  flex-shrink: 0;
+}
+.summit .quick-add input.note-title {
+  font-size: 23px;
+}
+.summit .quick-add .note-main .note-body {
+  flex: 1 0 118px;
+}
+.summit .quick-add .quick-line {
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+}
+.quick-add :is(.quick-line, .quick-code, .quick-link, .quick-questions textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.quick-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: light-dark(#eef0f8, #242c42);
+}
+.quick-status button {
+  min-height: 42px;
+  padding: 6px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.quick-status button[aria-pressed="true"] {
+  color: var(--ink);
+  background: light-dark(white, #3a4563);
+  box-shadow: 0 1px 3px light-dark(#272d5418, #0004);
+}
+.summit .quick-add .quick-code,
+.summit .quick-add .quick-link {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 11px;
+  color: var(--ink);
+  background: light-dark(#f1f3f9, #131927);
+}
+.summit .quick-add .quick-code {
+  flex: 1 0 150px;
+  border: 0;
+  resize: none;
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.summit .quick-add .quick-link {
+  min-height: 48px;
+  font-size: 15px;
+  border: 1px solid var(--control-border);
+}
+.quick-questions ol {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.quick-questions li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+}
+.quick-questions li b {
+  min-width: 10px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.summit .quick-questions textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: 160px;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  resize: none;
+  field-sizing: content;
+}
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.quick-actions .note-chip {
+  min-height: 42px;
+  background-color: var(--surface);
+  font-weight: 560;
+}
+.summit .quick-actions select {
+  width: auto;
+  min-width: 112px;
+}
+.quick-hint {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 105px;
+}
+.quick-actions .note-chip span {
+  max-width: 180px;
+}
+.quick-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.quick-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.quick-options {
+  border-top: 1px solid var(--border);
+}
+.quick-options > :is(.s-field, .cover-picker, .tag-editor) {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 46px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+.quick-options > :last-child {
+  border-bottom: 0;
+}
+.quick-options :is(.s-field > span, .cover-picker > span, .tag-editor > label) {
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.quick-options .cover-picker > span b {
+  display: none;
+}
+.summit .quick-options :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+.summit .quick-options option {
+  background: var(--surface);
+}
+.quick-options .cover-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quick-options .cover-picker button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.quick-options .cover-picker svg {
+  width: 13px;
+}
+.quick-options .tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.summit .quick-options .tag-input input {
+  flex: 1 1 110px;
+  width: auto;
+}
+.quick-options .tag-editor .s-ib:disabled,
+.quick-options .tag-editor .tag-options {
+  display: none;
+}
+.quick-options .tag-editor:focus-within .tag-options {
+  display: flex;
+}
+.quick-options .tag-editor > :is(.tag-options, small) {
+  grid-column: 2;
+}
+.quick-add .note-bottom {
+  padding: 13px 18px 13px var(--side);
+}
+.quick-add .note-bottom small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.quick-add .note-save {
+  min-height: 46px;
+}
+@media (max-width: 960px) {
+  .summit .s-dialog:has(.quick-add.note-quick) {
+    width: min(540px, calc(100vw - 24px));
+  }
+  .quick-add.note-quick {
+    min-height: 0;
+    max-height: inherit;
+  }
+}
+@media (max-width: 660px) {
+  .quick-add {
+    --side: 16px;
+  }
+  .quick-head {
+    padding: 10px 6px 6px;
+  }
+  .quick-head {
+    align-items: flex-start;
+  }
+  .quick-tabs {
+    flex-wrap: wrap;
+  }
+  .quick-tabs button {
+    min-height: 36px;
+    padding: 5px 9px;
+  }
+  .quick-options > :is(.s-field, .cover-picker, .tag-editor) {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  /* iOS zooms into fields with smaller text. */
+  .summit .quick-add :is(input:not([type="checkbox"], .note-title), select, textarea) {
+    font-size: 16px;
+  }
+  .quick-add .note-bottom {
+    padding: 9px 12px 9px 16px;
+  }
+}

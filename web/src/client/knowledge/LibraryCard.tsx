@@ -15,7 +15,7 @@ import {
   ImageIcon,
   Video,
 } from "lucide-react";
-import { labels, statuses, type Card } from "@/shared/workspace/catalog";
+import { labels, resourceKinds, statuses, type Card } from "@/shared/workspace/catalog";
 import { t } from "../i18n";
 import { markdownPreview } from "../ui/markdownPreview";
 import { Menu } from "../ui/Menu";
@@ -24,6 +24,8 @@ import { savedQuestions } from "../learning/questionRules";
 import { modes } from "../labs/exercises/rules";
 import { score } from "../labs/LabStatus";
 import { coverColors } from "./BookCover";
+import { plainCode, recordFacts, repeatDue } from "./quickRecord";
+import { useBrowser } from "../useBrowser";
 
 function resourceInfo(url: string) {
   let domain = "",
@@ -43,6 +45,7 @@ function resourceInfo(url: string) {
 }
 
 function Preview({ item }: { item: Card }) {
+  const browser = useBrowser();
   const text = markdownPreview(item.details, 320);
   if (item.type === "exercise") {
     const total = savedQuestions(item).length;
@@ -55,7 +58,9 @@ function Preview({ item }: { item: Card }) {
         </span>
         <span className="entry-copy">
           <b>
-            {t(modes[item.exerciseMode ?? "practice"][0])} · {score(answered, total)}
+            {browser && repeatDue(item)
+              ? t("Време за повторение")
+              : t(modes[item.exerciseMode ?? "practice"][0]) + " · " + score(answered, total)}
           </b>
           <progress value={answered} max={total || 1} aria-label={t("Въпроси")} />
           <span>{text}</span>
@@ -76,7 +81,7 @@ function Preview({ item }: { item: Card }) {
           <strong>{item.name}</strong>
         </span>
         <span className="entry-copy">
-          <b>{t(statuses.book![item.status])}</b>
+          <b>{[t(statuses.book![item.status]), ...recordFacts(item)].join(" · ")}</b>
           <span>{text}</span>
         </span>
       </>
@@ -94,10 +99,10 @@ function Preview({ item }: { item: Card }) {
       </span>
       <span className="entry-copy">
         {sheet ? (
-          <code>{item.extra.trim().slice(0, 480) || text}</code>
+          <code>{plainCode(item.extra).slice(0, 480) || text}</code>
         ) : item.type === "resource" ? (
           <>
-            <b>{text || resource.kind}</b>
+            <b>{text || (item.resourceKind ? t(resourceKinds[item.resourceKind]) : resource.kind)}</b>
             <span>{resource.domain}</span>
           </>
         ) : (
@@ -130,7 +135,8 @@ export function LibraryCard({
 }) {
   const title = [
     item.name,
-    item.type === "resource" && resourceInfo(item.url).kind,
+    item.type === "resource" && !item.resourceKind && resourceInfo(item.url).kind,
+    ...recordFacts(item),
     category,
     ...(item.tags?.map((tag) => "#" + tag) ?? []),
   ]

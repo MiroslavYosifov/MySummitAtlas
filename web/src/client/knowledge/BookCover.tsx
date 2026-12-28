@@ -39,7 +39,8 @@ export function CoverPicker({ book, change }: { book: Card; change: (value: Book
   return (
     <div className="cover-picker" role="group" aria-label={t("Цвят на корицата")}>
       <span>
-        {t("Цвят на корицата")} · <b>{t(palette[current][0])}</b>
+        {t("Цвят на корицата")}
+        <b> · {t(palette[current][0])}</b>
       </span>
       <div>
         {bookCovers.map((key) => (

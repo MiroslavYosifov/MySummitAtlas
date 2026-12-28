@@ -24,7 +24,8 @@ export function useDraft<T>(
   const [saved, report] = useState<{ id: string; content: string; message: string } | null>(null);
   const content = JSON.stringify(value);
   const dirty = JSON.stringify(initial) !== content;
-  const found = !disabled && draft?.id === id ? draft : null;
+  // A draft that matches what is on screen has nothing left to restore.
+  const found = !disabled && draft?.id === id && JSON.stringify(draft.value) !== content ? draft : null;
   const theory = key.startsWith("theory-");
   const status =
     saved?.id === id && saved.content === content
@@ -87,6 +88,7 @@ export function useDraft<T>(
   return {
     clear,
     hasDraft: !!found && !dirty,
+    canRestore: !!found,
     bar:
       found && (!theory || !dirty) ? (
         <div className="u-line u-hint">

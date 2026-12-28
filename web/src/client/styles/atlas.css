@@ -532,6 +532,9 @@
   border: 1px solid light-dark(#c9deee, #2b3247);
   border-radius: 16px;
   background: light-dark(#ffffff, #151a28);
+  /* Inherited colours are already resolved for the page's theme, so the card sets its own. */
+  --ink: light-dark(#172e49, #eff5ff);
+  --accent: light-dark(#614fe4, #baafff);
   color: var(--ink);
 }
 /* The climb card is the accent of the page: night on the light theme, day on the dark one. */

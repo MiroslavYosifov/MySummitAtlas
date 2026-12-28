@@ -3,12 +3,11 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { translate, type Language } from "../i18n";
-import { Contours } from "../ui/Contours";
 import { Wordmark } from "../ui/Wordmark";
-import { AtlasTerrain } from "../workspace/AtlasTerrain";
 import { LanguageSelect, useVisitorLanguage } from "./LanguageSelect";
 import { Showcase } from "./Showcase";
 import { WorkspaceSignIn, authMode, type AuthMode, type AuthStatus } from "./WorkspaceSignIn";
+import { waterMap } from "./waterMap";
 
 // The same width as in public.css, where the form becomes a sheet at the bottom.
 const phone = "(max-width: 899px)";
@@ -24,16 +23,6 @@ function usePhone() {
   );
 }
 
-// Coloured hills are the learning paths of the preview. The gray ones fill the map around them.
-const hills = [
-  { tone: "teal", variant: 1, levels: 4, done: 4 },
-  { tone: "violet", variant: 0, levels: 4, done: 4 },
-  { tone: "orange", variant: 2, levels: 6, done: 6 },
-  { tone: "slate", variant: 3, levels: 5, done: 0 },
-  { tone: "slate", variant: 0, levels: 4, done: 0 },
-  { tone: "slate", variant: 2, levels: 5, done: 0 },
-];
-
 /** What a visitor sees before signing in: the idea, four steps to try and the way in. */
 export function PublicStart({ initial, ...result }: AuthStatus & { initial: Language }) {
   const [language, change] = useVisitorLanguage(initial);
@@ -42,6 +31,7 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
   const sheet = usePhone();
   const covered = sheet && open;
   const account = useRef<HTMLElement>(null);
+  const map = useRef<HTMLCanvasElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const t = (text: string) => translate(text, language);
   function start(target: AuthMode, button: HTMLElement) {
@@ -53,6 +43,7 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
     setOpen(false);
     requestAnimationFrame(() => opener.current?.focus());
   }
+  useEffect(() => waterMap(map.current!), []);
   useEffect(() => {
     // A link into the workspace needs an account, so show the form. It keeps the destination.
     function follow() {
@@ -74,17 +65,10 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
-  const title = t(mode === "up" ? "Създай свой атлас" : mode === "in" ? "Вход" : "Нова парола");
+  const title = t(mode === "up" ? "Регистрация" : mode === "in" ? "Вход" : "Нова парола");
   return (
     <main className="summit public-start" lang={language}>
-      <div className="public-map" aria-hidden="true">
-        <AtlasTerrain />
-        {hills.map(({ tone, variant, levels, done }, i) => (
-          <span key={i} className={"atlas-peak " + tone}>
-            <Contours variant={variant} total={levels} done={done} />
-          </span>
-        ))}
-      </div>
+      <canvas ref={map} className="public-map" aria-hidden="true" />
       <div className="public-page">
         <div className="public-card">
           <header inert={covered}>
@@ -115,15 +99,15 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
         </div>
         <Showcase language={language} inert={covered} />
         <div className="public-bar" inert={covered}>
+          <button type="button" className="s-btn" onClick={(event) => start("in", event.currentTarget)}>
+            {t("Вход")}
+          </button>
           <button
             type="button"
             className="s-btn accent"
             onClick={(event) => start("up", event.currentTarget)}
           >
-            {t("Създай свой атлас")}
-          </button>
-          <button type="button" className="s-btn" onClick={(event) => start("in", event.currentTarget)}>
-            {t("Вход")}
+            {t("Регистрация")}
           </button>
         </div>
       </div>

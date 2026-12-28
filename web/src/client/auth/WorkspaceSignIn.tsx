@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 const registrationErrors: Record<string, string> = {
   invalid: "Въведи валиден имейл и парола с поне 8 символа.",
+  mismatch: "Паролите не съвпадат.",
   "email-unavailable": "В момента не можем да изпратим потвърждение до този имейл.",
   "rate-limit": "Твърде много опити. Опитай отново по-късно.",
   unavailable: "Регистрацията временно не е достъпна.",
@@ -18,7 +19,7 @@ const recoveryErrors: Record<string, string> = {
   unavailable: "Възстановяването временно не е достъпно.",
   "rate-limit": registrationErrors["rate-limit"],
   expired: "Връзката е невалидна или е изтекла. Поискай нова и я отвори в същия браузър.",
-  mismatch: "Паролите не съвпадат.",
+  mismatch: registrationErrors.mismatch,
   weak: "Избери по-силна парола с поне 8 символа.",
   same: "Новата парола трябва да се различава от старата.",
   retry: "Паролата не беше променена. Опитай отново.",
@@ -59,12 +60,19 @@ export function WorkspaceSignIn({
       : undefined;
   const newPassword = registering || changing;
   const [failure, setFailure] = useState(status);
+  const [mismatch, setMismatch] = useState(false);
   const [pending, setPending] = useState(false);
   const [returnTo, setReturnTo] = useState("/");
   const [shown, show] = useState(false);
   const uiText = (message: string) => translate(message, language);
   const error =
-    (recovering ? recoveryError : registering ? registrationError : "") ||
+    (recovering
+      ? recoveryError
+      : registering
+        ? mismatch
+          ? registrationErrors.mismatch
+          : registrationError
+        : "") ||
     (!failure && !registering && registration === "confirm-failed"
       ? "Ако вече потвърди имейла си, влез с паролата си. Иначе опитай да се регистрираш отново."
       : !registering && failure === "invalid"
@@ -72,6 +80,15 @@ export function WorkspaceSignIn({
         : !registering && failure === "unavailable"
           ? "Входът временно не е достъпен."
           : "");
+  // Catch a typo before the page reloads, so the email stays filled in.
+  function register(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    if (fields.get("password") === fields.get("confirmPassword")) return;
+    event.preventDefault();
+    setMismatch(true);
+    form.querySelector<HTMLInputElement>('input[name="confirmPassword"]')!.focus();
+  }
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -131,9 +148,9 @@ export function WorkspaceSignIn({
           )}
         </p>
       ) : (
-        <nav className="auth-tabs" aria-label={uiText("Вход или нов атлас")}>
+        <nav className="auth-tabs" aria-label={uiText("Вход или регистрация")}>
           {tab("in", "/?signIn=form", "Вход")}
-          {tab("up", "/?registration=form", "Нов атлас")}
+          {tab("up", "/?registration=form", "Регистрация")}
         </nav>
       )}
       {recovering && recovery === "sent" && (
@@ -153,7 +170,7 @@ export function WorkspaceSignIn({
       )}
       <form
         className="s-fields sign-in-fields"
-        onSubmit={registering || recovering ? undefined : signIn}
+        onSubmit={registering ? register : recovering ? undefined : signIn}
         method="post"
         action={recovering ? "/auth/password" : registering ? "/auth/sign-up" : "/auth/sign-in"}
       >
@@ -210,12 +227,12 @@ export function WorkspaceSignIn({
             ).replace("{min}", String(registrationPasswordLength))}
           </small>
         )}
-        {changing && (
+        {newPassword && (
           <label>
             {uiText("Повтори паролата")}
             <input
               name="confirmPassword"
-              type="password"
+              type={registering && shown ? "text" : "password"}
               autoComplete="new-password"
               minLength={registrationPasswordLength}
               maxLength={256}
@@ -236,7 +253,7 @@ export function WorkspaceSignIn({
               : recovering
                 ? "Изпрати връзка"
                 : registering
-                  ? "Създай атласа"
+                  ? "Регистрирай се"
                   : "Влез",
           )}
         </button>

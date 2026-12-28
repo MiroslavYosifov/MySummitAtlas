@@ -31,6 +31,7 @@ export async function POST(request: Request) {
   if (!email || email.length > 254 || !password || password.length < registrationPasswordLength || password.length > 256) {
     return redirect("invalid");
   }
+  if (password !== fields.get("confirmPassword")) return redirect("mismatch");
 
   const auth = await authClient();
   if (!auth) return redirect("unavailable");

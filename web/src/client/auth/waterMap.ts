@@ -15,11 +15,11 @@ const hills = [
 const levels = Array.from({ length: 12 }, (_, i) => 0.04 + i * 0.085);
 // Teal, orange and violet hills, and blue for the ground between them.
 const light = {
-  rest: "rgba(140,152,170,0.26)",
+  rest: "rgba(140,152,170,0.15)",
   tones: ["10,122,106", "217,96,30", "85,70,214", "70,110,175"],
 };
 const dark = {
-  rest: "rgba(150,166,190,0.1)",
+  rest: "rgba(150,166,190,0.06)",
   tones: ["92,190,172", "255,150,96", "170,158,255", "120,165,215"],
 };
 /** How long the lines stay lit after the pointer stops. */

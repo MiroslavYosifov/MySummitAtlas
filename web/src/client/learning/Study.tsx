@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
-import { AddSubtopic, Subtopics, TopicHeading } from "./Subtopics";
+import { AddSubtopic, CompleteTopic, Subtopics, TopicHeading } from "./Subtopics";
 import type { Context } from "../workspace/context";
 
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
@@ -362,27 +362,30 @@ function Topic({
           </button>
         </div>
       </section>
-      {(previous || next) && (
-        <nav className="study-navigation" aria-label={uiText("Учебни теми")}>
-          {previous && (
-            <button onClick={() => ctx.go("learning", studyPath(course.id, previous.id))}>
-              <span>← {previous.name}</span>
-            </button>
-          )}
-          {next && (
-            <button
-              className="study-forward"
-              onClick={() => ctx.go("learning", studyPath(course.id, next.id))}
-            >
-              <span>
-                <small>{uiText("Следваща тема")}</small>
-                {next.name}
-              </span>
-              <ChevronRight size={19} />
-            </button>
-          )}
-        </nav>
-      )}
+      <div className="study-foot">
+        {(previous || next) && (
+          <nav className="study-navigation" aria-label={uiText("Учебни теми")}>
+            {previous && (
+              <button onClick={() => ctx.go("learning", studyPath(course.id, previous.id))}>
+                <span>← {previous.name}</span>
+              </button>
+            )}
+            {next && (
+              <button
+                className="study-forward"
+                onClick={() => ctx.go("learning", studyPath(course.id, next.id))}
+              >
+                <span>
+                  <small>{uiText("Следваща тема")}</small>
+                  {next.name}
+                </span>
+                <ChevronRight size={19} />
+              </button>
+            )}
+          </nav>
+        )}
+        <CompleteTopic ctx={ctx} course={course} lesson={lesson} />
+      </div>
       {picked !== null && (
         <Dialog title={uiText("Свържи с учебната тема")} close={() => setPicked(null)} compact>
           <div className="u-stack study-picker">

@@ -79,7 +79,7 @@ export function TopicPage({ ctx, topic, selected, detail }: Props & { selected?:
               onClick={() => ctx.go("learning", lesson.path)}
             >
               <span className="lab-contour">
-                <Contours total={2} variant={1} />
+                <Contours total={2} variant={1} dot />
               </span>
               <span>{lesson.name}</span>
             </button>

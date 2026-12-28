@@ -38,6 +38,7 @@ export function Contours({
   marker = false,
   summit = false,
   route = false,
+  dot = false,
 }: {
   variant?: number;
   total: number;
@@ -45,6 +46,8 @@ export function Contours({
   marker?: boolean;
   summit?: boolean;
   route?: boolean;
+  /** A solid center, for small icons. */
+  dot?: boolean;
 }) {
   // Very long paths use a representative set of levels, keeping the count legible in the caption.
   const levels = Math.min(20, Math.max(1, total));
@@ -84,6 +87,7 @@ export function Contours({
           className={i < filled ? "climbed" : undefined}
         />
       ))}
+      {dot && <circle cx="-3" cy="-3" r="20" style={{ fill: "currentColor", stroke: "none" }} />}
       {summit && <path d="M-6 5L0 -6L6 5Z" className="summit-marker" />}
       {marker && <circle cx={x * point} cy={y * point} r="7" className="climb-marker" />}
       {route && total > 0 && <Ascent fraction={done / total} variant={variant} />}

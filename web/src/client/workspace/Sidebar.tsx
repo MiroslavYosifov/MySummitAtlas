@@ -50,7 +50,7 @@ export function MobileNav({
           >
             {key === "learning" ? (
               <span className="nav-contour">
-                <Contours total={2} variant={1} />
+                <Contours total={2} variant={1} dot />
               </span>
             ) : (
               <Icon size={21} aria-hidden="true" />
@@ -138,7 +138,7 @@ export function Sidebar({
                 >
                   {k === "learning" ? (
                     <span className="nav-contour">
-                      <Contours total={2} variant={1} />
+                      <Contours total={2} variant={1} dot />
                     </span>
                   ) : (
                     <Icon size={20} />

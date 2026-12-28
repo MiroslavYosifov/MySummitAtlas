@@ -191,7 +191,12 @@
 .lab-thumbnail { flex: none; background: #183451; width: 74px; border-radius: 9px; }
 .lab-graphic .lab-cover { width:100%; border-radius:14px; }
 .lab-spotlight .lab-graphic { width:min(100%, 300px); margin:auto; padding: 8px 0; }
-.lab-cover.tutorial-cover { background-position: center; background-size: contain; background-repeat: no-repeat; }
+.octopus-cover { --cover: var(--cover-dark); background-color: #0e2b43; }
+.summit[data-theme="light"] .octopus-cover {
+  --cover: var(--cover-light);
+  background-color: #dcedf4;
+}
+.lab-cover.tutorial-cover { background-image: var(--cover); background-position: center; background-size: contain; background-repeat: no-repeat; }
 .lb-topic-page > .x-head { gap: 5px; }
 .lb-topic-page > .x-head > .s-ib { margin-right: 0; }
 .lb-topic-page > .x-head > .s-menu { margin-left: auto; }

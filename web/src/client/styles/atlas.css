@@ -373,7 +373,6 @@
   max-width: 16cqi;
   color: var(--ink);
   text-align: center;
-  transition: opacity 0.16s;
 }
 .atlas-peak.teal {
   --peak: light-dark(#0a7a6a, #5fd3bd);
@@ -394,6 +393,7 @@
   flex: none;
   width: calc(var(--size) * var(--wide) * var(--unit));
   overflow: visible;
+  transition: filter 0.16s;
 }
 .atlas-peak path {
   fill: color-mix(in srgb, var(--peak) 14%, var(--surface));
@@ -460,9 +460,16 @@
 .atlas-peak:focus-visible {
   border-radius: 18px;
 }
+/* Bright rings would wash out on white, so the light theme only gets richer colour. */
+.atlas-peak {
+  --glow: 1;
+}
+.summit[data-theme="dark"] .atlas-peak {
+  --glow: 1.25;
+}
 @media (hover: hover) {
-  .atlas-map:has(.atlas-peak:hover) .atlas-peak:not(:hover) {
-    opacity: 0.4;
+  .atlas-peak:hover svg {
+    filter: saturate(1.6) brightness(var(--glow));
   }
 }
 .atlas-map[data-peaks="1"] .atlas-peak:nth-child(1) {

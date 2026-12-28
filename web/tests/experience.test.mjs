@@ -222,6 +222,10 @@ test("a new account is guided until the tutorial ends, then finished topics leav
   assert.equal(selectedFocus(ctx({ ...path, courses: [finished] }))[0].next, "Завършена пътека");
   assert.match(render(AtlasHero, { ctx: ctx({ courses: [finished] }) }), /Създай своя пътека/);
   assert.doesNotMatch(render(AtlasHero, { ctx: ctx() }), /Създай своя пътека/);
+  // An empty place for the first own path stands next to the tutorial until there is one.
+  const own = { ...course, id: "course-own", name: "Mine" };
+  assert.match(render(AtlasHero, { ctx: ctx() }), /data-peaks="2".*data-new="true".*Добави първата си тема/);
+  assert.doesNotMatch(render(AtlasHero, { ctx: ctx({ courses: [course, own] }) }), /data-new="true"/);
 });
 
 test("a knowledge record can be deleted from its own page", async () => {

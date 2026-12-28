@@ -102,14 +102,17 @@
 .home-layout {
   container-type: inline-size;
 }
+.s-page:has(> .home-layout) {
+  padding-block: 20px;
+}
 .home-blocks {
-  gap: 20px;
+  gap: 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .home-blocks > :is(.home-labs, .home-focus, .home-tasks, .home-expedition) {
   grid-column: span 1;
-  min-height: 285px;
-  padding: 22px;
+  min-height: 228px;
+  padding: 20px;
   border-radius: 20px;
   box-shadow: none;
   gap: 0;
@@ -128,7 +131,7 @@
 }
 .home-tasks .s-task {
   border-bottom: 1px solid var(--line);
-  padding: 13px 20px;
+  padding: 11px 20px;
   align-items: flex-start;
 }
 .home-tasks .s-task .s-tick {
@@ -155,7 +158,7 @@
 .home-blocks > :is(.home-tasks, .home-focus) {
   --tone: light-dark(#6a4fd8, #a99bff);
   --line: light-dark(#e6ebf5, #252c3f);
-  --row: 48px;
+  --row: 44px;
   padding: 0;
   overflow: hidden;
   background: light-dark(#fff, #151b28);
@@ -167,9 +170,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 56px;
+  min-height: 50px;
   margin: 0;
-  padding: 10px 20px;
+  padding: 8px 20px;
   font-size: 17px;
   background: light-dark(#f6f8fd, #1c2233);
   border-bottom: 1px solid var(--line);
@@ -312,8 +315,8 @@
   border-radius: 20px;
   overflow: hidden;
   background: var(--surface);
-  min-height: clamp(410px, 39cqw, 475px);
-  padding: 26px;
+  min-height: clamp(410px, 39cqw, 455px);
+  padding: 20px 26px;
   color: var(--ink);
 }
 .atlas-hero[data-empty="true"] {
@@ -357,7 +360,7 @@
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  row-gap: 18px;
+  row-gap: 8px;
   align-items: center;
   justify-items: center;
 }
@@ -505,7 +508,7 @@
 }
 .atlas-legend {
   grid-column: 1;
-  margin-top: clamp(30px, 5cqw, 80px);
+  margin-top: 16px;
   color: var(--muted);
   max-width: 225px;
   font-size: 13px;
@@ -527,8 +530,8 @@
 }
 .atlas-climb {
   grid-column: 1;
-  margin-top: 17px;
-  padding: 120px 18px 18px;
+  margin-top: 13px;
+  padding: 106px 18px 16px;
   border: 1px solid light-dark(#c9deee, #2b3247);
   border-radius: 16px;
   background: light-dark(#ffffff, #151a28);
@@ -545,7 +548,7 @@
   color-scheme: light;
 }
 .atlas-climb .sky-scene {
-  height: 150px;
+  height: 136px;
 }
 .atlas-here {
   display: flex;
@@ -608,10 +611,9 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
-  height: 100%;
-  min-height: 285px;
-  padding: 20px 22px;
+  gap: 20px;
+  flex: 1;
+  padding: 18px 22px;
   cursor: pointer;
 }
 .lab-copy {
@@ -669,6 +671,33 @@
 .spotlight-open:focus-visible::after {
   border-radius: 19px;
   box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+/* On a laptop the map and the three cards still fit on one screen. */
+@media (max-height: 800px) and (min-width: 1000px) {
+  .s-page:has(> .home-layout) {
+    padding-block: 14px;
+  }
+  .home-blocks {
+    gap: 14px;
+  }
+  .home-blocks > :is(.home-labs, .home-focus, .home-tasks, .home-expedition) {
+    min-height: 184px;
+  }
+  .atlas-hero {
+    min-height: 370px;
+    padding-block: 16px;
+  }
+  .atlas-climb {
+    margin-top: 10px;
+    padding-top: 84px;
+  }
+  .atlas-climb .sky-scene {
+    height: 114px;
+  }
+  .atlas-legend {
+    display: none;
+  }
 }
 
 @container (max-width:920px) {
@@ -783,7 +812,7 @@
   .atlas-map { margin-top: -5px; }
   .atlas-climb .climb-action { margin-top: 12px; }
   .atlas-climb {
-    padding: 120px 16px 16px;
+    padding: 106px 16px 16px;
   }
   .lab-spotlight {
     padding-inline: 17px;

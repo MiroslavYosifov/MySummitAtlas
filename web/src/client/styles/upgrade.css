@@ -96,10 +96,6 @@
   cursor: pointer;
   margin-left: auto;
 }
-.ls-chat .ls-compose {
-  max-height: 72%;
-  overflow-y: auto;
-}
 .summit .u-code {
   flex: 1;
   display: flex;
@@ -371,7 +367,7 @@
   line-height: 1.55;
   border: none;
   background-color: transparent;
-  padding: 0 6px 0 0;
+  padding: 0 28px 0 0;
   min-height: 26px;
   width: auto;
   max-width: 100%;

@@ -120,14 +120,18 @@ test("home starts with the octopus then opens the most recently created lab", as
           [...entries, ...extra],
           entries.filter((e) => e.kind === "card"),
         ),
+        courses: entries.filter((e) => e.kind === "course"),
         prefs: { focus: ["topic-summit-octopus-anatomy"] },
       },
     });
   assert.match(home(), /Inside and Outside an Octopus/);
+  // The starter card leads to the learning path, a personal lab opens directly.
+  assert.match(home(), /class="lab-graphic" aria-label="Отвори пътеката"/);
   const first = { ...newTopic(folder.id, "Caching"), created: 101, pin: true };
   const latest = { ...newTopic(folder.id, "Routing"), created: 102 };
   assert.match(home([latest, first]), /Routing/);
   assert.match(home([first]), /Caching/);
+  assert.match(home([first]), /class="lab-graphic" aria-label="AI визуализация"/);
 });
 
 test("home map uses real completion, opens a leaf and honors the focused lesson", async () => {

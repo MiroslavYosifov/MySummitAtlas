@@ -27,6 +27,7 @@
 }
 .home-blocks .home-tasks > .x-scroll:has(> .x-muted) {
   display: grid;
+  justify-content: stretch;
   place-items: center;
   text-align: center;
 }

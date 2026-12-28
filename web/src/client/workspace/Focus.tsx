@@ -143,7 +143,12 @@ export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof
           {t("Избери запис")}
         </button>
       </div>
-      {!active.length && <p className="focus-empty">{t("Избери до три записа, за да ги виждаш тук.")}</p>}
+      {!active.length && (
+        <p className="focus-empty home-empty">
+          <Crosshair size={22} aria-hidden="true" />
+          {t("Избери до три записа, за да ги виждаш тук.")}
+        </p>
+      )}
       <div className="focus-list">
         {active.map((i) => (
           <div key={i.id}>

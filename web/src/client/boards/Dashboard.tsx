@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House, ChevronDown, ChevronUp, ListChecks } from "lucide-react";
 import type { Context } from "../workspace/context";
 import type { Widget, Board } from "@/shared/workspace/catalog";
 import { TaskRow } from "../projects/TaskRow";
@@ -26,7 +26,7 @@ function WidgetList<T>({
   items: T[];
   previewLimit?: number;
   className?: string;
-  empty: string;
+  empty: ReactNode;
   action?: ReactNode;
   children: (item: T) => ReactNode;
 }) {
@@ -84,7 +84,20 @@ export function WidgetBody({
         <WidgetList
           items={tasks}
           previewLimit={previewLimit}
-          empty={uiText(canAddTask ? "Няма задачи с този филтър." : "Създай проект, за да добавиш задачи.")}
+          empty={
+            previewLimit ? (
+              <span className="home-empty">
+                <ListChecks size={22} aria-hidden="true" />
+                {uiText(
+                  canAddTask
+                    ? "Задачите, по които работиш в момента, ще се показват тук."
+                    : "Създай проект, за да добавиш задачи.",
+                )}
+              </span>
+            ) : (
+              uiText(canAddTask ? "Няма задачи с този филтър." : "Създай проект, за да добавиш задачи.")
+            )
+          }
           action={
             <button
               type="button"

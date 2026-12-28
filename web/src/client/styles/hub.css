@@ -1579,55 +1579,6 @@ button.s-ident:hover b,
   margin-left: auto;
   flex-shrink: 0;
 }
-.summit.login-gate {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  --veil: light-dark(transparent, #101420ad);
-  background: linear-gradient(var(--veil), var(--veil)), #f9f1e7 url("/hub/ridge.webp") 68% center/cover no-repeat;
-  padding: 18px;
-}
-.login-gate > div {
-  position: relative;
-  width: min(100%, 400px);
-  min-width: 0;
-  border-radius: 21px;
-  background: light-dark(#fffffff7, #1a2030fa);
-  padding: 40px clamp(20px, 5vw, 36px) 32px;
-  text-align: center;
-  box-shadow: 0 12px 48px #13204f18;
-}
-.login-gate img {
-  margin: 0 auto 10px;
-}
-.login-gate p {
-  margin: 14px auto 23px;
-  max-width: 30ch;
-}
-.login-gate .sign-in-fields {
-  padding: 0;
-  text-align: left;
-}
-.login-gate .s-language {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  min-height: 32px;
-  font-size: 12px;
-  gap: 4px;
-  padding-inline: 8px;
-}
-.login-gate .sign-in-fields > .s-btn { width: 100%; }
-.login-gate .sign-in-fields [role="alert"] {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  text-align: left;
-  color: light-dark(#b42335, var(--danger));
-  margin: 0;
-  max-width: none;
-  line-height: 1.5;
-}
 .sign-in-fields [role="alert"] svg { flex: none; margin-top: 2px; }
 .sign-in-fields #password-help { margin-top: -10px; }
 .sign-in-fields label {
@@ -2401,4 +2352,3 @@ button.s-ident:hover b,
   background: #060912a6;
 }
 
-.sign-in-fields .forgot-link { align-self: flex-end; justify-self: end; margin-top: -6px; }

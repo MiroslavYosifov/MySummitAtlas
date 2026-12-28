@@ -165,20 +165,32 @@ test("home map uses real completion, opens a leaf and honors the focused lesson"
   assert.match(map([{ ...a, lessons: a.lessons.map((l) => ({ ...l, done: true })) }]), /Завършена пътека/);
 });
 
-test("visitors see a working lab before sign-in, in their browser language", async () => {
+test("visitors see what the app is for next to the forms, in their browser language", async () => {
   const { PublicStart } = await import("../src/client/auth/PublicStart.tsx");
-  const { publicDemo } = await import("../src/server/workspace/public-demo.ts");
+  const { LabPreview } = await import("../src/client/auth/LabPreview.tsx");
+  const { LearningPreview, NotePreview, ProjectPreview } = await import("../src/client/auth/previews.tsx");
+  const { translate } = await import("../src/client/i18n/index.ts");
   const { preferredLanguage } = await import("../src/shared/languages.ts");
   assert.equal(preferredLanguage("ko-KR,ko;q=0.9,en;q=0.8"), "ko");
   assert.equal(preferredLanguage("de-DE,bg;q=0.8"), "bg");
   assert.equal(preferredLanguage("de-DE"), "en");
   assert.equal(preferredLanguage(null), "en");
-  assert.match(publicDemo, /Content-Security-Policy[\s\S]*labHeight[\s\S]*<\/body>/);
-  const html = render(PublicStart, { demo: publicDemo, initial: "en" });
+  const html = render(PublicStart, { initial: "en" });
   assert.match(html, /Create your atlas/);
-  assert.match(html, /sandbox="allow-scripts"/);
-  assert.match(html, /href="\/\?signIn=form"/);
-  assert.match(render(WorkspaceSignIn, { initial: "en" }), /Sign in/);
+  assert.equal(html.match(/role="tab"/g).length, 4);
+  assert.match(html, /10 of 40 topics climbed/);
+  assert.match(html, /action="\/auth\/sign-in"/);
+  assert.match(html, /data-open="false"/);
+  // Every word of the previews is translated.
+  for (const language of ["en", "ko"])
+    for (const Preview of [LearningPreview, LabPreview, NotePreview, ProjectPreview])
+      assert.doesNotMatch(render(Preview, { t: (text) => translate(text, language) }), /[а-я]/i);
+  assert.match(render(LabPreview, { t: (text) => text }), /Растяща луна.*Осветени са 76%/);
+
+  const failed = render(PublicStart, { initial: "en", registration: "invalid" });
+  assert.match(failed, /data-open="true"/);
+  assert.match(failed, /action="\/auth\/sign-up"[\s\S]*role="alert"/);
+  assert.doesNotMatch(failed, /name="confirmPassword"/);
   assert.match(render(WorkspaceSignIn, { registration: "form" }), /href="\/\?signIn=form"/);
 });
 

@@ -176,7 +176,7 @@ test("visitors see what the app is for next to the forms, in their browser langu
   assert.equal(preferredLanguage("de-DE"), "en");
   assert.equal(preferredLanguage(null), "en");
   const html = render(PublicStart, { initial: "en" });
-  assert.match(html, /Create your atlas/);
+  assert.match(html, /Sign up/);
   assert.equal(html.match(/role="tab"/g).length, 4);
   assert.match(html, /10 of 40 topics climbed/);
   assert.match(html, /action="\/auth\/sign-in"/);
@@ -190,7 +190,7 @@ test("visitors see what the app is for next to the forms, in their browser langu
   const failed = render(PublicStart, { initial: "en", registration: "invalid" });
   assert.match(failed, /data-open="true"/);
   assert.match(failed, /action="\/auth\/sign-up"[\s\S]*role="alert"/);
-  assert.doesNotMatch(failed, /name="confirmPassword"/);
+  assert.match(failed, /name="confirmPassword"/);
   assert.match(render(WorkspaceSignIn, { registration: "form" }), /href="\/\?signIn=form"/);
 });
 

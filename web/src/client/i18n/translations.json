@@ -373,10 +373,6 @@
     "Turn your curiosity into a map",
     "호기심을 지도로 만들어 보세요"
   ],
-  "Създай свой атлас": [
-    "Create your atlas",
-    "나만의 아틀라스 만들기"
-  ],
   "Първата ти експедиция": [
     "Your first expedition",
     "첫 번째 탐험"
@@ -4514,10 +4510,7 @@
   "Създай визуализация с AI и я изследвай.": ["Create a visualization with AI and explore it.", "AI로 시각화를 만들고 탐색해 보세요."],
   "Върху какво работиш сега?": ["What are you working on now?", "지금 무엇을 하고 있나요?"],
   "Избери до три теми": ["Choose up to three topics", "주제를 최대 3개까지 선택하세요"],
-  "Нов атлас": ["New atlas", "새 아틀라스"],
-  "Вход или нов атлас": ["Sign in or start a new atlas", "로그인 또는 새 아틀라스"],
   "Влез": ["Sign in", "로그인"],
-  "Създай атласа": ["Create the atlas", "아틀라스 만들기"],
   "Забравена парола": ["Forgot password", "비밀번호 찾기"],
   "Започваш с празна карта и първия си връх.": ["You start with an empty map and your first summit.", "빈 지도와 첫 번째 정상에서 시작합니다."],
   "Поне {min} символа.": ["At least {min} characters.", "{min}자 이상 입력하세요."],
@@ -4579,5 +4572,8 @@
   "Чеклист {done} от {total}": ["Checklist {done} of {total}", "체크리스트 {done}/{total}"],
   "От бележката „Фазите на Луната“": ["From the note “Phases of the Moon”", "‘달의 위상’ 메모에서"],
   "Тема: Астрономия": ["Topic: Astronomy", "주제: 천문학"],
-  "Бележка: Фазите на Луната": ["Note: Phases of the Moon", "메모: 달의 위상"]
+  "Бележка: Фазите на Луната": ["Note: Phases of the Moon", "메모: 달의 위상"],
+  "Регистрация": ["Sign up", "회원가입"],
+  "Регистрирай се": ["Sign up", "가입하기"],
+  "Вход или регистрация": ["Sign in or sign up", "로그인 또는 회원가입"]
 }

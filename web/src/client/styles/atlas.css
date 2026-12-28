@@ -532,9 +532,9 @@
   grid-column: 1;
   margin-top: 13px;
   padding: 106px 18px 16px;
-  border: 1px solid light-dark(#c9deee, #2b3247);
+  border: 1px solid light-dark(#d5e5f1, #3a4365);
   border-radius: 16px;
-  background: light-dark(#ffffff, #151a28);
+  background: light-dark(#ffffff, #262d47);
   /* Inherited colours are already resolved for the page's theme, so the card sets its own. */
   --ink: light-dark(#172e49, #eff5ff);
   --accent: light-dark(#614fe4, #baafff);
@@ -555,14 +555,14 @@
   gap: 8px;
   align-items: center;
   font-size: 14px;
-  color: light-dark(#9c3f08, #ffb084);
+  color: light-dark(#9c4a1c, #ffc3a3);
 }
 .atlas-here::before {
   content: "";
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: light-dark(#ea5b0c, #ff7a2f);
+  background: light-dark(#ec7a3c, #ff9d6e);
 }
 .summit-scene h2 {
   font-size: 21px;
@@ -589,15 +589,15 @@
   overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.42;
-  color: light-dark(#4d5b78, #b1bacf);
+  color: light-dark(#4d5b78, #c1c9df);
   margin: 0;
   font-weight: 450;
 }
 .atlas-climb .climb-action {
   margin-top: 16px;
   border-radius: 11px;
-  background: light-dark(#16294a, #f1f3fa);
-  color: light-dark(#ffffff, #16294a);
+  background: light-dark(#2f4468, #e6eafa);
+  color: light-dark(#ffffff, #263251);
   min-height: 44px;
   width: 100%;
   font-size: 15px;

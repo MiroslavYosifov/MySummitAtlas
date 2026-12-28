@@ -24,7 +24,7 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
     sun = rest,
     goal = rest;
   // The card's own background, so the scene melts into the text below it.
-  const body: Color = dark ? [21, 26, 40] : [255, 255, 255];
+  const body: Color = dark ? [38, 45, 71] : [255, 255, 255];
   const peakX = W * 0.44;
   const peak = (u: number) => {
     const d = Math.abs(u - peakX);
@@ -47,7 +47,7 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
   function draw() {
     g.globalAlpha = 1;
     const sky = g.createLinearGradient(0, 0, 0, 150);
-    const colors = dark ? ["#0a0e1a", "#111c31", "#17243a"] : ["#a9d3f2", "#dceefa", "#f6f3ee"];
+    const colors = dark ? ["#1f2642", "#303a62", "#484f7b"] : ["#b9dbf3", "#e3f0fa", "#f8f4ef"];
     [0, 0.7, 1].forEach((at, i) => sky.addColorStop(at, colors[i]));
     g.fillStyle = sky;
     g.fillRect(0, 0, W, H);
@@ -89,9 +89,9 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
       ]);
       glow(19, [
         [0, "#fff3cf"],
-        [0.55, "#ffd67d"],
-        [0.9, "#ffc55c"],
-        [1, "rgba(255,197,92,0)"],
+        [0.55, "#ffdf9c"],
+        [0.9, "#ffd282"],
+        [1, "rgba(255,210,130,0)"],
       ]);
     }
 
@@ -99,10 +99,10 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
       (u) => 108 - 12 * Math.sin(u / 47 + 1.2) + ridge(u, 3, 9),
       -sun * 3,
       88,
-      dark ? [52, 74, 104] : [148, 186, 214],
+      dark ? [104, 116, 164] : [164, 196, 220],
       dark ? 0.55 : 0.5,
     );
-    mountains(peak, -sun * 7, 62, dark ? [44, 66, 92] : [104, 148, 184], dark ? 0.95 : 0.72);
+    mountains(peak, -sun * 7, 62, dark ? [78, 92, 138] : [124, 162, 194], dark ? 0.95 : 0.72);
 
     const flagX = peakX - sun * 7,
       flagY = peak(peakX) + 0.5;
@@ -118,7 +118,7 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
     g.lineTo(flagX + 6.5, flagY - 7.6 + Math.sin(time * 3) * 0.6);
     g.lineTo(flagX, flagY - 5.2);
     g.closePath();
-    g.fillStyle = dark ? "#ff7a2f" : "#ea5b0c";
+    g.fillStyle = dark ? "#ff9d6e" : "#ec7a3c";
     g.fill();
 
     // At night only a hint of the clouds is left. A wide card needs more of them to stay covered.
@@ -134,11 +134,12 @@ export function summitScene({ brush: g, width: W, height: H, dark }: SceneOption
       g.drawImage(cloud(i % 5), cx - s, cy - s * 0.62, s * 2, s * 1.3);
     }
     g.globalAlpha = 1;
-    const fade = g.createLinearGradient(0, 112, 0, 148);
+    // Finish above the lower edge at any height, or the scene ends in a visible line.
+    const fade = g.createLinearGradient(0, H - 36, 0, H - 2);
     fade.addColorStop(0, rgba(body, 0));
     fade.addColorStop(1, rgba(body, 1));
     g.fillStyle = fade;
-    g.fillRect(0, 112, W, H - 112);
+    g.fillRect(0, H - 36, W, 36);
   }
 
   return {

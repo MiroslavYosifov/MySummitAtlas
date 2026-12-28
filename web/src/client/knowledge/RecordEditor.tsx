@@ -43,7 +43,8 @@ export function RecordEditor({
 }: {
   ctx: Context;
   entry: Extra;
-  confirmRemove?: boolean;
+  /** "detail" means the record's own page is open and has to be left after deleting. */
+  confirmRemove?: boolean | "detail";
   generate?: boolean;
   study?: { courseId: string; lessonId: string };
 }) {
@@ -156,6 +157,7 @@ export function RecordEditor({
       else visit(ctx, record);
     }
   }
+  const stay = confirmRemove === true;
   const remove = async () => {
     if (await ctx.api.remove(entry.id)) {
       backup.clear();
@@ -177,10 +179,10 @@ export function RecordEditor({
               : "",
           );
         }
-        if (confirmRemove) return ctx.open(null);
+        if (stay) return ctx.open(null);
         return ctx.go("labs", t ? topicPath(t.id, activityTab(entry)) : "");
       }
-      if (confirmRemove) return ctx.open(null);
+      if (stay) return ctx.open(null);
       if (entry.kind === "card" && (entry.type === "decision" || entry.type === "doc")) {
         const project = projectRecordOwner(entry, ctx.projects, ctx.graph);
         return ctx.go("engineering", project ? projectRecordPath(project.id, entry.type) : "");
@@ -353,7 +355,7 @@ export function RecordEditor({
         ctx={ctx}
         title={expanded || existing ? title : uiText("Бърза бележка")}
         existing={existing}
-        confirmRemove={confirmRemove}
+        confirmRemove={!!confirmRemove}
         discard={backup.clear}
         dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
         save={save}
@@ -417,7 +419,7 @@ export function RecordEditor({
       ctx={ctx}
       title={title}
       existing={existing}
-      confirmRemove={confirmRemove}
+      confirmRemove={!!confirmRemove}
       discard={backup.clear}
       dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
       save={save}

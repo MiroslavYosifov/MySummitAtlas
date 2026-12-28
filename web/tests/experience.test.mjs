@@ -131,7 +131,9 @@ test("home starts with the octopus then opens the most recently created lab", as
   const latest = { ...newTopic(folder.id, "Routing"), created: 102 };
   assert.match(home([latest, first]), /Routing/);
   assert.match(home([first]), /Caching/);
-  assert.match(home([first]), /class="lab-graphic" aria-label="AI визуализация"/);
+  // Only a lab with its own picture shows one.
+  assert.doesNotMatch(home([first]), /lab-graphic|lab-cover/);
+  assert.match(home([first]), /lab-plain/);
 });
 
 test("home map uses real completion, opens a leaf and honors the focused lesson", async () => {
@@ -204,4 +206,19 @@ test("a new account is guided until the tutorial ends, then finished topics leav
   assert.equal(selectedFocus(ctx({ courses: [finished] })).length, 0);
   assert.match(render(AtlasHero, { ctx: ctx({ courses: [finished] }) }), /Създай своя пътека/);
   assert.doesNotMatch(render(AtlasHero, { ctx: ctx() }), /Създай своя пътека/);
+});
+
+test("a knowledge record can be deleted from its own page", async () => {
+  const { CardView } = await import("../src/client/knowledge/CardView.tsx");
+  const { card } = await import("../src/shared/workspace/catalog.ts");
+  const { buildLabs } = await import("../src/shared/labs/labTree.ts");
+  for (const type of ["note", "book", "sheet", "resource"]) {
+    const c = card("card-" + type, type, "Mine");
+    const ctx = {
+      cards: [c], projects: [], courses: [], apps: [], boards: [], tasks: [],
+      labs: buildLabs([], []), graph: { pairs: [] }, prefs: {},
+      api: { saving: false, data: { library: { items: [c] } } },
+    };
+    assert.match(render(CardView, { ctx, c }), /aria-label="Изтрий · Mine"/, type);
+  }
 });

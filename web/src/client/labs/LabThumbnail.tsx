@@ -14,11 +14,14 @@ const octopusCover = {
 } as CSSProperties;
 const memoryCover = { "--cover": image(memoryArt), backgroundColor: "#1e2146" } as CSSProperties;
 
+/** The picture that belongs to this lab, if it has one. */
+export function labCover(topicId?: string) {
+  if (topicId === "topic-summit-octopus-anatomy" || topicId === "topic-summit-octopus") return octopusCover;
+  return topicId === "topic-summit-memory" ? memoryCover : null;
+}
+
 export function LabThumbnail({ binary, topicId }: { binary: boolean; topicId?: string }) {
-  const cover =
-    topicId === "topic-summit-octopus-anatomy" || topicId === "topic-summit-octopus"
-      ? octopusCover
-      : topicId === "topic-summit-memory" ? memoryCover : null;
+  const cover = labCover(topicId);
   if (cover)
     return (
       <span

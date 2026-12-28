@@ -176,6 +176,9 @@
   justify-content: flex-end;
   flex: none;
 }
+.summit .x-actions .card-remove:hover {
+  color: light-dark(#b42318, var(--danger));
+}
 .x-grid,
 .x-board,
 .x-links {

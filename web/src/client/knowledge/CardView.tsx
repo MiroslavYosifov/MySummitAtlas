@@ -2,7 +2,7 @@
 
 import { FocusMenu } from "../workspace/Focus";
 import { lazy, useState, Suspense } from "react";
-import { ArrowLeft, PinOff, Pin, Pencil, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
+import { ArrowLeft, PinOff, Pin, Pencil, Trash2, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { type Lesson } from "@/shared/workspace/model";
@@ -45,6 +45,14 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
         <Pencil size={16} />
         {uiText("Редактирай")}
       </button>
+      <ButtonIcon
+        label={uiText("Изтрий · ") + c.name}
+        extra="card-remove"
+        disabled={ctx.api.saving}
+        click={() => ctx.open({ type: "record", entry: c, confirmRemove: "detail", study: studyContext })}
+      >
+        <Trash2 size={17} />
+      </ButtonIcon>
     </div>
   );
   const store = (steps: Lesson[]) =>

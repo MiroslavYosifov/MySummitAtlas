@@ -3,7 +3,7 @@
 import { MountainScene } from "./MountainScene";
 import { useState } from "react";
 import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react";
-import { LabThumbnail } from "../labs/LabThumbnail";
+import { labCover, LabThumbnail } from "../labs/LabThumbnail";
 import { t } from "../i18n";
 import { starterCourseId, starterTopicId } from "@/shared/workspace/starter";
 import type { Context } from "./context";
@@ -54,8 +54,10 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
   const guided =
     topic?.id === starterTopicId && ctx.courses.some((course) => course.id === starterCourseId);
   const openTopic = () => (guided ? go("learning") : go("labs", topic?.id));
+  const switches = !!demo && !!topic && labs.items(topic.id).includes(demo);
+  const cover = !switches && !!labCover(topic?.id);
   return (
-    <section className="lab-spotlight summit-scene">
+    <section className={"lab-spotlight summit-scene" + (switches || cover ? "" : " lab-plain")}>
       <MountainScene />
       <div className="spotlight-title">
         <button type="button" className="lab-index" onClick={() => go("labs")}>
@@ -79,9 +81,8 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
           </h2>
         )}
       </div>
-      {demo && topic && labs.items(topic.id).includes(demo) ? (
-        <Switches />
-      ) : (
+      {switches && <Switches />}
+      {cover && (
         <button
           className="lab-graphic"
           aria-label={t(guided ? "Отвори пътеката" : "AI визуализация")}

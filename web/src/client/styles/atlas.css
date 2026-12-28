@@ -631,6 +631,19 @@
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+/* Without a picture the landscape is the cover, and the whole card opens the lab. */
+.lab-plain h2 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* The shared pressed filter would shrink the overlay to the button and lose the click. */
+.lab-plain h2 button:active:not(:disabled) {
+  filter: none;
+}
+.lab-plain .lab-index {
+  z-index: 1;
+}
 .lab-spotlight .lab-index {
   order: 3;
   position: absolute;

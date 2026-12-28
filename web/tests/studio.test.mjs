@@ -4,7 +4,14 @@ import assert from "node:assert/strict";
 import { testDatabase } from "../tests/postgres.mjs";
 const { handleLab } = await import("../src/server/labs/handler.ts");
 const { MAX_VERSIONS, LIMIT, preview, activeVersion } = await import("../src/shared/labs/types.ts");
-const { append, accessFor, makePayload, parseGeneration } = await import("../src/server/labs/ai.ts");
+const { readReply, prepare } = await import("../src/server/ai/openai.ts");
+const { applyReply, tutorPrompt } = await import("../src/server/labs/chat.ts");
+const { standard } = await import("../src/shared/labs/models.ts");
+const makePayload = (...args) => prepare(tutorPrompt(...args));
+const parseGeneration = (raw, history, prompt, mode, options = standard) =>
+  applyReply(readReply(raw, options.model), history, prompt, mode, options);
+const { append } = await import("../src/server/labs/history.ts");
+const { accessFor } = await import("../src/server/ai/budget.ts");
 const owner = { userId: "one", email: "account@example.invalid" };
 const visitor = { userId: "two", email: "visitor@example.invalid" };
 const id = crypto.randomUUID();

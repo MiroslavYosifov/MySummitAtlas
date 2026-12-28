@@ -106,7 +106,7 @@
   gap: 20px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.home-blocks > :is(.home-labs, .home-focus, .home-tasks) {
+.home-blocks > :is(.home-labs, .home-focus, .home-tasks, .home-expedition) {
   grid-column: span 1;
   min-height: 285px;
   padding: 22px;
@@ -123,9 +123,9 @@
 }
 .home-blocks > .home-labs {
   padding: 0;
-  border: 0;
+  border-color: light-dark(#c9dcec, #2c4c66);
   overflow: hidden;
-  background: #14283e;
+  background: light-dark(white, #14283e);
 }
 .home-blocks .home-tasks .s-stage {
   display: none;
@@ -153,13 +153,93 @@
 .home-tasks .x-scroll {
   gap: 0;
 }
-.home-blocks > :is(.home-focus, .home-tasks) {
+.home-blocks > :is(.home-focus, .home-tasks, .home-expedition) {
   --tone: var(--accent);
   border-inline-start: 3px solid color-mix(in srgb, var(--tone) 62%, var(--border));
   background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 8%, var(--surface)), var(--surface) 72%);
 }
-.home-blocks > .home-tasks {
+.home-blocks > :is(.home-tasks, .home-expedition) {
   --tone: var(--success);
+}
+.home-blocks > .home-expedition {
+  grid-column: span 2;
+}
+.home-expedition .x-line {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.home-expedition h2 {
+  font-size: 20px;
+}
+.home-expedition :is(small, p) {
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-expedition p {
+  margin-top: 14px;
+}
+.home-expedition ol {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  align-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-expedition li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.home-expedition li button:hover {
+  border-color: var(--tone);
+}
+.home-expedition li button[aria-current] {
+  border-color: color-mix(in srgb, var(--tone) 60%, var(--border));
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+}
+.home-expedition li span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.home-expedition li i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 60%, var(--border));
+  color: var(--tone);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 650;
+}
+.home-expedition li [data-done="true"] i {
+  background: var(--tone);
+  color: var(--surface);
+}
+.home-expedition li [data-done="true"] span {
+  color: var(--muted);
+}
+.home-expedition li em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tone);
 }
 .home-blocks > .home-tasks .s-link {
   color: var(--tone);
@@ -449,13 +529,15 @@
 .summit-scene {
   position: relative;
   isolation: isolate;
-  color-scheme: dark;
   background: light-dark(white, #14293e);
   color: light-dark(#14283e, white);
   overflow: hidden;
 }
-/* Contrast the workspace with daylight in both mountain scenes. */
-.summit[data-theme="dark"] .summit-scene {
+/* Only the learning scene contrasts with the workspace. The lab card follows the theme. */
+.atlas-climb {
+  color-scheme: dark;
+}
+.summit[data-theme="dark"] .atlas-climb {
   color-scheme: light;
 }
 .summit-scene .s-landscape {
@@ -532,7 +614,7 @@
   flex-direction: column;
   align-items: flex-start;
 }
-.summit[data-theme="dark"] .lab-spotlight :is(h2, .bit-goal) {
+.summit[data-theme="light"] .lab-spotlight :is(h2, .bit-goal) {
   padding-right: 54px;
 }
 .lab-spotlight .spotlight-title {
@@ -707,7 +789,10 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .home-blocks > :is(.home-tasks, .home-focus) {
+  .home-blocks > .home-expedition {
+    grid-column: 1/-1;
+  }
+  .home-blocks > :is(.home-tasks, .home-focus, .home-expedition) {
     padding: 16px;
     min-height: 0;
   }

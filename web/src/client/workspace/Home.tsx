@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Plus, ArrowDownUp, Pin, SlidersHorizontal, X } from "lucide-react";
 import { Menu } from "../ui/Menu";
 import type { Context } from "./context";
@@ -10,6 +10,7 @@ import { t as uiText } from "../i18n";
 import { Agenda, deadlines } from "./Agenda";
 import { LabSpotlight } from "./LabSpotlight";
 import { AtlasHero } from "./AtlasHero";
+import { Expedition, firstExpedition } from "./Expedition";
 import { Focus, selectedFocus } from "./Focus";
 import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
@@ -37,6 +38,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   const sortable = enabled.filter((k) => k !== "agenda");
   const ordered: HomeBlock[] = pinned ? ["agenda", ...sortable] : sortable;
   const sort = useSort(sortable, (next) => setDraft(pinned ? ["agenda", ...next] : next));
+  const expedition = draft ? undefined : firstExpedition(ctx);
   const upcoming = pinned && !draft ? deadlines(ctx) : [];
   const active = draft ? [] : selectedFocus(ctx);
   const customize = (
@@ -180,11 +182,19 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
         <div className="home-blocks">
           {ordered
             .filter((k) => k !== "agenda" || upcoming.length > 0)
+            .filter((k) => !expedition || ["agenda", "hero", "labs"].includes(k))
             .map((k) => (
-              <div key={k} className={"home-" + k + (k === "hero" || k === "favorites" ? "" : " s-panel")}>
-                {block(k)}
-                {k === "hero" && customize}
-              </div>
+              <Fragment key={k}>
+                {k === "labs" && expedition && (
+                  <div className="home-expedition s-panel">
+                    <Expedition ctx={ctx} course={expedition} />
+                  </div>
+                )}
+                <div className={"home-" + k + (k === "hero" || k === "favorites" ? "" : " s-panel")}>
+                  {block(k)}
+                  {k === "hero" && customize}
+                </div>
+              </Fragment>
             ))}
           {!enabled.includes("hero") && customize}
         </div>

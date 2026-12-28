@@ -2,9 +2,10 @@ import type { Language } from "@/shared/languages";
 import { card } from "@/shared/workspace/catalog";
 import type { Entry } from "@/shared/workspace/model";
 import type { History } from "@/shared/labs/types";
+import { starterCourseId } from "@/shared/workspace/starter";
 import { octopusGenerated } from "./generated/octopus";
 
-export const tutorialId = "course-summit-octopus-anatomy";
+export const tutorialId = starterCourseId;
 export const tutorialReleaseMarker = "tutorial-release-anatomy-v1";
 export const predefinedLabsMarker = "tutorial-release-labs-v2";
 const labId = "lab-summit-tutorial-v2";

@@ -6,6 +6,7 @@ import { lessonTree } from "@/shared/workspace/lessonTree";
 import { keyFor, studyPath } from "../learning/lessons";
 import { Contours } from "../ui/Contours";
 import { uiLocale, t } from "../i18n";
+import { starterCourseId } from "@/shared/workspace/starter";
 import type { Context } from "./context";
 import { AtlasTerrain } from "./AtlasTerrain";
 import { MountainScene } from "./MountainScene";
@@ -52,6 +53,8 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
     selected.unshift(...selected.splice(selected.indexOf(smallest), 1));
   }
   const remaining = active ? active.stats.total - active.stats.done : 0;
+  // The tutorial is finished and nothing else is waiting, so point to the person's own path.
+  const summit = active?.course.id === starterCourseId && !!active.stats.total && !routes.some((r) => r.next);
   const go = () => {
     if (!active) return ctx.addCourse();
     const { course, next } = active;
@@ -109,11 +112,11 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
         </div>
       )}
       <div className="summit-scene atlas-climb">
-        <MountainScene />
+        <MountainScene contrast />
         <span className="atlas-here">{t("Ти си тук")}</span>
         <div aria-live="polite">
           <h2 title={active?.next?.name ?? active?.course.name}>
-            {active?.next?.name ?? active?.course.name ?? t("Нова учебна пътека")}
+            {summit ? t("Първият ти връх е изкачен") : active?.next?.name ?? active?.course.name ?? t("Нова учебна пътека")}
           </h2>
           <p title={active?.course.name}>
             {!active ? (
@@ -121,7 +124,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
             ) : !active.stats.total ? (
               t("Добави първата си тема")
             ) : !remaining ? (
-              t("Завършена пътека")
+              t(summit ? "Избери какво да научиш след октопода." : "Завършена пътека")
             ) : (
               <>
                 <span>{displayName(active.course.name)}</span>
@@ -131,8 +134,11 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
             )}
           </p>
         </div>
-        <button className="climb-action" onClick={go}>
-          {t(!active ? "Нова учебна пътека" : active.next ? "Продължи изкачването" : "Отвори пътеката")}
+        <button className="climb-action" onClick={summit ? ctx.addCourse : go}>
+          {t(
+            summit
+              ? "Създай своя пътека"
+              : !active ? "Нова учебна пътека" : active.next ? "Продължи изкачването" : "Отвори пътеката")}
         </button>
       </div>
       {active && (

@@ -380,6 +380,62 @@
     "Tasks you are working on right now will show up here.",
     "지금 진행 중인 작업이 여기에 표시됩니다."
   ],
+  "Превърни любопитството си в карта": [
+    "Turn your curiosity into a map",
+    "호기심을 지도로 만들어 보세요"
+  ],
+  "MySummitAtlas събира учебните ти пътеки, интерактивните лабове и бележките на едно място и ти показва докъде си стигнал.": [
+    "MySummitAtlas keeps your learning paths, interactive labs and notes in one place and shows how far you have come.",
+    "MySummitAtlas는 학습 경로, 인터랙티브 실습, 노트를 한곳에 모으고 얼마나 왔는지 보여줍니다."
+  ],
+  "Създай свой атлас": [
+    "Create your atlas",
+    "나만의 아틀라스 만들기"
+  ],
+  "Първо разгледай октопода": [
+    "Explore the octopus first",
+    "먼저 문어 살펴보기"
+  ],
+  "Пробвай истински лаб": [
+    "Try a real lab",
+    "실제 실습을 체험해 보세요"
+  ],
+  "Докосни частите на октопода и виж как работят заедно. Не ти трябва профил.": [
+    "Select the parts of the octopus and see how they work together. No account needed.",
+    "문어의 각 부분을 선택해 어떻게 함께 작동하는지 확인하세요. 계정은 필요 없습니다."
+  ],
+  "Интерактивен лаб за октопода": [
+    "Interactive octopus lab",
+    "인터랙티브 문어 실습"
+  ],
+  "Това е първата стъпка от една пътека": [
+    "This is the first step of a learning path",
+    "이것은 학습 경로의 첫 단계입니다"
+  ],
+  "В своя атлас я довършваш с бележки и упражнения, после създаваш пътеки и лабове по твоите теми.": [
+    "In your own atlas you finish it with notes and exercises, then create paths and labs on your own topics.",
+    "나만의 아틀라스에서 노트와 연습으로 경로를 마친 뒤, 원하는 주제로 경로와 실습을 만드세요."
+  ],
+  "Първата ти експедиция": [
+    "Your first expedition",
+    "첫 번째 탐험"
+  ],
+  "След върха създаваш своя собствена пътека.": [
+    "After the summit you create a path of your own.",
+    "정상에 오른 뒤에는 나만의 경로를 만듭니다."
+  ],
+  "Първият ти връх е изкачен": [
+    "You reached your first summit",
+    "첫 번째 정상에 올랐습니다"
+  ],
+  "Избери какво да научиш след октопода.": [
+    "Choose what to learn after the octopus.",
+    "문어 다음에 무엇을 배울지 골라 보세요."
+  ],
+  "Създай своя пътека": [
+    "Create your own path",
+    "나만의 경로 만들기"
+  ],
   "Няма задачи с този филтър.": [
     "No tasks match this filter.",
     "조건에 맞는 작업이 없습니다."

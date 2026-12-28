@@ -26,10 +26,16 @@ export function Menu({
         ref.current?.querySelector("button")?.focus();
       }
     };
+    // Clicks inside a sandboxed preview never reach this document.
+    const frame = () => {
+      if (document.activeElement instanceof HTMLIFrameElement) set(false);
+    };
+    window.addEventListener("blur", frame);
     window.addEventListener("keydown", esc);
     document.addEventListener("pointerdown", other);
     document.addEventListener("focusin", other);
     return () => {
+      window.removeEventListener("blur", frame);
       window.removeEventListener("keydown", esc);
       document.removeEventListener("pointerdown", other);
       document.removeEventListener("focusin", other);

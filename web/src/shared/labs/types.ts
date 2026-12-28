@@ -25,6 +25,7 @@ export function nextVersionNumber(h: History) {
     ...h.turns.map((t) => (t.version || 0) + 1));
 }
 export type CanvasItem = { canvas: string; title: string; revision: number };
+export type CanvasSummary = CanvasItem & { count: number; current: number | null };
 export type CanvasData = CanvasItem & History;
 export type Usage = { month: string; spent: number; held: number; limit: number };
 export type Access = "ready" | "no-key" | "unconfigured";
@@ -33,7 +34,7 @@ export type LabState = {
   card: string;
   access: Access;
   usage: Usage | null;
-  items: CanvasItem[];
+  items: CanvasSummary[];
   active: CanvasData | null;
 };
 export function money(cost: number, precision = 2) {

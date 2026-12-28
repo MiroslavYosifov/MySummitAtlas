@@ -1,19 +1,15 @@
 "use client";
 
-import { lazy, type ReactNode, useState, useRef, useEffect, useEffectEvent, Suspense } from "react";
+import { lazy, useState, useRef, useEffect, useEffectEvent, Suspense } from "react";
+import { createPortal } from "react-dom";
 import {
-  Eye,
+  ArrowLeft,
   MessageCircle,
   LoaderCircle,
   Plus,
-  CodeXml,
-  History as HistoryIcon,
   AlertCircle,
   X,
   Check,
-  RotateCcw,
-  Minimize2,
-  Maximize2,
   Copy,
   Download,
   Undo2,
@@ -29,7 +25,7 @@ import { studioPath } from "../paths";
 import { ButtonIcon } from "../../ui/ButtonIcon";
 import { StudioChat } from "./StudioChat";
 import { CanvasDialog } from "./CanvasDialog";
-import { CanvasPicker } from "./CanvasPicker";
+import { CanvasDock } from "./CanvasDock";
 import { VersionsPanel } from "./VersionsPanel";
 
 const CodeTools = lazy(() => import("./CodeTools"));
@@ -38,15 +34,17 @@ type Panel = "preview" | "code" | "versions";
 
 type Modal = "create" | "rename" | "remove" | null;
 
-const tabs: [Panel, string, ReactNode][] = [
-  ["preview", "Преглед", <Eye key="eye" size={16} />],
-  ["code", "Код", <CodeXml key="code" size={16} />],
-  ["versions", "Версии", <HistoryIcon key="versions" size={16} />],
-];
-
 const sourceOf = (s: LabState | null) => activeVersion(s?.active)?.source || "";
 
-export default function LabStudio({ card, initialCanvas }: { card: Card; initialCanvas?: string }) {
+export default function LabStudio({
+  card,
+  initialCanvas,
+  newSlot,
+}: {
+  card: Card;
+  initialCanvas?: string;
+  newSlot: HTMLElement | null;
+}) {
   const [state, set] = useState<LabState | null>(null),
     [busy, lock] = useState(true),
     [error, warn] = useState("");
@@ -167,7 +165,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
     }
     function guard(event: MouseEvent) {
       const target = event.target;
-      if (target instanceof Element && target.closest("a,button") && !target.closest(".ls-studio, dialog")) {
+      if (target instanceof Element && target.closest("a,button") && !target.closest(".ls-studio, dialog, .lab-new, .lab-menu")) {
         if (!window.confirm(uiText("Има незавършени промени. Да напуснеш ли студиото?"))) {
           event.preventDefault();
           event.stopPropagation();
@@ -255,7 +253,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
   }
   function settings(kind: Modal) {
     if (!discard()) return;
-    rename(kind === "create" ? uiText("Платно ") + ((state?.items.length || 0) + 1) : active?.title || "");
+    rename(kind === "create" ? uiText("Визуализация") + " " + ((state?.items.length || 0) + 1) : active?.title || "");
     warn("");
     open(kind);
   }
@@ -309,9 +307,19 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
       backup.clear();
     });
   }
-  function selectVersion(n: number) {
+  function duplicate() {
+    if (!active || !discard()) return;
+    const suffix = " · " + uiText("копие");
+    void operation(async () => {
+      const target = await create(active.title.slice(0, 64 - suffix.length) + suffix);
+      adopt(target);
+      if (src) adopt(await change("save", { source: src }, target));
+      type("");
+    });
+  }
+  function selectVersion(n: number, tab: Panel) {
     if (!discard()) return;
-    void operation(async () => adopt(await change("selectVersion", { n }), "versions"));
+    void operation(async () => adopt(await change("selectVersion", { n }), tab));
   }
   function deleteVersion(n: number) {
     if (
@@ -355,6 +363,21 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
   ) : null;
   return (
     <section className="ls-studio">
+      {newSlot &&
+        createPortal(
+          <button
+            type="button"
+            className="lab-new"
+            aria-label={uiText("Нова визуализация")}
+            disabled={!state || busy || state.items.length >= 12}
+            title={uiText("До 12 визуализации в лаб")}
+            onClick={() => settings("create")}
+          >
+            <Plus size={18} />
+            <span>{uiText("Нова визуализация")}</span>
+          </button>,
+          newSlot,
+        )}
       {!modal && notice}
       {!state && busy && <p role="status">{uiText("Зареждане на платната…")}</p>}
       {state && (
@@ -365,85 +388,64 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
               className={"ls-box ls-view" + (full ? " ls-full" : "")}
               aria-label={uiText("Работно платно")}
             >
-              <header className="ls-row ls-bar">
-                <div className="ls-modes ls-tabs">
-                  {tabs.map(([id, label, icon]) => (
-                    <button
-                      key={id}
-                      title={uiText(id === "code" ? "Виж кода" : label)}
-                      disabled={id === "versions" && !active}
-                      aria-pressed={panel === id}
-                      onClick={() => show(id)}
-                    >
-                      {icon}
-                      {uiText(id === "code" ? "Виж кода" : label)}
-                    </button>
-                  ))}
-                </div>
-                <CanvasPicker
-                  state={state}
-                  busy={busy}
-                  linked={linked}
-                  load={load}
-                  copyAddress={copyAddress}
-                  settings={settings}
-                />
-                <div className="ls-row ls-push">
-                  {live.trim() && !oversized && panel === "preview" && (
-                    <ButtonIcon label={uiText("Отначало")} click={() => reset((i) => i + 1)}>
-                      <RotateCcw size={16} />
-                    </ButtonIcon>
+              {panel !== "preview" && (
+                <header className="ls-row ls-toolbar">
+                  <button type="button" className="s-link" onClick={() => show("preview")}>
+                    <ArrowLeft size={16} />
+                    {uiText("Към визуализацията")}
+                  </button>
+                  {panel === "code" && (
+                    <>
+                      <span className="ls-push">HTML · CSS · JS</span>
+                      <ButtonIcon
+                        label={copied ? uiText("Копирано") : uiText("Копирай кода")}
+                        disabled={!live}
+                        click={copy}
+                      >
+                        {copied ? <Check size={16} /> : <Copy size={16} />}
+                      </ButtonIcon>
+                      <ButtonIcon label={uiText("Изтегли HTML")} disabled={!live} click={download}>
+                        <Download size={16} />
+                      </ButtonIcon>
+                    </>
                   )}
-                  <ButtonIcon
-                    label={full ? uiText("Нормален размер") : uiText("Разгъни платното")}
-                    click={() => expand(!full)}
-                  >
-                    {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-                  </ButtonIcon>
-                </div>
-                <button
-                  type="button"
-                  className="s-btn accent ls-new-canvas"
-                  disabled={busy || state.items.length >= 12}
-                  title={uiText("До 12 платна на задача")}
-                  onClick={() => settings("create")}
-                >
-                  <Plus size={17} />
-                  {uiText("Ново платно")}
-                </button>
-              </header>
+                </header>
+              )}
               {panel === "preview" ? (
-                live.trim() && !oversized ? (
-                  <iframe
-                    key={serial}
-                    className="ls-preview"
-                    title={uiText("Интерактивен преглед")}
-                    sandbox="allow-scripts"
-                    referrerPolicy="no-referrer"
-                    allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'"
-                    srcDoc={preview(live)}
+                <div className="ls-stage">
+                  {live.trim() && !oversized ? (
+                    <iframe
+                      key={serial}
+                      className="ls-preview"
+                      title={uiText("Интерактивен преглед")}
+                      sandbox="allow-scripts"
+                      referrerPolicy="no-referrer"
+                      allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'"
+                      srcDoc={preview(live)}
+                    />
+                  ) : (
+                    <div className="ls-empty" aria-label={uiText("Празно платно")}>
+                      {oversized && <p>{uiText("Кодът надхвърля 72 KB.")}</p>}
+                    </div>
+                  )}
+                  <CanvasDock
+                    state={state}
+                    version={version}
+                    busy={busy}
+                    full={full}
+                    linked={linked}
+                    load={load}
+                    selectVersion={(n) => selectVersion(n, "preview")}
+                    restart={live.trim() && !oversized ? () => reset((i) => i + 1) : undefined}
+                    expand={() => expand(!full)}
+                    show={show}
+                    copyAddress={copyAddress}
+                    duplicate={duplicate}
+                    settings={settings}
                   />
-                ) : (
-                  <div className="ls-empty" aria-label={uiText("Празно платно")}>
-                    {oversized && <p>{uiText("Кодът надхвърля 72 KB.")}</p>}
-                  </div>
-                )
+                </div>
               ) : panel === "code" ? (
                 <>
-                  <div className="ls-row ls-toolbar">
-                    <span>HTML · CSS · JS</span>
-                    <ButtonIcon
-                      extra="ls-push"
-                      label={copied ? uiText("Копирано") : uiText("Копирай кода")}
-                      disabled={!live}
-                      click={copy}
-                    >
-                      {copied ? <Check size={16} /> : <Copy size={16} />}
-                    </ButtonIcon>
-                    <ButtonIcon label={uiText("Изтегли HTML")} disabled={!live} click={download}>
-                      <Download size={16} />
-                    </ButtonIcon>
-                  </div>
                   <Suspense fallback={<p className="u-muted">{uiText("Зареждане на редактора…")}</p>}>
                     <CodeTools
                       key={active?.canvas || "empty"}
@@ -467,7 +469,7 @@ export default function LabStudio({ card, initialCanvas }: { card: Card; initial
                   active={active}
                   version={version}
                   busy={busy}
-                  selectVersion={selectVersion}
+                  selectVersion={(n) => selectVersion(n, "versions")}
                   deleteVersion={deleteVersion}
                 />
               )}

@@ -4433,5 +4433,29 @@
   "Избери материал и типове въпроси. Прегледай предложенията на AI преди добавяне.": [
     "Choose the source and question types. Review AI suggestions before adding them.",
     "자료와 문제 유형을 선택한 후 AI 제안을 검토하고 추가하세요."
-  ]
+  ],
+  "Преименувай": ["Rename", "이름 변경"],
+  "Нова визуализация": ["New visualization", "새 시각화"],
+  "Преименувай визуализацията": ["Rename visualization", "시각화 이름 변경"],
+  "Изтрий визуализацията": ["Delete visualization", "시각화 삭제"],
+  "Изтриване на визуализация": ["Delete visualization", "시각화 삭제"],
+  "Име на визуализацията": ["Visualization name", "시각화 이름"],
+  "“ заедно с разговора и версиите? Задачата ще остане. Можеш да я върнеш от Настройки → Кошче.": ["” with its conversation and versions? The activity will remain. You can restore it from Settings → Trash.", "” 시각화를 대화 및 버전과 함께 삭제할까요? 활동은 유지됩니다. 설정 → 휴지통에서 복원할 수 있습니다."],
+  "До 12 визуализации в лаб": ["Up to 12 visualizations per lab", "실습당 시각화 최대 12개"],
+  "Визуализации": ["Visualizations", "시각화"],
+  "Смени визуализацията": ["Switch visualization", "시각화 전환"],
+  "Меню на визуализацията": ["Visualization menu", "시각화 메뉴"],
+  "Пусни отначало": ["Restart", "처음부터 실행"],
+  "Цял екран": ["Full screen", "전체 화면"],
+  "Изход от цял екран": ["Exit full screen", "전체 화면 종료"],
+  "Направи копие": ["Make a copy", "사본 만들기"],
+  "копие": ["copy", "사본"],
+  "Копирай връзка": ["Copy link", "링크 복사"],
+  "Предишна версия": ["Previous version", "이전 버전"],
+  "Следваща версия": ["Next version", "다음 버전"],
+  "Избери версия": ["Choose version", "버전 선택"],
+  "Версия {n} от {total}": ["Version {n} of {total}", "버전 {n}/{total}"],
+  "{n} версии, отворена е {current}": ["{n} versions, {current} is open", "버전 {n}개, {current} 열림"],
+  "1 версия": ["1 version", "버전 1개"],
+  "Няма версии": ["No versions", "버전 없음"]
 }

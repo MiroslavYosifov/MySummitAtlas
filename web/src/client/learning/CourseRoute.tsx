@@ -6,6 +6,7 @@ import type { Course, Lesson } from "@/shared/workspace/model";
 import { t } from "../i18n";
 import { Contours } from "../ui/Contours";
 import { Menu } from "../ui/Menu";
+import { Sign } from "../ui/Sign";
 import { CardTime } from "../ui/RecordTime";
 
 const variants = { teal: 0, violet: 1, orange: 2, blue: 3, pink: 1, slate: 2 };
@@ -54,7 +55,10 @@ export function CourseRoute({
   return (
     <article className={"course-card " + course.tone}>
       <button className="course-open" onClick={() => open(next)}>
-        <strong title={course.name}>{course.name}</strong>
+        <span className="course-name">
+          <Sign item={course} />
+          <strong title={course.name}>{course.name}</strong>
+        </span>
         <CourseCount stats={stats} />
         <CardTime createdAt={course.createdAt} updatedAt={course.updatedAt} />
         <CourseMap course={course} stats={stats} />

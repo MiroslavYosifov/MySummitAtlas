@@ -421,3 +421,17 @@
 .summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)):hover {
   background: var(--create-hover);
 }
+
+.note-split { display: flex; flex: none; }
+.s-create .note-split > :first-child { border-radius: 10px 0 0 10px; }
+.s-create .note-split > :last-child {
+  width: 36px;
+  padding: 0;
+  margin-left: -1px;
+  border-radius: 0 10px 10px 0;
+}
+.note-split > :focus-visible { z-index: 1; }
+@media (max-width: 660px) {
+  .s-create .note-split > :first-child { width: 34px; }
+  .s-create .note-split > :last-child { width: 30px; }
+}

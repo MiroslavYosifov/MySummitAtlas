@@ -18,7 +18,7 @@ export function ShareButton(props: Props) {
     </>
   );
 }
-function ShareDialog({ target, name, close }: Props & { close: () => void }) {
+export function ShareDialog({ target, name, close }: Props & { close: () => void }) {
   const [token, setToken] = useState<string | null | undefined>();
   const [busy, wait] = useState(true),
     [error, warn] = useState(""),

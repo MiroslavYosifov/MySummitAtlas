@@ -24,7 +24,7 @@ test("language preference round-trips and does not change content or enum values
 });
 test("Labs renders translated studio while user content stays unchanged",()=>{
   const lab={...newLab(), name:"My actual lab"}, topic=newTopic(lab.id,"Моя реална тема");
-  const ctx={labs:buildLabs([lab,topic],[]),api:{saving:false,data:{library:{items:[lab,topic]}}}};
+  const ctx={labs:buildLabs([lab,topic],[]),projects:[],courses:[],cards:[],apps:[],boards:[],tasks:[],graph:{pairs:[]},api:{saving:false,data:{library:{items:[lab,topic]}}}};
   globalThis.window={};
   try {
     for(const [language,expected,locale] of [["en","Loading Studio…","en-GB"],["ko","스튜디오 불러오는 중…","ko-KR"],["bg","Зареждане на студиото…","bg-BG"]]){

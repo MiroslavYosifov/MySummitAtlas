@@ -10,6 +10,7 @@ import {
   MoonStar,
   NotebookPen,
   PanelLeft,
+  Plus,
   Search,
   Sun,
 } from "lucide-react";
@@ -139,13 +140,28 @@ export function Header({
         </button>
         <div className="s-create">
           {saving && <CloudUpload size={19} aria-label={uiText("Запазване")} />}
-          <Menu label={uiText("Бележки")} className="s-btn accent quick-create"
-            button={<><NotebookPen className="header-note-icon" size={18} /><span>{uiText("Бележки")}</span></>}>
-            {(close) => <>
-              <a href="#knowledge/note" onClick={close}>{uiText("Бележки")}</a>
-              <button onClick={() => { close(); add(ctx, "note"); }}>{uiText("Нова бележка")}</button>
-            </>}
-          </Menu>
+          <div className="note-split" role="group" aria-label={uiText("Бележки")}>
+            <button
+              type="button"
+              className="s-btn accent quick-create"
+              aria-label={uiText("Бележки")}
+              title={uiText("Бележки")}
+              onClick={() => go("knowledge", "note")}
+            >
+              <NotebookPen className="header-note-icon" size={18} aria-hidden="true" />
+              <span>{uiText("Бележки")}</span>
+            </button>
+            <button
+              type="button"
+              className="s-btn accent quick-create"
+              aria-label={uiText("Нова бележка")}
+              title={uiText("Нова бележка") + " · Alt+N"}
+              aria-keyshortcuts="Alt+N"
+              onClick={() => add(ctx, "note")}
+            >
+              <Plus className="header-note-icon" size={18} aria-hidden="true" />
+            </button>
+          </div>
           <button
             type="button"
             className="s-btn accent quick-create"

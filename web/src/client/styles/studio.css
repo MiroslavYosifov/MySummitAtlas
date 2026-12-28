@@ -107,27 +107,6 @@
 .ls-push {
   margin-left: auto;
 }
-.ls-new-canvas {
-  margin-left: auto;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.ls-chooser > .s-ib {
-  flex-shrink: 0;
-}
-.ls-chooser {
-  padding: 0 0 11px;
-  gap: 3px;
-}
-.ls-canvases {
-  display: flex;
-  gap: 8px;
-  min-width: 0;
-  overflow: auto;
-  scrollbar-width: thin;
-  padding: 4px;
-}
-.ls-canvases button,
 .ls-modes button {
   display: inline-flex;
   align-items: center;
@@ -140,22 +119,9 @@
   font-size: 14px;
   font-weight: 590;
 }
-.ls-canvases button:hover,
 .ls-modes button:hover:not(:disabled) {
   background: var(--hover);
   color: var(--ink);
-}
-.ls-canvases button {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  max-width: 240px;
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-.ls-canvases button[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent), var(--surface) 55%);
-  background: var(--faint);
 }
 .ls-box {
   display: flex;
@@ -174,14 +140,6 @@
   padding: 12px 17px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-}
-.ls-view .ls-bar {
-  padding: 10px 12px;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.ls-view .ls-bar .ls-row {
-  gap: 0;
 }
 .ls-studio .ls-full {
   position: fixed;
@@ -497,12 +455,6 @@
   }
 }
 @media (max-width: 1190px) {
-  .ls-tabs button {
-    padding: 6px 8px;
-  }
-  .ls-tabs svg {
-    display: none;
-  }
   .ls-invite {
     padding: 16px;
     gap: 13px;
@@ -527,9 +479,6 @@
   }
   .ls-bar {
     min-height: 57px;
-  }
-  .ls-tabs svg {
-    display: block;
   }
   .ls-chat .ls-thread {
     flex: auto;
@@ -560,29 +509,9 @@
   .ls-invite p {
     font-size: 14px;
   }
-  .ls-chooser {
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-  .ls-chooser .ls-canvases {
-    flex: 1 0 100%;
-    max-width: 100%;
-    padding-inline: 0;
-  }
-  .ls-chooser .ls-new-canvas {
-    padding: 9px 12px;
-  }
   .ls-view {
     height: 530px;
   }
-  .ls-view .ls-bar {
-    padding: 8px;
-    gap: 3px;
-  }
-  .ls-tabs svg {
-    display: none;
-  }
-  .ls-tabs button,
   .ls-compose .ls-modes button {
     padding: 6px;
   }
@@ -609,10 +538,6 @@
   }
   .ls-total .ls-row {
     flex-wrap: wrap;
-  }
-  .ls-view .ls-bar .s-ib {
-    width: 29px;
-    height: 32px;
   }
   .ls-history > .ls-row {
     gap: 10px;

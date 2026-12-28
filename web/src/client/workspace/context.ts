@@ -17,7 +17,7 @@ export type Modal =
   | { type: "app"; entry: AppLink }
   | { type: "planning"; project: Project; kind: "milestone" | "decision" | "title"; id?: number }
   | { type: "project"; entry: Project }
-  | { type: "course"; entry: Course }
+  | { type: "course"; entry: Course; confirmRemove?: boolean }
   | { type: "task"; entry: WorkTask }
   | { type: "settings" }
   | { type: "search" }

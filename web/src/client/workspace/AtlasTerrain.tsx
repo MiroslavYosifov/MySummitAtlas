@@ -1,26 +1,25 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { radius } from "../ui/contourGeometry";
+import { flatten, peakShapes, reach } from "./peakShape";
 
-type Peak = { x: number; y: number; rx: number; ry: number; variant: number };
+type Peak = { x: number; y: number; size: number; seed: number };
 
-// Blend distances before tracing. Nearby hills share a saddle instead of crossing rings.
-function elevation(x: number, y: number, peaks: Peak[]) {
-  let nearest = Infinity;
+// Add the hills up before tracing. Nearby ones share a saddle instead of crossing rings.
+// At 1 the line would run along the foot of a peak, at 2 it is twice as far from its centre.
+function distance(x: number, y: number, peaks: Peak[]) {
+  let sum = 0;
   for (const peak of peaks) {
-    const dx = (x - peak.x) / peak.rx,
-      dy = (y - peak.y) / peak.ry;
-    const distance =
-      (Math.sqrt(dx * dx + dy * dy) - radius(Math.atan2(dy, dx), peak.variant)) * Math.min(peak.rx, peak.ry);
-    const blend = Math.max(0, 40 - Math.abs(nearest - distance));
-    nearest = Math.min(nearest, distance) - (blend * blend) / 160;
+    const dx = x - peak.x,
+      dy = (y - peak.y) / flatten;
+    const away = Math.sqrt(dx * dx + dy * dy) / (peak.size * reach(Math.atan2(dy, dx), peak.seed));
+    sum += Math.exp(-3.2 * away);
   }
-  return nearest;
+  return -Math.log(sum) / 3.2;
 }
 
 const step = 5;
-const levels = [10, 22, 38, 58, 83, 114, 151, 195, 245, 305, 375, 455, 545];
+const levels = [1.58, 1.84, 2.15, 2.6, 3.2];
 function paint(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   const rect = canvas.getBoundingClientRect();
@@ -29,21 +28,16 @@ function paint(canvas: HTMLCanvasElement) {
   const peaks: Peak[] = [];
   for (const svg of canvas.parentElement!.querySelectorAll<SVGElement>(".atlas-peak svg")) {
     const r = svg.getBoundingClientRect();
+    const { seed, left, top, width: wide, height: tall } = peakShapes[Number(svg.dataset.shape)];
     if (r.width && r.height)
       peaks.push({
-        x: r.left - rect.left + r.width / 2,
-        y: r.top - rect.top + r.height / 2,
-        rx: r.width / 2,
-        ry: r.height / 2,
-        variant: Number(svg.dataset.variant),
+        x: r.left - rect.left - (left / wide) * r.width,
+        y: r.top - rect.top - (top / tall) * r.height,
+        size: (100 * r.width) / wide,
+        seed,
       });
   }
-  // The left edge continues beyond the visible map.
-  if (width > 780 || !peaks.length)
-    peaks.push(
-      { x: width * 0.08, y: -55, rx: 160, ry: 112, variant: 1 },
-      { x: width * 0.1, y: height + 82, rx: 130, ry: 123, variant: 3 },
-    );
+  if (!peaks.length) peaks.push({ x: width * 0.2, y: height * 0.5, size: 100, seed: 1.9 });
   const scale = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
@@ -52,7 +46,7 @@ function paint(canvas: HTMLCanvasElement) {
   const rows = Math.ceil(height / step) + 1;
   const values = new Float32Array(columns * rows);
   for (let i = 0; i < values.length; i++)
-    values[i] = elevation((i % columns) * step, Math.floor(i / columns) * step, peaks);
+    values[i] = distance((i % columns) * step, Math.floor(i / columns) * step, peaks);
 
   // Linear interpolation on triangles gives each level a single unambiguous segment.
   ctx.beginPath();

@@ -38,7 +38,9 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
           }
         : m.entry;
   const [draft, setDraft] = useState<Draft>(initial);
-  const [confirm, ask] = useState<"remove" | "discard" | null>(null);
+  // Opened from a card only to delete it, so cancelling closes the dialog instead of showing the form.
+  const removing = m.type === "course" && !!m.confirmRemove;
+  const [confirm, ask] = useState<"remove" | "discard" | null>(removing ? "remove" : null);
   const [issue, warn] = useState("");
   const { api, open } = ctx;
   const existing =
@@ -71,7 +73,8 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
   function close() {
     if (api.saving) return;
     if (confirm) {
-      ask(null);
+      if (removing) open(null);
+      else ask(null);
       return;
     }
     if (JSON.stringify(initial) !== JSON.stringify(draft)) ask("discard");
@@ -180,13 +183,14 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
                   : m.type === "course"
                     ? uiText(" и темите към нея")
                     : "") +
-                "?"}
+                "?" +
+                (m.type === "course" ? " " + uiText("Можеш да я върнеш от Настройки → Кошче.") : "")}
           </p>
           <Notice inline api={api} />
         </div>
         <div className="s-modal-actions">
           <button className="s-btn" onClick={close}>
-            {uiText("Назад")}
+            {uiText(removing ? "Отказ" : "Назад")}
           </button>
           <button className="s-btn danger" disabled={api.saving} onClick={remove}>
             {confirm === "remove" ? uiText("Изтрий") : uiText("Отхвърли")}

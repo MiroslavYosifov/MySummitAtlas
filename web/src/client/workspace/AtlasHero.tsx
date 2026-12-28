@@ -4,16 +4,20 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { keyFor, studyPath } from "../learning/lessons";
-import { Contours } from "../ui/Contours";
 import { uiLocale, t } from "../i18n";
 import { starterCourseId } from "@/shared/workspace/starter";
 import type { Context } from "./context";
 import { AtlasTerrain } from "./AtlasTerrain";
+import { Peak } from "./Peak";
 import { SkyScene } from "./sky/SkyScene";
 
 function displayName(name: string) {
   return name === "Алгоритми и структури от данни" ? t("Алгоритми") : name;
 }
+
+const perPage = 6;
+// The outline each place on the map uses.
+const shapes = [[0], [0, 1], [0, 1, 3], [0, 1, 3, 2], [0, 1, 3, 4, 5], [0, 1, 2, 3, 4, 5]];
 
 function Today() {
   const [today, setToday] = useState("");
@@ -44,14 +48,11 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
     routes.find((r) => r.next) ??
     routes[0];
   const index = routes.indexOf(active);
-  const shift = (step: number) => choose(routes[(index + step + routes.length) % routes.length].course.id);
-  const start = 5 * Math.floor(Math.max(0, index) / 5);
-  const selected = routes.slice(start, start + 5);
-  // Place the smallest path in the narrow valley on the left.
-  if (selected.length === 5) {
-    const smallest = selected.reduce((a, b) => (a.stats.total < b.stats.total ? a : b));
-    selected.unshift(...selected.splice(selected.indexOf(smallest), 1));
-  }
+  const pages = Math.ceil(routes.length / perPage);
+  const shift = (step: number) =>
+    choose(routes[((Math.floor(index / perPage) + step + pages) % pages) * perPage].course.id);
+  const start = perPage * Math.floor(Math.max(0, index) / perPage);
+  const selected = routes.slice(start, start + perPage);
   const remaining = active ? active.stats.total - active.stats.done : 0;
   // The tutorial is finished and nothing else is waiting, so point to the person's own path.
   const summit = active?.course.id === starterCourseId && !!active.stats.total && !routes.some((r) => r.next);
@@ -70,47 +71,6 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
         </h1>
       </div>
       <AtlasTerrain key={selected.map((route) => route.course.id).join(":")} />
-      {active && (
-        <div className="atlas-map" data-peaks={selected.length} role="group" aria-label={t("Учебен прогрес")}>
-          {selected.map(({ course, stats }, i) => {
-            const current = active.course.id === course.id;
-            const caption = stats.done + " " + t("от") + " " + stats.total;
-            return (
-              <button
-                type="button"
-                className={"atlas-peak " + course.tone}
-                key={course.id}
-                title={course.name + " · " + caption}
-                aria-label={course.name + " · " + caption}
-                aria-pressed={current}
-                onClick={() => (current ? go() : choose(course.id))}
-              >
-                <Contours
-                  variant={[1, 0, 2, 3, 1][i]}
-                  total={stats.total}
-                  done={stats.done}
-                  marker={current && !!stats.total}
-                  summit
-                />
-                <span>
-                  <b>{displayName(course.name)}</b>
-                  <em>{caption}</em>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {routes.length > 1 && (
-        <div className="atlas-switch" data-paged={routes.length > 5}>
-          <button aria-label={t("Предишна пътека")} onClick={() => shift(-1)}>
-            <ChevronLeft size={18} />
-          </button>
-          <button aria-label={t("Следваща пътека")} onClick={() => shift(1)}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      )}
       <div className="summit-scene atlas-climb">
         <SkyScene kind="summit" />
         <span className="atlas-here">{t("Ти си тук")}</span>
@@ -142,13 +102,46 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
         </button>
       </div>
       {active && (
-        <small className="atlas-legend">
-          {t(
-            active.stats.total > 20 || !active.stats.total
-              ? "Цветните линии показват напредъка ти."
-              : "Една линия е една тема. Цветните вече са изкачени.",
-          )}
-        </small>
+        <div className="atlas-map" data-peaks={selected.length} role="group" aria-label={t("Учебен прогрес")}>
+          {selected.map(({ course, stats }, i) => {
+            const current = active.course.id === course.id;
+            const caption = stats.total
+              ? stats.done + " " + t("от") + " " + stats.total + " " + t(stats.total === 1 ? "тема" : "теми")
+              : t("Добави първа тема");
+            return (
+              <button
+                type="button"
+                className={"atlas-peak " + course.tone}
+                key={course.id}
+                title={course.name + " · " + caption}
+                aria-label={course.name + " · " + caption}
+                aria-pressed={current}
+                onClick={() => (current ? go() : choose(course.id))}
+              >
+                <Peak
+                  shape={shapes[selected.length - 1][i]}
+                  total={stats.total}
+                  done={stats.done}
+                  marker={current}
+                />
+                <span>
+                  <b>{displayName(course.name)}</b>
+                  <small>{caption}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {routes.length > perPage && (
+        <div className="atlas-switch">
+          <button aria-label={t("Предишни пътеки")} onClick={() => shift(-1)}>
+            <ChevronLeft size={18} />
+          </button>
+          <button aria-label={t("Следващи пътеки")} onClick={() => shift(1)}>
+            <ChevronRight size={18} />
+          </button>
+        </div>
       )}
     </section>
   );

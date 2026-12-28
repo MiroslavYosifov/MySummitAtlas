@@ -15,6 +15,7 @@ import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
 import { Connections } from "../ui/Connections";
+import { FocusAction } from "../workspace/Focus";
 
 export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }) {
   const [creating, create] = useState(false);
@@ -49,7 +50,9 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
                 lesson ? ctx.go("learning", studyPath(course.id, lesson.id)) : ctx.visitCourse(course)
               }
               togglePin={() => void ctx.api.store({ ...course, pin: !course.pin })}
+              focus={(close) => <FocusAction ctx={ctx} id={course.id} close={close} />}
               edit={() => ctx.open({ type: "course", entry: course })}
+              remove={() => ctx.open({ type: "course", entry: course, confirmRemove: true })}
             />
           ))}
           <button className="s-add-project" onClick={ctx.addCourse}>

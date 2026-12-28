@@ -1,12 +1,13 @@
 import { readEntry, readStoredPlan } from "@/shared/workspace/model";
 import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
 import { json, noContent } from "../http/respond";
-import { sql } from "drizzle-orm";
 import { identity } from "../auth/session";
 import { readWorkspace, partition } from "./read-workspace";
 import { removeLabSchema, requestSchema } from "./validation";
 import { getDb } from "../db";
-import { removeLabTree, saveEntry } from "../recovery/storage";
+import { findChangedPlan } from "../plan/repository";
+import { listChangedEntries } from "./repository";
+import { removeLabTree, saveEntry } from "./service";
 export async function GET() {
   const owner = await identity();
   if (!owner) return json({ error: "Влез отново в MySummitAtlas." }, 401);
@@ -29,15 +30,10 @@ export async function POST(req: Request) {
     !Number.isSafeInteger(known.revision))
     return json({ full: await readWorkspace(owner) });
   const db = getDb();
-  const { rows } = await db.execute<{ key: string; version: number; updated: string; data: string | null }>(sql`
-    SELECT entry_key AS key,version,data,updated FROM summit.workspace_entries w WHERE owner=${owner}
-      AND NOT EXISTS (SELECT 1 FROM jsonb_each(${JSON.stringify(known.versions)}::jsonb) j
-        WHERE j.key=w.entry_key AND j.value=to_jsonb(w.version))
-    ORDER BY updated, entry_key
-  `);
-  const { rows: [plan] } = await db.execute<{ data: string; updated: string; revision: number }>(sql`
-    SELECT data,revision,updated FROM summit.plans WHERE owner=${owner} AND revision<>${known.revision}
-  `);
+  const [rows, plan] = await Promise.all([
+    listChangedEntries(db, owner, known.versions),
+    findChangedPlan(db, owner, known.revision),
+  ]);
   if (!rows.length && !plan)
     return noContent();
   return json({

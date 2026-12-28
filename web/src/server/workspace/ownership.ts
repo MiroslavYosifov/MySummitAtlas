@@ -1,5 +1,6 @@
-import { sql } from "drizzle-orm";
 import type { Session } from "../db/transaction";
+import { findPlan } from "../plan/repository";
+import { findEntries, listEntries } from "./repository";
 import type { Plan } from "@/shared/plan/model";
 import { materialize, simID, type Entry } from "@/shared/workspace/model";
 import { checkReferences, linkIndex } from "@/shared/workspace/references";
@@ -20,21 +21,14 @@ export async function ownsReferences(tx: Session, owner: string, entries: Entry[
   if (!missing.size) return true;
   const keys = new Set([...missing].map(rootKey));
   // The virtual lab is derived from legacy activities without a parent.
-  const scope = keys.has("topic-unfiled")
-    ? sql`TRUE`
-    : sql`entry_key IN (SELECT jsonb_array_elements_text(${JSON.stringify([...keys])}::jsonb))`;
-  const { rows } = await tx.execute<{ key: string; version: number; data: string | null }>(sql`
-    SELECT entry_key AS key,version,data FROM summit.workspace_entries WHERE owner=${owner} AND ${scope}
-  `);
+  const rows = keys.has("topic-unfiled")
+    ? await listEntries(tx, owner)
+    : await findEntries(tx, owner, keys);
   const current = new Map(materialize("", rows).items.map((e) => [e.id, e]));
   for (const e of entries) current.set(e.id, e);
   let nextPlan = plan;
   if (!nextPlan && keys.has(simID)) {
-    const {
-      rows: [saved],
-    } = await tx.execute<{ data: string }>(sql`
-      SELECT data FROM summit.plans WHERE owner=${owner}
-    `);
+    const saved = await findPlan(tx, owner);
     if (saved) nextPlan = JSON.parse(saved.data);
   }
   const index = linkIndex([...current.values()], nextPlan);

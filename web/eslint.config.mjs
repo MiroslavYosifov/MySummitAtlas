@@ -26,6 +26,21 @@ const eslintConfig = defineConfig([
   boundary("client", ["app", "server", "proxy"]),
   boundary("server", ["app", "client", "proxy"]),
   boundary("shared", ["app", "client", "server", "proxy"]),
+  {
+    // SQL lives in repositories, so storage can change without touching the rules that use it.
+    files: ["src/server/**/*.ts"],
+    ignores: ["src/server/db/**", "src/server/**/*repository.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["drizzle-orm", "drizzle-orm/*"], allowTypeImports: true, message: "Move this query to a repository." },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([".next/**", ".sites-runtime/**", "public/monaco/**", "next-env.d.ts"]),
 ]);
 

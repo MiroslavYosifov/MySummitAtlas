@@ -1,6 +1,10 @@
 import { ownsReferences } from "../workspace/ownership";
-import { sql } from "drizzle-orm";
-import { writeWorkspace, type Database, type Session } from "../db/transaction";
+import { hasPendingRequest } from "../ai/usage-repository";
+import { writeWorkspace, type Database } from "../db/transaction";
+import { canvasLimit, listCanvasKeys, replaceCanvases } from "../labs/repository";
+import { replacePlan } from "../plan/repository";
+import { replaceEntries } from "../workspace/repository";
+import { stamp } from "./repository";
 import { z } from "zod";
 import { requestSchema } from "../workspace/validation";
 import { schema } from "../plan/schema";
@@ -89,14 +93,7 @@ export const archive = z
       new Set(b.canvases.map((c) => c.card + c.canvas)).size === b.canvases.length
     );
   });
-export async function stamp(db: Session, owner: string) {
-  const { rows: [row] } = await db.execute<{ v: string }>(sql`
-    SELECT COALESCE((SELECT SUM(version) FROM summit.workspace_entries WHERE owner=${owner}),0)::text || ':' ||
-      COALESCE((SELECT revision FROM summit.plans WHERE owner=${owner}),0)::text || ':' ||
-      COALESCE((SELECT SUM(updated+revision) FROM summit.lab_canvases WHERE owner=${owner}),0)::text AS v
-  `);
-  return row.v;
-}
+export { stamp };
 
 export async function restore(
   db: Database,
@@ -111,46 +108,27 @@ export async function restore(
   const { workspace, simPlan, canvases } = result.data;
   const entries = workspace.filter((entry) => replace || !existing.includes(entry.id));
   return writeWorkspace(db, owner, async (tx) => {
-    const { rows: known } = await tx.execute<{ card: string; canvas: string }>(sql`
-      SELECT card,canvas FROM summit.lab_canvases WHERE owner=${owner}
-    `);
+    const known = await listCanvasKeys(tx, owner);
     const incoming = canvases.filter(
       (canvas) => replace || !known.some((saved) => saved.canvas === canvas.canvas && saved.card === canvas.card),
     );
     const all = [...known, ...incoming];
-    if (incoming.some((canvas) => new Set(all.filter((item) => item.card === canvas.card).map((item) => item.canvas)).size > 12))
+    if (incoming.some((canvas) => new Set(all.filter((item) => item.card === canvas.card).map((item) => item.canvas)).size > canvasLimit))
       return "capacity";
     if ((await stamp(tx, owner)) !== expected) return "conflict";
 
     const now = Date.now();
-    const { rowCount: pending } = await tx.execute(sql`
-      SELECT 1 FROM summit.lab_usage WHERE owner=${owner} AND state='pending' AND started>${now - 180000} LIMIT 1
-    `);
-    if (pending) return "conflict";
+    if (await hasPendingRequest(tx, owner, now)) return "conflict";
 
     if (!(await ownsReferences(tx,owner,entries,replace?simPlan:undefined))) return "invalid";
-    if (entries.length) {
-      const rows = entries.map((entry) => sql`(${owner},${entry.id},1,${JSON.stringify(entry)},${now})`);
-      await tx.execute(sql`
-        INSERT INTO summit.workspace_entries AS current (owner,entry_key,version,data,updated) VALUES ${sql.join(rows, sql`, `)}
-        ON CONFLICT (owner,entry_key) DO UPDATE SET version=current.version+1,data=excluded.data,updated=excluded.updated
-      `);
-    }
-    if (simPlan && replace) {
-      await tx.execute(sql`
-        INSERT INTO summit.plans AS current (owner,revision,data,updated) VALUES (${owner},1,${JSON.stringify(simPlan)},${now})
-        ON CONFLICT (owner) DO UPDATE SET revision=current.revision+1,data=excluded.data,updated=excluded.updated
-      `);
-    }
-    if (incoming.length) {
-      const rows = incoming.map(({ card, canvas, title, ...data }) =>
-        sql`(${owner},${card},${canvas},${title},${JSON.stringify(data)},1,${now})`,
-      );
-      await tx.execute(sql`
-        INSERT INTO summit.lab_canvases AS current (owner,card,canvas,title,data,revision,updated) VALUES ${sql.join(rows, sql`, `)}
-        ON CONFLICT (owner,card,canvas) DO UPDATE SET revision=current.revision+1,title=excluded.title,data=excluded.data,updated=excluded.updated
-      `);
-    }
+    await replaceEntries(tx, owner, now, new Map(entries.map((entry) => [entry.id, entry])));
+    if (simPlan && replace) await replacePlan(tx, owner, now, simPlan);
+    await replaceCanvases(
+      tx,
+      owner,
+      now,
+      incoming.map(({ card, canvas, title, ...history }) => ({ card, canvas, title, history })),
+    );
     return entries.length + incoming.length + (simPlan && replace ? 1 : 0);
   });
 }

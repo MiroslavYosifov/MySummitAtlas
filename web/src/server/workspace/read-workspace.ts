@@ -1,12 +1,11 @@
 import "server-only";
-import { eq, asc } from "drizzle-orm";
 import { getDb } from "../db";
-import { workspaceEntries } from "../db/schema";
 import { getWorkspaceUser } from "../auth/session";
-import { readPlan } from "../plan/store";
+import { readPlan } from "../plan/service";
 import { registrationLanguage } from "@/shared/registration";
-import { ensureTutorial, initializeTutorial, retirePredefinedLabs } from "./initialize-tutorial";
-import { predefinedLabsMarker, tutorialReleaseMarker } from "./tutorial";
+import { initializeTutorial } from "./initialize-tutorial";
+import { listEntries } from "./repository";
+import { upgradeWorkspace } from "./upgrades";
 import { cleanWorkspace } from "@/shared/workspace/references";
 import { materialize, type Workspace } from "@/shared/workspace/model";
 
@@ -19,18 +18,11 @@ export async function partition(owner: string) {
 }
 export async function readWorkspace(owner: string): Promise<Workspace> {
   const db = getDb();
-  const loadRows = () =>
-    db
-      .select({
-        key: workspaceEntries.key,
-        data: workspaceEntries.data,
-        updated: workspaceEntries.updated,
-        version: workspaceEntries.version,
-      })
-      .from(workspaceEntries)
-      .where(eq(workspaceEntries.owner, owner))
-      .orderBy(asc(workspaceEntries.updated), asc(workspaceEntries.key));
-  const [user, snapshot, stored] = await Promise.all([getWorkspaceUser(), readPlan(owner), loadRows()]);
+  const [user, snapshot, stored] = await Promise.all([
+    getWorkspaceUser(),
+    readPlan(db, owner),
+    listEntries(db, owner),
+  ]);
   const candidate = user?.fullName?.trim().split(/\s+/)[0] || "";
   const firstName = /^(miro(slav)?|миро(слав)?)$/i.test(candidate) ? "Миро" : candidate;
   let rows = stored;
@@ -42,16 +34,9 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
       user.tutorialRegistration,
       firstName.slice(0, 40),
     );
-    rows = await loadRows();
+    rows = await listEntries(db, owner);
   }
-  if (user?.userId === owner && !rows.some((row) => row.key === tutorialReleaseMarker)) {
-    await ensureTutorial(db, owner);
-    rows = await loadRows();
-  }
-  if (user?.userId === owner && !rows.some((row) => row.key === predefinedLabsMarker)) {
-    await retirePredefinedLabs(db, owner);
-    rows = await loadRows();
-  }
+  if (user?.userId === owner) rows = await upgradeWorkspace(db, owner, rows);
   return cleanWorkspace({
     account: await partition(owner),
     library: materialize(firstName.slice(0, 40), rows, !user?.freshStart),

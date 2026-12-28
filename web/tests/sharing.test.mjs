@@ -5,7 +5,7 @@ import { testDatabase } from "./postgres.mjs";
 const { handleShare } = await import("../src/server/sharing/handler.ts");
 const { handleLab } = await import("../src/server/labs/handler.ts");
 const { initializeTutorial } = await import("../src/server/workspace/initialize-tutorial.ts");
-const { saveEntry, removeLabTree } = await import("../src/server/recovery/storage.ts");
+const { saveEntry, removeLabTree } = await import("../src/server/workspace/service.ts");
 const { MEMBER_LIMIT, LIMIT } = await import("../src/shared/labs/types.ts");
 
 const origin = "https://summit.example";

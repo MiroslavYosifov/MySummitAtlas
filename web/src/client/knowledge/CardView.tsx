@@ -5,6 +5,7 @@ import { lazy, useState, Suspense } from "react";
 import { ArrowLeft, PinOff, Pin, Pencil, Trash2, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
+import { recordFacts } from "./quickRecord";
 import { type Lesson } from "@/shared/workspace/model";
 import { RecordTime } from "../ui/RecordTime";
 import { displayDate } from "../workspace/dates";
@@ -137,6 +138,9 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
           <>
             <div className="x-meta">
               {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}
+              {recordFacts(c).map((fact) => (
+                <span key={fact}>{fact}</span>
+              ))}
               {c.date && (
                 <span>
                   <CalendarDays size={16} />

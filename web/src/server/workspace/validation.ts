@@ -2,7 +2,7 @@ import { languages } from "@/shared/languages";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { schema } from "../plan/schema";
 import { plannerPath } from "@/shared/routes";
-import { bookCovers, questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
+import { resourceKinds, reviewStates, difficulties, repeats, bookCovers, questionTypes, exerciseModes, questionTextSize, questionLimit, questionTextLimit, kinds, widgetTypes, statuses, parent } from "@/shared/workspace/catalog";
 import { z } from "zod";
 import { levels, stages } from "@/shared/plan/model";
 import { homeBlocks, normalizeHomeBlocks, librarySizes, canonicalEntry, symbols, tones, badges, normalizeLink, simAppID, simID } from "@/shared/workspace/model";
@@ -192,7 +192,13 @@ const questionOptions = z.object({
   tolerance: z.number().nonnegative().finite().optional(),
   unit: z.string().max(50).optional(),
 });
+const oneOf = <K extends string>(options: Record<K, string>) => z.enum(Object.keys(options) as [K, ...K[]]);
 const card = z.object({
+  page: z.number().int().nonnegative().max(100000).optional(),
+  resourceKind: oneOf(resourceKinds).optional(),
+  review: oneOf(reviewStates).optional(),
+  difficulty: oneOf(difficulties).optional(),
+  repeat: oneOf(repeats).optional(),
   firstQuestion: questionOptions.optional(),
   exerciseMode: z.enum(exerciseModes).optional(),
   shuffle: z.boolean().optional(),

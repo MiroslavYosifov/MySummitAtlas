@@ -17,9 +17,11 @@ import { NoteComposer } from "./NoteComposer";
 import { noteText } from "./noteText";
 import { TagEditor } from "./TagEditor";
 import { CoverPicker } from "./BookCover";
+import { RecordOptions } from "./RecordOptions";
+import { recordLink } from "./quickRecord";
 import { availableTags, withTags } from "./tags";
 import { t as uiText } from "../i18n";
-import { groupNames, normalizeLink } from "@/shared/workspace/model";
+import { groupNames } from "@/shared/workspace/model";
 import { clean, StepFields } from "../ui/StepFields";
 import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
 import { visit } from "../workspace/navigation";
@@ -112,7 +114,7 @@ export function RecordEditor({
     }
     let record: Extra = { ...v, name };
     if (v.kind === "card") {
-      const url = normalizeLink(v.url);
+      const url = recordLink(v);
       if (url === null || (!url && v.type === "resource")) {
         const section = urlInput.current?.closest("details");
         if (section) section.open = true;
@@ -256,7 +258,11 @@ export function RecordEditor({
     </Label>
   );
   const linkField = c && (
-    <Label title={c.type === "resource" ? uiText("Адрес на ресурса") : uiText("Връзка (по избор)")}>
+    <Label
+      title={uiText(
+        c.type === "resource" ? "Адрес на ресурса" : c.type === "book" ? "Връзка или ISBN" : "Връзка (по избор)",
+      )}
+    >
       <input
         ref={urlInput}
         inputMode="url"
@@ -394,6 +400,7 @@ export function RecordEditor({
         extras={
           <>
             {tagField}
+            <RecordOptions card={c} patch={patch} />
             <details>
               <summary>{uiText("Настройки")}</summary>
               <div className="ex-stack">
@@ -512,6 +519,7 @@ export function RecordEditor({
                 />
               </Label>
             )}
+            <RecordOptions card={c} patch={patch} />
           </div>
           <Label
             title={

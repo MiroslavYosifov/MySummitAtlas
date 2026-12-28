@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Crosshair, Ellipsis, Plus, X } from "lucide-react";
+import { Crosshair, Ellipsis, X } from "lucide-react";
 import type { Context } from "./context";
 import { t } from "../i18n";
+import { HomeAdd, HomeCard } from "./HomeCard";
 import { Dialog } from "../ui/Dialog";
 import { Menu } from "../ui/Menu";
 import { Notice } from "../ui/Notice";
@@ -136,20 +137,7 @@ export function FocusPicker({ ctx, candidate }: { ctx: Context; candidate?: stri
 }
 export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof selectedFocus> }) {
   return (
-    <>
-      <div className="x-line">
-        <h2>{t("На фокус")}</h2>
-        <button className="s-link" onClick={() => ctx.open({ type: "focus" })}>
-          <Plus size={16} />
-          {t("Избери запис")}
-        </button>
-      </div>
-      {!active.length && (
-        <p className="focus-empty home-empty">
-          <Crosshair size={22} aria-hidden="true" />
-          {t("Избери до три записа, за да ги виждаш тук.")}
-        </p>
-      )}
+    <HomeCard icon={Crosshair} title={t("На фокус")}>
       <div className="focus-list">
         {active.map((i) => (
           <div key={i.id}>
@@ -169,6 +157,9 @@ export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof
           </div>
         ))}
       </div>
-    </>
+      {active.length < 3 && (
+        <HomeAdd click={() => ctx.open({ type: "focus" })}>{t("Избери до три теми")}</HomeAdd>
+      )}
+    </HomeCard>
   );
 }

@@ -4,7 +4,7 @@ import { writeWorkspace, type Database, type Session } from "../db/transaction";
 import { z } from "zod";
 import { requestSchema } from "../workspace/validation";
 import { schema } from "../plan/schema";
-import { size, MAX_SOURCE, MAX_TURNS, MAX_VERSIONS } from "@/shared/labs/types";
+import { size, coverImage, MAX_COVER, MAX_SOURCE, MAX_TURNS, MAX_VERSIONS } from "@/shared/labs/types";
 const integer = z.number().int().nonnegative().safe();
 export const canvasSchema = z
   .object({
@@ -13,6 +13,9 @@ export const canvasSchema = z
     title: z.string().trim().min(1).max(64),
     currentVersion: integer.positive().optional(),
     nextVersion: integer.positive().optional(),
+    cover: z
+      .object({ image: z.string().max(MAX_COVER).regex(coverImage), picked: integer.optional() })
+      .optional(),
     turns: z
       .array(
         z.object({

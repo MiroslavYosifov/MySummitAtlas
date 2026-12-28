@@ -125,15 +125,15 @@ test("home starts with the octopus then opens the most recently created lab", as
       },
     });
   assert.match(home(), /Inside and Outside an Octopus/);
-  // The starter card leads to the learning path, a personal lab opens directly.
-  assert.match(home(), /class="lab-graphic" aria-label="Отвори пътеката"/);
+  // The card is a title, a description and one button that opens the lab itself.
+  assert.match(home(), /<p>[^<]{10,}<\/p>/);
+  assert.equal(home().match(/<button/g).length, 1);
+  assert.match(home(), /aria-label="Отвори лаба · Inside and Outside an Octopus"/);
   const first = { ...newTopic(folder.id, "Caching"), created: 101, pin: true };
   const latest = { ...newTopic(folder.id, "Routing"), created: 102 };
   assert.match(home([latest, first]), /Routing/);
   assert.match(home([first]), /Caching/);
-  // Only a lab with its own picture shows one.
-  assert.doesNotMatch(home([first]), /lab-graphic|lab-cover/);
-  assert.match(home([first]), /lab-plain/);
+  assert.doesNotMatch(home() + home([first]), /lab-graphic|lab-cover/);
 });
 
 test("home map uses real completion, opens a leaf and honors the focused lesson", async () => {

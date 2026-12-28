@@ -9,7 +9,7 @@ import { uiLocale, t } from "../i18n";
 import { starterCourseId } from "@/shared/workspace/starter";
 import type { Context } from "./context";
 import { AtlasTerrain } from "./AtlasTerrain";
-import { MountainScene } from "./MountainScene";
+import { SkyScene } from "./sky/SkyScene";
 
 function displayName(name: string) {
   return name === "Алгоритми и структури от данни" ? t("Алгоритми") : name;
@@ -112,7 +112,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
         </div>
       )}
       <div className="summit-scene atlas-climb">
-        <MountainScene contrast />
+        <SkyScene kind="summit" />
         <span className="atlas-here">{t("Ти си тук")}</span>
         <div aria-live="polite">
           <h2 title={active?.next?.name ?? active?.course.name}>

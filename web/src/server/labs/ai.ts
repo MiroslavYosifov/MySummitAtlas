@@ -12,6 +12,8 @@ import {
   type Access,
   type History,
   type Mode,
+  MAX_COVER,
+  coverImage,
   type ModelCheck,
 } from "@/shared/labs/types";
 
@@ -40,6 +42,13 @@ export const action = z.discriminatedUnion("op", [
   base.extend({ op: z.literal("restore"), n: z.number().int().positive().safe() }).strict(),
   base.extend({ op: z.literal("selectVersion"), n: z.number().int().positive().safe() }).strict(),
   base.extend({ op: z.literal("deleteVersion"), n: z.number().int().positive().safe() }).strict(),
+  base
+    .extend({
+      op: z.literal("cover"),
+      image: z.string().max(MAX_COVER).regex(coverImage),
+      auto: z.boolean().optional(),
+    })
+    .strict(),
   base
     .extend({
       op: z.literal("send"),

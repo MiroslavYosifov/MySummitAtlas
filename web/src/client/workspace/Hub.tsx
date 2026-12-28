@@ -186,14 +186,14 @@ export default function Hub({ initial }: { initial: Workspace }) {
     open,
     visitProject: (p) => go("engineering", p.id),
     visitCourse: (c) => go("learning", c.id),
-    addTask: (pid = project && !project.archived ? project.id : projects.find(p=>!p.archived)?.id, links = {}) =>
+    addTask: (pid = project && !project.archived ? project.id : projects.find(p=>!p.archived)?.id, fields = {}) =>
       !pid ? ctx.addProject() : open({
         type: "task",
         entry: {
           project: pid,
-          ...links,
           id: "",
           status: "To do",
+          ...fields,
           title: "",
           summary: "",
           date: "",

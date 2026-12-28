@@ -16,31 +16,6 @@
   grid-column: span 1;
   min-height: 180px;
 }
-.home-blocks:has(.widget-list-actions [aria-expanded="true"]) > .home-tasks {
-  align-self: start;
-}
-.home-blocks .home-tasks > .x-scroll {
-  max-height: none;
-  overflow: visible;
-  flex: 1;
-  justify-content: flex-start;
-}
-.home-blocks .home-tasks > .x-scroll:has(> .x-muted) {
-  display: grid;
-  justify-content: stretch;
-  place-items: center;
-  text-align: center;
-}
-.widget-list-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-}
-.widget-list-actions .s-link {
-  min-height: 32px;
-}
 .home-app-icons {
   display: flex;
   flex-wrap: wrap;
@@ -84,9 +59,9 @@
 .focus-list > div {
   display: flex;
   align-items: center;
-  padding-block: 10px;
+  padding: 10px 12px 10px 20px;
   min-width: 0;
-  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .home-focus .focus-open {
   flex: 1;
@@ -189,8 +164,6 @@
 }
 
 .lab-thumbnail { flex: none; background: #183451; width: 74px; border-radius: 9px; }
-.lab-graphic .lab-cover { width:100%; border-radius:14px; }
-.lab-spotlight .lab-graphic { width:min(100%, 300px); margin:auto; padding: 8px 0; }
 .octopus-cover { --cover: var(--cover-dark); background-color: #0e2b43; }
 .summit[data-theme="light"] .octopus-cover {
   --cover: var(--cover-light);

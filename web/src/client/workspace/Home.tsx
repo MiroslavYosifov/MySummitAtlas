@@ -12,9 +12,8 @@ import { LabSpotlight } from "./LabSpotlight";
 import { AtlasHero } from "./AtlasHero";
 import { Expedition, firstExpedition } from "./Expedition";
 import { Focus, selectedFocus } from "./Focus";
-import { widget } from "@/shared/workspace/catalog";
 import { useSort } from "../ui/ordering";
-import { WidgetBody } from "../boards/Dashboard";
+import { HomeTasks } from "./HomeTasks";
 import { Sign } from "../ui/Sign";
 import { SectionHeading } from "../ui/SectionHeading";
 import { OrderButton } from "../ui/ordering";
@@ -62,6 +61,7 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   function block(k: HomeBlock) {
     if (k === "hero") return <AtlasHero ctx={ctx} />;
     if (k === "labs") return <LabSpotlight ctx={ctx} />;
+    if (k === "tasks") return <HomeTasks ctx={ctx} />;
     if (k === "focus") return <Focus ctx={ctx} active={active} />;
     if (k === "favorites")
       return (
@@ -101,16 +101,10 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
           </div>
         </section>
       );
-    const w = widget("home-" + k, k);
-    if (k === "tasks") w.filter = "In progress";
     return (
       <>
         <h2>{uiText(names[k])}</h2>
-        {k === "agenda" ? (
-          <Agenda ctx={ctx} items={upcoming} />
-        ) : (
-          <WidgetBody w={w} ctx={ctx} patch={() => {}} previewLimit={3} />
-        )}
+        <Agenda ctx={ctx} items={upcoming} />
       </>
     );
   }

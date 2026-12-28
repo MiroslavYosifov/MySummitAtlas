@@ -19,6 +19,7 @@ import {
   type CanvasItem,
   type CanvasSummary,
   type History,
+  type LabCover,
   type Usage,
   type LabState,
 } from "@/shared/labs/types";
@@ -103,8 +104,10 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
       return fail("Това платно вече не е налично в задачата. Отвори останалите платна.", 404);
     const id = selected || rows[0]?.canvas;
     const row = id ? await load(card, id) : null;
+    const history: History = row ? JSON.parse(row.data) : { versions: [], turns: [] };
+    delete history.cover;
     const active = row
-      ? { canvas: row.canvas, title: row.title, revision: row.revision, ...JSON.parse(row.data) }
+      ? { canvas: row.canvas, title: row.title, revision: row.revision, ...history }
       : null;
     return result({
       card,
@@ -114,10 +117,28 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
       usage: access === "ready" || access === "no-key" ? await usage() : null,
     } satisfies LabState);
   };
+  // The picture the user chose last, otherwise the one of the first visualization made in the lab.
+  const cover = async (cards: string[]): Promise<LabCover> => {
+    const {
+      rows: [found],
+    } = await db.execute<{ card: string; canvas: string }>(sql`
+      SELECT card,canvas FROM summit.lab_canvases
+      WHERE owner=${owner} AND card IN (SELECT json_array_elements_text(${JSON.stringify(cards)}::json))
+        AND json_array_length(data::json->'versions')>0
+      ORDER BY (data::json->'cover'->>'picked')::bigint DESC NULLS LAST,
+        (data::json->'versions'->0->>'time')::bigint, canvas LIMIT 1
+    `);
+    const row = found && (await load(found.card, found.canvas));
+    if (!row) return {};
+    const history: History = JSON.parse(row.data);
+    if (history.cover) return { image: history.cover.image };
+    return { canvas: { ...found, revision: row.revision, source: lastSource(history) } };
+  };
   const url = new URL(req.url);
   if (req.method === "GET") {
     if (url.searchParams.get("lesson") === "access")
       return result({ access, model: standard.model, usage: access === "ready" ? await usage() : null });
+    if (url.searchParams.has("cover")) return result(await cover(url.searchParams.getAll("cover")));
     const id = cardKey.safeParse(url.searchParams.get("card"));
     if (!id.success || !(await getCard(db, owner, id.data)))
       return fail("Задачата не е намерена в Labs.", 404);
@@ -272,6 +293,24 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     });
     if (!created) return fail("Неуспешно създаване. Лимитът е 12 платна на задача.", 409);
     return view(a.card, a.canvas);
+  }
+  if (a.op === "cover") {
+    // The picture is not part of the visualization's history, so its revision stays the same.
+    const saved = await writeWorkspace(db, owner, async (tx) => {
+      const {
+        rows: [current],
+      } = await tx.execute<{ data: string }>(sql`
+        SELECT data FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision} AND ${idle}
+      `);
+      if (!current) return false;
+      const history: History = JSON.parse(current.data);
+      // A picture made in the background never replaces one that is already there.
+      if (a.auto && history.cover) return true;
+      history.cover = { image: a.image, picked: a.auto ? undefined : now };
+      await tx.execute(sql`UPDATE summit.lab_canvases SET data=${JSON.stringify(history)} WHERE ${canvasKey}`);
+      return true;
+    });
+    return saved ? view(a.card, a.canvas) : conflict();
   }
   const row = await load(a.card, a.canvas);
   if (!row || row.revision !== a.revision) return conflict();

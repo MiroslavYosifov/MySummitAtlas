@@ -157,7 +157,7 @@
 /* Tasks and focus look like the same lined sheet; only the icon has a colour. */
 .home-blocks > :is(.home-tasks, .home-focus) {
   --tone: light-dark(#6a4fd8, #a99bff);
-  --line: light-dark(#e6ebf5, #252c3f);
+  --line: light-dark(#f0f3f9, #1e2535);
   --row: 44px;
   padding: 0;
   overflow: hidden;

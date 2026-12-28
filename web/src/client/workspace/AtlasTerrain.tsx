@@ -88,7 +88,7 @@ function paint(canvas: HTMLCanvasElement) {
   }
   ctx.lineWidth = 1;
   ctx.lineCap = "round";
-  ctx.strokeStyle = "#88a5c955";
+  ctx.strokeStyle = "#88a5c926";
   ctx.stroke();
 }
 

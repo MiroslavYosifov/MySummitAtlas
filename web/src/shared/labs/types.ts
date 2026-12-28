@@ -16,7 +16,20 @@ export type Turn = {
   version?: number;
 };
 // Legacy canvases have no explicit selection; the last version stays active.
-export type History = { versions: Version[]; turns: Turn[]; currentVersion?: number; nextVersion?: number };
+export type History = {
+  versions: Version[];
+  turns: Turn[];
+  currentVersion?: number;
+  nextVersion?: number;
+  cover?: Cover;
+};
+// A small picture of the visualization for the lab's card. "picked" is when the
+// user chose it; a picture made automatically has no such time.
+export type Cover = { image: string; picked?: number };
+export const MAX_COVER = 120_000;
+export const coverImage = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+// The picture of a lab, or the visualization to make it from. Empty for a lab without visualizations.
+export type LabCover = { image?: string; canvas?: { card: string; canvas: string; revision: number; source: string } };
 export function activeVersion(h?: History | null) {
   return h?.versions.find((v) => v.n === h.currentVersion) ?? h?.versions.at(-1);
 }
@@ -26,7 +39,7 @@ export function nextVersionNumber(h: History) {
 }
 export type CanvasItem = { canvas: string; title: string; revision: number };
 export type CanvasSummary = CanvasItem & { count: number; current: number | null };
-export type CanvasData = CanvasItem & History;
+export type CanvasData = CanvasItem & Omit<History, "cover">;
 export type Usage = { month: string; spent: number; held: number; limit: number };
 export type Access = "ready" | "no-key" | "unconfigured";
 export type ModelCheck = "available" | "rejected" | "denied" | "missing" | "unreachable" | "limited";

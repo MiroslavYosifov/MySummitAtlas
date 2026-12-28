@@ -12,6 +12,7 @@ import {
   Ellipsis,
   Grid2x2,
   History,
+  ImageIcon,
   Link2,
   Maximize2,
   Minimize2,
@@ -53,6 +54,8 @@ export function CanvasDock({
   busy,
   full,
   linked,
+  pictured,
+  picture,
   load,
   selectVersion,
   restart,
@@ -67,6 +70,8 @@ export function CanvasDock({
   busy: boolean;
   full: boolean;
   linked: string;
+  pictured: string;
+  picture?: () => void;
   load: (canvas: string) => void;
   selectVersion: (n: number) => void;
   restart?: () => void;
@@ -117,6 +122,7 @@ export function CanvasDock({
         {item(<CodeXml />, uiText("Виж кода"), () => show("code"))}
         {item(<History />, uiText("История на версиите"), () => show("versions"), !active)}
         {item(<Pencil />, uiText("Преименувай"), () => settings("rename"), busy || !active)}
+        {item(<ImageIcon />, uiText("Направи снимка на лаба"), () => picture?.(), busy || !picture)}
         {item(<Link2 />, uiText("Копирай връзка"), copyAddress, busy || !active)}
         {item(<Copy />, uiText("Направи копие"), duplicate, busy || !active || limit)}
         {item(
@@ -256,6 +262,12 @@ export function CanvasDock({
         <span className="ls-dock-copied" role="status">
           <Check size={15} />
           {uiText("Връзката е копирана")}
+        </span>
+      )}
+      {active && pictured === active.canvas && (
+        <span className="ls-dock-copied" role="status">
+          <Check size={15} />
+          {uiText("Снимката на лаба е сменена")}
         </span>
       )}
     </div>

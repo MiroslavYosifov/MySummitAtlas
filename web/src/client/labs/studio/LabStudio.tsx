@@ -22,6 +22,7 @@ import { useOptions } from "./ModelPicker";
 import { useDraft } from "../../recovery/useDraft";
 import { request, message } from "./client";
 import { studioPath } from "../paths";
+import { captureCover } from "../cover";
 import { ButtonIcon } from "../../ui/ButtonIcon";
 import { StudioChat } from "./StudioChat";
 import { CanvasDialog } from "./CanvasDialog";
@@ -56,6 +57,7 @@ export default function LabStudio({
   const [draft, edit] = useState(""),
     [mode, pick] = useState<Mode>("edit"),
     [linked, markLinked] = useState(""),
+    [pictured, markPictured] = useState(""),
     [prompt, type] = useState(""),
     [pending, thinking] = useState(""),
     [copied, mark] = useState(false);
@@ -133,6 +135,7 @@ export default function LabStudio({
     if (!active) return;
     try {
       await navigator.clipboard.writeText(location.origin + location.pathname + destination);
+      markPictured("");
       markLinked(active.canvas);
       setTimeout(() => markLinked(""), 2000);
     } catch {
@@ -317,6 +320,17 @@ export default function LabStudio({
       type("");
     });
   }
+  function picture() {
+    if (!active) return;
+    void operation(async () => {
+      const image = await captureCover(src);
+      if (!image) throw Error(uiText("Не успях да направя снимка на тази визуализация."));
+      await change("cover", { image });
+      markLinked("");
+      markPictured(active.canvas);
+      setTimeout(() => markPictured(""), 2500);
+    });
+  }
   function selectVersion(n: number, tab: Panel) {
     if (!discard()) return;
     void operation(async () => adopt(await change("selectVersion", { n }), tab));
@@ -434,6 +448,8 @@ export default function LabStudio({
                     busy={busy}
                     full={full}
                     linked={linked}
+                    pictured={pictured}
+                    picture={src && !dirty ? picture : undefined}
                     load={load}
                     selectVersion={(n) => selectVersion(n, "preview")}
                     restart={live.trim() && !oversized ? () => reset((i) => i + 1) : undefined}

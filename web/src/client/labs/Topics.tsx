@@ -83,7 +83,8 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
       ) : (
         <div className="lab-cards">
           {topics.map((topic) => {
-            const binary = ctx.labs.items(topic.id).some((item) => item.id === "card-summit-switches");
+            const cards = ctx.labs.items(topic.id).map((item) => item.id);
+            const binary = cards.includes("card-summit-switches");
             const lesson = lessons.get(topic.id);
             return (
               <article key={topic.id} className="lab-card">
@@ -92,7 +93,7 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                   aria-label={uiText("Отвори лаб · ") + topic.name}
                   onClick={() => ctx.go("labs", topic.id)}
                 >
-                  <LabThumbnail binary={binary} topicId={topic.id} />
+                  <LabThumbnail binary={binary} topicId={topic.id} cards={cards} />
                   <span className="lab-caption">
                     <strong>{topic.created ? topic.name : uiText(topic.name)}</strong>
                     <span>

@@ -52,7 +52,7 @@ Tables live in the PostgreSQL schema `summit`, which the Supabase Data API does 
 |---|---|
 | `plans` | The Simulation Editor project, as JSON with a revision |
 | `workspace_entries` | One JSON record per app, project, course, card, lab, topic, board or profile. Null data marks a deleted default |
-| `lab_canvases` | Canvas source versions and conversation |
+| `lab_canvases` | Canvas source versions, conversation and the picture for the lab card |
 | `lab_usage` | AI spending per request |
 | `workspace_recovery` | Trash, earlier versions and drafts |
 

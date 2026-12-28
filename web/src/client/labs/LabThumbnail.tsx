@@ -1,5 +1,8 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { memoryArt, octopusArt } from "@/shared/labs/tutorialArt";
+import { loadCover } from "./cover";
 
 const image = (art: string) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}")`;
 
@@ -20,7 +23,42 @@ export function labCover(topicId?: string) {
   return topicId === "topic-summit-memory" ? memoryCover : null;
 }
 
-export function LabThumbnail({ binary, topicId }: { binary: boolean; topicId?: string }) {
+export function LabThumbnail({ cards, ...art }: { binary: boolean; topicId?: string; cards: string[] }) {
+  const place = useRef<HTMLSpanElement>(null);
+  const [image, show] = useState("");
+  const ids = cards.join();
+  // A lab with its own artwork changes only when the user chooses a picture.
+  const auto = !labCover(art.topicId);
+  useEffect(() => {
+    if (!ids) return;
+    const abort = new AbortController();
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        // Without a picture the card keeps its drawing.
+        loadCover(ids.split(","), auto, abort.signal).then(
+          (found) => !abort.signal.aborted && found && show(found),
+          () => {},
+        );
+      },
+      { rootMargin: "200px" },
+    );
+    seen.observe(place.current!);
+    return () => {
+      seen.disconnect();
+      abort.abort();
+    };
+  }, [ids, auto]);
+  return (
+    <span ref={place} className="lab-picture" aria-hidden="true">
+      <LabDrawing {...art} />
+      {image && <img src={image} alt="" />}
+    </span>
+  );
+}
+
+function LabDrawing({ binary, topicId }: { binary: boolean; topicId?: string }) {
   const cover = labCover(topicId);
   if (cover)
     return (

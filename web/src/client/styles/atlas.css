@@ -114,25 +114,21 @@
   box-shadow: none;
   gap: 0;
 }
-.home-blocks > .home-tasks > h2 {
-  font-size: 20px;
-  margin: 0 0 12px;
-}
 .home-layout-actions .s-link {
   font-size: 13px;
 }
 .home-blocks > .home-labs {
   padding: 0;
-  border-color: light-dark(#c9dcec, #2c4c66);
+  border-color: light-dark(#c9deee, #2b3247);
   overflow: hidden;
-  background: light-dark(white, #14283e);
+  background: light-dark(#d9edfb, #0a0e1a);
 }
 .home-blocks .home-tasks .s-stage {
   display: none;
 }
 .home-tasks .s-task {
-  border-top: 1px solid var(--border);
-  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 20px;
   align-items: flex-start;
 }
 .home-tasks .s-task .s-tick {
@@ -150,16 +146,64 @@
   color: light-dark(#087662, #6ee7d3);
   font-weight: 650;
 }
-.home-tasks .x-scroll {
-  gap: 0;
-}
-.home-blocks > :is(.home-focus, .home-tasks, .home-expedition) {
-  --tone: var(--accent);
+.home-blocks > .home-expedition {
+  --tone: var(--success);
   border-inline-start: 3px solid color-mix(in srgb, var(--tone) 62%, var(--border));
   background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 8%, var(--surface)), var(--surface) 72%);
 }
-.home-blocks > :is(.home-tasks, .home-expedition) {
-  --tone: var(--success);
+/* Tasks and focus look like the same lined sheet; only the icon has a colour. */
+.home-blocks > :is(.home-tasks, .home-focus) {
+  --tone: light-dark(#6a4fd8, #a99bff);
+  --line: light-dark(#e6ebf5, #252c3f);
+  --row: 48px;
+  padding: 0;
+  overflow: hidden;
+  background: light-dark(#fff, #151b28);
+}
+.home-blocks > .home-tasks {
+  --tone: light-dark(#0e8a6c, #5fcfb0);
+}
+.home-card-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 20px;
+  font-size: 17px;
+  background: light-dark(#f6f8fd, #1c2233);
+  border-bottom: 1px solid var(--line);
+}
+.home-card-title svg {
+  flex: none;
+  color: var(--tone);
+}
+.home-card-add {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+  width: 100%;
+  min-height: var(--row);
+  padding: 8px 21px;
+  text-align: left;
+  font-size: 15px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.home-card-add svg {
+  flex: none;
+}
+.home-card-add:hover {
+  color: var(--ink);
+  background: light-dark(#f6f8fd, #1a2131);
+}
+.summit .home-card-add:focus-visible {
+  outline-offset: -3px;
+}
+.home-card-lines {
+  flex: 1;
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row));
 }
 .home-blocks > .home-expedition {
   grid-column: span 2;
@@ -240,65 +284,6 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--tone);
-}
-.home-blocks > .home-tasks .s-link {
-  color: var(--tone);
-}
-.home-tasks .x-scroll:has(.home-empty) + * {
-  margin-top: 12px;
-}
-.home-focus h2::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 10px;
-  vertical-align: 1px;
-  border-radius: 50%;
-  background: light-dark(#e0263f, #ff5a6b);
-  animation: focus-live 2.2s ease-out infinite;
-}
-@keyframes focus-live {
-  from {
-    box-shadow: 0 0 0 0 #f0364f80;
-  }
-  70%,
-  to {
-    box-shadow: 0 0 0 9px #f0364f00;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-focus h2::before {
-    animation: none;
-    box-shadow: 0 0 0 4px #f0364f33;
-  }
-}
-.home-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 34ch;
-  margin-inline: auto;
-  text-align: center;
-}
-.home-empty svg {
-  box-sizing: content-box;
-  padding: 11px;
-  border-radius: 14px;
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 13%, transparent);
-}
-.home-focus > .x-line {
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.home-focus > .x-line h2 { font-size: 20px; }
-.focus-empty {
-  margin: auto;
-  color: var(--muted);
-  text-align: center;
-  font-size: 14px;
-  padding-block: 18px;
 }
 .home-favorites .s-favorites,
 .home-favorites .s-section-title {
@@ -529,39 +514,41 @@
 .summit-scene {
   position: relative;
   isolation: isolate;
-  background: light-dark(white, #14293e);
-  color: light-dark(#14283e, white);
+  color: light-dark(#16294a, #f1f3fa);
   overflow: hidden;
 }
-/* Only the learning scene contrasts with the workspace. The lab card follows the theme. */
-.atlas-climb {
-  color-scheme: dark;
-}
-.summit[data-theme="dark"] .atlas-climb {
-  color-scheme: light;
-}
-.summit-scene .s-landscape {
+.sky-scene {
+  position: absolute;
+  inset: 0;
   z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .atlas-climb {
   grid-column: 1;
   margin-top: 17px;
-  padding: 17px 18px 18px;
+  padding: 120px 18px 18px;
+  border: 1px solid light-dark(#c9deee, #2b3247);
   border-radius: 16px;
+  background: light-dark(#ffffff, #151a28);
+}
+.atlas-climb .sky-scene {
+  height: 150px;
 }
 .atlas-here {
   display: flex;
   gap: 8px;
   align-items: center;
   font-size: 14px;
-  color: light-dark(#9c4007, #ffd2af);
+  color: light-dark(#9c3f08, #ffb084);
 }
 .atlas-here::before {
   content: "";
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ff7f32;
+  background: light-dark(#ea5b0c, #ff7a2f);
 }
 .summit-scene h2 {
   font-size: 21px;
@@ -588,16 +575,15 @@
   overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.42;
-  color: light-dark(#294663, #e0eaf7);
+  color: light-dark(#4d5b78, #b1bacf);
   margin: 0;
   font-weight: 450;
-  text-shadow: 0 1px 3px light-dark(#ffffffcc, #10253f);
 }
 .atlas-climb .climb-action {
   margin-top: 16px;
   border-radius: 11px;
-  background: light-dark(#14283e, white);
-  color: light-dark(white, #14283e);
+  background: light-dark(#16294a, #f1f3fa);
+  color: light-dark(#ffffff, #16294a);
   min-height: 44px;
   width: 100%;
   font-size: 15px;
@@ -607,125 +593,71 @@
   background: light-dark(#284868, #ffead8);
 }
 .lab-spotlight {
-  padding: 20px 22px 65px;
-  height: 100%;
-  min-height: 285px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+  min-height: 285px;
+  padding: 20px 22px;
+  cursor: pointer;
 }
-.summit[data-theme="light"] .lab-spotlight :is(h2, .bit-goal) {
-  padding-right: 54px;
-}
-.lab-spotlight .spotlight-title {
-  display: contents;
+.lab-copy {
+  max-width: min(100%, 440px);
 }
 .lab-spotlight h2 {
+  margin: 0;
   font-size: 20px;
-  margin: 0 0 3px;
-  max-width: 100%;
+  font-weight: 700;
+  line-height: 1.35;
 }
-.lab-spotlight h2 button {
-  text-align: left;
-  color: inherit;
+.lab-copy p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
-  max-width: 100%;
+  color: light-dark(#34496b, #b1bacf);
 }
-/* Without a picture the landscape is the cover, and the whole card opens the lab. */
-.lab-plain h2 button::after {
+.spotlight-open {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 9px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: light-dark(#ffffff, #16294a);
+  background: light-dark(#16294a, #f1f3fa);
+  box-shadow: 0 6px 18px light-dark(#16294a2e, #0006);
+}
+.spotlight-open::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 /* The shared pressed filter would shrink the overlay to the button and lose the click. */
-.lab-plain h2 button:active:not(:disabled) {
+.spotlight-open:active:not(:disabled) {
   filter: none;
 }
-.lab-plain .lab-index {
-  z-index: 1;
+.lab-spotlight:hover .spotlight-open {
+  background: light-dark(#284868, #ffead8);
 }
-.lab-spotlight .lab-index {
-  order: 3;
-  position: absolute;
-  bottom: 12px;
-  left: 22px;
-  color: inherit;
-  font-size: 14px;
-  gap: 6px;
-  min-height: 32px;
+.spotlight-open svg:last-child {
+  transition: transform 0.2s;
 }
-.lab-spotlight nav {
-  display: flex;
-  order: 2;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: 10px;
+.lab-spotlight:hover .spotlight-open svg:last-child {
+  transform: translateX(3px);
 }
-.lab-spotlight nav button {
-  font-size: 12px;
-  min-height: 32px;
-  gap: 4px;
-  color: light-dark(#294663, #f1f7ff);
-  text-shadow: 0 1px 3px light-dark(#ffffffcc, #10253f);
+.summit .spotlight-open:focus-visible {
+  outline: none;
 }
-.lab-spotlight button:hover {
-  color: light-dark(#963700, #ffca96);
-}
-.bit-goal {
-  font-size: 14px;
-  color: light-dark(#294663, #d5e0ed);
-}
-.demo-wrap {
-  max-width: 100%;
-}
-.demo-wrap small {
-  display: block;
-  color: light-dark(#9c4007, #ffcca7);
-  margin-top: 12px;
-  font-size: 14px;
-}
-.bit-demo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 14px;
-}
-.bit-demo button {
-  display: grid;
-  border-radius: 14px;
-  height: 70px;
-  width: clamp(44px, 5.2cqw, 60px);
-  background: light-dark(white, #0b1c2f);
-  color: inherit;
-  border: 1px solid light-dark(#9eb4c9, #536c84);
-  padding: 9px 0;
-}
-.bit-demo button[aria-pressed="true"] {
-  background: #ff9958;
-  color: #14283e;
-  border-color: transparent;
-}
-.bit-demo button:hover {
-  color: inherit;
-  border-color: currentColor;
-}
-.bit-demo button[aria-pressed="true"]:hover {
-  color: #14283e;
-  background: #ffb678;
-}
-.bit-demo span {
-  font-size: 13px;
-}
-.bit-demo b {
-  line-height: 1;
-  font-size: 27px;
-}
-.bit-demo output {
-  margin-left: 6px;
-  color: inherit;
-}
-.bit-demo output b {
-  font-size: 31px;
+.spotlight-open:focus-visible::after {
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 
 @container (max-width:920px) {
@@ -806,8 +738,10 @@
     grid-column: 1/-1;
   }
   .home-blocks > :is(.home-tasks, .home-focus, .home-expedition) {
-    padding: 16px;
     min-height: 0;
+  }
+  .home-blocks > .home-expedition {
+    padding: 16px;
   }
   .atlas-hero {
     margin-inline: -10px;
@@ -838,7 +772,7 @@
   .atlas-map { margin-top: -5px; }
   .atlas-climb .climb-action { margin-top: 12px; }
   .atlas-climb {
-    padding: 14px 16px;
+    padding: 120px 16px 16px;
   }
   .lab-spotlight {
     padding-inline: 17px;

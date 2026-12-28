@@ -4,7 +4,15 @@ import { defaults, type Entry } from "@/shared/workspace/model";
 import { parent } from "@/shared/workspace/catalog";
 import { writeWorkspace, type Database } from "../db/transaction";
 import { remember } from "../recovery/storage";
-import { retiredTutorialIds, tutorialId, tutorial, tutorialReleaseMarker } from "./tutorial";
+import {
+  predefinedLabsMarker,
+  retiredDefaultLabIds,
+  retiredTutorialIds,
+  retiredTutorialLabIds,
+  tutorialId,
+  tutorial,
+  tutorialReleaseMarker,
+} from "./tutorial";
 
 export function initializeTutorial(
   db: Database,
@@ -40,6 +48,7 @@ export function initializeTutorial(
         priority: "Medium", date: "", lessonRef }],
     });
     records.set(tutorialReleaseMarker, null);
+    records.set(predefinedLabsMarker, null);
 
     // Defaults are virtual. Null overrides also hide them from ownership checks and recovery.
     for (const entry of defaults(name)) {
@@ -132,6 +141,45 @@ export function ensureTutorial(db: Database, owner: string) {
     await tx.execute(sql`
       INSERT INTO summit.workspace_entries (owner,entry_key,version,updated,data)
       VALUES (${owner},${tutorialReleaseMarker},1,${now},NULL)
+      ON CONFLICT (owner,entry_key) DO NOTHING
+    `);
+  });
+}
+
+/** Leave the octopus as the only predefined lab for accounts created before this release. */
+export function retirePredefinedLabs(db: Database, owner: string) {
+  return writeWorkspace(db, owner, async (tx) => {
+    const { rows: [marker] } = await tx.execute(sql`
+      SELECT 1 FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${predefinedLabsMarker}
+    `);
+    if (marker) return;
+    const now = Date.now();
+    const originals = new Map(defaults("").map((entry) => [entry.id, entry]));
+    for (const id of [...retiredTutorialLabIds, ...retiredDefaultLabIds]) {
+      const { rows: [row] } = await tx.execute<{ data: string | null }>(sql`
+        SELECT data FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${id}
+      `);
+      // Defaults are virtual until they are edited, and a null row is already deleted.
+      const entry = row ? row.data && (JSON.parse(row.data) as Entry) : originals.get(id);
+      if (!entry) continue;
+      // Built-in labs ship without canvases, so any canvas there is the person's own work.
+      if (originals.has(id)) {
+        const { rows: [own] } = await tx.execute(sql`
+          SELECT 1 FROM summit.lab_canvases WHERE owner=${owner} AND card=${id} LIMIT 1
+        `);
+        if (own) continue;
+      }
+      await remember(tx, owner, "trash", id, "name" in entry ? entry.name : id, entry);
+      await tx.execute(sql`
+        INSERT INTO summit.workspace_entries (owner,entry_key,version,updated,data)
+        VALUES (${owner},${id},1,${now},NULL)
+        ON CONFLICT (owner,entry_key) DO UPDATE
+        SET version=summit.workspace_entries.version+1,updated=${now},data=NULL
+      `);
+    }
+    await tx.execute(sql`
+      INSERT INTO summit.workspace_entries (owner,entry_key,version,updated,data)
+      VALUES (${owner},${predefinedLabsMarker},1,${now},NULL)
       ON CONFLICT (owner,entry_key) DO NOTHING
     `);
   });

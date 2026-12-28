@@ -2,9 +2,10 @@ import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { testDatabase } from "./postgres.mjs";
-const { initializeTutorial, ensureTutorial } = await import("../src/server/workspace/initialize-tutorial.ts");
+const { initializeTutorial, ensureTutorial, retirePredefinedLabs } = await import("../src/server/workspace/initialize-tutorial.ts");
 const { tutorialId, tutorial, tutorialReleaseMarker, retiredTutorialIds } = await import("../src/server/workspace/tutorial.ts");
 const { handleLab } = await import("../src/server/labs/handler.ts");
+const { card } = await import("../src/shared/workspace/catalog.ts");
 const { archive } = await import("../src/server/recovery/archive.ts");
 const { saveEntry, removeLabTree } = await import("../src/server/recovery/storage.ts");
 const { materialize, defaults } = await import("../src/shared/workspace/model.ts");
@@ -166,4 +167,40 @@ test("Existing accounts receive the English octopus tutorial once and retire old
   assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.lab_canvases WHERE owner='existing'")).rows[0].n, 1);
   assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.workspace_recovery WHERE owner='existing' AND ref=$1", [old.id])).rows[0].n, 1);
   assert.equal(items.some((entry) => entry.id === "card-note"), true);
+});
+
+test("Existing accounts keep only the octopus lab, their own labs and their own canvases", async (t) => {
+  const db = await testDatabase(t);
+  const read = async (owner) =>
+    materialize("", (await db.conn.query(
+      "SELECT entry_key AS key,version,data FROM summit.workspace_entries WHERE owner=$1", [owner])).rows);
+  const canvas = (owner, id) => db.conn.query(
+    "INSERT INTO summit.lab_canvases (owner,card,canvas,title,data,revision,updated) VALUES ($1,$2,$3,'Mine','{\"versions\":[],\"turns\":[]}',1,1)",
+    [owner, id, crypto.randomUUID()]);
+  const topic = { kind: "topic", id: "topic-summit-bits", labId: "lab-unfiled", name: "Binary", details: "", created: 5 };
+  const mine = { kind: "topic", id: "topic-mine", labId: "lab-unfiled", name: "Mine", details: "", created: 6 };
+  const sim = { ...card("card-summit-switches", "simulator", "Switches"), topicId: topic.id };
+  for (const entry of [topic, mine, sim, { ...card("card-mine", "simulator", "Own"), topicId: mine.id }])
+    assert.equal((await saveEntry(db, "plain", entry.id, 0, entry)).version, 1);
+  await canvas("plain", sim.id);
+  await canvas("busy", "card-gates");
+  for (const owner of ["plain", "busy"]) {
+    await ensureTutorial(db, owner);
+    await retirePredefinedLabs(db, owner);
+  }
+  const octopus = "card-summit-octopus-anatomy";
+  const activities = async (owner) => linkIndex((await read(owner)).items).labs.activities.map((c) => c.id).sort();
+  assert.deepEqual(await activities("plain"), ["card-mine", octopus]);
+  assert.deepEqual(await activities("busy"), ["card-gates", octopus]);
+  const topics = linkIndex((await read("plain")).items).labs.topics.map((x) => x.id).sort();
+  assert.deepEqual(topics, ["topic-mine", "topic-" + octopus.slice(5)]);
+  const trash = await db.conn.query(
+    "SELECT ref FROM summit.workspace_recovery WHERE owner='plain' AND ref IN ('card-gates','card-bits','card-summit-switches','topic-summit-bits')");
+  assert.equal(trash.rows.length, 4);
+  // A lab restored from the trash stays.
+  const { versions } = await read("plain");
+  for (const entry of [topic, sim])
+    assert.equal((await saveEntry(db, "plain", entry.id, versions[entry.id], entry)).version, 3);
+  await retirePredefinedLabs(db, "plain");
+  assert.ok((await activities("plain")).includes(sim.id));
 });

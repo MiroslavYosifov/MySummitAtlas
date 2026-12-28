@@ -1,10 +1,10 @@
 "use client";
-import { translate, languageNames, languages, type Language } from "../i18n";
+import { translate, type Language } from "../i18n";
 import { workspaceReturnTo } from "@/shared/routes";
 import { registrationPasswordLength } from "@/shared/registration";
 
-import { readPreference, useBrowser } from "../useBrowser";
-import { CircleAlert, Globe2, ChevronDown } from "lucide-react";
+import { LanguageSelect, useVisitorLanguage } from "./LanguageSelect";
+import { CircleAlert } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 const registrationErrors: Record<string, string> = {
@@ -31,11 +31,13 @@ export function WorkspaceSignIn({
   registration,
   recovery,
   reset = false,
+  initial = "bg",
 }: {
   status?: string;
   registration?: string;
   recovery?: string;
   reset?: boolean;
+  initial?: Language;
 }) {
   const updating = !!recovery && ["update", "mismatch", "weak", "same", "retry"].includes(recovery);
   const changing = updating && reset;
@@ -55,9 +57,7 @@ export function WorkspaceSignIn({
   const [failure, setFailure] = useState(status);
   const [pending, setPending] = useState(false);
   const [returnTo, setReturnTo] = useState("/");
-  const [choice, setLanguage] = useState<Language>();
-  const stored = useBrowser() ? readPreference("summit-language") : null;
-  const language = choice ?? languages.find((item) => item === stored) ?? "bg";
+  const [language, setLanguage] = useVisitorLanguage(initial);
   const uiText = (message: string) => translate(message, language);
   const error =
     (recovering ? recoveryError : registrationError) ||
@@ -118,28 +118,7 @@ export function WorkspaceSignIn({
                 : "Влез, за да отвориш своите табла, проекти и учебни теми.",
         )}
       </p>
-      <label className="s-language" title={uiText("Език")}>
-        <Globe2 size={15} aria-hidden="true" />
-        <span aria-hidden="true">{language.toUpperCase()}</span>
-        <ChevronDown size={13} aria-hidden="true" />
-        <select
-          aria-label={uiText("Език")}
-          value={language}
-          onChange={(e) => {
-            const next = e.target.value as Language;
-            setLanguage(next);
-            try {
-              localStorage.setItem("summit-language", next);
-            } catch {}
-          }}
-        >
-          {languages.map((l) => (
-            <option key={l} value={l}>
-              {languageNames[l]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <LanguageSelect language={language} change={setLanguage} />
       {recovery === "sent" && (
         <p role="status">
           {uiText("Ако има акаунт с този имейл, ще получиш връзка. Отвори я в същия браузър.")}
@@ -237,7 +216,7 @@ export function WorkspaceSignIn({
         </button>
         <a
           className="s-link"
-          href={(registering || recovering ? "/" : "/?registration=form") + returnTo.slice(1)}
+          href={(registering || recovering ? "/?signIn=form" : "/?registration=form") + returnTo.slice(1)}
         >
           {uiText(changing ? "Отказ" : registering || recovering ? "Върни се към входа" : "Създай акаунт")}
         </a>

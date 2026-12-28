@@ -134,7 +134,8 @@ function landscape(width: number, scale: number, daylight: boolean) {
   return [sky, mountains, foreground];
 }
 
-export function MountainScene() {
+/** `contrast` paints daylight in the dark theme and night in the light one. */
+export function MountainScene({ contrast = false }: { contrast?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
@@ -208,13 +209,12 @@ export function MountainScene() {
         h = host.clientHeight;
       if (!w || !h) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      // The mountain cards use daylight as a contrast to the dark workspace.
-      const dark = shell.getAttribute("data-theme") === "dark";
+      const day = (shell.getAttribute("data-theme") === "dark") === contrast;
       const nextWidth = Math.round(w * dpr),
         nextHeight = Math.round(h * dpr);
-      if (layers.length && canvas.width === nextWidth && canvas.height === nextHeight && dark === daylight)
+      if (layers.length && canvas.width === nextWidth && canvas.height === nextHeight && day === daylight)
         return;
-      daylight = dark;
+      daylight = day;
       width = (w * height) / h;
       const scale = nextHeight / height;
       canvas.width = nextWidth;
@@ -259,6 +259,6 @@ export function MountainScene() {
       host.removeEventListener("pointercancel", leave);
       reduced.removeEventListener("change", leave);
     };
-  }, []);
+  }, [contrast]);
   return <canvas className="s-landscape" ref={ref} aria-hidden="true" />;
 }

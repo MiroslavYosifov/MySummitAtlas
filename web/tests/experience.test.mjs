@@ -162,3 +162,46 @@ test("home map uses real completion, opens a leaf and honors the focused lesson"
   assert.match(map([{ ...a, lessons: [] }]), /Добави първата си тема/);
   assert.match(map([{ ...a, lessons: a.lessons.map((l) => ({ ...l, done: true })) }]), /Завършена пътека/);
 });
+
+test("visitors see a working lab before sign-in, in their browser language", async () => {
+  const { PublicStart } = await import("../src/client/auth/PublicStart.tsx");
+  const { publicDemo } = await import("../src/server/workspace/public-demo.ts");
+  const { preferredLanguage } = await import("../src/shared/languages.ts");
+  assert.equal(preferredLanguage("ko-KR,ko;q=0.9,en;q=0.8"), "ko");
+  assert.equal(preferredLanguage("de-DE,bg;q=0.8"), "bg");
+  assert.equal(preferredLanguage("de-DE"), "en");
+  assert.equal(preferredLanguage(null), "en");
+  assert.match(publicDemo, /Content-Security-Policy[\s\S]*labHeight[\s\S]*<\/body>/);
+  const html = render(PublicStart, { demo: publicDemo, initial: "en" });
+  assert.match(html, /Create your atlas/);
+  assert.match(html, /sandbox="allow-scripts"/);
+  assert.match(html, /href="\/\?signIn=form"/);
+  assert.match(render(WorkspaceSignIn, { initial: "en" }), /Sign in/);
+  assert.match(render(WorkspaceSignIn, { registration: "form" }), /href="\/\?signIn=form"/);
+});
+
+test("a new account is guided until the tutorial ends, then finished topics leave focus", async () => {
+  const { firstExpedition } = await import("../src/client/workspace/Expedition.tsx");
+  const { selectedFocus } = await import("../src/client/workspace/Focus.tsx");
+  const { AtlasHero } = await import("../src/client/workspace/AtlasHero.tsx");
+  const { tutorial } = await import("../src/server/workspace/tutorial.ts");
+  const course = tutorial("en", 100).entries.find((e) => e.kind === "course");
+  const finished = { ...course, lessons: course.lessons.map((l) => ({ ...l, done: true })) };
+  const ctx = (extra = {}) => ({
+    courses: [course],
+    projects: [],
+    tasks: [],
+    cards: [],
+    labs: { topics: [], items: () => [] },
+    prefs: { focus: [course.id + ":intro"] },
+    ...extra,
+  });
+  assert.equal(firstExpedition(ctx()), course);
+  assert.equal(firstExpedition(ctx({ projects: [{ id: "project-mine", todos: [] }] })), undefined);
+  assert.equal(firstExpedition(ctx({ prefs: { homeLayout: ["hero"] } })), undefined);
+  assert.equal(firstExpedition(ctx({ courses: [finished] })), undefined);
+  assert.equal(selectedFocus(ctx()).length, 1);
+  assert.equal(selectedFocus(ctx({ courses: [finished] })).length, 0);
+  assert.match(render(AtlasHero, { ctx: ctx({ courses: [finished] }) }), /Създай своя пътека/);
+  assert.doesNotMatch(render(AtlasHero, { ctx: ctx() }), /Създай своя пътека/);
+});

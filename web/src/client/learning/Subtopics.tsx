@@ -82,7 +82,7 @@ export function TopicHeading({
                   {t("Премести темата")}
                 </button>
               )}
-              <FocusAction ctx={ctx} id={keyFor(course, lesson)} close={close} />
+              {!lesson.done && <FocusAction ctx={ctx} id={keyFor(course, lesson)} close={close} />}
             </>
           )}
         </Menu>

@@ -20,7 +20,8 @@ function choices(ctx: Context) {
       run: () => ctx.visitProject(p),
     })),
     ...ctx.courses.flatMap((c) =>
-      c.lessons.map((l) => ({
+      // A finished topic no longer needs attention. It comes back if it is reopened.
+      c.lessons.filter((l) => !l.done).map((l) => ({
         id: keyFor(c, l),
         name: l.name,
         type: t("Учебна тема") + " · " + c.name,
@@ -54,11 +55,11 @@ export function selectedFocus(ctx: Context, items = ctx.prefs.focus?.length ? ch
 }
 async function toggle(ctx: Context, id: string, replace?: string) {
   const ids = selectedFocus(ctx).map((x) => x.id);
-  if (!ids.includes(id) && ids.length === 3 && !replace) {
+  if (!ctx.prefs.focus?.includes(id) && ids.length === 3 && !replace) {
     ctx.open({ type: "focus", candidate: id });
     return false;
   }
-  const focus = ids.includes(id)
+  const focus = ctx.prefs.focus?.includes(id)
     ? ids.filter((i) => i !== id)
     : replace
       ? ids.map((i) => (i === replace ? id : i))

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react";
 import { LabThumbnail } from "../labs/LabThumbnail";
 import { t } from "../i18n";
+import { starterCourseId, starterTopicId } from "@/shared/workspace/starter";
 import type { Context } from "./context";
 
 function Switches() {
@@ -51,8 +52,7 @@ export function LabSpotlight({ ctx }: { ctx: Context }) {
   const topic = latest ?? labs.byTopic.get("topic-summit-octopus-anatomy") ?? labs.topics.at(-1);
   // The starter lab is a step in a learning path, so show the path first.
   const guided =
-    topic?.id === "topic-summit-octopus-anatomy" &&
-    ctx.courses.some((course) => course.id === "course-summit-octopus-anatomy");
+    topic?.id === starterTopicId && ctx.courses.some((course) => course.id === starterCourseId);
   const openTopic = () => (guided ? go("learning") : go("labs", topic?.id));
   return (
     <section className="lab-spotlight summit-scene">

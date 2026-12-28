@@ -532,6 +532,14 @@
   border: 1px solid light-dark(#c9deee, #2b3247);
   border-radius: 16px;
   background: light-dark(#ffffff, #151a28);
+  color: var(--ink);
+}
+/* The climb card is the accent of the page: night on the light theme, day on the dark one. */
+.summit[data-theme="light"] .atlas-climb {
+  color-scheme: dark;
+}
+.summit[data-theme="dark"] .atlas-climb {
+  color-scheme: light;
 }
 .atlas-climb .sky-scene {
   height: 150px;

@@ -41,7 +41,8 @@ export function SkyScene({ kind }: { kind: keyof typeof scenes }) {
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
       if (!width || !height) return;
-      const dark = shell.getAttribute("data-theme") === "dark";
+      // A card may use the opposite colour scheme to stand out from the page.
+      const dark = getComputedStyle(canvas).colorScheme === "dark";
       const text = host.querySelector<HTMLElement>("[data-quiet]");
       const quiet: [number, number] = text
         ? [text.offsetLeft + text.offsetWidth + 8, text.offsetTop + text.offsetHeight + 8]

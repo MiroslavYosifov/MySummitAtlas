@@ -157,6 +157,7 @@ test("manual saves, conflict, selection, rename and deletion are scoped to one o
   const restored = await call({ op: "restore", revision: 3, card: create.card, canvas: id, n: 1 });
   assert.equal(activeVersion(restored.active).source, save.source);
   assert.equal(restored.active.versions.length, 2);
+  assert.equal(restored.items.find((x) => x.canvas === two.active.canvas).current, 1);
   const rename = await call({ ...create, op: "rename", title: "New title", revision: 4 });
   assert.equal(rename.active.title, "New title");
   assert.equal(
@@ -279,6 +280,7 @@ test("switch and delete canvas versions without creating copies or reusing versi
   const action = { card: create.card, canvas: id };
   const selected = await call({ ...action, op: "selectVersion", revision: 3, n: 1 });
   assert.equal(selected.active.currentVersion, 1);
+  assert.deepEqual([selected.items[0].count, selected.items[0].current], [2, 1]);
   assert.deepEqual(selected.active.versions.map(v => v.n), [1,2]);
   assert.equal(activeVersion((await call(create.card)).active).source, save.source);
   assert.equal((await call({ ...action, op: "deleteVersion", revision: 4, n: 1 })).status, 409);

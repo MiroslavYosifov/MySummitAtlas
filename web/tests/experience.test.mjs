@@ -18,7 +18,7 @@ test("summaries retain text, links and numbers without Markdown or question mark
 });
 
 test("learning trail follows actual progress and opens the first incomplete topic on long paths", () => {
-  const view = (lessons) => render(CourseRoute, { course: { name: "Course", tone: "teal", lessons } });
+  const view = (lessons) => render(CourseRoute, { course: { kind: "course", name: "Course", tone: "teal", symbol: "book", lessons } });
   const lessons = Array.from({ length: 500 }, (_, i) => ({
     id: String(i),
     name: "Step " + (i + 1),

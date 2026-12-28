@@ -5,8 +5,8 @@ import { workspaceEntries } from "../db/schema";
 import { getWorkspaceUser } from "../auth/session";
 import { readPlan } from "../plan/store";
 import { registrationLanguage } from "@/shared/registration";
-import { ensureTutorial, initializeTutorial } from "./initialize-tutorial";
-import { tutorialReleaseMarker } from "./tutorial";
+import { ensureTutorial, initializeTutorial, retirePredefinedLabs } from "./initialize-tutorial";
+import { predefinedLabsMarker, tutorialReleaseMarker } from "./tutorial";
 import { cleanWorkspace } from "@/shared/workspace/references";
 import { materialize, type Workspace } from "@/shared/workspace/model";
 
@@ -46,6 +46,10 @@ export async function readWorkspace(owner: string): Promise<Workspace> {
   }
   if (user?.userId === owner && !rows.some((row) => row.key === tutorialReleaseMarker)) {
     await ensureTutorial(db, owner);
+    rows = await loadRows();
+  }
+  if (user?.userId === owner && !rows.some((row) => row.key === predefinedLabsMarker)) {
+    await retirePredefinedLabs(db, owner);
     rows = await loadRows();
   }
   return cleanWorkspace({

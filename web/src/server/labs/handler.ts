@@ -17,6 +17,7 @@ import {
   nextVersionNumber,
   size,
   type CanvasItem,
+  type CanvasSummary,
   type History,
   type Usage,
   type LabState,
@@ -91,8 +92,11 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     return row;
   };
   const view = async (card: string, selected?: string | null) => {
-    const { rows } = await db.execute<CanvasItem>(sql`
-      SELECT canvas,title,revision FROM summit.lab_canvases
+    const { rows } = await db.execute<CanvasSummary>(sql`
+      SELECT canvas,title,revision,
+        COALESCE(json_array_length(data::json->'versions'),0) AS count,
+        COALESCE(data::json->>'currentVersion',data::json->'versions'->-1->>'n')::integer AS current
+      FROM summit.lab_canvases
       WHERE owner=${owner} AND card=${card} ORDER BY updated DESC, canvas LIMIT 12
     `);
     if (selected && !rows.some((r) => r.canvas === selected))

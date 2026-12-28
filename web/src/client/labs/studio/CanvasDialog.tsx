@@ -30,10 +30,10 @@ export function CanvasDialog({
       compact
       title={
         modal === "create"
-          ? uiText("Ново платно")
+          ? uiText("Нова визуализация")
           : modal === "rename"
-            ? uiText("Преименувай платното")
-            : uiText("Изтриване на платно")
+            ? uiText("Преименувай визуализацията")
+            : uiText("Изтриване на визуализация")
       }
       close={() => {
         if (!busy) close();
@@ -48,11 +48,11 @@ export function CanvasDialog({
         <div className="s-fields">
           {modal === "remove" ? (
             <p>
-              {uiText("Да изтрия ли „")}{title}{uiText("“ заедно с разговора и версиите? Задачата ще остане. Можеш да върнеш платното от Настройки → Кошче.")}
+              {uiText("Да изтрия ли „")}{title}{uiText("“ заедно с разговора и версиите? Задачата ще остане. Можеш да я върнеш от Настройки → Кошче.")}
             </p>
           ) : (
             <label className="s-field">
-              {uiText("Име на платното")}
+              {uiText("Име на визуализацията")}
               <input
                 data-start
                 required

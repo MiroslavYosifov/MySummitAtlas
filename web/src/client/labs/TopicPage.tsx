@@ -2,15 +2,18 @@
 
 import { linkedLessons } from "./LabStatus";
 import { useEffect, useRef, useState } from "react";
-import { Ellipsis, Pencil, Link2, ChevronLeft, Pin, PinOff } from "lucide-react";
+import { Ellipsis, Pencil, Link2, ChevronLeft, Pin, PinOff, Share2 } from "lucide-react";
 import { StudioPage } from "./studio/StudioEntry";
 import { labLocation, studioPath } from "./paths";
-import { ShareButton } from "../sharing/ShareButton";
+import { ShareDialog } from "../sharing/ShareButton";
 
+import { Contours } from "../ui/Contours";
 import { Menu } from "../ui/Menu";
 import { FocusAction } from "../workspace/Focus";
+import { targets } from "../workspace/navigation";
+import { effectiveGraph } from "../workspace/relations";
 import { type Topic } from "@/shared/labs/labTree";
-import { card, type Card } from "@/shared/workspace/catalog";
+import { card, linked, type Card } from "@/shared/workspace/catalog";
 import { edit } from "./common";
 import { t as uiText } from "../i18n";
 import { idFor } from "@/shared/workspace/model";
@@ -41,22 +44,44 @@ export function TopicPage({ ctx, topic, selected, detail }: Props & { selected?:
   const location = labLocation(ctx.labs, topic.id);
   const lesson = linkedLessons(ctx).get(topic.id);
   const backLabel = uiText("Назад към ") + location.label;
+  const name = topic.created ? topic.name : uiText(topic.name);
+  const records = new Map(targets(ctx).map((x) => [x.id, x]));
+  const links = linked(effectiveGraph(ctx), topic.id).flatMap((id) => records.get(id) ?? []);
+  const [newSlot, setNewSlot] = useState<HTMLElement | null>(null);
+  const [sharing, share] = useState(false);
   return (
     <section className="lb-page lb-topic-page">
       <header className="lab-head">
         <button
+          type="button"
+          className="lab-logo"
+          aria-label="MySummitAtlas"
+          title={uiText("Начало")}
+          onClick={() => ctx.go("home")}
+        >
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+        </button>
+        <button
+          type="button"
           className="s-ib"
           aria-label={backLabel}
           title={backLabel}
           onClick={() => ctx.go("labs", location.back)}
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={20} />
         </button>
         <div className="lab-title">
-          <h1>{topic.created ? topic.name : uiText(topic.name)}</h1>
+          <h1 title={name}>{name}</h1>
           {lesson ? (
-            <button onClick={() => ctx.go("learning", lesson.path)}>
-              {uiText("Към темата")} „{lesson.name}“
+            <button
+              type="button"
+              title={uiText("Към темата") + " · " + lesson.name}
+              onClick={() => ctx.go("learning", lesson.path)}
+            >
+              <span className="lab-contour">
+                <Contours total={2} variant={1} />
+              </span>
+              <span>{lesson.name}</span>
             </button>
           ) : (
             <small>{topic.details || uiText("Без връзка с тема")}</small>
@@ -76,12 +101,55 @@ export function TopicPage({ ctx, topic, selected, detail }: Props & { selected?:
             ))}
           </select>
         )}
-        <LabPin ctx={ctx} topic={topic} />
-        <ShareButton target={topic.id} name={topic.name} />
-        <Menu label={uiText("Опции")} button={<Ellipsis size={18} />}>
+        <Menu
+          className="lab-menu lab-links"
+          label={uiText("Свързани") + " · " + links.length}
+          button={
+            <>
+              <Link2 size={17} />
+              <span>{uiText("Свързани")}</span>
+              {links.length}
+            </>
+          }
+        >
+          {(close) => (
+            <>
+              {links.map((x) => (
+                <button
+                  type="button"
+                  key={x.id}
+                  onClick={() => {
+                    close();
+                    x.run();
+                  }}
+                >
+                  <x.icon />
+                  <span>
+                    {x.name}
+                    <small>{x.label}</small>
+                  </span>
+                </button>
+              ))}
+              {!links.length && <p>{uiText("Няма свързани записи.")}</p>}
+              <hr />
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  ctx.open({ type: "connect", id: topic.id });
+                }}
+              >
+                <Link2 />
+                {uiText("Промени връзките")}
+              </button>
+            </>
+          )}
+        </Menu>
+        <Menu className="s-ib lab-menu" label={uiText("Опции")} button={<Ellipsis size={20} />}>
           {(close) => (
             <>
               <button
+                type="button"
                 onClick={() => {
                   close();
                   edit(ctx, topic);
@@ -91,21 +159,35 @@ export function TopicPage({ ctx, topic, selected, detail }: Props & { selected?:
                 {uiText("Редактирай")}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   close();
-                  ctx.open({ type: "connect", id: topic.id });
+                  share(true);
                 }}
               >
-                <Link2 />
-                {uiText("Промени връзките")}
+                <Share2 />
+                {uiText("Сподели")}
+              </button>
+              <button
+                type="button"
+                disabled={ctx.api.saving}
+                onClick={() => {
+                  close();
+                  void ctx.api.store({ ...topic, pin: !topic.pin }, "");
+                }}
+              >
+                {topic.pin ? <PinOff /> : <Pin />}
+                {uiText(topic.pin ? "Откачи" : "Закачи")}
               </button>
               <FocusAction ctx={ctx} id={topic.id} close={close} />
             </>
           )}
         </Menu>
+        <span className="lab-new-slot" ref={setNewSlot} />
       </header>
+      {sharing && <ShareDialog target={topic.id} name={topic.name} close={() => share(false)} />}
       {current ? (
-        <StudioPage ctx={ctx} detail={selected ? detail : studioPath(current)} />
+        <StudioPage ctx={ctx} detail={selected ? detail : studioPath(current)} newSlot={newSlot} />
       ) : (
         <StartStudio ctx={ctx} topic={topic} />
       )}

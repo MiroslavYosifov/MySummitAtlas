@@ -9,7 +9,15 @@ import type { Card } from "@/shared/workspace/catalog";
 
 const Studio = lazy(() => import("./LabStudio"));
 
-export function StudioPage({ ctx, detail }: { ctx: Context; detail: string }) {
+export function StudioPage({
+  ctx,
+  detail,
+  newSlot,
+}: {
+  ctx: Context;
+  detail: string;
+  newSlot: HTMLElement | null;
+}) {
   const [, canvas] = detail.split("~");
   // Explicit older canvas links remain usable, but exercises are never offered for selection.
   const card = labActivity(ctx.labs, detail);
@@ -26,7 +34,7 @@ export function StudioPage({ ctx, detail }: { ctx: Context; detail: string }) {
 
   return (
     <Suspense fallback={<p role="status">{uiText("Зареждане на студиото…")}</p>}>
-      <Studio key={card.id} card={card} initialCanvas={canvas} />
+      <Studio key={card.id} card={card} initialCanvas={canvas} newSlot={newSlot} />
     </Suspense>
   );
 }

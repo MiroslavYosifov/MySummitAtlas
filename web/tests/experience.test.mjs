@@ -216,6 +216,10 @@ test("a new account is guided until the tutorial ends, then finished topics leav
   assert.equal(firstExpedition(ctx({ courses: [finished] })), undefined);
   assert.equal(selectedFocus(ctx()).length, 1);
   assert.equal(selectedFocus(ctx({ courses: [finished] })).length, 0);
+  // A whole path can be in focus too, and stays there until it is taken out.
+  const path = { prefs: { focus: [course.id] } };
+  assert.equal(selectedFocus(ctx(path))[0].next, course.lessons[0].name);
+  assert.equal(selectedFocus(ctx({ ...path, courses: [finished] }))[0].next, "Завършена пътека");
   assert.match(render(AtlasHero, { ctx: ctx({ courses: [finished] }) }), /Създай своя пътека/);
   assert.doesNotMatch(render(AtlasHero, { ctx: ctx() }), /Създай своя пътека/);
 });
@@ -247,4 +251,52 @@ test("a topic is finished from the end of its page and can be reopened there", a
   assert.match(view(false), /data-done="false".*Завърши темата/);
   assert.match(view(true), /data-done="true".*aria-label="Завършена\. Отбележи като незавършена"/);
   assert.match(view(false, true), /disabled=""/);
+});
+
+test("deleting a path from its card asks first and names what goes with it", async () => {
+  const { Editor } = await import("../src/client/editors/Editor.tsx");
+  const { defaults } = await import("../src/shared/workspace/model.ts");
+  const entry = defaults("").find((item) => item.kind === "course");
+  const ctx = { api: { data: { library: { items: [entry] } } }, open() {}, courses: [entry] };
+  const html = render(Editor, { ctx, modal: { type: "course", entry, confirmRemove: true } });
+  assert.match(html, /Потвърди изтриването.* и темите към нея\? Можеш да я върнеш от Настройки → Кошче\./);
+  assert.match(html, /Отказ.*Изтрий/);
+});
+
+test("a topic lists its records by the day they were added, undated ones last", async () => {
+  const { Study } = await import("../src/client/learning/Study.tsx");
+  const { buildLabs, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
+  const { card } = await import("../src/shared/workspace/catalog.ts");
+  const lesson = { id: "l", name: "Тема", done: false };
+  const course = { kind: "course", id: "course-c", name: "Път", lessons: [lesson] };
+  const lessonRef = "course-c:l";
+  const day = (n) => Date.UTC(2026, 0, n, 12);
+  const cards = [
+    { ...card("card-old", "note"), name: "Без ден", lessonRef },
+    { ...card("card-late", "note"), name: "Късна", lessonRef, createdAt: day(9) },
+    { ...card("card-early", "exercise"), name: "Ранна", lessonRef, createdAt: day(2) },
+  ];
+  const lab = { ...newTopic(looseLab, "Средна", lessonRef), created: day(5) };
+  const ctx = {
+    api: { saving: false },
+    courses: [course],
+    cards,
+    projects: [],
+    labs: buildLabs([lab], cards),
+    graph: { kind: "graph", id: "graph-links", pairs: [] },
+    prefs: {},
+    apps: [],
+    boards: [],
+    categories: [],
+    spaces: [],
+    tasks: [],
+    open() {},
+    go() {},
+  };
+  const html = render(Study, { ctx, study: { course, lesson } });
+  const list = html.slice(html.indexOf("study-record-list"), html.indexOf("study-record-actions"));
+  const names = [...list.matchAll(/<strong>(.*?)<\/strong>/g)].map((match) => match[1]);
+  assert.deepEqual(names, ["Ранна", "Средна", "Късна", "Без ден"]);
+  assert.match(list, /Лаб <time dateTime="2026-01-05/);
+  assert.match(list, /Без дата/);
 });

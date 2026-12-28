@@ -1,5 +1,4 @@
-// The SVG peaks and the surrounding terrain use the same radial profiles.
-export function radius(angle: number, variant: number) {
+function radius(angle: number, variant: number) {
   const phase = variant * 1.65;
   return (
     0.78 +

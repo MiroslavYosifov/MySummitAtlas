@@ -1,6 +1,7 @@
 "use client";
 
-import { Ellipsis, Pencil, Pin, PinOff } from "lucide-react";
+import { Ellipsis, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import type { Course, Lesson } from "@/shared/workspace/model";
 import { t } from "../i18n";
@@ -37,11 +38,15 @@ export function CourseRoute({
   open,
   edit,
   togglePin,
+  focus,
+  remove,
 }: {
   course: Course;
   open: (lesson?: Lesson) => void;
   edit: () => void;
   togglePin: () => void;
+  focus: (close: () => void) => ReactNode;
+  remove: () => void;
 }) {
   const { ordered, stats } = lessonTree(course.lessons);
   const next = ordered.find((lesson) => !lesson.done);
@@ -87,6 +92,16 @@ export function CourseRoute({
             >
               {course.pin ? <PinOff /> : <Pin />}
               {t(course.pin ? "Откачи" : "Закачи")}
+            </button>
+            {focus(close)}
+            <button
+              onClick={() => {
+                close();
+                remove();
+              }}
+            >
+              <Trash2 />
+              {t("Изтрий")}
             </button>
           </>
         )}

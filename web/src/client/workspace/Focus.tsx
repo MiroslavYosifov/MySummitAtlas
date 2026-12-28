@@ -7,6 +7,7 @@ import { HomeAdd, HomeCard } from "./HomeCard";
 import { Dialog } from "../ui/Dialog";
 import { Menu } from "../ui/Menu";
 import { Notice } from "../ui/Notice";
+import { lessonTree } from "@/shared/workspace/lessonTree";
 import { keyFor, studyPath } from "../learning/lessons";
 
 function choices(ctx: Context) {
@@ -20,16 +21,28 @@ function choices(ctx: Context) {
         p.todos.find((x) => x.status !== "Done")?.title,
       run: () => ctx.visitProject(p),
     })),
-    ...ctx.courses.flatMap((c) =>
-      // A finished topic no longer needs attention. It comes back if it is reopened.
-      c.lessons.filter((l) => !l.done).map((l) => ({
-        id: keyFor(c, l),
-        name: l.name,
-        type: t("Учебна тема") + " · " + c.name,
-        next: c.lessons.find((x) => x.parentId === l.id && !x.done)?.name,
-        run: () => ctx.go("learning", studyPath(c.id, l.id)),
-      })),
-    ),
+    ...ctx.courses.flatMap((c) => {
+      const next = lessonTree(c.lessons).ordered.find((l) => !l.done);
+      return [
+        {
+          id: c.id,
+          name: c.name,
+          type: t("Учебна пътека"),
+          next: next?.name ?? (c.lessons.length ? t("Завършена пътека") : undefined),
+          run: () => (next ? ctx.go("learning", studyPath(c.id, next.id)) : ctx.visitCourse(c)),
+        },
+        // A finished topic no longer needs attention. It comes back if it is reopened.
+        ...c.lessons
+          .filter((l) => !l.done)
+          .map((l) => ({
+            id: keyFor(c, l),
+            name: l.name,
+            type: t("Учебна тема") + " · " + c.name,
+            next: c.lessons.find((x) => x.parentId === l.id && !x.done)?.name,
+            run: () => ctx.go("learning", studyPath(c.id, l.id)),
+          })),
+      ];
+    }),
     ...ctx.labs.topics.map((x) => ({
       id: x.id,
       name: x.created ? x.name : t(x.name),

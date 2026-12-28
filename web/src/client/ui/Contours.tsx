@@ -35,16 +35,12 @@ export function Contours({
   variant = 0,
   total,
   done = 0,
-  marker = false,
-  summit = false,
   route = false,
   dot = false,
 }: {
   variant?: number;
   total: number;
   done?: number;
-  marker?: boolean;
-  summit?: boolean;
   route?: boolean;
   /** A solid center, for small icons. */
   dot?: boolean;
@@ -57,16 +53,13 @@ export function Contours({
       ? levels
       : Math.min(levels - 1, Math.max(1, Math.round((levels * done) / total)));
   const scale = (i: number) => 1 - (i * 0.88) / levels;
-  const point = done >= total ? 0 : scale(filled);
-  const outline = (route || summit ? outlines : shapes)[variant % 4];
-  const [x, y] = contourPoint(-1.22, variant);
+  const outline = (route ? outlines : shapes)[variant % 4];
   return (
     <svg
       viewBox="-110 -110 220 220"
       preserveAspectRatio="none"
       aria-hidden="true"
       className="contours"
-      data-variant={variant}
     >
       {Array.from({ length: levels }, (_, i) => (
         <path
@@ -88,8 +81,6 @@ export function Contours({
         />
       ))}
       {dot && <circle cx="-3" cy="-3" r="20" style={{ fill: "currentColor", stroke: "none" }} />}
-      {summit && <path d="M-6 5L0 -6L6 5Z" className="summit-marker" />}
-      {marker && <circle cx={x * point} cy={y * point} r="7" className="climb-marker" />}
       {route && total > 0 && <Ascent fraction={done / total} variant={variant} />}
     </svg>
   );

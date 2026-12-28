@@ -680,6 +680,12 @@
   font-size: 14px;
   text-align: right;
 }
+.study-record-label time {
+  display: inline-block;
+  min-width: 108px;
+  margin-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .study-record-target:hover strong {
   color: var(--accent);
 }
@@ -713,6 +719,9 @@
   padding: 9px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+.study-record-actions .s-link svg {
+  display: none;
 }
 .study-record-actions .s-btn:hover {
   border-color: var(--accent);
@@ -1010,8 +1019,7 @@
     top: 15px;
     right: -5px;
   }
-  .study-desktop-priority,
-  .study-record-actions .s-link {
+  .study-desktop-priority {
     display: none;
   }
   .study-mobile-priority {
@@ -1087,11 +1095,18 @@
     font-size: 13px;
     text-align: left;
   }
+  .study-record-label time {
+    margin-left: 0;
+  }
+  .study-record-label time::before {
+    content: "· ";
+  }
 
   .study-record-actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
+    align-items: stretch;
   }
   .study-record-actions .s-btn {
     flex-direction: column;
@@ -1100,6 +1115,25 @@
     min-height: 68px;
     font-size: 14px;
     white-space: normal;
+  }
+  /* Fills the rest of the last row. */
+  .study-record-actions .s-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    grid-column: span 2;
+    gap: 6px;
+    min-height: 68px;
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: light-dark(#f5f6fc, #22293e);
+    font-size: 14px;
+    text-align: center;
+  }
+  .study-record-actions .s-link svg {
+    display: block;
   }
   .study-foot {
     flex: 1 0 auto;
@@ -1165,7 +1199,7 @@
   .study-record-actions {
     gap: 6px;
   }
-  .study-record-actions .s-btn {
+  .study-record-actions :is(.s-btn, .s-link) {
     font-size: 13px;
   }
 }

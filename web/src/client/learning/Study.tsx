@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Flag,
   FlaskConical,
+  Link2,
   ChevronLeft,
   ChevronRight,
   ListTree,
@@ -28,6 +29,8 @@ import { card, linked } from "@/shared/workspace/catalog";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
 import { Dialog } from "../ui/Dialog";
+import { useBrowser } from "../useBrowser";
+import { byCreation, displayDate, localDay } from "../workspace/dates";
 
 const Writer = lazy(() => import("../knowledge/Writing").then(({ Writer }) => ({ default: Writer })));
 const Reader = lazy(() => import("../knowledge/Writing").then(({ Reader }) => ({ default: Reader })));
@@ -84,10 +87,17 @@ export function PickLesson({
 
 function studyTargets(ctx: Context) {
   const cards = new Map(ctx.cards.map((c) => [c.id, c]));
+  const created = new Map(
+    [...ctx.cards, ...ctx.projects, ...ctx.courses, ...ctx.labs.topics].map((x) => [
+      x.id,
+      "created" in x ? x.created : x.createdAt,
+    ]),
+  );
   return allTargets(ctx).map((item) => {
     const c = cards.get(item.id);
     return {
       ...item,
+      createdAt: created.get(item.id),
       kind:
         c?.type === "note" || c?.type === "exercise"
           ? c.type
@@ -124,6 +134,7 @@ function Topic({
   clearDescription: () => void;
 }) {
   const ref = keyFor(course, lesson);
+  const browser = useBrowser();
   const [picked, setPicked] = useState<string[] | null>(null);
   const [query, setQuery] = useState("");
   const [editingBlocks, showBlocks] = useState(false);
@@ -276,7 +287,7 @@ function Topic({
         {hasRows && (
           <ul className="study-record-list">
             <Subtopics ctx={ctx} course={course} lesson={lesson} tree={tree} />
-            {records.map((item) => (
+            {[...records].sort(byCreation("oldest")).map((item) => (
               <li className="study-record" key={item.id}>
                 <button
                   className="study-record-target"
@@ -299,7 +310,13 @@ function Topic({
                         ? uiText("Бележка")
                         : item.kind === "lab"
                           ? uiText("Лаб")
-                          : item.label}
+                          : item.label}{" "}
+                      <time
+                        dateTime={item.createdAt ? new Date(item.createdAt).toISOString() : undefined}
+                        title={uiText(item.createdAt ? "Добавен на" : "Няма дата на добавяне")}
+                      >
+                        {item.createdAt ? browser && displayDate(localDay(item.createdAt)) : uiText("Без дата")}
+                      </time>
                     </small>
                   </span>
                 </button>
@@ -358,6 +375,7 @@ function Topic({
             <span>+ {uiText("Лаб")}</span>
           </button>
           <button className="s-link" onClick={connect}>
+            <Link2 size={20} aria-hidden="true" />
             {uiText("Свържи съществуващ запис")}
           </button>
         </div>

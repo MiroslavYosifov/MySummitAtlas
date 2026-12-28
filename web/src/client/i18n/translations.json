@@ -65,14 +65,10 @@
   "Карта на обучението": ["Learning map","학습 지도"],
   "Завършени теми без запис": ["Completed topics without records","기록이 없는 완료 주제"],
   "Допълни": ["Add a record","기록 추가"],
-  "Предишна пътека": ["Previous path","이전 경로"],
-  "Следваща пътека": ["Next path","다음 경로"],
   "Ти си тук": ["You are here","현재 위치"],
   "тема до върха": ["topic to the summit","개 주제 남음"],
   "теми до върха": ["topics to the summit","개 주제 남음"],
   "Продължи изкачването": ["Continue climbing","계속 오르기"],
-  "Една линия е една тема. Цветните вече са изкачени.": ["One line per topic. Colored lines mark completed topics.","등고선 하나가 주제 하나입니다. 색이 있는 선은 완료한 주제입니다."],
-  "Цветните линии показват напредъка ти.": ["Colored lines show your progress.","색이 있는 선은 진행 상황을 나타냅니다."],
   "Завършена пътека": ["Path complete","학습 경로 완료"],
   "Цвят на корицата": ["Cover color","표지 색상"],
   "Вино": ["Wine","와인"],
@@ -4578,5 +4574,9 @@
   "Вход или регистрация": ["Sign in or sign up", "로그인 또는 회원가입"],
   "Завърши темата": ["Mark as complete", "완료로 표시"],
   "Завършена": ["Completed", "완료됨"],
-  "Отбележи като незавършена": ["Mark as not complete", "미완료로 표시"]
+  "Отбележи като незавършена": ["Mark as not complete", "미완료로 표시"],
+  "Можеш да я върнеш от Настройки → Кошче.": ["You can restore it from Settings → Trash.", "설정 → 휴지통에서 복원할 수 있습니다."],
+  "Добави първа тема": ["Add the first topic", "첫 주제 추가"],
+  "Предишни пътеки": ["Previous paths", "이전 경로"],
+  "Следващи пътеки": ["Next paths", "다음 경로"]
 }

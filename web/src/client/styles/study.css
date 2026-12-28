@@ -534,6 +534,11 @@
   color: light-dark(#087f70, #6fe0cc);
   border-color: currentColor;
 }
+.study-completion[aria-checked="true"] span {
+  border-color: transparent;
+  background: light-dark(#087f70, #6fe0cc);
+  color: light-dark(#fff, #10201e);
+}
 .study-desktop-priority {
   margin-left: auto;
 }
@@ -712,11 +717,77 @@
 .study-record-actions .s-btn:hover {
   border-color: var(--accent);
 }
-.study-navigation {
-  justify-content: space-between;
+.study-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
   border-top: 1px solid var(--border);
   margin-top: 28px;
   padding-top: 22px;
+}
+.study-navigation {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+}
+.study-complete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: none;
+  min-width: 192px;
+  min-height: 46px;
+  padding: 0 20px 0 14px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: light-dark(#087f70, #0f8575);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
+}
+.study-complete:hover:not(:disabled) {
+  background: light-dark(#066a5e, #129684);
+}
+.study-complete:disabled {
+  opacity: 0.6;
+}
+.study-complete span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.study-complete span svg {
+  grid-area: 1 / 1;
+}
+.study-complete[data-done="false"] span svg {
+  opacity: 0;
+}
+.study-complete[data-done="false"]:hover span svg {
+  opacity: 1;
+}
+/* Finished: a quiet mark. Pointing at it offers to undo. */
+.study-complete[data-done="true"],
+.study-complete[data-done="true"]:hover:not(:disabled) {
+  background: light-dark(#087f7017, #6fe0cc1c);
+  border-color: light-dark(#087f7055, #6fe0cc4d);
+  color: light-dark(#087f70, #6fe0cc);
+}
+.study-complete[data-done="true"] span {
+  border-color: transparent;
+  background: light-dark(#087f70, #6fe0cc);
+  color: light-dark(#fff, #10201e);
+}
+.study-complete[data-done="true"] svg + svg,
+.study-complete[data-done="true"]:is(:hover, :focus-visible) svg:not(:only-child):first-child {
+  opacity: 0;
+}
+.study-complete[data-done="true"]:is(:hover, :focus-visible) svg + svg {
+  opacity: 1;
 }
 .study-navigation button {
   text-align: left;
@@ -1030,12 +1101,23 @@
     font-size: 14px;
     white-space: normal;
   }
-  .study-navigation {
+  .study-foot {
     flex: 1 0 auto;
-    align-items: flex-end;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
     margin-top: 24px;
     border: 0;
     padding: 0;
+  }
+  .study-navigation {
+    flex: none;
+  }
+  .study-complete {
+    min-height: 54px;
+    border-radius: 15px;
+    font-size: 16px;
   }
   .study-navigation:has(.study-forward) button:first-child:not(.study-forward) {
     display: none;

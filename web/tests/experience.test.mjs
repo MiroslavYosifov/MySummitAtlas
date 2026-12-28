@@ -234,3 +234,17 @@ test("a knowledge record can be deleted from its own page", async () => {
     assert.match(render(CardView, { ctx, c }), /aria-label="Изтрий · Mine"/, type);
   }
 });
+
+test("a topic is finished from the end of its page and can be reopened there", async () => {
+  const { CompleteTopic } = await import("../src/client/learning/Subtopics.tsx");
+  const lesson = { id: "a", name: "A", done: false };
+  const view = (done, saving = false) =>
+    render(CompleteTopic, {
+      ctx: { api: { saving } },
+      course: { id: "c", lessons: [lesson] },
+      lesson: { ...lesson, done },
+    });
+  assert.match(view(false), /data-done="false".*Завърши темата/);
+  assert.match(view(true), /data-done="true".*aria-label="Завършена\. Отбележи като незавършена"/);
+  assert.match(view(false, true), /disabled=""/);
+});

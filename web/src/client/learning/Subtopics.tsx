@@ -1,6 +1,17 @@
 "use client";
 
-import { Check, ChevronRight, Ellipsis, FolderInput, Link2, ListTree, Pencil, Plus, X } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Ellipsis,
+  FolderInput,
+  Link2,
+  ListTree,
+  Pencil,
+  Plus,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { lessonTree, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
@@ -11,6 +22,41 @@ import { FocusAction } from "../workspace/Focus";
 import { keyFor, studyPath } from "./lessons";
 
 type Props = { ctx: Context; course: Course; lesson: Lesson; tree: LessonTree };
+
+function toggle(ctx: Context, course: Course, lesson: Lesson) {
+  void ctx.api.store(
+    { ...course, lessons: toggleLesson(course.lessons, lesson.id) },
+    t("Прогресът е запазен"),
+  );
+}
+
+/** Finishes the topic from the end of the page. Once done it turns into a quiet mark that can be undone. */
+export function CompleteTopic({ ctx, course, lesson }: Omit<Props, "tree">) {
+  const { done } = lesson;
+  // Right after a click the pointer is still here. Show the result before offering to undo it.
+  const [clicked, setClicked] = useState(false);
+  return (
+    <button
+      type="button"
+      className="study-complete"
+      data-done={done}
+      title={done ? t("Отбележи като незавършена") : undefined}
+      aria-label={done ? t("Завършена") + ". " + t("Отбележи като незавършена") : undefined}
+      disabled={ctx.api.saving}
+      onPointerLeave={() => setClicked(false)}
+      onClick={() => {
+        setClicked(true);
+        toggle(ctx, course, lesson);
+      }}
+    >
+      <span aria-hidden="true">
+        <Check size={15} strokeWidth={3} />
+        {done && !clicked && <RotateCcw size={14} strokeWidth={2.5} />}
+      </span>
+      {t(done ? "Завършена" : "Завърши темата")}
+    </button>
+  );
+}
 
 export function TopicHeading({
   ctx,
@@ -95,12 +141,7 @@ export function TopicHeading({
           aria-checked={lesson.done}
           aria-label={t("Изпълнено")}
           disabled={ctx.api.saving}
-          onClick={() =>
-            void ctx.api.store(
-              { ...course, lessons: toggleLesson(course.lessons, lesson.id) },
-              t("Прогресът е запазен"),
-            )
-          }
+          onClick={() => toggle(ctx, course, lesson)}
         >
           <span>{lesson.done && <Check size={17} />}</span>
         </button>

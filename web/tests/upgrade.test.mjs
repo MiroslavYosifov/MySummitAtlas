@@ -2,7 +2,8 @@ import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { testDatabase } from "../tests/postgres.mjs";
-const { saveEntry, savePlan } = await import("../src/server/recovery/storage.ts");
+const { saveEntry } = await import("../src/server/workspace/service.ts");
+const { savePlan } = await import("../src/server/plan/service.ts");
 const { restore, stamp, archive } = await import("../src/server/recovery/archive.ts");
 const { defaults } = await import("../src/shared/workspace/model.ts");
 const { seed } = await import("../src/server/plan/seed.ts");
@@ -244,7 +245,7 @@ test("learning note links return to the exact topic and respect removed links", 
 });
 
 test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen children", async (t) => {
-  const { removeLabTree } = await import("../src/server/recovery/storage.ts");
+  const { removeLabTree } = await import("../src/server/workspace/service.ts");
   const { newLab, newTopic, buildLabs } = await import("../src/shared/labs/labTree.ts");
   const { materialize } = await import("../src/shared/workspace/model.ts");
   const d = await testDatabase(t),
@@ -317,7 +318,7 @@ test("confirmed tree deletion is atomic, scoped, recoverable and rejects unseen 
   );
 });
 test("virtual legacy lab can be deleted without leaving its default activities behind", async (t) => {
-  const { removeLabTree } = await import("../src/server/recovery/storage.ts");
+  const { removeLabTree } = await import("../src/server/workspace/service.ts");
   const { looseLab, buildLabs } = await import("../src/shared/labs/labTree.ts");
   const { materialize } = await import("../src/shared/workspace/model.ts");
   const d = await testDatabase(t);

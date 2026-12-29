@@ -1,15 +1,14 @@
 import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
 import { json } from "../http/respond";
 import { identity } from "../auth/session";
-import { readPlan } from "./store";
+import { readPlan, savePlan } from "./service";
 import { schema } from "./schema";
-import { savePlan } from "../recovery/storage";
 import { getDb } from "../db";
 
 export async function GET() {
   const owner = await identity();
   if (!owner) return json({ error: "Please sign in again." }, 401);
-  return json(await readPlan(owner));
+  return json(await readPlan(getDb(), owner));
 }
 export async function PUT(req: Request) {
   if (!trustedJson(req)) return json({ error: "Invalid request." }, 403);

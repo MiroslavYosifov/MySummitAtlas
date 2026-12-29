@@ -1,13 +1,26 @@
-import { sharedItem } from "../sharing/handler";
+import { findSharedItem, shareExists } from "../sharing/repository";
 import { sharedAction, sharedPayload } from "../sharing/ai";
 import { lessonAction, lessonPayload, parseLesson } from "./lesson";
 import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
 import { json } from "../http/respond";
-import { sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
+import { monthTotals, reserveCost, settleCost } from "../ai/usage-repository";
 import { writeWorkspace, type Database, type Session as SqlSession } from "../db/transaction";
 import { eventStream, collect } from "./stream";
 import { standard, allows } from "@/shared/labs/models";
-import { remember } from "../recovery/storage";
+import { remember } from "../recovery/repository";
+import { findEntry } from "../workspace/repository";
+import {
+  canvasUnchanged,
+  createCanvas,
+  deleteCanvas,
+  findCanvas,
+  findCoverCanvas,
+  findIdleHistory,
+  listCanvases,
+  updateCanvas,
+  updateHistory,
+} from "./repository";
 import { sample } from "./sample";
 import { defaults } from "@/shared/workspace/model";
 import { parent, type Card } from "@/shared/workspace/catalog";
@@ -16,8 +29,6 @@ import {
   MEMBER_LIMIT,
   activeVersion,
   nextVersionNumber,
-  type CanvasItem,
-  type CanvasSummary,
   type History,
   type LabCover,
   type Usage,
@@ -37,16 +48,10 @@ import {
 
 type Session = { userId: string; email: string } | null;
 type Settings = { DB?: Database; OPENAI_API_KEY?: string; LABS_OWNER_EMAIL?: string };
-type Row = CanvasItem & { data: string };
 const fail = (error: string, status = 400) => json({ error }, status);
 const conflict = () => fail("Платното е променено в друг раздел. Обнови го, преди да продължиш.", 409);
-const recent = 180_000;
 async function getCard(db: SqlSession, owner: string, id: string) {
-  const {
-    rows: [found],
-  } = await db.execute<{ data: string | null }>(sql`
-    SELECT data FROM summit.workspace_entries WHERE owner=${owner} AND entry_key=${id}
-  `);
+  const found = await findEntry(db, owner, id);
   const card = found
     ? found.data
       ? JSON.parse(found.data)
@@ -66,32 +71,10 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
       ? LIMIT
       : MEMBER_LIMIT;
   const month = new Date().toISOString().slice(0, 7);
-  const usage = async (): Promise<Usage> => {
-    const {
-      rows: [totals],
-    } = await db.execute<{ spent: string; held: string }>(sql`
-      SELECT COALESCE(SUM(cost) FILTER (WHERE state='done'),0)::text AS spent,
-        COALESCE(SUM(cost) FILTER (WHERE state<>'done'),0)::text AS held
-      FROM summit.lab_usage WHERE owner=${owner} AND month=${month}
-    `);
-    return { month, limit, spent: Number(totals.spent), held: Number(totals.held) };
-  };
-  const load = async (card: string, id: string) => {
-    const {
-      rows: [row],
-    } = await db.execute<Row>(sql`
-      SELECT canvas,title,revision,data FROM summit.lab_canvases WHERE owner=${owner} AND card=${card} AND canvas=${id}
-    `);
-    return row;
-  };
+  const usage = async (): Promise<Usage> => ({ month, limit, ...(await monthTotals(db, owner, month)) });
+  const load = (card: string, canvas: string) => findCanvas(db, { owner, card, canvas });
   const view = async (card: string, selected?: string | null) => {
-    const { rows } = await db.execute<CanvasSummary>(sql`
-      SELECT canvas,title,revision,
-        COALESCE(json_array_length(data::json->'versions'),0) AS count,
-        COALESCE(data::json->>'currentVersion',data::json->'versions'->-1->>'n')::integer AS current
-      FROM summit.lab_canvases
-      WHERE owner=${owner} AND card=${card} ORDER BY updated DESC, canvas LIMIT 12
-    `);
+    const rows = await listCanvases(db, owner, card);
     if (selected && !rows.some((r) => r.canvas === selected))
       return fail("Това платно вече не е налично в задачата. Отвори останалите платна.", 404);
     const id = selected || rows[0]?.canvas;
@@ -111,15 +94,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
   };
   // The picture the user chose last, otherwise the one of the first visualization made in the lab.
   const cover = async (cards: string[]): Promise<LabCover> => {
-    const {
-      rows: [found],
-    } = await db.execute<{ card: string; canvas: string }>(sql`
-      SELECT card,canvas FROM summit.lab_canvases
-      WHERE owner=${owner} AND card IN (SELECT json_array_elements_text(${JSON.stringify(cards)}::json))
-        AND json_array_length(data::json->'versions')>0
-      ORDER BY (data::json->'cover'->>'picked')::bigint DESC NULLS LAST,
-        (data::json->'versions'->0->>'time')::bigint, canvas LIMIT 1
-    `);
+    const found = await findCoverCanvas(db, owner, cards);
     const row = found && (await load(found.card, found.canvas));
     if (!row) return {};
     const history: History = JSON.parse(row.data);
@@ -154,28 +129,22 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     return json({ status });
   }
   const now = Date.now();
-  const idle = sql`NOT EXISTS (SELECT 1 FROM summit.lab_usage WHERE owner=${owner} AND state='pending' AND started>${now - recent})`;
   // All AI actions share the same per-account reservation and idempotency checks.
   const paid = async (
     request: string,
     { body, reserve }: { body: string; reserve: number },
     stream: boolean,
-    eligible: ReturnType<typeof sql>,
+    eligible: SQL | undefined,
     finish: (
       data: unknown,
       settle: (tx: SqlSession, cost: number | null) => Promise<unknown>,
     ) => Promise<Response>,
   ) => {
-    const hold = await writeWorkspace(db, owner, (tx) =>
-      tx.execute(sql`
-    INSERT INTO summit.lab_usage (owner,month,request,started,state,cost)
-    SELECT ${owner},${month},${request},${now},'pending',${reserve}
-    WHERE (SELECT COALESCE(SUM(cost),0) FROM summit.lab_usage WHERE owner=${owner} AND month=${month}) + ${reserve}::integer <= ${limit}
-      AND ${idle} AND ${eligible}
-    ON CONFLICT (owner,month,request) DO NOTHING
-  `),
+    const hold = { owner, month, request };
+    const held = await writeWorkspace(db, owner, (tx) =>
+      reserveCost(tx, hold, { cost: reserve, limit, now, eligible }),
     );
-    if (!hold.rowCount) {
+    if (!held) {
       const u = await usage();
       if (u.held + u.spent + reserve > limit)
         return fail("Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.", 429);
@@ -184,11 +153,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
         409,
       );
     }
-    const settle = (tx: SqlSession, cost: number | null) =>
-      tx.execute(sql`
-    UPDATE summit.lab_usage SET state=${cost === null ? "unknown" : "done"},cost=${cost ?? reserve}
-    WHERE owner=${owner} AND month=${month} AND request=${request}
-  `);
+    const settle = (tx: SqlSession, cost: number | null) => settleCost(tx, hold, cost);
     const generate = async (push: (s: string) => void, signal: AbortSignal) => {
       let response: Response, data: unknown;
       try {
@@ -229,12 +194,11 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     return stream ? eventStream(generate) : generate(() => {}, req.signal);
   };
   if (a.op === "shared") {
-    const item = await sharedItem(db, a.token);
+    const item = await findSharedItem(db, a.token);
     const payload = item && sharedPayload(item, a);
     if (!payload) return fail("Линкът не е активен.", 404);
     // Charge the viewer, never the publisher. No workspace or canvas writes.
-    const exists = sql`EXISTS (SELECT 1 FROM summit.public_shares WHERE token=${a.token}::uuid)`;
-    return paid(a.request, payload, false, exists, async (data, settle) => {
+    return paid(a.request, payload, false, shareExists(a.token), async (data, settle) => {
       const { history } = payload;
       const { cost, error } = parseGeneration(data, history, a.prompt, a.mode);
       await settle(db, cost);
@@ -248,7 +212,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     });
   }
   if (a.op === "lesson") {
-    return paid(a.request, lessonPayload(a), false, sql`TRUE`, async (data, settle) => {
+    return paid(a.request, lessonPayload(a), false, undefined, async (data, settle) => {
       const parsed = parseLesson(data, a);
       await settle(db, parsed.cost);
       return parsed.result ? json(parsed.result) : fail(parsed.error!, 502);
@@ -256,7 +220,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
   }
   const card = await getCard(db, owner, a.card);
   if (!card) return fail("Задачата не е намерена в Labs.", 404);
-  const canvasKey = sql`owner=${owner} AND card=${a.card} AND canvas=${a.canvas}`;
+  const key = { owner, card: a.card, canvas: a.canvas };
 
   if (a.op === "create") {
     if (a.revision !== 0) return conflict();
@@ -264,13 +228,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     if (a.example) append(initial, sample, "Пример");
     const created = await writeWorkspace(db, owner, async (tx) => {
       if (!(await getCard(tx, owner, a.card))) return false;
-      const { rowCount } = await tx.execute(sql`
-        INSERT INTO summit.lab_canvases (owner,card,canvas,title,revision,data,updated)
-        SELECT ${owner},${a.card},${a.canvas},${a.title},1,${JSON.stringify(initial)},${now}
-        WHERE (SELECT COUNT(*) FROM summit.lab_canvases WHERE owner=${owner} AND card=${a.card}) < 12
-        ON CONFLICT (owner,card,canvas) DO NOTHING
-      `);
-      return !!rowCount;
+      return createCanvas(tx, key, a.title, initial, now);
     });
     if (!created) return fail("Неуспешно създаване. Лимитът е 12 платна на задача.", 409);
     return view(a.card, a.canvas);
@@ -278,17 +236,12 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
   if (a.op === "cover") {
     // The picture is not part of the visualization's history, so its revision stays the same.
     const saved = await writeWorkspace(db, owner, async (tx) => {
-      const {
-        rows: [current],
-      } = await tx.execute<{ data: string }>(sql`
-        SELECT data FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision} AND ${idle}
-      `);
-      if (!current) return false;
-      const history: History = JSON.parse(current.data);
+      const history = await findIdleHistory(tx, key, a.revision, now);
+      if (!history) return false;
       // A picture made in the background never replaces one that is already there.
       if (a.auto && history.cover) return true;
       history.cover = { image: a.image, picked: a.auto ? undefined : now };
-      await tx.execute(sql`UPDATE summit.lab_canvases SET data=${JSON.stringify(history)} WHERE ${canvasKey}`);
+      await updateHistory(tx, key, history);
       return true;
     });
     return saved ? view(a.card, a.canvas) : conflict();
@@ -299,10 +252,7 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
 
   if (a.op === "remove") {
     const removed = await writeWorkspace(db, owner, async (tx) => {
-      const { rowCount } = await tx.execute(sql`
-        DELETE FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision} AND ${idle}
-      `);
-      if (!rowCount) return false;
+      if (!(await deleteCanvas(tx, key, a.revision, now))) return false;
       await remember(tx, owner, "canvas", a.card, row.title, {
         card: a.card,
         canvas: a.canvas,
@@ -329,15 +279,11 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     }
   }
   // Optimistic version checks and an atomic spend reservation also cover parallel browser tabs.
-  const save = (tx: SqlSession, requireIdle: boolean) =>
-    tx.execute(sql`
-    UPDATE summit.lab_canvases SET data=${JSON.stringify(h)},title=${a.op === "rename" ? a.title : row.title},
-      revision=revision+1,updated=${Date.now()}
-    WHERE ${canvasKey} AND revision=${a.revision} ${requireIdle ? sql`AND ${idle}` : sql.empty()}
-  `);
+  const save = (tx: SqlSession, whenIdle: boolean) =>
+    updateCanvas(tx, key, a.revision, { title: a.op === "rename" ? a.title : row.title, history: h, whenIdle });
   if (a.op !== "send") {
-    const { rowCount } = await writeWorkspace(db, owner, (tx) => save(tx, true));
-    return rowCount ? view(a.card, a.canvas) : conflict();
+    const saved = await writeWorkspace(db, owner, (tx) => save(tx, true));
+    return saved ? view(a.card, a.canvas) : conflict();
   }
   const options = {
     ...a,
@@ -358,19 +304,19 @@ export async function handleLab(req: Request, user: Session, settings: Settings,
     a.request,
     { body, reserve },
     !!a.stream,
-    sql`EXISTS (SELECT 1 FROM summit.lab_canvases WHERE ${canvasKey} AND revision=${a.revision})`,
+    canvasUnchanged(key, a.revision),
     async (data, settle) => {
       const { cost, error } = parseGeneration(data, h, a.prompt, a.mode, options);
       if (error) {
         await settle(db, cost);
         return fail(error, 502);
       }
-      const { rowCount } = await writeWorkspace(db, owner, async (tx) => {
-        const saved = await save(tx, false);
+      const saved = await writeWorkspace(db, owner, async (tx) => {
+        const updated = await save(tx, false);
         await settle(tx, cost);
-        return saved;
+        return updated;
       });
-      return rowCount ? view(a.card, a.canvas) : conflict();
+      return saved ? view(a.card, a.canvas) : conflict();
     },
   );
 }

@@ -30,6 +30,10 @@ For example, `src/client/workspace/useWorkspace.ts` calls `/api/workspace`. Next
 
 Handlers use `src/server/http/` for every request. `guard.ts` checks the content type, origin and body size, and `respond.ts` sets the private response headers. Check trust first, then the session, then the body. Do not repeat these checks in a handler.
 
+Each server area has three parts. Handlers read the request and choose the response. Services such as `workspace/service.ts` hold the rules. Repositories hold every SQL statement for one table and accept a database or an open transaction, so one service can combine several of them under the owner lock. ESLint rejects query builders outside `db/` and files named `*repository.ts`.
+
+One-time changes to existing accounts are listed in `src/server/workspace/upgrades.ts`. Each one saves a marker record so that it runs once.
+
 Stylesheet order in `src/app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
 
 ## Requests

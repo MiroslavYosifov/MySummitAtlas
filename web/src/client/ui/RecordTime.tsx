@@ -8,17 +8,12 @@ import { currentLanguage, t } from "../i18n";
 export function RecordTime({ createdAt, updatedAt }: { createdAt?: number; updatedAt?: number }) {
   const browser = useBrowser();
   const timestamp = createdAt ?? updatedAt;
+  if (!timestamp) return null;
   return (
     <small className="record-time">
       <Clock3 size={14} aria-hidden="true" />
-      {timestamp ? (
-        <>
-          {createdAt ? t("Добавен на") : t("Последна промяна")}{" "}
-          <time dateTime={new Date(timestamp).toISOString()}>{browser && displayTime(timestamp)}</time>
-        </>
-      ) : (
-        t("Няма дата на добавяне")
-      )}
+      {createdAt ? t("Добавен на") : t("Последна промяна")}{" "}
+      <time dateTime={new Date(timestamp).toISOString()}>{browser && displayTime(timestamp)}</time>
     </small>
   );
 }
@@ -28,11 +23,8 @@ export function CardTime({ createdAt, updatedAt }: { createdAt?: number; updated
   const stamp = createdAt || updatedAt;
   const date = stamp && new Date(stamp);
   if (!date || !Number.isFinite(date.getTime())) {
-    return (
-      <span className="card-time" title={t("Няма дата на добавяне")}>
-        {t("Без дата")}
-      </span>
-    );
+    // Keeps the place of the date, so cards stay aligned.
+    return <span className="card-time" aria-hidden="true" />;
   }
   const label = createdAt ? t("Добавен на") : t("Последна промяна");
   const Icon = createdAt ? Clock3 : Pencil;

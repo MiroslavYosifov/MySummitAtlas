@@ -34,7 +34,7 @@ export const cardKinds = defineKinds({
     statuses: ["Предложено", "Прието", "Отхвърлено", "Заменено"],
   },
   doc: { space: "engineering", names: ["Документация", "Документ", "Нов документ"], tone: "blue" },
-  sheet: { space: "knowledge", names: ["Справочници", "Справочник", "Нов справочник"], tone: "orange" },
+  sheet: { space: "knowledge", names: ["Справочници", "Справочник", "Нов справочник"], tone: "orange", newTone: "teal" },
   note: { space: "knowledge", names: ["Бележки", "Бележка", "Нова бележка"], tone: "violet", newTone: "orange" },
   book: {
     space: "knowledge",

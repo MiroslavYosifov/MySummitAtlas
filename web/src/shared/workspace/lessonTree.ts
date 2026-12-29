@@ -29,8 +29,18 @@ export function lessonTree(lessons: Lesson[]) {
   // Every valid topic is reachable from exactly one root.
   const valid = ordered.length === lessons.length;
   const leaves = ordered.filter((item) => !children.has(item.id));
-  const stats = totals(ordered);
+  // Only main topics count, so adding a subtopic never lowers the progress.
+  const stats = totals(roots);
   if (stats.done < stats.total) stats.percent = Math.min(99, stats.percent);
+  const counted = new Set<string>();
+  const waiting: Lesson[] = [];
+  for (const item of ordered) {
+    // Subtopics of a finished main topic are optional.
+    if (item.parentId ? counted.has(item.parentId) : item.done) counted.add(item.id);
+    else if (!item.done) waiting.push(item);
+  }
+  /** The topic to continue with. It is missing when the path is finished. */
+  const next = waiting.find((item) => !children.has(item.id)) ?? waiting[0];
   function ancestors(item: Lesson) {
     const path: Lesson[] = [];
     let parent = item.parentId && byId.get(item.parentId);
@@ -43,7 +53,7 @@ export function lessonTree(lessons: Lesson[]) {
   function branches(id: string) {
     return (children.get(id) ?? []).map((item) => byId.get(item.id)!);
   }
-  return { valid, ordered, depth, ancestors, branches, leaves, stats };
+  return { valid, ordered, depth, ancestors, branches, leaves, stats, next };
 }
 
 export type LessonTree = ReturnType<typeof lessonTree>;

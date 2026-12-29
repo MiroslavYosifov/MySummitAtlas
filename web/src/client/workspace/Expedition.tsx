@@ -22,8 +22,7 @@ export function firstExpedition(ctx: Context) {
 }
 
 export function Expedition({ ctx, course }: { ctx: Context; course: Context["courses"][number] }) {
-  const { leaves, stats } = lessonTree(course.lessons);
-  const next = leaves.find((l) => !l.done);
+  const { leaves, stats, next } = lessonTree(course.lessons);
   return (
     <>
       <div className="x-line">

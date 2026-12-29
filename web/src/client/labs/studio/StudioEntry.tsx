@@ -32,9 +32,11 @@ export function StudioPage({
       </div>
     );
 
+  const topic = ctx.labs.topicOf(card);
+  const only = topic?.created && ctx.labs.items(topic.id).length === 1;
   return (
     <Suspense fallback={<p role="status">{uiText("Зареждане на студиото…")}</p>}>
-      <Studio key={card.id} card={card} initialCanvas={canvas} newSlot={newSlot} />
+      <Studio key={card.id} card={card} labName={only ? topic.name : undefined} initialCanvas={canvas} newSlot={newSlot} />
     </Suspense>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Folder as FolderIcon, FolderPlus } from "lucide-react";
+import { Check, Folder as FolderIcon, FolderPlus, Inbox } from "lucide-react";
 import type { Lab, Topic } from "@/shared/labs/labTree";
 import type { Folder } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
@@ -116,7 +116,7 @@ export function MoveDialog({ ctx, item }: { ctx: Context; item: Filed }) {
         disabled={api.saving || id === current}
         onClick={() => void move(id, title)}
       >
-        <FolderIcon size={18} aria-hidden="true" />
+        {id ? <FolderIcon size={18} aria-hidden="true" /> : <Inbox size={18} aria-hidden="true" />}
         <span>{title}</span>
         {id === current && <Check size={17} aria-hidden="true" />}
       </button>

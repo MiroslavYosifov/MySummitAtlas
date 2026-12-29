@@ -15,8 +15,7 @@ export function CourseRow({
   course: Course;
   ctx: Context;
 }) {
-  const { stats, ordered } = lessonTree(c.lessons);
-  const next = ordered.find((lesson) => !lesson.done);
+  const { stats, next } = lessonTree(c.lessons);
   return (
     <button
       className="s-course-row"

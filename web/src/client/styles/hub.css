@@ -2377,6 +2377,10 @@ button.s-ident:hover b,
 .summit[data-theme="dark"] .s-summary i {
   border-color: #69718c;
 }
+/* These logos are plain black. */
+.summit[data-theme="dark"] .s-logo:is(.s-github, .s-mdnwebdocs, .s-codepen, .s-freecodecamp, .s-leetcode) {
+  filter: invert(1) hue-rotate(180deg);
+}
 .summit[data-theme="dark"] .s-rail {
   background: #151b2a;
 }

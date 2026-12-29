@@ -11,10 +11,6 @@ import { AtlasTerrain } from "./AtlasTerrain";
 import { Peak } from "./Peak";
 import { SkyScene } from "./sky/SkyScene";
 
-function displayName(name: string) {
-  return name === "Алгоритми и структури от данни" ? t("Алгоритми") : name;
-}
-
 const perPage = 6;
 // The outline each place on the map uses.
 const shapes = [[0], [0, 1], [0, 1, 3], [0, 1, 3, 2], [0, 1, 3, 4, 5], [0, 1, 2, 3, 4, 5]];
@@ -37,14 +33,14 @@ function Today() {
 export function AtlasHero({ ctx }: { ctx: Context }) {
   const [choice, choose] = useState("");
   const routes = ctx.courses.map((course) => {
-    const { leaves, stats } = lessonTree(course.lessons);
+    const { leaves, stats, next } = lessonTree(course.lessons);
     const focused = leaves.find((l) => !l.done && ctx.prefs.focus?.includes(keyFor(course, l)));
-    return { course, stats, focused, next: focused ?? leaves.find((l) => !l.done) };
+    return { course, stats, focused, next: focused ?? next };
   });
   const active =
     routes.find((r) => r.course.id === choice) ??
     routes.find((r) => r.focused) ??
-    routes.filter((r) => r.next && r.stats.done).sort((a, b) => b.stats.percent - a.stats.percent)[0] ??
+    routes.filter((r) => r.next && r.course.lessons.some((l) => l.done)).sort((a, b) => b.stats.percent - a.stats.percent)[0] ??
     routes.find((r) => r.next) ??
     routes[0];
   const index = routes.indexOf(active);
@@ -90,7 +86,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
               t(summit ? "Избери какво да научиш след октопода." : "Завършена пътека")
             ) : (
               <>
-                <span>{displayName(active.course.name)}</span>
+                <span>{active.course.name}</span>
                 {" · "}
                 {remaining} {t(remaining === 1 ? "тема до върха" : "теми до върха")}
               </>
@@ -128,7 +124,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
                   marker={current}
                 />
                 <span>
-                  <b>{displayName(course.name)}</b>
+                  <b>{course.name}</b>
                   <small>{caption}</small>
                 </span>
               </button>

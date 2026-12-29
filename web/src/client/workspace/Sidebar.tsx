@@ -174,9 +174,7 @@ export function Sidebar({
                 ) : (
                   <Sign item={item} />
                 )}
-                <span className="s-pin-title">
-                  {item.name === "Алгоритми и структури от данни" ? uiText("Алгоритми") : item.name}
-                </span>
+                <span className="s-pin-title">{item.name}</span>
                 {(item.kind === "course" || item.kind === "project") && (
                   <em className="pin-percent">
                     {item.kind === "course"

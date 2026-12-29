@@ -13,6 +13,8 @@ import {
   LayoutDashboard,
   Tags,
   FileText,
+  Code,
+  SquareCheck,
   Globe,
 } from "lucide-react";
 import { type AppLink, type Course, type Project, simID } from "@/shared/workspace/model";
@@ -29,6 +31,15 @@ export const symbolsMap = {
   screen: Monitor,
 };
 
+// Records of the knowledge base look the same here as on their cards.
+const recordSigns = {
+  sheet: [Code, "teal"],
+  note: [FileText, "orange"],
+  book: [BookOpen, "pink"],
+  resource: [Globe, "blue"],
+  exercise: [SquareCheck, "violet"],
+} as const;
+
 export function Sign({
   item,
 }: {
@@ -39,6 +50,14 @@ export function Sign({
     return (
       <span className="s-symbol violet">
         <Symbol />
+      </span>
+    );
+  }
+  if (item.kind === "card" && item.type in recordSigns) {
+    const [Icon, tone] = recordSigns[item.type as keyof typeof recordSigns];
+    return (
+      <span className={"s-symbol " + tone}>
+        <Icon />
       </span>
     );
   }

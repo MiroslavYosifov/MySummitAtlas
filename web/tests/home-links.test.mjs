@@ -57,7 +57,14 @@ test("clean defaults and legacy progress coexist, including checked parents with
     { id: "a", done: true },
     { id: "b", parentId: "a", done: false },
   ];
-  assert.equal(lessonTree(items).stats.percent, 50);
+  assert.equal(lessonTree(items).stats.percent, 100);
+  assert.equal(lessonTree(items).next, undefined);
+  // A subtopic changes neither the count nor the progress, but it is the next thing to open.
+  const path = [{ id: "a", done: true }, { id: "b", done: false }];
+  const grown = [...path, { id: "c", parentId: "b", done: false }];
+  assert.deepEqual(lessonTree(grown).stats, lessonTree(path).stats);
+  assert.equal(lessonTree(path).next.id, "b");
+  assert.equal(lessonTree(grown).next.id, "c");
   assert.equal(toggleLesson(items, "a")[0].done, false);
   assert.equal(toggleLesson([{ ...items[0], done: false }, items[1]], "b")[0].done, false);
 });

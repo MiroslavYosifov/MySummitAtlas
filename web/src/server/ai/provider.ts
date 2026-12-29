@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@/shared/contracts/errors";
 import type { Model, Options } from "@/shared/labs/models";
 import type { ModelCheck } from "@/shared/labs/types";
 
@@ -23,7 +24,7 @@ export type Reply =
   | { cost: number | null; error: string };
 
 /** The provider did not answer. */
-export type Failure = { cost: number | null; error: string; status: number };
+export type Failure = { cost: number | null; error: string; code: ErrorCode };
 
 export type Prepared = { model: Model; body: string; stream: boolean; reserve: number };
 

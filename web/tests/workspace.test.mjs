@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const { materialize, defaults, normalizeLink, simID, simAppID, simProject, projectStats, totals } = await import("../src/shared/workspace/model.ts");
 import "tsx/esm";
-const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const { seed } = await import("../src/server/plan/seed.ts");
 const updated = (entry, key = entry.id) => requestSchema.safeParse({ entry, key, version: 0 }).success;
 
@@ -192,7 +192,7 @@ test("independent projects can use the same local IDs and keep links through a s
   assert.deepEqual(restored.workspace, [saved, second]);
 });
 test("existing simulation project preserves original task details and storage settings", async () => {
-  const { schema } = await import("../src/server/plan/schema.ts");
+  const { planSchema: schema } = await import("../src/shared/contracts/plan.ts");
   const planning = getPlanning(simProject({ plan: seed, revision: 0 }, true));
   assert.deepEqual(planning.milestones, seed.milestones);
   assert.deepEqual(planning.decisions, seed.decisions);
@@ -205,7 +205,7 @@ test("existing simulation project preserves original task details and storage se
 test("engineering library records resolve to their own project and preserve legacy links", async () => {
   const { projectRecordOwner, projectRecordPath, projectRecords } = await import("../src/client/projects/recordLinks.ts");
   const { card } = await import("../src/shared/workspace/catalog.ts");
-  const { requestSchema } = await import("../src/server/workspace/validation.ts");
+  const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
   const sim = { id: "project-sim" }, other = { id: "project-hardware" };
   const projects = [sim, other];
   const old = card("card-format", "decision", "Record format");

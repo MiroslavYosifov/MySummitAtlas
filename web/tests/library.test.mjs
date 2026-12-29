@@ -96,7 +96,7 @@ test("database creation times survive edits, pinning and archiving, including re
 
 test("book covers survive validation and persistence without changing other books", async (t) => {
   const { bookCovers } = await import("../src/shared/workspace/catalog.ts");
-  const { requestSchema } = await import("../src/server/workspace/validation.ts");
+  const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
   const { archive } = await import("../src/server/recovery/archive.ts");
   const book = card("card-library-book", "book", "Database Internals", "Alex Petrov");
   const parse = (cover) => requestSchema.safeParse({ key: book.id, entry: { ...book, cover }, version: 0 });

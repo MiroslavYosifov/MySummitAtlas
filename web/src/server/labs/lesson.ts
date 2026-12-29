@@ -1,46 +1,12 @@
 import { z } from "zod";
-import { languages } from "@/shared/languages";
+import { lessonAction, type LessonAction } from "@/shared/contracts/labs";
 import { questionTypes, type Question } from "@/shared/workspace/catalog";
-import { batchLimit, lessonTasks, type LessonResult } from "@/shared/labs/lesson";
+import type { LessonResult } from "@/shared/labs/lesson";
 import { standard } from "@/shared/labs/models";
 import { objectSchema, type Prompt, type Reply } from "../ai/provider";
 import type { AIFeature } from "../ai/run";
 import { Refusal } from "../refusal";
 
-const short = z.string().trim().min(1).max(200);
-const common = { source: z.string().trim().min(1).max(32000) };
-const action = z
-  .object({
-    op: z.literal("lesson"),
-    request: z.string().uuid(),
-    language: z.enum(languages),
-    input: z.discriminatedUnion("task", [
-      z
-        .object({
-          ...common,
-          task: z.literal("questions"),
-          formats: z.array(z.enum(questionTypes)).min(1).max(batchLimit),
-          focus: z.string().max(400),
-          goal: z.enum(["recall", "mixed", "apply"]),
-          avoid: z.string().max(1500).optional(),
-        })
-        .strict(),
-      z
-        .object({
-          ...common,
-          task: z.literal("page"),
-          sections: z.array(short).min(1).max(20),
-          shape: short,
-          include: z.array(short).max(4),
-          length: short,
-        })
-        .strict(),
-      z.object({ ...common, task: z.literal("revise"), request: z.string().trim().min(1).max(500) }).strict(),
-      z.object({ ...common, task: z.enum(lessonTasks) }).strict(),
-    ]),
-  })
-  .strict();
-type Action = z.infer<typeof action>;
 const instructions = {
   questions:
     "Generate exactly one distinct question per entry of formats in the requested order. Ground questions and correct answers in the source. Align to the goal and focus. Avoid repeating avoid. Include a short hint without the solution and an explanation. For single or multiple choice return 3-5 different options, one per string. Answer must be exact option text, one correct option per line (single: exactly one, multiple: at least two). For every other type set options to []. For boolean write a clear true or false statement and use literal true or false as the answer. For pairs give a task and 3-5 answer lines in term | meaning format. For order use a task and one step per line in correct order. For number specify units in the question, plain decimal in answer. For gaps show ____ and put missing words in order in the answer. For flash, open or code ask for a concise, unambiguous answer that can be compared literally. Do not put solutions in the question.",
@@ -69,7 +35,7 @@ const questions = objectSchema({
     }),
   },
 });
-function lessonPrompt({ input, language }: Action): Prompt {
+function lessonPrompt({ input, language }: LessonAction): Prompt {
   const task = input.task;
   return {
     name: "summit_lesson",
@@ -126,7 +92,7 @@ function unpack(q: z.infer<typeof resultSchema>): Question | null {
   return rest;
 }
 /** The lesson, or null when the reply does not match what was asked for. */
-function readLesson(reply: Reply, { input }: Action): LessonResult | null {
+function readLesson(reply: Reply, { input }: LessonAction): LessonResult | null {
   if (reply.error !== null || reply.refusal) return null;
   let data: unknown;
   try {
@@ -163,8 +129,8 @@ function readLesson(reply: Reply, { input }: Action): LessonResult | null {
 }
 
 /** Questions, pages and edits for learning materials. Nothing is saved until the user accepts it. */
-export const lesson: AIFeature<Action> = {
-  action,
+export const lesson: AIFeature<LessonAction> = {
+  action: lessonAction,
   async begin(_, a) {
     return {
       prompt: lessonPrompt(a),
@@ -173,8 +139,8 @@ export const lesson: AIFeature<Action> = {
         const result = readLesson(reply, a);
         if (!result)
           throw new Refusal(
+            "ai_failed",
             "AI не върна подходящ резултат. Промени източника или избери по-малко въпроси.",
-            502,
           );
         return result;
       },

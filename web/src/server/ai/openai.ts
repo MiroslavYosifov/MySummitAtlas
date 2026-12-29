@@ -2,6 +2,7 @@ import { z } from "zod";
 import { rates, type Model } from "@/shared/labs/models";
 import { MODEL, size, type ModelCheck } from "@/shared/labs/types";
 import { collect } from "./openai-stream";
+import type { ErrorCode } from "@/shared/contracts/errors";
 import type { Failure, Prepared, Prompt, Provider, Reply } from "./provider";
 
 const endpoint = "https://api.openai.com/v1/";
@@ -139,8 +140,8 @@ export function openai(apiKey: string, send: typeof fetch = fetch): Provider {
     prepare,
     check: (model) => checkModel(key, send, model),
     async generate({ model, body, stream }, { request, signal, notify }) {
-      const failure = (cost: number | null, error: string, status: number): { failure: Failure } => ({
-        failure: { cost, error, status },
+      const failure = (cost: number | null, error: string, code: ErrorCode): { failure: Failure } => ({
+        failure: { cost, error, code },
       });
       let response: Response, data: unknown;
       try {
@@ -164,7 +165,7 @@ export function openai(apiKey: string, send: typeof fetch = fetch): Provider {
         return failure(
           null,
           "Връзката с OpenAI прекъсна. Заделеният разход остава в лимита до края на месеца. Провери API Usage.",
-          504,
+          "ai_interrupted",
         );
       }
       if (response.ok) return { reply: readReply(data, model) };
@@ -172,7 +173,7 @@ export function openai(apiKey: string, send: typeof fetch = fetch): Provider {
       return failure(
         response.status >= 500 || response.status === 408 ? null : 0,
         apiError(response.status, typeof code === "string" ? code : undefined),
-        response.status === 429 ? 429 : 502,
+        response.status === 429 ? "ai_rate_limited" : "ai_failed",
       );
     },
   };

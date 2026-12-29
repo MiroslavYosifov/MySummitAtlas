@@ -1,34 +1,14 @@
 import { z } from "zod";
-import { allows, efforts, models, standard, type Options } from "@/shared/labs/models";
-import { MAX_PROMPT, MAX_SOURCE, MAX_TURNS, activeVersion, size, type History, type Mode } from "@/shared/labs/types";
+import { chatAction, type ChatAction } from "@/shared/contracts/labs";
+import { allows, standard, type Options } from "@/shared/labs/models";
+import { MAX_SOURCE, MAX_TURNS, activeVersion, size, type History, type Mode } from "@/shared/labs/types";
 import { objectSchema, type Prompt, type Reply } from "../ai/provider";
 import type { AIFeature } from "../ai/run";
 import { writeWorkspace } from "../db/transaction";
 import { Refusal } from "../refusal";
-import { canvasTarget } from "./actions";
 import { append, lastSource } from "./history";
 import { canvasUnchanged, updateCanvas } from "./repository";
 import { canvasConflict, openCanvas, viewCanvas } from "./service";
-
-const action = canvasTarget
-  .extend({
-    op: z.literal("send"),
-    model: z.enum(models).optional(),
-    effort: z.enum(efforts).optional(),
-    stream: z.boolean().optional(),
-    patch: z.boolean().optional(),
-    selection: z.string().min(1).max(MAX_SOURCE).optional(),
-    attachment: z.string().max(16000).optional(),
-    image: z
-      .string()
-      .max(850000)
-      .regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/)
-      .optional(),
-    prompt: z.string().trim().min(1).max(MAX_PROMPT),
-    mode: z.enum(["ask", "edit"]),
-    request: z.string().uuid(),
-  })
-  .strict();
 
 export function tutorPrompt(
   card: { name: string; details: string },
@@ -175,8 +155,8 @@ export function applyReply(
 }
 
 /** The conversation next to a canvas. It answers questions or changes the code. */
-export const canvasChat: AIFeature<z.infer<typeof action>> = {
-  action,
+export const canvasChat: AIFeature<ChatAction> = {
+  action: chatAction,
   async begin(context, a) {
     const { card, row, history, key } = await openCanvas(context, a);
     const options = {
@@ -185,14 +165,14 @@ export const canvasChat: AIFeature<z.infer<typeof action>> = {
       effort: a.effort || standard.effort,
       patch: a.patch || !!a.selection,
     };
-    if (!allows(options.model, options.effort)) throw new Refusal("Избери друга степен на разсъждение.");
+    if (!allows(options.model, options.effort)) throw new Refusal("invalid_request", "Избери друга степен на разсъждение.");
     const code = lastSource(history);
     if (
       a.selection &&
       (!code.includes(a.selection) ||
         (a.mode === "edit" && code.indexOf(a.selection) !== code.lastIndexOf(a.selection)))
     )
-      throw new Refusal("Избери уникален откъс от запазения код.");
+      throw new Refusal("invalid_request", "Избери уникален откъс от запазения код.");
     return {
       prompt: tutorPrompt(card, row.title, history, a.prompt, a.mode, options),
       eligible: canvasUnchanged(key, a.revision),
@@ -200,7 +180,7 @@ export const canvasChat: AIFeature<z.infer<typeof action>> = {
         const { cost, error } = applyReply(reply, history, a.prompt, a.mode, options);
         if (error) {
           await settle(cost);
-          throw new Refusal(error, 502);
+          throw new Refusal("ai_failed", error);
         }
         const saved = await writeWorkspace(context.db, context.owner, async (tx) => {
           const updated = await updateCanvas(tx, key, a.revision, { title: row.title, history, whenIdle: false });

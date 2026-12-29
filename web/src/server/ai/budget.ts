@@ -30,10 +30,10 @@ export function budgetFor(db: Database, { userId, email }: { userId: string; ema
       if (!held) {
         const u = await usage();
         if (u.held + u.spent + cost > limit)
-          throw new Refusal("Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.", 429);
+          throw new Refusal("ai_budget", "Оставащият лимит за Labs е недостатъчен за тази заявка. Опитай по-кратък въпрос.");
         throw new Refusal(
+          "ai_busy",
           "Има активна заявка, повторно изпращане или по-нова версия. Изчакай и обнови платното.",
-          409,
         );
       }
       return (final, tx = db) => settleCost(tx, hold, final);

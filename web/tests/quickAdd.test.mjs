@@ -2,7 +2,7 @@ import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { card } = await import("../src/shared/workspace/catalog.ts");
-const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const q = await import("../src/client/knowledge/quickRecord.ts");
 
 test("switching the record type keeps the title and shared fields and never replaces typed text", () => {

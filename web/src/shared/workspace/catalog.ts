@@ -1,66 +1,97 @@
-import type { Tone, Lesson, Course } from "./model";
+import type { Tone, Course } from "./model";
+import type { Board, Widget } from "../records/board";
+import type { Card, Question } from "../records/card";
+import type { Category, Graph } from "../records/collections";
+import type { Preferences } from "../records/profile";
+
+// The types come from the schemas in records/, so a field is described once.
+export type { Board, Card, Category, Graph, Question, Widget };
+export type { QuestionOptions } from "../records/card";
+
 export const spaces = ["engineering", "learning", "knowledge", "labs", "personal"] as const;
 export const visibleSpaces = ["learning", "labs", "knowledge", "engineering", "personal"] as const;
 export type Space = (typeof visibleSpaces)[number];
-export const groups = {
-  engineering: ["decision", "doc"],
-  knowledge: ["sheet", "note", "book", "resource", "exercise"],
-  labs: ["simulator", "experiment"],
-  personal: ["goal", "plan", "application"],
-} as const;
-export const kinds = [
-  "decision",
-  "doc",
-  "sheet",
-  "note",
-  "book",
-  "resource",
-  "simulator",
-  "experiment",
-  "exercise",
-  "goal",
-  "plan",
-  "application",
-] as const;
-export type Kind = (typeof kinds)[number];
-export const labels: Record<Kind, [string, string, string, Tone]> = {
-  decision: ["Архитектурни решения", "Решение", "Ново решение", "blue"],
-  doc: ["Документация", "Документ", "Нов документ", "blue"],
-  sheet: ["Справочници", "Справочник", "Нов справочник", "orange"],
-  note: ["Бележки", "Бележка", "Нова бележка", "violet"],
-  book: ["Книги", "Книга", "Нова книга", "pink"],
-  resource: ["Ресурси", "Ресурс", "Нов ресурс", "blue"],
-  simulator: ["AI визуализации", "AI визуализация", "Нова AI визуализация", "teal"],
-  experiment: ["Експерименти", "Експеримент", "Нов експеримент", "blue"],
-  exercise: ["Упражнения", "Упражнение", "Ново упражнение", "violet"],
-  goal: ["Цели", "Цел", "Нова цел", "teal"],
-  plan: ["Планове", "План", "Нов план", "orange"],
-  application: ["Магистратура", "Кандидатура", "Нова кандидатура", "pink"],
+type CardKind = {
+  /** The section that lists these cards. */
+  space: "engineering" | "knowledge" | "labs" | "personal";
+  /** Name of the list, of one card, and of the button that adds one. */
+  names: [plural: string, single: string, create: string];
+  tone: Tone;
+  /** Colour of a new card, when it differs from the colour of its type. */
+  newTone?: Tone;
+  statuses?: string[];
+  /** Progress is tracked with steps. */
+  checklist?: boolean;
 };
-export function parent(type: Kind) {
-  return (Object.keys(groups) as Array<keyof typeof groups>).find((k) =>
-    (groups[k] as readonly Kind[]).includes(type),
-  )!;
-}
-export const statuses: Partial<Record<Kind, string[]>> = {
-  decision: ["Предложено", "Прието", "Отхвърлено", "Заменено"],
-  book: ["За четене", "Чета", "Прочетена"],
-  goal: ["Предстои", "В ход", "Готово"],
-  plan: ["Предстои", "В ход", "Готово"],
-  application: ["Подготовка", "В ход", "Подадена", "Приета", "Приключена"],
-  exercise: ["Предстои", "В ход", "Готово"],
+const defineKinds = <K extends string>(kinds: Record<K, CardKind>): Record<K, CardKind> => kinds;
+
+/** Every type of card. The order is the order in lists. */
+export const cardKinds = defineKinds({
+  decision: {
+    space: "engineering",
+    names: ["Архитектурни решения", "Решение", "Ново решение"],
+    tone: "blue",
+    statuses: ["Предложено", "Прието", "Отхвърлено", "Заменено"],
+  },
+  doc: { space: "engineering", names: ["Документация", "Документ", "Нов документ"], tone: "blue" },
+  sheet: { space: "knowledge", names: ["Справочници", "Справочник", "Нов справочник"], tone: "orange" },
+  note: { space: "knowledge", names: ["Бележки", "Бележка", "Нова бележка"], tone: "violet", newTone: "orange" },
+  book: {
+    space: "knowledge",
+    names: ["Книги", "Книга", "Нова книга"],
+    tone: "pink",
+    statuses: ["За четене", "Чета", "Прочетена"],
+  },
+  resource: { space: "knowledge", names: ["Ресурси", "Ресурс", "Нов ресурс"], tone: "blue" },
+  simulator: { space: "labs", names: ["AI визуализации", "AI визуализация", "Нова AI визуализация"], tone: "teal" },
+  experiment: { space: "labs", names: ["Експерименти", "Експеримент", "Нов експеримент"], tone: "blue" },
+  exercise: {
+    space: "knowledge",
+    names: ["Упражнения", "Упражнение", "Ново упражнение"],
+    tone: "violet",
+    statuses: ["Предстои", "В ход", "Готово"],
+    checklist: true,
+  },
+  goal: {
+    space: "personal",
+    names: ["Цели", "Цел", "Нова цел"],
+    tone: "teal",
+    statuses: ["Предстои", "В ход", "Готово"],
+    checklist: true,
+  },
+  plan: {
+    space: "personal",
+    names: ["Планове", "План", "Нов план"],
+    tone: "orange",
+    statuses: ["Предстои", "В ход", "Готово"],
+    checklist: true,
+  },
+  application: {
+    space: "personal",
+    names: ["Магистратура", "Кандидатура", "Нова кандидатура"],
+    tone: "pink",
+    statuses: ["Подготовка", "В ход", "Подадена", "Приета", "Приключена"],
+  },
+});
+export type Kind = keyof typeof cardKinds;
+export const kinds = Object.keys(cardKinds) as [Kind, ...Kind[]];
+
+const perKind = <T>(value: (kind: CardKind) => T) =>
+  Object.fromEntries(kinds.map((k) => [k, value(cardKinds[k])])) as Record<Kind, T>;
+const inSpace = (space: CardKind["space"]) => kinds.filter((k) => cardKinds[k].space === space);
+
+export const groups: Record<CardKind["space"], Kind[]> = {
+  engineering: inSpace("engineering"),
+  knowledge: inSpace("knowledge"),
+  labs: inSpace("labs"),
+  personal: inSpace("personal"),
 };
+export const labels = perKind(({ names, tone }): [string, string, string, Tone] => [...names, tone]);
+export const statuses = perKind((kind) => kind.statuses);
+export const parent = (type: Kind) => cardKinds[type].space;
+export const hasChecklist = (type: Kind) => !!cardKinds[type].checklist;
 export const questionTypes = ["single", "multiple", "boolean", "open", "gaps", "number", "code", "pairs", "order", "flash"] as const;
 export type QuestionType = typeof questionTypes[number];
-export type QuestionOptions = {
-  format?: QuestionType;
-  options?: string[];
-  hint?: string;
-  explanation?: string;
-  tolerance?: number;
-  unit?: string;
-};
-export type Question = { question: string; answer: string } & QuestionOptions;
 export const exerciseModes = ["practice", "test", "cards"] as const;
 export const questionLimit = 100;
 export const questionTextLimit = 120000;
@@ -85,41 +116,6 @@ export const resourceKinds = {
 export const reviewStates = { todo: "За преглед", doing: "Преглеждам", done: "Прегледан" } as const;
 export const difficulties = { easy: "Лесно", medium: "Средно", hard: "Трудно" } as const;
 export const repeats = { daily: "Всеки ден", weekly: "Всяка седмица", monthly: "Всеки месец" } as const;
-export type Card = {
-  /** Book: the page reached so far. */
-  page?: number;
-  resourceKind?: keyof typeof resourceKinds;
-  review?: keyof typeof reviewStates;
-  difficulty?: keyof typeof difficulties;
-  repeat?: keyof typeof repeats;
-  cover?: BookCover;
-  createdAt?: number;
-  updatedAt?: number;
-  projectId?: string;
-  moreQuestions?: Question[];
-  firstQuestion?: QuestionOptions;
-  exerciseMode?: typeof exerciseModes[number];
-  shuffle?: boolean;
-  results?: ("correct" | "wrong" | "answered" | null)[];
-  topicId?: string;
-  tags?: string[];
-  lessonRef?: string;
-  requires?: string;
-  id: string;
-  kind: "card";
-  type: Kind;
-  name: string;
-  tone: Tone;
-  pin: boolean;
-  group: string;
-  details: string;
-  extra: string;
-  url: string;
-  date: string;
-  steps: Lesson[];
-  status: number;
-};
-export type Category = { parent?: string; kind: "category"; id: string; name: string; tone: Tone };
 export const widgetTypes = [
   "tasks",
   "progress",
@@ -145,41 +141,8 @@ export const widgetNames: Record<WidgetType, string> = {
   collection: "Категория",
   agenda: "Предстоящи срокове",
 };
-export type Widget = {
-  id: string;
-  type: WidgetType;
-  name: string;
-  wide: boolean;
-  height?: number;
-  tone: Tone;
-  source: string;
-  filter: string;
-  ids: string[];
-  details: string;
-  steps: Lesson[];
-  date: string;
-  value: number;
-  target: number;
-};
-export type Board = {
-  kind: "board";
-  id: string;
-  name: string;
-  tone: Tone;
-  pin: boolean;
-  widgets: Widget[];
-};
-export type Graph = { kind: "graph"; id: "graph-links"; pairs: [string, string][]; detached?: [string, string][] };
 export type Extra = Board | Category | Card;
-export type OrderKey =
-  | "apps"
-  | "pins"
-  | "courses"
-  | "spaces"
-  | "cards"
-  | "boards"
-  | "categories"
-  | "projects";
+export type OrderKey = keyof NonNullable<Preferences["order"]>;
 export function widget(id: string, type: WidgetType): Widget {
   return {
     id,
@@ -212,7 +175,7 @@ export function card(
     name,
     details,
     extra,
-    tone: type === "note" ? "orange" : labels[type][3],
+    tone: cardKinds[type].newTone ?? cardKinds[type].tone,
     date: "",
     url: "",
     group: "",

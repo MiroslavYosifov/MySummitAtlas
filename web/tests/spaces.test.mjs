@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const { SpaceView } = await import("../src/client/workspace/SpaceView.tsx");
 const { defaults, materialize, totals } = await import("../src/shared/workspace/model.ts");
 const { linked, replaceLinks, move, arrange, widget, widgetTypes, output, gateNames, kinds, card, spaces, parent } = await import("../src/shared/workspace/catalog.ts");
-const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const check = (entry, key = entry.id) => requestSchema.safeParse({ entry, key, version: 1 }).success;
 const get = (k) => defaults("M").find((x) => x.id === k);
 const { buildLabs, newLab, newTopic, looseLab, looseTopic } = await import("../src/shared/labs/labTree.ts");

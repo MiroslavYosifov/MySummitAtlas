@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const { translate, setUiLanguage, uiLocale } = await import("../src/client/i18n/index.ts");
-const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const { defaults, materialize } = await import("../src/shared/workspace/model.ts");
 const { buildLabs, newLab, newTopic } = await import("../src/shared/labs/labTree.ts");
 const { LabLibrary } = await import("../src/client/labs/LabLibrary.tsx");

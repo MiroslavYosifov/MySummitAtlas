@@ -1,9 +1,14 @@
-/** An expected failure. The message is shown to the user and the status is sent with it. */
+import { errorStatus, type ErrorCode } from "@/shared/contracts/errors";
+
+/** An expected failure. The code is for programs and the message is shown to the user. */
 export class Refusal extends Error {
   constructor(
+    readonly code: ErrorCode,
     message: string,
-    readonly status = 400,
   ) {
     super(message);
+  }
+  get status(): number {
+    return errorStatus[this.code];
   }
 }

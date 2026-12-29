@@ -280,6 +280,34 @@ html:has(.summit[data-theme="dark"]),
   scrollbar-width: thin;
   padding: 23px 15px 15px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.s-rail-content > .s-nav {
+  flex: none;
+}
+/* Only the pinned records scroll. On a very low screen the whole menu does. */
+.s-rail-content > .s-pins {
+  flex: 1;
+  min-height: 150px;
+}
+.s-pin-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+  min-height: 0;
+  margin-right: -15px;
+  padding-right: 15px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.s-pin-list > * {
+  flex: none;
+}
+.s-pin-list > .s-link {
+  align-self: flex-start;
 }
 .s-nav,
 .s-pins {
@@ -1652,6 +1680,10 @@ button.s-ident:hover b,
   .s-rail-content,
   .s-bottom {
     padding-inline: 12px;
+  }
+  .s-pin-list {
+    margin-right: -12px;
+    padding-right: 12px;
   }
   .s-brandline {
     padding-inline: 22px;

@@ -242,6 +242,20 @@
   font-size: 13px;
   font-weight: 500;
 }
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  margin: -4px -9px 12px 0;
+}
+.folder-head h2 {
+  min-width: 0;
+  margin: 0 auto 0 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 1.3;
+}
 .folder-delete,
 .folder-delete:hover {
   color: light-dark(#c44153, var(--danger));
@@ -332,12 +346,6 @@
   .collection-add-folder,
   .folder-action span {
     display: none;
-  }
-  .summit .collection-head:has(.folder-action) h1 {
-    flex-basis: 100%;
-  }
-  .collection-head:has(.folder-action) .s-btn {
-    margin-left: auto;
   }
   .folder-action {
     min-width: 40px;

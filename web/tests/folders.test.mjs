@@ -164,14 +164,14 @@ test("the knowledge base shows everything, the folders, or one folder", () => {
   assert.equal(folders.match(/resource-more/g).length, 3);
 
   const open = html("all~folder-one");
-  assert.match(open, /<h1>First<\/h1>/);
+  assert.match(open, /<h1>База знания<\/h1>.*<h2>First<\/h2>/);
   assert.ok(open.includes("inside") && !open.includes("outside"));
   assert.match(open, /collection-switch/);
   assert.match(open, /Изтрий папката/);
   assert.doesNotMatch(open, /collection-(tools|tabs|tags)/);
 
   const rest = html("all~default");
-  assert.match(rest, /<h1>Default<\/h1>/);
+  assert.match(rest, /<h2>Default<\/h2>/);
   assert.doesNotMatch(rest, /Изтрий папката/);
   assert.ok(rest.includes("outside") && !rest.includes("inside"));
   // The address of a deleted folder opens the list.

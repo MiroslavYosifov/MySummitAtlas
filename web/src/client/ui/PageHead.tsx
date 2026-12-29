@@ -7,7 +7,7 @@ export function Head({ name, button, action }: { name: string; button?: string; 
     <div className="s-head">
       <h1>{name}</h1>
       {action && (
-        <button className="s-btn accent" onClick={action}>
+        <button className="s-btn accent" data-tutorial-id="page-add" onClick={action}>
           <Plus size={17} />
           {button}
         </button>

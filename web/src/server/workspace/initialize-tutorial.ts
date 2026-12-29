@@ -1,8 +1,7 @@
 import type { Language } from "@/shared/languages";
 import { defaults, type Entry } from "@/shared/workspace/model";
-import { parent } from "@/shared/workspace/catalog";
 import { writeWorkspace, type Database } from "../db/transaction";
-import { hasCanvases, replaceCanvases } from "../labs/repository";
+import { hasCanvases } from "../labs/repository";
 import { findPlan } from "../plan/repository";
 import { remember } from "../recovery/repository";
 import { addMissingEntries, findEntries, findEntry, hasEntries, putEntries, replaceEntries } from "./repository";
@@ -11,11 +10,10 @@ import {
   retiredDefaultLabIds,
   retiredTutorialIds,
   retiredTutorialLabIds,
-  tutorialId,
-  tutorial,
   tutorialReleaseMarker,
 } from "./tutorial";
 
+/** Start a new account empty, with only the introduction waiting to be opened. */
 export function initializeTutorial(
   db: Database,
   owner: string,
@@ -28,54 +26,23 @@ export function initializeTutorial(
     const now = Date.now();
     // Check under the owner lock. Even a tombstone marks an existing workspace.
     if ((await hasEntries(tx, owner)) || (await findPlan(tx, owner)) || (await hasCanvases(tx, owner))) return;
-    // Both starter paths use English independently of the workspace UI language.
-    const { entries, canvases } = tutorial("en", now);
-
-    const records = new Map<string, Entry | null>(entries.map((entry) => [entry.id, entry]));
-    const lessonRef = tutorialId + ":intro";
-    records.set("project-octopus-fieldwork", {
-      kind: "project", id: "project-octopus-fieldwork", name: "Octopus field notes",
-      details: "", date: "", url: "", tone: "teal", archived: false, pin: false, createdAt: now,
-      todos: [{ id: "explore-anatomy", title: "Identify three external features of an octopus",
-        summary: "Open the Outside view and select three labels.", status: "In progress",
-        priority: "Medium", date: "", lessonRef }],
-    });
-    records.set(tutorialReleaseMarker, null);
-    records.set(predefinedLabsMarker, null);
-
-    // Defaults are virtual. Null overrides also hide them from ownership checks and recovery.
+    const records = new Map<string, Entry | null>([
+      [tutorialReleaseMarker, null],
+      [predefinedLabsMarker, null],
+    ]);
+    // Defaults are virtual. Null overrides hide them, also from ownership checks and recovery.
+    // The tutorial itself creates its records step by step in the browser.
     for (const entry of defaults(name)) {
-      if (
-        entry.kind === "course" ||
-        (entry.kind === "card" &&
-          (entry.type === "note" || entry.type === "exercise" || parent(entry.type) === "labs"))
-      ) {
-        records.set(entry.id, null);
-      }
-      // Keep the first installation date even after a sample has been edited.
-      if (
-        entry.kind === "card" &&
-        parent(entry.type) === "knowledge" &&
-        entry.type !== "note" &&
-        entry.type !== "exercise"
-      ) {
-        records.set(entry.id, { ...entry, createdAt: now });
-      }
       if (entry.kind === "graph") records.set(entry.id, { ...entry, pairs: [] });
-      if (entry.kind === "profile")
-        records.set(entry.id, {
-          ...entry,
-          language,
-          focus: [lessonRef],
-          order: { ...entry.order, courses: entries.filter((e) => e.kind === "course").map((c) => c.id) },
-        });
+      else if (entry.kind === "profile")
+        records.set(entry.id, { ...entry, language, tutorial: { id: "mission-to-mars", version: 1, status: "new" } });
+      else records.set(entry.id, null);
     }
     await addMissingEntries(tx, owner, now, records);
-    await replaceCanvases(tx, owner, now, canvases.map((canvas) => ({ ...canvas, canvas: crypto.randomUUID() })));
   });
 }
 
-/** Install the current starter tutorial for accounts created before this release. */
+/** Retire the oldest starter tutorials of accounts created before the anatomy release. */
 export function ensureTutorial(db: Database, owner: string) {
   return writeWorkspace(db, owner, async (tx) => {
     if (await findEntry(tx, owner, tutorialReleaseMarker)) return;
@@ -88,17 +55,11 @@ export function ensureTutorial(db: Database, owner: string) {
       }
     }
     await putEntries(tx, owner, now, old.map(({ key, version }) => ({ key, version: version + 1, entry: null })));
-    const { entries, canvases } = tutorial("en", now);
-    const added = new Map<string, Entry | null>(entries.map((entry) => [entry.id, entry]));
-    await addMissingEntries(tx, owner, now, added.set(tutorialReleaseMarker, null));
-    for (const canvas of canvases) {
-      if (await hasCanvases(tx, owner, canvas.card)) continue;
-      await replaceCanvases(tx, owner, now, [{ ...canvas, canvas: crypto.randomUUID() }]);
-    }
+    await addMissingEntries(tx, owner, now, new Map([[tutorialReleaseMarker, null]]));
   });
 }
 
-/** Leave the octopus as the only predefined lab for accounts created before this release. */
+/** Move the other predefined labs to the trash for accounts created before this release. */
 export function retirePredefinedLabs(db: Database, owner: string) {
   return writeWorkspace(db, owner, async (tx) => {
     if (await findEntry(tx, owner, predefinedLabsMarker)) return;

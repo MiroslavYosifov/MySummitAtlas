@@ -21,6 +21,15 @@ export const profile = z.object({
   hideLabs: z.boolean().optional(),
   librarySize: z.enum(librarySizes).optional(),
   accent: tone.optional(),
+  /** The guided tour: where the person is and which records belong to it. */
+  tutorial: z.object({
+    id: key,
+    version: z.number().int().positive(),
+    status: z.enum(["new", "active", "paused", "done", "skipped"]),
+    step: key.optional(),
+    /** Its records have IDs that end with the session. Without one there is nothing left to remove. */
+    session: z.string().uuid().optional(),
+  }).optional(),
   start: z.union([key, z.literal("")]).optional(),
   order: z
     .object({

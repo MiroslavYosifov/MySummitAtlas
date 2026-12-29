@@ -179,7 +179,7 @@ export function Collection<T extends Filed>({
         <button type="button" className="collection-tool collection-add-folder" onClick={addFolder}>
           {t("Нова папка")}
         </button>
-        <button type="button" className="s-btn accent" onClick={addRecord}>
+        <button type="button" className="s-btn accent" data-tutorial-id="record-create" onClick={addRecord}>
           {create.label}
         </button>
       </div>

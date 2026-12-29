@@ -15,6 +15,7 @@ export type ExtraModal =
   | { type: "folder"; entry: Folder | Lab; removing?: boolean; pendingTopic?: Topic; link?: string }
   | { type: "move"; item: Filed }
   | { type: "record"; entry: Extra; generate?: boolean; link?: string; removing?: Removing; study?: { courseId: string; lessonId: string } }
+  | { type: "tutorial" }
   | { type: "connect"; id: string }
   | { type: "widget"; board: Board; widget?: Widget }
   | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };

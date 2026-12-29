@@ -30,6 +30,7 @@ export function CompleteTopic({ ctx, course, lesson }: Omit<Props, "tree">) {
     <button
       type="button"
       className="study-complete"
+      data-tutorial-id="learning-done"
       data-done={done}
       title={done ? t("Отбележи като незавършена") : undefined}
       aria-label={done ? t("Завършена") + ". " + t("Отбележи като незавършена") : undefined}

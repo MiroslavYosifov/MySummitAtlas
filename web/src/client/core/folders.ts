@@ -9,6 +9,9 @@ export type Filed = Card | Topic;
 export type FolderSection = "knowledge" | "labs";
 type AnyFolder = Folder | Lab;
 
+/** The folder of the records that are in no other one. It is only shown and never saved. */
+export const defaultFolder = { id: "default", name: "Default" };
+
 export const sectionOf = (item: Filed): FolderSection => (item.kind === "topic" ? "labs" : "knowledge");
 
 export function foldersIn(ctx: Context, section: FolderSection): AnyFolder[] {

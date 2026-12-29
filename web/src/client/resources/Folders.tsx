@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Folder as FolderIcon, FolderPlus, FolderX } from "lucide-react";
+import { Check, Folder as FolderIcon, FolderPlus } from "lucide-react";
 import type { Folder } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
 import type { Context } from "../core/context";
 import {
+  defaultFolder,
   folderOf,
   foldersIn,
   newFolder,
@@ -29,7 +30,7 @@ export const byName = (a: { name: string }, b: { name: string }) =>
 const folderProblem = (ctx: Context, section: FolderSection, name: string, id?: string) =>
   !name.trim()
     ? "Въведи име на папката."
-    : foldersIn(ctx, section).some((f) => f.id !== id && sameName(f.name, name))
+    : [defaultFolder, ...foldersIn(ctx, section)].some((f) => f.id !== id && sameName(f.name, name))
       ? "Вече има папка с това име."
       : "";
 
@@ -54,7 +55,7 @@ export function FolderField({
   return (
     <Label title={t("Папка")}>
       <select value={folderOf(ctx, item)} onChange={(e) => change(putInFolder(item, e.target.value))}>
-        <option value="">{own ? t("Папка на темата") + " · " + own.name : t("Без папка")}</option>
+        <option value="">{own ? t("Папка на темата") + " · " + own.name : defaultFolder.name}</option>
         {[...foldersIn(ctx, section)].sort(byName).map((f) => (
           <option key={f.id} value={f.id}>
             {f.name}
@@ -73,7 +74,7 @@ export function folderPanel(props: Parameters<typeof FolderField>[0]): Panel {
   return {
     id: "folder",
     icon: <FolderIcon size={15} />,
-    label: folder?.name ?? t("Без папка"),
+    label: folder?.name ?? defaultFolder.name,
     title: t("Папка"),
     active: !!folder,
     body: <FolderField {...props} />,
@@ -91,13 +92,13 @@ export function MoveDialog({ ctx, item }: { ctx: Context; item: Filed }) {
   const [issue, warn] = useState("");
   const close = () => ctx.open(null);
 
-  async function move(id: string, folder?: string) {
+  async function move(id: string, folder: string) {
     if (item.kind === "topic") {
       const peers = id ? ctx.labs.children(id) : ctx.labs.topics.filter((topic) => !folderOf(ctx, topic));
       if (peers.some((topic) => topic.id !== item.id && sameName(topic.name, item.name)))
         return warn(t("В тази папка вече има лаб с това име."));
     }
-    const message = folder ? t("Преместено в папка") + " „" + folder + "“" : t("Извадено от папката");
+    const message = t("Преместено в папка") + " „" + folder + "“";
     if (await api.store(putInFolder(item, id), message)) close();
   }
   async function create() {
@@ -106,29 +107,26 @@ export function MoveDialog({ ctx, item }: { ctx: Context; item: Filed }) {
     const folder = newFolder(section, name.trim());
     if (await api.store(folder, "")) await move(folder.id, folder.name);
   }
-  const row = (id: string, title: string) => {
-    const Icon = id ? FolderIcon : FolderX;
-    return (
+  const row = (id: string, title: string) => (
       <button
         type="button"
         key={id}
         aria-pressed={id === current}
         disabled={api.saving || id === current}
-        onClick={() => void move(id, id && title)}
+        onClick={() => void move(id, title)}
       >
-        <Icon size={18} aria-hidden="true" />
+        <FolderIcon size={18} aria-hidden="true" />
         <span>{title}</span>
         {id === current && <Check size={17} aria-hidden="true" />}
       </button>
-    );
-  };
+  );
   return (
     <Dialog title={t("Премести в папка")} close={close} compact>
       <div className="s-fields folder-move">
         <p className="x-muted">{item.name}</p>
         <div className="folder-choices">
+          {row("", defaultFolder.name)}
           {folders.map((f) => row(f.id, f.name))}
-          {row("", t("Без папка"))}
         </div>
         {adding ? (
           <form
@@ -215,7 +213,7 @@ export function FolderEditor({
         t("Да изтрия ли „") +
         entry.name +
         "“?" +
-        (count ? " " + t("Записите в нея ще останат извън папки.") + " (" + count + ")" : "")
+        (count ? " " + t("Записите в нея ще останат в папка „Default“.") + " (" + count + ")" : "")
       }
     >
       {backup.bar}

@@ -10,7 +10,7 @@ import { count, activityCount } from "./common";
 import { PickLesson } from "../learning/Study";
 import type { Context, Removing } from "../core/context";
 import { linkNew } from "../core/relations";
-import { fileNew, folderOf, studyFolder } from "../core/folders";
+import { defaultFolder, fileNew, folderOf, studyFolder } from "../core/folders";
 import { folderPanel } from "../resources/Folders";
 import { TagEditor } from "../knowledge/TagEditor";
 import { availableTags, withTags } from "../knowledge/tags";
@@ -79,7 +79,7 @@ export function LabNodeEditor({
         ? studyFolder(ctx, "labs", (v.lessonRef ?? link)!)
         : undefined;
     const peers =
-      v.kind === "lab" ? labs.labs : own ? (own.folder ? labs.children(own.folder.id) : []) : labs.children(v.labId);
+      v.kind === "lab" ? [...labs.labs, defaultFolder] : own ? (own.folder ? labs.children(own.folder.id) : []) : labs.children(v.labId);
     const placed = existing && entry.kind === "topic" && v.kind === "topic" && entry.labId === v.labId;
     if (
       !(placed && entry.name === title) &&

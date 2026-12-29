@@ -3,6 +3,7 @@
 import { type Lab, type Topic, looseLab, newTopic } from "@/shared/labs/labTree";
 import { Connections } from "../core/Connections";
 import type { Context } from "../core/context";
+import { defaultFolder } from "../core/folders";
 import { t } from "../i18n";
 import { Collection } from "../resources/Collection";
 import { ResourceActions } from "../resources/ResourceActions";
@@ -11,7 +12,15 @@ import { CardTime } from "../ui/RecordTime";
 import { edit } from "./common";
 import { LabCards } from "./LabCards";
 
-export function Library({ ctx, byFolder, folder }: { ctx: Context; byFolder: boolean; folder?: Lab }) {
+type Props = {
+  ctx: Context;
+  byFolder?: boolean;
+  folder?: Lab;
+  /** Shows the labs that are in no folder. */
+  unfiled?: boolean;
+};
+
+export function Library({ ctx, byFolder, folder, unfiled }: Props) {
   const labs = [...ctx.labs.topics].sort((a, b) => Number(!!b.pin) - Number(!!a.pin));
   const text = (lab: Topic) =>
     [
@@ -21,13 +30,13 @@ export function Library({ ctx, byFolder, folder }: { ctx: Context; byFolder: boo
       ...ctx.labs.items(lab.id).map((c) => c.name),
     ].join(" ");
   return (
-    <section className="lb-page">
+    <section className="collection-page">
       <Collection
-        key={folder?.id ?? ""}
+        key={folder?.id ?? (unfiled ? defaultFolder.id : "")}
         ctx={ctx}
         section="labs"
         items={labs}
-        folder={folder}
+        folder={folder ?? (unfiled ? defaultFolder : undefined)}
         byFolder={byFolder}
         title={t("Лабове")}
         allLabel={t("Всички лабове")}

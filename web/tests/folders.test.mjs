@@ -152,8 +152,11 @@ test("the knowledge base shows everything, the folders, or one folder", () => {
   const folders = html("note~folders");
   assert.match(folders, /First<\/span><small>1</);
   assert.match(folders, /Empty one<\/span><small>0</);
-  assert.match(folders, /Извън папки <small>1</);
-  assert.ok(folders.includes("outside") && !folders.includes("inside"));
+  assert.match(folders, /Default<\/span><small>1</);
+  assert.ok(!folders.includes("outside") && !folders.includes("inside"));
+  // Filters, tabs and tags are only for the list of everything.
+  assert.match(all, /collection-tools/);
+  assert.doesNotMatch(folders, /collection-(tools|tabs|tags)/);
   // Holds only books, so it is not listed among notes.
   assert.doesNotMatch(folders, /Shelf/);
   assert.match(html("all~folders"), /Shelf/);
@@ -161,6 +164,12 @@ test("the knowledge base shows everything, the folders, or one folder", () => {
   const open = html("all~folder-one");
   assert.match(open, /<h1>First<\/h1>/);
   assert.ok(open.includes("inside") && !open.includes("outside"));
+  assert.match(open, /collection-switch/);
+  assert.doesNotMatch(open, /collection-(tools|tabs|tags)/);
+
+  const rest = html("all~default");
+  assert.match(rest, /<h1>Default<\/h1>/);
+  assert.ok(rest.includes("outside") && !rest.includes("inside"));
   // The address of a deleted folder opens the list.
-  assert.match(html("all~folder-gone"), /Извън папки/);
+  assert.match(html("all~folder-gone"), /folder-rows/);
 });

@@ -158,39 +158,41 @@ export function Sidebar({
               <Plus size={17} />
             </ButtonIcon>
           </div>
-          {pinned.map((item) => (
-            <button
-              key={item.id}
-              className={"s-pin" + (item.id === currentId ? " selected" : "")}
-              onClick={() => visit(ctx, item)}
-              title={item.name}
-              aria-label={item.name}
-            >
-              {item.kind === "course" || item.kind === "project" ? (
-                <span className={"pin-contour " + item.tone}>
-                  <Contours total={3} variant={1} />
+          <div className="s-pin-list">
+            {pinned.map((item) => (
+              <button
+                key={item.id}
+                className={"s-pin" + (item.id === currentId ? " selected" : "")}
+                onClick={() => visit(ctx, item)}
+                title={item.name}
+                aria-label={item.name}
+              >
+                {item.kind === "course" || item.kind === "project" ? (
+                  <span className={"pin-contour " + item.tone}>
+                    <Contours total={3} variant={1} />
+                  </span>
+                ) : (
+                  <Sign item={item} />
+                )}
+                <span className="s-pin-title">
+                  {item.name === "Алгоритми и структури от данни" ? uiText("Алгоритми") : item.name}
                 </span>
-              ) : (
-                <Sign item={item} />
-              )}
-              <span className="s-pin-title">
-                {item.name === "Алгоритми и структури от данни" ? uiText("Алгоритми") : item.name}
-              </span>
-              {(item.kind === "course" || item.kind === "project") && (
-                <em className="pin-percent">
-                  {item.kind === "course"
-                    ? lessonTree(item.lessons).stats.percent
-                    : projectStats(item.todos).percent}
-                  %
-                </em>
-              )}
-            </button>
-          ))}
-          {!pinned.length && (
-            <button className="s-link" onClick={() => open({ type: "pins" })}>
-              {uiText("Закачи проект или пътека")}
-            </button>
-          )}
+                {(item.kind === "course" || item.kind === "project") && (
+                  <em className="pin-percent">
+                    {item.kind === "course"
+                      ? lessonTree(item.lessons).stats.percent
+                      : projectStats(item.todos).percent}
+                    %
+                  </em>
+                )}
+              </button>
+            ))}
+            {!pinned.length && (
+              <button className="s-link" onClick={() => open({ type: "pins" })}>
+                {uiText("Закачи проект или пътека")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <div className="s-bottom">

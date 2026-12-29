@@ -171,22 +171,82 @@ export function Collection<T extends Filed>({
     </>
   );
   const own = folder && actions(folder.id);
-  const modes = (
-    <div className="collection-switch" role="group" aria-label={t("Изглед")}>
-      <button type="button" aria-pressed={all} onClick={() => ctx.go(section, paths.all, true)}>
-        <AlignJustify size={16} aria-hidden="true" />
-        {allLabel}
-      </button>
-      <button type="button" aria-pressed={!all} onClick={() => ctx.go(section, paths.folders, true)}>
-        <Folder size={16} aria-hidden="true" />
-        {t("По папки")}
-      </button>
-    </div>
-  );
   return (
     <>
-      {/* The way back to the lists stays above an open folder. */}
-      {folder && <div className="collection-bar">{modes}</div>}
+      <div className="s-head x-head collection-head">
+        <h1>{title}</h1>
+        <button type="button" className="collection-tool collection-add-folder" onClick={addFolder}>
+          {t("Нова папка")}
+        </button>
+        <button type="button" className="s-btn accent" onClick={addRecord}>
+          {create.label}
+        </button>
+      </div>
+      <div className="collection-bar" data-folders={!all}>
+        <div className="collection-switch" role="group" aria-label={t("Изглед")}>
+          <button type="button" aria-pressed={all} onClick={() => ctx.go(section, paths.all, true)}>
+            <AlignJustify size={16} aria-hidden="true" />
+            {allLabel}
+          </button>
+          <button type="button" aria-pressed={!all} onClick={() => ctx.go(section, paths.folders, true)}>
+            <Folder size={16} aria-hidden="true" />
+            {t("По папки")}
+          </button>
+        </div>
+        {all && (
+          <div className="collection-tools">
+            <label className="collection-filter" title={t("Филтрирай записи")}>
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label={t("Филтрирай записи")}
+                value={q}
+                placeholder={t("Филтър")}
+                onChange={(e) => query(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="collection-tool"
+              aria-expanded={datesOpen}
+              data-active={dateFilter}
+              title={t("Дата на добавяне")}
+              onClick={() => toggleDates(!datesOpen)}
+            >
+              <Calendar size={16} aria-hidden="true" />
+              {t("Дата")}
+            </button>
+            <Menu
+              label={t("Изглед")}
+              className="collection-tool"
+              button={
+                <span className="collection-tool-label" data-active={!!order || customView}>
+                  {t("Изглед")}
+                </span>
+              }
+            >
+              {(close) => (
+                <div className="collection-view">
+                  <b>{t("Подреждане")}</b>
+                  {(Object.keys(orders) as Order[]).map((key) => (
+                    <ViewChoice
+                      key={key}
+                      on={order === key}
+                      choose={() => {
+                        close();
+                        setOrder(key);
+                      }}
+                    >
+                      {t(orders[key] || defaultOrder)}
+                    </ViewChoice>
+                  ))}
+                  {view?.(close)}
+                </div>
+              )}
+            </Menu>
+          </div>
+        )}
+      </div>
       {folder && (
         <nav className="lb-trail" aria-label={t("Път до папката")}>
           <button type="button" onClick={() => ctx.go(section, paths.folders)}>
@@ -198,84 +258,24 @@ export function Collection<T extends Filed>({
           </span>
         </nav>
       )}
-      <div className="s-head x-head collection-head">
-        <h1>{folder?.name ?? title}</h1>
-        {own?.edit && (
-          <button type="button" className="collection-tool folder-action" onClick={own.edit}>
-            <Pencil size={16} aria-hidden="true" />
-            <span>{t("Преименувай")}</span>
-          </button>
-        )}
-        {own?.delete && (
-          <button type="button" className="collection-tool folder-action folder-delete" onClick={own.delete}>
-            <Trash2 size={16} aria-hidden="true" />
-            <span>{t("Изтрий папката")}</span>
-          </button>
-        )}
-        {!folder && (
-          <button type="button" className="collection-tool collection-add-folder" onClick={addFolder}>
-            {t("Нова папка")}
-          </button>
-        )}
-        <button type="button" className="s-btn accent" onClick={addRecord}>
-          {create.label}
-        </button>
-      </div>
-      {!folder && (
-        <div className="collection-bar" data-folders={byFolder}>
-          {modes}
-          {all && (
-            <div className="collection-tools">
-              <label className="collection-filter" title={t("Филтрирай записи")}>
-                <Search size={16} aria-hidden="true" />
-                <input
-                  type="search"
-                  aria-label={t("Филтрирай записи")}
-                  value={q}
-                  placeholder={t("Филтър")}
-                  onChange={(e) => query(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                className="collection-tool"
-                aria-expanded={datesOpen}
-                data-active={dateFilter}
-                title={t("Дата на добавяне")}
-                onClick={() => toggleDates(!datesOpen)}
-              >
-                <Calendar size={16} aria-hidden="true" />
-                {t("Дата")}
-              </button>
-              <Menu
-                label={t("Изглед")}
-                className="collection-tool"
-                button={
-                  <span className="collection-tool-label" data-active={!!order || customView}>
-                    {t("Изглед")}
-                  </span>
-                }
-              >
-                {(close) => (
-                  <div className="collection-view">
-                    <b>{t("Подреждане")}</b>
-                    {(Object.keys(orders) as Order[]).map((key) => (
-                      <ViewChoice
-                        key={key}
-                        on={order === key}
-                        choose={() => {
-                          close();
-                          setOrder(key);
-                        }}
-                      >
-                        {t(orders[key] || defaultOrder)}
-                      </ViewChoice>
-                    ))}
-                    {view?.(close)}
-                  </div>
-                )}
-              </Menu>
-            </div>
+      {folder && (
+        <div className="folder-head">
+          <h2>{folder.name}</h2>
+          {own?.edit && (
+            <button type="button" className="collection-tool folder-action" onClick={own.edit}>
+              <Pencil size={16} aria-hidden="true" />
+              <span>{t("Преименувай")}</span>
+            </button>
+          )}
+          {own?.delete && (
+            <button
+              type="button"
+              className="collection-tool folder-action folder-delete"
+              onClick={own.delete}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              <span>{t("Изтрий папката")}</span>
+            </button>
           )}
         </div>
       )}

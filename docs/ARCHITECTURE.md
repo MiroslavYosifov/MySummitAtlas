@@ -76,7 +76,7 @@ To add a new kind of record, write its schema in `records/` and add it in `recor
 
 Records in the knowledge base are kept in `folder` records (`card.folder`), and labs in `lab` records (`topic.labId`). A record is in at most one folder. A record without a folder is shown in the "Default" folder, which is never saved. Deleting a folder moves its records there.
 
-`src/client/core/folders.ts` holds the rules. A new record added from a course or lesson, or an unfiled one that is later linked to it, goes to the folder whose `ref` is that course or lesson. The folder is made when it does not exist. Links never move a record that is already in a folder.
+`src/client/core/folders.ts` holds the rules. A new record added from a course or lesson, or an unfiled one that is later linked to it, goes to the folder whose `ref` is that course. Each course has one folder per section, made when it does not exist. Folders with a lesson in `ref` are from an earlier version; they stay, but nothing is added to them automatically. Links never move a record that is already in a folder.
 
 ### AI
 

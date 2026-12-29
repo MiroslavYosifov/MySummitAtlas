@@ -390,7 +390,7 @@ export function Collection<T extends Filed>({
           </div>
           {!made.length && (
             <p className="x-muted folder-hint">
-              {t("Добавеното през учебна тема влиза автоматично в папка с нейното име.")}
+              {t("Добавеното през учебна пътека влиза автоматично в папка с нейното име.")}
             </p>
           )}
           <button type="button" className="s-link folder-add-mobile" onClick={addFolder}>

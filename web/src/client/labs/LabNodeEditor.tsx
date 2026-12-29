@@ -66,7 +66,7 @@ export function LabNodeEditor({
       (draft.tags.length > 16 || draft.tags.some((tag) => tag.length > 40))
     )
       return warn(uiText("До 16 етикета с до 40 символа всеки."));
-    // A new lab without a folder goes to the folder of its topic.
+    // A new lab without a folder goes to the folder of its learning path.
     const own =
       !existing && (v.lessonRef ?? link) && !folderOf(ctx, v)
         ? studyFolder(ctx, "labs", (v.lessonRef ?? link)!)

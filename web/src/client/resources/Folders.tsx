@@ -35,7 +35,7 @@ const folderProblem = (ctx: Context, section: FolderSection, name: string, id?: 
       ? "Вече има папка с това име."
       : "";
 
-/** Where a new record of a topic goes unless another folder is chosen. */
+/** Where a new record of a learning path goes unless another folder is chosen. */
 const ownFolder = (ctx: Context, item: Filed) =>
   item.lessonRef ? studyFolder(ctx, sectionOf(item), item.lessonRef) : undefined;
 
@@ -56,7 +56,7 @@ export function FolderField({
   return (
     <Label title={t("Папка")}>
       <select value={folderOf(ctx, item)} onChange={(e) => change(putInFolder(item, e.target.value))}>
-        <option value="">{own ? t("Папка на темата") + " · " + own.name : defaultFolder.name}</option>
+        <option value="">{own ? t("Папка на пътеката") + " · " + own.name : defaultFolder.name}</option>
         {[...foldersIn(ctx, section)].sort(byName).map((f) => (
           <option key={f.id} value={f.id}>
             {f.name}

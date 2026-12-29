@@ -110,28 +110,6 @@
   font-size: 14px;
   color: var(--muted);
 }
-.lab-card .lab-options {
-  position: absolute;
-  right: 9px;
-  top: 10px;
-}
-.lab-options.inverse:not(:hover) {
-  color: white;
-}
-.lab-card:has(.lab-picture img) .lab-options {
-  background: var(--surface);
-  color: var(--ink);
-}
-.lab-card .lab-pin {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: var(--surface);
-  color: var(--ink);
-}
-.lab-pin[aria-pressed="true"] {
-  color: var(--accent);
-}
 .lab-resources {
   display: grid;
   padding: 10px 0;
@@ -865,7 +843,7 @@
 .lab-links:is(:hover, [aria-expanded="true"]) {
   background: var(--hover);
 }
-.lab-head .s-ib.lab-menu {
+.lab-head .resource-more {
   width: 40px;
   height: 40px;
 }

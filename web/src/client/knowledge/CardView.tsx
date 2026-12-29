@@ -1,8 +1,7 @@
 "use client";
 
-import { FocusMenu } from "../core/focus";
 import { lazy, useState, Suspense } from "react";
-import { ArrowLeft, PinOff, Pin, Pencil, Trash2, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
 import { type Card, parent, labels, statuses, hasChecklist } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { recordFacts } from "./quickRecord";
@@ -12,7 +11,8 @@ import { displayDate } from "../i18n/format";
 import { keyFor, studyPath, type StudyLocation } from "@/shared/domain/lessons";
 import { t as uiText } from "../i18n";
 import { projectRecordOwner, projectRecordPath } from "@/shared/domain/recordLinks";
-import { ButtonIcon } from "../ui/ButtonIcon";
+import { ResourceActions } from "../resources/ResourceActions";
+import { ExpandableDescription } from "../ui/ExpandableDescription";
 import { LessonLink } from "../learning/Study";
 import { visit } from "../core/navigation";
 import { supportsStudio } from "../core/labPaths";
@@ -33,29 +33,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
   const note = c.type === "note";
   const topic = study?.lesson;
   const studyContext = study && topic ? { courseId: study.course.id, lessonId: topic.id } : undefined;
-  const actions = (
-    <div className="x-actions">
-      {c.type === "goal" && <FocusMenu ctx={ctx} id={c.id} />}
-      <ButtonIcon
-        label={c.pin ? uiText("Откачи") : uiText("Закачи")}
-        click={() => ctx.api.store({ ...c, pin: !c.pin })}
-      >
-        {c.pin ? <PinOff size={17} /> : <Pin size={17} />}
-      </ButtonIcon>
-      <button className="s-btn" onClick={() => ctx.open({ type: "record", entry: c, study: studyContext })}>
-        <Pencil size={16} />
-        {uiText("Редактирай")}
-      </button>
-      <ButtonIcon
-        label={uiText("Изтрий · ") + c.name}
-        extra="card-remove"
-        disabled={ctx.api.saving}
-        click={() => ctx.open({ type: "record", entry: c, confirmRemove: "detail", study: studyContext })}
-      >
-        <Trash2 size={17} />
-      </ButtonIcon>
-    </div>
-  );
+  const actions = <ResourceActions detail ctx={ctx} item={c} study={studyContext} />;
   const store = (steps: Lesson[]) =>
     ctx.api.store(
       {
@@ -165,7 +143,11 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
           </Suspense>
         ) : (
           <>
-            {c.type !== "exercise" && c.details && <p>{c.details}</p>}
+            {c.type !== "exercise" && c.details && (
+              <ExpandableDescription>
+                <p>{c.details}</p>
+              </ExpandableDescription>
+            )}
             {c.type === "sheet" && c.extra ? (
               <div className="x-snippet">
                 <button className="s-btn" onClick={copy}>
@@ -206,7 +188,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
         <Steps items={c.steps} disabled={ctx.api.saving} tone={c.tone} change={store} />
         {c.type === "exercise" && <QuestionActions ctx={ctx} card={c} />}
       </div>
-      <Connections id={c.id} ctx={ctx} />
+      <Connections linkInMenu id={c.id} ctx={ctx} />
     </>
   );
 }

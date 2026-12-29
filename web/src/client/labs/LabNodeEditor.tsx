@@ -9,7 +9,9 @@ import { Form } from "../core/RecordForm";
 import { count, activityCount } from "./common";
 import { Label } from "../ui/fields";
 import { PickLesson } from "../learning/Study";
-import type { Context } from "../core/context";
+import type { Context, Removing } from "../core/context";
+import { linkNew } from "../core/relations";
+import { linkPanel, PinChip, ResourceEditor, type Panel } from "../resources/ResourceEditor";
 
 type Props = { ctx: Context };
 
@@ -17,10 +19,20 @@ export function LabNodeEditor({
   ctx,
   entry,
   pendingTopic,
-}: Props & { entry: LabNode; pendingTopic?: Topic }) {
+  link,
+  removing,
+  moving = false,
+}: Props & {
+  entry: LabNode;
+  pendingTopic?: Topic;
+  link?: string;
+  removing?: Removing;
+  moving?: boolean;
+}) {
   const { labs, api } = ctx;
   const [v, set] = useState(entry),
     [issue, warn] = useState("");
+  const [panel, setPanel] = useState<string | null>(moving ? "folder" : null);
   const isLab = entry.kind === "lab";
   const existing = isLab ? labs.byLab.has(entry.id) : labs.byTopic.has(entry.id);
   const targets = labRemoval(labs, entry.id, api.data.library.items);
@@ -28,7 +40,7 @@ export function LabNodeEditor({
   const activities = targets.filter((e) => e.kind === "card").length;
   const contents = isLab ? labs.children(entry.id).length : labs.items(entry.id).length;
   const backup = useDraft(
-    existing ? entry.id : isLab ? "new-lab" : "new-topic-" + entry.labId,
+    existing ? entry.id : isLab ? "new-lab" : "new-topic-" + entry.labId + (link ? "-" + link : ""),
     entry,
     v,
     (d) =>
@@ -64,11 +76,14 @@ export function LabNodeEditor({
         existing ? uiText("Промените са запазени") : isLab ? uiText("Папката е създадена") : uiText("Лабът е създаден"),
       )
     ) {
+      if (link && next.kind === "topic" && !(await linkNew(ctx, link, next))) return;
       backup.clear();
+      if (removing || moving) return ctx.open(null);
       if (pendingTopic && isLab) {
         ctx.open({
           type: "labNode",
           entry: { ...pendingTopic, labId: entry.id },
+          link,
         });
         return;
       }
@@ -78,6 +93,7 @@ export function LabNodeEditor({
   const remove = async () => {
     if (await api.removeLab(entry.id, targets)) {
       backup.clear();
+      if (removing === "stay") return ctx.open(null);
       const up = entry.kind === "topic" ? labs.labOf(entry)?.id : "";
       ctx.go(
         "labs",
@@ -89,6 +105,58 @@ export function LabNodeEditor({
       );
     }
   };
+  const folder = v.kind === "topic" ? labs.byLab.get(v.labId) : undefined;
+  const [courseId, lessonId] = (v.kind === "topic" && v.lessonRef?.split(":")) || [];
+  const lesson = ctx.courses.find((c) => c.id === courseId)?.lessons.find((l) => l.id === lessonId);
+  const panels: Panel[] = [];
+  if (v.kind === "topic") {
+    panels.push({
+      id: "folder",
+      icon: <Folder size={15} />,
+      label: folder?.created ? folder.name : uiText("Без папка"),
+      title: uiText("Папка"),
+      active: !!folder?.created,
+      body: (
+        <>
+          <Label title={uiText("Папка")}>
+            <select
+              data-start={moving || undefined}
+              value={v.labId}
+              required
+              onChange={(e) => patch({ labId: e.target.value })}
+            >
+              <option value={looseLab}>{uiText("Без папка")}</option>
+              {labs.labs
+                .filter((l) => l.id !== looseLab)
+                .map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+            </select>
+          </Label>
+          {!existing && (
+            <button
+              type="button"
+              className="s-link"
+              onClick={() => ctx.open({ type: "labNode", entry: newLab(), pendingTopic: v, link })}
+            >
+              <Plus size={15} />
+              {uiText("Нова папка")}
+            </button>
+          )}
+        </>
+      ),
+    });
+    if (!existing)
+      panels.push(
+        linkPanel(
+          "",
+          <PickLesson ctx={ctx} value={v.lessonRef} change={(lessonRef) => patch({ lessonRef })} />,
+          lesson?.name,
+        ),
+      );
+  }
   return (
     <Form
       icon={isLab ? Folder : FlaskConical}
@@ -97,6 +165,7 @@ export function LabNodeEditor({
       existing={existing}
       save={save}
       remove={remove}
+      confirmRemove={!!removing}
       discard={backup.clear}
       dirty={JSON.stringify(entry) !== JSON.stringify(v)}
       info={
@@ -111,56 +180,35 @@ export function LabNodeEditor({
           : "")
       }
     >
-      {backup.bar}
-      <Label title={isLab ? uiText("Име на папката") : uiText("Име на лаба")}>
-        <input
-          required
-          data-start
-          autoComplete="off"
-          maxLength={120}
-          value={v.name}
-          onChange={(e) => patch({ name: e.target.value })}
-          placeholder={isLab ? uiText("Например Систем дизайн") : uiText("Например Балансиране на натоварването")}
+      {({ close, requestRemove }) => (
+        <ResourceEditor
+          ctx={ctx}
+          title={title}
+          backup={backup.bar}
+          start={moving ? undefined : "name"}
+          name={{
+            label: isLab ? uiText("Име на папката") : uiText("Име на лаба"),
+            maxLength: 120,
+            value: v.name,
+            change: (name) => patch({ name }),
+          }}
+          text={{
+            label: uiText("Описание (по избор)"),
+            placeholder: isLab ? uiText("Какво ще съдържа папката?") : uiText("Какво искаш да разбереш?"),
+            maxLength: 800,
+            value: v.details,
+            change: (details) => patch({ details }),
+          }}
+          panels={panels}
+          panel={panel}
+          setPanel={setPanel}
+          chips={v.kind === "topic" && <PinChip on={!!v.pin} toggle={() => patch({ pin: !v.pin })} />}
+          issue={issue}
+          existing={existing}
+          save={() => void save()}
+          close={close}
+          remove={requestRemove}
         />
-      </Label>
-      {v.kind === "topic" && (
-        <Label title={uiText("Папка")}>
-          <select value={v.labId} required onChange={(e) => patch({ labId: e.target.value })}>
-            <option value={looseLab}>{uiText("Без папка")}</option>
-            {labs.labs.filter(l=>l.id!==looseLab).map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </Label>
-      )}
-      {v.kind === "topic" && !existing && (
-        <button
-          type="button"
-          className="s-link"
-          onClick={() => ctx.open({ type: "labNode", entry: newLab(), pendingTopic: v })}
-        >
-          <Plus size={15} />
-          {uiText("Нова папка")}
-        </button>
-      )}
-      <Label title={uiText("Описание (по избор)")}>
-        <textarea
-          rows={3}
-          value={v.details}
-          maxLength={800}
-          onChange={(e) => patch({ details: e.target.value })}
-          placeholder={isLab ? uiText("Какво ще съдържа папката?") : uiText("Какво искаш да разбереш?")}
-        />
-      </Label>
-      {v.kind === "topic" && !existing && (
-        <PickLesson ctx={ctx} value={v.lessonRef} change={(lessonRef) => patch({ lessonRef })} />
-      )}
-      {issue && (
-        <p role="alert" className="s-error">
-          {issue}
-        </p>
       )}
     </Form>
   );

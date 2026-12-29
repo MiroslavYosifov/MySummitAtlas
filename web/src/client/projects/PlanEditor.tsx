@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Flag, GitFork, FolderKanban, Trash2 } from "lucide-react";
+import { Flag, GitFork, Trash2 } from "lucide-react";
 import type { Modal, Context } from "../core/context";
 import { getPlanning, dropItem, saveItem } from "@/shared/domain/planning";
 import { type Decision, type Milestone, states } from "@/shared/plan/model";
@@ -10,6 +10,7 @@ import { t as uiText } from "../i18n";
 import { commit } from "./savePlanning";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
+import { ResourceEditor } from "../resources/ResourceEditor";
 
 type PlanModal = Extract<Modal, { type: "planning" }>;
 
@@ -49,8 +50,8 @@ export function PlanEditor({ ctx, modal }: { ctx: Context; modal: PlanModal }) {
     else if (JSON.stringify(v) !== JSON.stringify(initial)) confirm("discard");
     else ctx.open(null);
   }
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function submit(e?: FormEvent) {
+    e?.preventDefault();
     if (api.saving) return;
     if (ask === "discard") {
       backup.clear();
@@ -80,9 +81,39 @@ export function PlanEditor({ ctx, modal }: { ctx: Context; modal: PlanModal }) {
       else ctx.open(null);
     }
   }
+  if (kind === "title" && !ask)
+    return (
+      <Dialog custom title={title} close={close}>
+        <ResourceEditor
+          ctx={ctx}
+          title={title}
+          backup={backup.bar}
+          start="name"
+          name={{
+            label: uiText("Заглавие"),
+            maxLength: 160,
+            value: v.title,
+            change: (title) => set({ ...v, title }),
+          }}
+          text={{
+            label: uiText("Описание"),
+            maxLength: 1200,
+            value: v.summary,
+            change: (summary) => set({ ...v, summary }),
+          }}
+          panels={[]}
+          panel={null}
+          setPanel={() => {}}
+          issue=""
+          existing
+          save={() => void submit()}
+          close={close}
+        />
+      </Dialog>
+    );
   return (
     <Dialog
-      icon={ask ? undefined : kind === "milestone" ? Flag : kind === "decision" ? GitFork : FolderKanban}
+      icon={ask ? undefined : kind === "milestone" ? Flag : GitFork}
       title={ask === "delete" ? uiText("Потвърди изтриването") : ask ? uiText("Незапазени промени") : title}
       close={close}
     >

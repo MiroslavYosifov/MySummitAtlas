@@ -3,7 +3,7 @@
 import { CardTime } from "../ui/RecordTime";
 
 import { useState } from "react";
-import { Pencil, Plus, PinOff, Pin, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink } from "lucide-react";
 import type { Context } from "../core/context";
 import { type Course, idFor } from "@/shared/workspace/model";
 import { lessonTree } from "@/shared/workspace/lessonTree";
@@ -15,7 +15,8 @@ import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
 import { Connections } from "../core/Connections";
-import { FocusAction } from "../core/focus";
+import { ExpandableDescription } from "../ui/ExpandableDescription";
+import { ResourceActions } from "../resources/ResourceActions";
 
 export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }) {
   const [creating, create] = useState(false);
@@ -49,10 +50,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
               open={(lesson) =>
                 lesson ? ctx.go("learning", studyPath(course.id, lesson.id)) : ctx.visitCourse(course)
               }
-              togglePin={() => void ctx.api.store({ ...course, pin: !course.pin })}
-              focus={(close) => <FocusAction ctx={ctx} id={course.id} close={close} />}
-              edit={() => ctx.open({ type: "course", entry: course })}
-              remove={() => ctx.open({ type: "course", entry: course, confirmRemove: true })}
+              actions={<ResourceActions ctx={ctx} item={course} />}
             />
           ))}
           <button className="s-add-project" onClick={ctx.addCourse}>
@@ -100,6 +98,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
               ))}
               <circle cy="-2" r="2.8" fill="var(--sunset)" stroke="none" />
             </svg>
+            <ResourceActions detail ctx={ctx} item={c} />
           </div>
         }
         addTopic={
@@ -165,31 +164,13 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
             <details className="study-course-details">
               <summary>{uiText("За пътеката")}</summary>
               <CardTime createdAt={c.createdAt} updatedAt={c.updatedAt} />
-              <button
-                type="button"
-                className="s-link"
-                onClick={() => ctx.open({ type: "connect", id: c.id })}
-              >
-                {uiText("Връзки на пътеката")}
-              </button>
-              {c.details && <p>{c.details}</p>}
+              {c.details && (
+                <ExpandableDescription>
+                  <p>{c.details}</p>
+                </ExpandableDescription>
+              )}
               <div className="study-course-actions">
-                <button
-                  type="button"
-                  className="s-link"
-                  onClick={() => ctx.open({ type: "course", entry: c })}
-                >
-                  <Pencil size={15} />
-                  {uiText("Редактирай пътеката")}
-                </button>
-                <button
-                  type="button"
-                  className="s-link"
-                  onClick={() => void ctx.api.store({ ...c, pin: !c.pin })}
-                >
-                  {c.pin ? <PinOff size={15} /> : <Pin size={15} />}
-                  {uiText(c.pin ? "Откачи" : "Закачи")}
-                </button>
+                <ResourceActions detail ctx={ctx} item={c} />
                 {hardwareLab && (
                   <a
                     href={hardwareLab.url}
@@ -253,7 +234,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
           </div>
         </Dialog>
       )}
-      {!study.lesson && <Connections ctx={ctx} id={c.id} />}
+      {!study.lesson && <Connections linkInMenu ctx={ctx} id={c.id} />}
     </>
   );
 }

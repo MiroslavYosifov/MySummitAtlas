@@ -2,7 +2,6 @@
 
 import { CardTime } from "../ui/RecordTime";
 
-import { Sparkles, PinOff, Pin, Pencil, Trash2 } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { totals } from "@/shared/workspace/model";
@@ -12,8 +11,7 @@ import { LibraryCard } from "./LibraryCard";
 import { Tile } from "../ui/Tile";
 import { t as uiText } from "../i18n";
 import { visit } from "../core/navigation";
-import { supportsStudio, studioPath } from "../core/labPaths";
-import { ButtonIcon } from "../ui/ButtonIcon";
+import { ResourceActions } from "../resources/ResourceActions";
 import { Meter } from "../ui/Meter";
 import type { Context } from "../core/context";
 
@@ -33,45 +31,13 @@ export function CardTile({
       <LibraryCard
         item={c}
         link={link}
-        remove={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
-        togglePin={() => ctx.api.store({ ...c, pin: !c.pin })}
+        actions={<ResourceActions ctx={ctx} item={c} />}
         category={category?.name}
         open={() => visit(ctx, c)}
         edit={() => ctx.open({ type: "record", entry: c })}
       />
     );
   }
-  const actions = (
-    <>
-      {supportsStudio(c) && (
-        <ButtonIcon label={uiText("AI студио · ") + c.name} click={() => ctx.go("labs", studioPath(c))}>
-          <Sparkles size={16} />
-        </ButtonIcon>
-      )}
-      <ButtonIcon
-        label={(c.pin ? uiText("Откачи · ") : uiText("Закачи · ")) + c.name}
-        click={() => ctx.api.store({ ...c, pin: !c.pin })}
-      >
-        {c.pin ? <PinOff size={16} /> : <Pin size={16} />}
-      </ButtonIcon>
-      <ButtonIcon
-        label={uiText("Редактирай · ") + c.name}
-        click={() => ctx.open({ type: "record", entry: c })}
-      >
-        <Pencil size={15} />
-      </ButtonIcon>
-      {lab && (
-        <ButtonIcon
-          label={uiText("Изтрий · ") + c.name}
-          extra="ls-remove"
-          disabled={ctx.api.saving}
-          click={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
-        >
-          <Trash2 size={15} />
-        </ButtonIcon>
-      )}
-    </>
-  );
   return (
     <Tile
       icon={<Icon />}
@@ -82,7 +48,7 @@ export function CardTile({
       tone={c.tone}
       details={markdownPreview(c.details, 320)}
       go={() => visit(ctx, c)}
-      actions={actions}
+      actions={<ResourceActions ctx={ctx} item={c} />}
       foot={
         <>
           {statuses[c.type] && <span className="x-state">{uiText(statuses[c.type]![c.status])}</span>}

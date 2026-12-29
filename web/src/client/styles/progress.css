@@ -36,7 +36,7 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.progress-open strong { font-size: 16px; font-weight: 630; line-height: 1.3; max-width: calc(100% - 34px); }
+.progress-open strong { font-size: 16px; font-weight: 630; line-height: 1.3; max-width: calc(100% - 64px); }
 .progress-count { color: var(--muted); font-size: 13px; margin-top: 5px; }
 .progress-count b { color: var(--ink); font-weight: 650; }
 .progress-trail {
@@ -64,7 +64,6 @@
   .progress-trail { height: 126px; }
 }
 
-.project-grid .progress-open strong { max-width: calc(100% - 65px); }
 .project-grid .record-time { margin-top: 13px; }
 .project-grid .record-time, .project-due { font-size: 12px; }
 .project-due { margin-top: 4px; color: var(--ridge); }

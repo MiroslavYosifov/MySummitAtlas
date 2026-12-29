@@ -1,15 +1,11 @@
 "use client";
 
-import { ShareButton } from "../sharing/ShareButton";
-
-import { Ellipsis, Pencil, PinOff, Pin, Plus } from "lucide-react";
 import { RecordTime } from "../ui/RecordTime";
-import { type Project, projectStats, simID } from "@/shared/workspace/model";
+import { type Project, projectStats } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
 import { Sign } from "../ui/Sign";
 import { t as uiText } from "../i18n";
-import { Menu } from "../ui/Menu";
-import { FocusAction } from "../core/focus";
+import { ResourceActions } from "../resources/ResourceActions";
 import { Meter } from "../ui/Meter";
 
 export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
@@ -31,7 +27,7 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
           <span className={"s-state" + (p.archived ? " archived" : stats.percent === 100 ? " all-done" : "")}>
             {p.archived ? uiText("Архив") : stats.percent === 100 ? uiText("Завършен") : uiText("Активен")}
           </span>
-          <ProjectActions p={p} ctx={ctx} />
+          <ResourceActions detail ctx={ctx} item={p} />
         </div>
       </div>
       <div className="s-progress-line">
@@ -39,53 +35,6 @@ export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {
         <strong>{stats.percent}%</strong>
       </div>
       <RecordTime createdAt={p.createdAt} updatedAt={p.updatedAt} />
-    </>
-  );
-}
-
-export function ProjectActions({ p, ctx }: { p: Project; ctx: Context }) {
-  const sim = p.id === simID;
-  return (
-    <>
-      <ShareButton target={p.id} name={p.name} />
-      <Menu label={uiText("Опции · ") + p.name} button={<Ellipsis size={19} />}>
-        {(close) => (
-          <>
-            <button
-              onClick={() => {
-                close();
-                ctx.open(
-                  sim ? { type: "planning", kind: "title", project: p } : { type: "project", entry: p },
-                );
-              }}
-            >
-              <Pencil />
-              {uiText("Редактирай")}
-            </button>
-            <FocusAction ctx={ctx} id={p.id} close={close} />
-            <button
-              onClick={() => {
-                close();
-                void ctx.api.store(sim ? { ...ctx.prefs, simPin: !p.pin } : { ...p, pin: !p.pin });
-              }}
-            >
-              {p.pin ? <PinOff /> : <Pin />}
-              {p.pin ? uiText("Откачи") : uiText("Закачи")}
-            </button>
-            {!p.archived && (
-              <button
-                onClick={() => {
-                  close();
-                  ctx.addTask(p.id);
-                }}
-              >
-                <Plus />
-                {uiText("Добави задача")}
-              </button>
-            )}
-          </>
-        )}
-      </Menu>
     </>
   );
 }

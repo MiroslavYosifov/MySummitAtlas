@@ -4,19 +4,20 @@ import { CardTime } from "../ui/RecordTime";
 
 import { useState } from "react";
 import { linkedLessons } from "./LabStatus";
-import { LabPin } from "./TopicPage";
+import { ResourceActions } from "../resources/ResourceActions";
+import { ExpandableDescription } from "../ui/ExpandableDescription";
 import { effectiveGraph } from "../core/relations";
 import { linked } from "@/shared/workspace/catalog";
-import { Link2, NotebookPen, Plus, SquareCheck } from "lucide-react";
+import { NotebookPen, Plus, SquareCheck } from "lucide-react";
 import { LabThumbnail } from "./LabThumbnail";
 import { LinkFilter, linkMatches } from "../core/LinkFilter";
-import { LibraryBig, Ellipsis } from "lucide-react";
+import { LibraryBig } from "lucide-react";
 import { type Lab, newTopic, newLab, looseLab } from "@/shared/labs/labTree";
 import { Connections } from "../core/Connections";
 import { LabTrail } from "./LabTrail";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { edit, Edit, Empty } from "./common";
+import { edit, Empty } from "./common";
 import type { Context } from "../core/context";
 
 type Props = { ctx: Context };
@@ -28,14 +29,18 @@ export function Topics({ ctx, lab }: Props & { lab: Lab }) {
       <Title
         button={uiText("Нов лаб")}
         action={() => edit(ctx, newTopic(lab.id))}
-        extra={<Edit ctx={ctx} node={lab} />}
+        extra={<ResourceActions detail ctx={ctx} item={lab} />}
       >
         {lab.created ? lab.name : uiText(lab.name)}
       </Title>
       {!!lab.created && <CardTime createdAt={lab.created} />}
-      {lab.details && <p className="lb-description">{lab.details}</p>}
+      {lab.details && (
+        <ExpandableDescription className="lb-description">
+          <p>{lab.details}</p>
+        </ExpandableDescription>
+      )}
       <LabList ctx={ctx} folder={lab.id} />
-      {!!lab.created && <Connections ctx={ctx} id={lab.id} />}
+      {!!lab.created && <Connections linkInMenu ctx={ctx} id={lab.id} />}
     </section>
   );
 }
@@ -86,6 +91,7 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
             const cards = ctx.labs.items(topic.id).map((item) => item.id);
             const binary = cards.includes("card-summit-switches");
             const lesson = lessons.get(topic.id);
+            const records = linked(graph, topic.id).flatMap((id) => resources.get(id) ?? []);
             return (
               <article key={topic.id} className="lab-card">
                 <button
@@ -101,31 +107,17 @@ export function LabList({ ctx, folder }: Props & { folder?: string }) {
                     </span>
                   </span>
                 </button>
-                <LabPin ctx={ctx} topic={topic} />
-                <div className="lab-resources">
-                  {linked(graph, topic.id)
-                    .flatMap((id) => resources.get(id) ?? [])
-                    .map((c) => (
+                {records.length > 0 && (
+                  <div className="lab-resources">
+                    {records.map((c) => (
                       <button key={c.id} onClick={() => ctx.go("knowledge", c.id)}>
                         {c.type === "note" ? <NotebookPen size={16} /> : <SquareCheck size={16} />}
                         <span>{c.name}</span>
                       </button>
                     ))}
-                  <button
-                    className="s-link"
-                    onClick={() => ctx.open({ type: "connect", id: topic.id, labResources: true })}
-                  >
-                    <Link2 size={16} />
-                    {uiText("Свържи бележка или упражнение")}
-                  </button>
-                </div>
-                <button
-                  className={"s-ib lab-options" + (binary ? " inverse" : "")}
-                  aria-label={uiText("Редактирай · ") + topic.name}
-                  onClick={() => edit(ctx, topic)}
-                >
-                  <Ellipsis size={18} />
-                </button>
+                  </div>
+                )}
+                <ResourceActions ctx={ctx} item={topic} />
               </article>
             );
           })}

@@ -36,6 +36,7 @@ Imports go one way: `workspace → sections → core → ui → shared`. ESLint 
 |---|---|
 | `workspace/` | The shell: menu, header, Home, search, the open page (`useRoute`) and keyboard shortcuts |
 | `learning/`, `labs/`, `knowledge/`, `projects/`, `boards/`, `editors/`, `recovery/` | One section or feature each |
+| `resources/` | The action menu, pin and editor that records of every section share. `handlers.ts` lists what each kind of record can do |
 | `core/` | What every section shares: the records (`useWorkspace`), navigation, links, focus and forms for records |
 | `ui/` | Components that know nothing about records |
 | `api/` | Every request to the server. `fetch` is not allowed elsewhere |

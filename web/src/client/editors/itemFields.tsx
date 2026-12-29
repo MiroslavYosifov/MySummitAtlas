@@ -1,90 +1,45 @@
 "use client";
 
-import { simAppID, type AppLink, type Course, type Project } from "@/shared/workspace/model";
+import type { Course, Project } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { CheckField, Label, Shade } from "../ui/fields";
+import { Label } from "../ui/fields";
+import { linkPanel } from "../resources/ResourceEditor";
 
-export function NameFields({
-  item,
-  patch,
+export type ItemProps<T extends Course | Project> = { item: T; patch: (change: object) => void };
+
+export function UrlField({
+  value,
+  title,
+  required,
+  change,
 }: {
-  item: AppLink | Course | Project;
-  patch: (change: object) => void;
+  value: string;
+  title: string;
+  required?: boolean;
+  change: (url: string) => void;
 }) {
   return (
-    <>
-      <Label title={uiText("Име")}>
-        <input
-          data-start
-          required
-          maxLength={120}
-          value={item.name}
-          placeholder={
-            item.kind === "app"
-              ? uiText("Напр. Hardware Lab")
-              : item.kind === "course"
-                ? uiText("Напр. Линейна алгебра")
-                : uiText("Напр. Game Editor")
-          }
-          onChange={(e) => patch({ name: e.target.value })}
-        />
-      </Label>
-      {item.id !== simAppID && (
-        <Label title={item.kind === "app" ? uiText("Адрес на приложението") : uiText("Връзка към ресурс (по избор)")}>
-          <input
-            maxLength={2500}
-            type="text"
-            inputMode="url"
-            required={item.kind === "app"}
-            placeholder="https://"
-            value={item.url}
-            onChange={(e) => patch({ url: e.target.value })}
-          />
-        </Label>
-      )}
-    </>
+    <Label title={title}>
+      <input
+        maxLength={2500}
+        type="text"
+        inputMode="url"
+        required={required}
+        placeholder="https://"
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      />
+    </Label>
   );
 }
 
-export function DetailsFields({
-  item,
-  patch,
-}: {
-  item: Course | Project;
-  patch: (change: object) => void;
-}) {
-  return (
-    <>
-      <Shade value={item.tone} choose={(tone) => patch({ tone })} />
-      <Label title={uiText("Бележки")}>
-        <textarea
-          rows={3}
-          value={item.details}
-          placeholder={
-            item.kind === "course"
-              ? uiText("Цел и материали за преглед")
-              : uiText("Цел, обхват и следващи стъпки")
-          }
-          maxLength={8000}
-          onChange={(e) => patch({ details: e.target.value })}
-        />
-      </Label>
-    </>
-  );
-}
-
-export function PinField({
-  item,
-  patch,
-}: {
-  item: Course | Project;
-  patch: (change: object) => void;
-}) {
-  return (
-    <CheckField
-      title={uiText("Закачи в страничното меню")}
-      value={item.pin}
-      toggle={() => patch({ pin: !item.pin })}
-    />
+export function itemLink({ item, patch }: ItemProps<Course | Project>) {
+  return linkPanel(
+    item.url,
+    <UrlField
+      title={uiText("Връзка към ресурс (по избор)")}
+      value={item.url}
+      change={(url) => patch({ url })}
+    />,
   );
 }

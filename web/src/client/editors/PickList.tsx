@@ -4,7 +4,7 @@ import { Star, Pin, Plus } from "lucide-react";
 import type { Context } from "../core/context";
 import { Dialog } from "../ui/Dialog";
 import { t as uiText } from "../i18n";
-import { simID } from "@/shared/workspace/model";
+import { togglePin } from "../resources/handlers";
 import { Sign } from "../ui/Sign";
 import { Notice } from "../ui/Notice";
 
@@ -23,14 +23,9 @@ export function PickList({ ctx, pins = false }: { ctx: Context; pins?: boolean }
               aria-pressed={chosen}
               disabled={ctx.api.saving}
               onClick={() =>
-                ctx.api.store(
-                  it.kind === "app"
-                    ? { ...it, star: !chosen }
-                    : it.id === simID
-                      ? { ...ctx.prefs, simPin: !chosen }
-                      : { ...it, pin: !chosen },
-                  "",
-                )
+                void (it.kind === "app"
+                  ? ctx.api.store({ ...it, star: !chosen }, "")
+                  : togglePin(ctx, it))
               }
             >
               <Sign item={it} />

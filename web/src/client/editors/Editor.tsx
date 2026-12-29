@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AppWindow, FolderKanban, GraduationCap, ListChecks, Trash2 } from "lucide-react";
+import { AppWindow, ListChecks, Trash2 } from "lucide-react";
 import { type AppLink, type Course, type Project, type WorkTask, type Preferences, simID, simAppID, normalizeLink } from "@/shared/workspace/model";
 import type { Modal, ExtraModal, Context } from "../core/context";
 import { taskId, linked } from "@/shared/workspace/catalog";
@@ -14,8 +14,9 @@ import { Notice } from "../ui/Notice";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { LinkList } from "../core/Connections";
 import { AppFields } from "./AppFields";
-import { CourseFields } from "./CourseFields";
-import { ProjectFields } from "./ProjectFields";
+import { CourseTopics, coursePanels } from "./CourseFields";
+import { projectPanels } from "./ProjectFields";
+import { PinChip, ResourceEditor, ToggleChip } from "../resources/ResourceEditor";
 import { SettingsFields } from "./SettingsFields";
 import { TaskFields } from "./TaskFields";
 
@@ -38,9 +39,9 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
           }
         : m.entry;
   const [draft, setDraft] = useState<Draft>(initial);
-  // Opened from a card only to delete it, so cancelling closes the dialog instead of showing the form.
-  const removing = m.type === "course" && !!m.confirmRemove;
+  const removing = "removing" in m ? m.removing : undefined;
   const [confirm, ask] = useState<"remove" | "discard" | null>(removing ? "remove" : null);
+  const [panel, setPanel] = useState<string | null>(null);
   const [issue, warn] = useState("");
   const { api, open } = ctx;
   const existing =
@@ -72,9 +73,8 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
   }
   function close() {
     if (api.saving) return;
-    if (confirm) {
-      if (removing) open(null);
-      else ask(null);
+    if (confirm && !removing) {
+      ask(null);
       return;
     }
     if (JSON.stringify(initial) !== JSON.stringify(draft)) ask("discard");
@@ -95,8 +95,8 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
     backup.clear();
     open(null);
   }
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
     if (api.saving) return;
     if ("project" in draft) {
       if (!draft.title.trim()) {
@@ -126,6 +126,7 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
     }
     const url = draft.id === simAppID ? plannerPath : normalizeLink(draft.url);
     if (url === null || (!url && draft.kind === "app")) {
+      if (draft.kind !== "app") setPanel("links");
       warn(uiText("Въведи валиден HTTPS адрес."));
       return;
     }
@@ -162,7 +163,9 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
       return;
     }
     const ok = "project" in draft ? await api.saveTask(draft, true) : await api.remove(draft.id);
-    if (ok) finish();
+    if (!ok) return;
+    finish();
+    if (removing === "leave") ctx.go(m.type === "course" ? "learning" : "engineering");
   }
   if (confirm)
     return (
@@ -190,7 +193,7 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
         </div>
         <div className="s-modal-actions">
           <button className="s-btn" onClick={close}>
-            {uiText(removing ? "Отказ" : "Назад")}
+            {removing ? uiText("Отказ") : uiText("Назад")}
           </button>
           <button className="s-btn danger" disabled={api.saving} onClick={remove}>
             {confirm === "remove" ? uiText("Изтрий") : uiText("Отхвърли")}
@@ -198,6 +201,63 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
         </div>
       </Dialog>
     );
+  if (!("project" in draft) && (draft.kind === "project" || draft.kind === "course")) {
+    const course = draft.kind === "course";
+    return (
+      <Dialog custom title={title} close={close}>
+        <ResourceEditor
+          ctx={ctx}
+          title={title}
+          backup={backup.bar}
+          start="name"
+          name={{
+            label: uiText("Име"),
+            placeholder: course ? uiText("Напр. Линейна алгебра") : uiText("Напр. Game Editor"),
+            maxLength: 120,
+            value: draft.name,
+            change: (name) => patch({ name }),
+          }}
+          text={{
+            label: uiText("Бележки"),
+            placeholder: course
+              ? uiText("Цел и материали за преглед")
+              : uiText("Цел, обхват и следващи стъпки"),
+            maxLength: 8000,
+            value: draft.details,
+            change: (details) => patch({ details }),
+          }}
+          panel={panel}
+          setPanel={setPanel}
+          panels={
+            draft.kind === "course"
+              ? coursePanels({ item: draft, patch })
+              : projectPanels({ ctx, item: draft, patch })
+          }
+          chips={
+            <>
+              <PinChip on={draft.pin} toggle={() => patch({ pin: !draft.pin })} />
+              {draft.kind === "project" && existing && (
+                <ToggleChip on={draft.archived} toggle={() => patch({ archived: !draft.archived })}>
+                  {uiText("Архив")}
+                </ToggleChip>
+              )}
+            </>
+          }
+          issue={issue}
+          existing={existing}
+          save={() => void submit()}
+          close={close}
+          remove={() => ask("remove")}
+        >
+          {draft.kind === "course" && (
+            <div className="editor-fields">
+              <CourseTopics item={draft} patch={patch} />
+            </div>
+          )}
+        </ResourceEditor>
+      </Dialog>
+    );
+  }
   const fields =
     "project" in draft ? (
       <TaskFields ctx={ctx} task={draft} existing={existing} patch={patch} />
@@ -205,17 +265,13 @@ export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {
       <SettingsFields ctx={ctx} draft={draft} patch={patch} />
     ) : draft.kind === "app" ? (
       <AppFields item={draft} patch={patch} />
-    ) : draft.kind === "project" ? (
-      <ProjectFields ctx={ctx} item={draft} existing={existing} patch={patch} />
-    ) : (
-      <CourseFields item={draft} patch={patch} />
-    );
+    ) : null;
   return (
     <Dialog
       title={title}
       close={close}
       compact={m.type === "settings"}
-      icon={{ app: AppWindow, project: FolderKanban, course: GraduationCap, task: ListChecks, settings: undefined }[m.type]}
+      icon={m.type === "app" ? AppWindow : m.type === "task" ? ListChecks : undefined}
     >
       <form onSubmit={submit}>
         <div className="s-fields">

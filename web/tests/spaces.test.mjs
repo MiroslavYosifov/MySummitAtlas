@@ -376,3 +376,23 @@ test("Theory sketches round-trip through Markdown and reject unsupported shapes"
   assert.equal(sketch(source.replace('"kind":1', '"kind":17')), undefined);
   assert.match(renderToStaticMarkup(createElement(Sketch, { items: sketch(parts[1]) })), /A &amp; B/);
 });
+
+test("each page offers one button for a new entry", async () => {
+  const { Header } = await import("../src/client/workspace/Header.tsx");
+  const { Learning } = await import("../src/client/learning/Learning.tsx");
+  const { labLocation } = await import("../src/client/core/labPaths.ts");
+  const lab = { ...newLab(), name: "Folder" };
+  const topic = newTopic(lab.id, "Latency");
+  const labs = buildLabs([lab, topic], []);
+  const ctx = { labs, cards: [], courses: [], prefs: {}, api: { saving: false }, categories: [], apps: [], projects: [], boards: [] };
+  const header = (page, detail = "") =>
+    renderToStaticMarkup(createElement(Header, {
+      ctx, page, language: "bg", labPage: page === "labs" && detail ? labLocation(labs, detail) : undefined,
+    }));
+  for (const at of ["", "folders", "default", lab.id]) assert.doesNotMatch(header("labs", at), /Нов лаб/);
+  for (const html of [header("home"), header("labs", topic.id)]) assert.match(html, /Нов лаб/);
+  const courses = defaults("M").filter((e) => e.kind === "course");
+  const learning = (list) => renderToStaticMarkup(createElement(Learning, { ctx: { ...ctx, courses: list } }));
+  assert.doesNotMatch(learning(courses), /Нова учебна пътека/);
+  assert.match(learning([]), /Нова учебна пътека/);
+});

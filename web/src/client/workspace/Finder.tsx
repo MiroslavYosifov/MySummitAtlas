@@ -57,6 +57,13 @@ export function Finder({ ctx, go }: { ctx: Context; go: (page: Page) => void }) 
         symbol: <Sign item={x} />,
         do: () => visit(ctx, x),
       })),
+      ...ctx.folders.map((f) => ({
+        key: f.id,
+        title: f.name,
+        category: uiText("Папка") + " · " + uiText("База знания"),
+        symbol: <Sign item={f} />,
+        do: () => ctx.go("knowledge", "all~" + f.id),
+      })),
       ...apps.map((a) => ({
         key: a.id,
         title: a.name,

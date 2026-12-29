@@ -65,6 +65,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     entries.filter((e) => e.kind === "category"),
     order.categories,
   );
+  const folders = entries.filter((e) => e.kind === "folder");
   const boards = arrange(
     entries.filter((e) => e.kind === "board"),
     order.boards,
@@ -109,6 +110,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     go,
     cards,
     categories,
+    folders,
     boards,
     graph,
     spaces: ordered.map((o) => o.id),
@@ -194,7 +196,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           ) : page !== "tasks" ? (
             <SpaceView
               ctx={ctx}
-              key={page === "labs" ? "labs" : page + detail}
+              key={page === "labs" ? "labs" : page + detail.replace(/~folders$/, "")}
               page={page === "projects" ? "engineering" : page}
               detail={detail}
             />

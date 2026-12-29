@@ -18,7 +18,7 @@ import { cardIcons } from "../ui/icons";
 import { t as uiText } from "../i18n";
 import { collectDecisions } from "@/shared/domain/planning";
 
-export function add(ctx: Context, k: Kind | "board" | "category") {
+export function add(ctx: Context, k: Kind | "board" | "category", folder?: string) {
   const id = idFor(k === "board" || k === "category" ? k : "card");
   ctx.open({
     type: "record",
@@ -27,7 +27,7 @@ export function add(ctx: Context, k: Kind | "board" | "category") {
         ? { id, kind: k, name: "", tone: "blue" }
         : k === "board"
           ? { id, kind: k, name: "", tone: "violet", widgets: [], pin: false }
-          : card(id, k),
+          : { ...card(id, k), ...(folder ? { folder } : {}) },
   });
 }
 

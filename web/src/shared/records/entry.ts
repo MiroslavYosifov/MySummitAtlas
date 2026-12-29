@@ -2,7 +2,7 @@ import { z } from "zod";
 import { app, validApp } from "./app";
 import { board, type Board } from "./board";
 import { card, validCard, type Card } from "./card";
-import { category, graph, type Category, type Graph } from "./collections";
+import { category, folder, graph, type Category, type Folder, type Graph } from "./collections";
 import { course, validCourse, type Course } from "./course";
 import { lab, topic, type Lab, type Topic } from "./lab";
 import { profile, type Preferences } from "./profile";
@@ -16,13 +16,14 @@ export const entry = z.discriminatedUnion("kind", [
   project,
   course,
   category,
+  folder,
   graph,
   lab,
   topic,
   card,
   board,
 ]);
-export type Entry = Preferences | AppLink | Project | Course | Category | Graph | Lab | Topic | Card | Board;
+export type Entry = Preferences | AppLink | Project | Course | Category | Folder | Graph | Lab | Topic | Card | Board;
 
 /** Rules that depend on more than one field. The key must match the ID and its kind. */
 export function validEntry(key: string, e: Entry) {

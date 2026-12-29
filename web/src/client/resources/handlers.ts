@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { looseLab, newTopic, type LabNode, type Topic } from "@/shared/labs/labTree";
-import { card, type Card } from "@/shared/workspace/catalog";
+import { card, parent, type Card } from "@/shared/workspace/catalog";
 import { idFor, simID, type Course, type Project } from "@/shared/workspace/model";
 import type { Context, Modal, Removing } from "../core/context";
 import { isFocused, toggleFocus } from "../core/focus";
@@ -45,14 +45,14 @@ export type Study = { courseId: string; lessonId: string };
 
 function editor(
   item: Resource,
-  options: { removing?: Removing; study?: Study; moving?: boolean } = {},
+  options: { removing?: Removing; study?: Study } = {},
 ): Modal {
-  const { removing, study, moving } = options;
+  const { removing, study } = options;
   if (item.id === simID && item.kind === "project") return { type: "planning", kind: "title", project: item };
   if (item.kind === "project") return { type: "project", entry: item, removing };
   if (item.kind === "course") return { type: "course", entry: item, removing };
   if (item.kind === "card") return { type: "record", entry: item, study, removing };
-  return { type: "labNode", entry: item, removing, moving };
+  return { type: "labNode", entry: item, removing };
 }
 
 export function togglePin(ctx: Context, item: Pinnable) {
@@ -83,6 +83,7 @@ export function resourceHandlers(
   if (item.kind === "lab") return { ...common, link: !!item.created && common.link };
 
   const pin = () => void togglePin(ctx, item);
+  const move = () => item.kind !== "project" && item.kind !== "course" && ctx.open({ type: "move", item });
   const pinnable: Handlers = { ...common, ...(item.pin ? { unpin: pin } : { pin }) };
   switch (item.kind) {
     case "project":
@@ -102,15 +103,15 @@ export function resourceHandlers(
         ...focusHandlers(ctx, item.id),
         share,
         note: addNote,
-        move:
-          ctx.labs.labs.some((lab) => lab.created && lab.id !== item.labId) &&
-          (() => ctx.open(editor(item, { moving: true }))),
+        // The lab for older records is virtual and cannot be moved.
+        move: !!item.created && move,
       };
     case "card":
       return {
         ...pinnable,
         ...(item.type === "goal" ? focusHandlers(ctx, item.id) : {}),
         note: item.type !== "note" && addNote,
+        move: parent(item.type) === "knowledge" && move,
       };
   }
 }

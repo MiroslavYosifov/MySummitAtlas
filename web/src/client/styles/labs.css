@@ -11,7 +11,6 @@
 .lb-page .partial {
   color: var(--lab-orange);
 }
-.lab-chips,
 .lab-head,
 .lab-edit-tools,
 .lab-pens {
@@ -19,29 +18,10 @@
   align-items: center;
   gap: 8px;
 }
-.lab-chips {
-  flex-wrap: wrap;
-  margin: 0 0 18px;
-}
-.lab-chips .s-btn[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--surface);
-  border-color: transparent;
-}
-.lab-chips .s-link {
-  padding: 9px;
-}
-.lab-chips .link-mode {
-  margin-left: auto;
-}
 .lab-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 20px;
-}
-.lab-cards .lab-add-card {
-  min-height: 245px;
-  display: flex;
 }
 .lab-card {
   display: flex;

@@ -3,7 +3,8 @@ import {
   bookCovers, difficulties, exerciseModes, kinds, parent, questionLimit, questionTextLimit, questionTextSize,
   questionTypes, repeats, resourceKinds, reviewStates, statuses,
 } from "../workspace/catalog";
-import { date, key, lessonRef, name, recordTime, steps, tone, url, type Stored } from "./fields";
+import { date, key, lessonRef, name, recordTime, steps, tags, tone, url, type Stored } from "./fields";
+import { folderId } from "./collections";
 import { topicId } from "./lab";
 
 export const questionOptions = z.object({
@@ -42,7 +43,9 @@ export const card = z.object({
   kind: z.literal("card"),
   cover: z.enum(bookCovers).optional(),
   createdAt: recordTime.optional(),
-  tags: z.array(z.string().max(40)).max(16).optional(),
+  tags: tags.optional(),
+  /** Only records in the knowledge base are kept in folders. */
+  folder: folderId.optional(),
   lessonRef: lessonRef.optional(),
   requires: key.optional(),
   id: key,
@@ -75,6 +78,7 @@ export function validCard(e: Card) {
         (!e.moreQuestions.length || !!e.details.trim()) &&
         questionTextSize(e.moreQuestions) <= questionTextLimit)) &&
     (!e.topicId || exercise || space === "labs") &&
+    (!e.folder || space === "knowledge") &&
     (!e.projectId || space === "engineering") &&
     e.status < (statuses[e.type]?.length ?? 1)
   );

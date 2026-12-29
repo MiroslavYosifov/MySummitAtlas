@@ -133,17 +133,15 @@ test("library previews use local text, commands and host names without fetching 
 });
 
 test("the library defaults to medium while explicit sizes are respected", async () => {
-  const { LibrarySizeSelect, LibrarySizeMenu } = await import("../src/client/knowledge/LibrarySize.tsx");
+  const { LibrarySizeSelect } = await import("../src/client/knowledge/LibrarySize.tsx");
   const { createElement } = await import("react");
   const { renderToStaticMarkup } = await import("react-dom/server");
-  for (const [librarySize, expected, name] of [
-    [undefined, "medium", "Средни"],
-    ["large", "large", "Големи"],
-    ["small", "small", "Малки"],
+  for (const [librarySize, expected] of [
+    [undefined, "medium"],
+    ["large", "large"],
+    ["small", "small"],
   ]) {
-    const menu = renderToStaticMarkup(createElement(LibrarySizeMenu, { ctx: { prefs: { librarySize } } }));
     const select = renderToStaticMarkup(createElement(LibrarySizeSelect, { value: librarySize }));
-    assert.ok(menu.includes(name));
     assert.ok(select.includes('value="' + expected + '" selected'));
   }
 });

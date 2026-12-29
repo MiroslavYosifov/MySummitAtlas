@@ -78,9 +78,10 @@ export function checkReferences(items: Entry[], plan?: Plan, index?: Index) {
           !c.projectId || keep(c.projectId, !!index?.projects.has(c.projectId)) ? c.projectId : undefined;
         const requires =
           !c.requires || keep(c.requires, !!index?.cards.has(c.requires)) ? c.requires : undefined;
-        return topicId === c.topicId && projectId === c.projectId && requires === c.requires
+        const folder = !c.folder || target(c.folder) ? c.folder : undefined;
+        return topicId === c.topicId && projectId === c.projectId && requires === c.requires && folder === c.folder
           ? c
-          : { ...c, topicId, projectId, requires };
+          : { ...c, topicId, projectId, requires, folder };
       }
       case "topic": {
         const t = lesson(e);

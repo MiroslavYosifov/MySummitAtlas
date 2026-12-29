@@ -137,11 +137,6 @@
 .ep-plan > .u-line {
   margin-bottom: 18px;
 }
-.summit select.link-mode {
-  width: auto;
-  min-width: 136px;
-  max-width: 100%;
-}
 .lb-page .lab-controls {
   margin-block: 18px 12px;
   gap: 8px;
@@ -156,11 +151,6 @@
 .home-focus .focus-open {
   justify-content: stretch;
   grid-template-columns: minmax(0, 1fr);
-}
-@media (max-width: 600px) {
-  .summit .x-tools select.link-mode {
-    width: 100%;
-  }
 }
 
 .lab-thumbnail { flex: none; background: #183451; width: 74px; border-radius: 9px; }
@@ -188,20 +178,6 @@
   .s-task-view .s-filterbar .s-btn { grid-row: 1; grid-column: -2 / -1; justify-self: end; z-index: 1; }
   .lab-thumbnail { width: 54px; }
 }
-
-.library-tools .s-popup { min-width: 154px; }
-.library-tools .s-popup button[aria-pressed=true] { color: var(--accent); background: var(--faint); }
-.library-tools .s-popup .lucide-check { margin-left: auto; color: inherit; }
-.summit .library-tools { gap: 8px; }
-.summit .library-size, .summit .library-date-button {
-  color: var(--ridge);
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
-  justify-content: center;
-}
-.library-tools > .s-inline-search { min-width: 0; cursor: text; }
-.library-tools > .s-inline-search svg { flex: none; }
 .tag-editor { display: grid; min-width: 0; gap: 7px; }
 .tag-editor label { font-size: 13px; font-weight: 570; }
 .tag-input, .tag-options {
@@ -229,8 +205,6 @@
   min-width: 0;
 }
 .tag-input .s-ib { flex: none; margin-left: auto; color: var(--accent); }
-.library-tags { margin: -4px 0 17px; color: var(--muted); }
-.library-tags > svg { margin-right: 4px; }
 .tag-chip {
   font-size: 13px;
   font-weight: 550;
@@ -266,52 +240,11 @@
 }
 .library-dates b { color: var(--ink); }
 .library-dates input[type=date], .library-dates select { width: auto; font-size: inherit; }
-.summit .library-size[aria-expanded=true],
-.summit .library-date-button:is([aria-expanded=true],[data-active=true]) {
-  color: var(--accent);
-  background: var(--faint);
-  border-color: currentColor;
-}
 @media (max-width: 660px) {
-  .summit .library-tabs { gap: 4px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
-  .summit .library-tabs button { flex: none; font-size: 12px; padding-inline: 9px; }
-  .summit .library-tools { gap: 2px; flex-wrap: nowrap; }
-  .library-tools > b { display: none; }
-  .library-tools > .s-ib { height: 28px; width: 28px; min-height: 28px; flex: none; }
-  .summit .library-size, .summit .library-date-button { width: 28px; height: 28px; min-height: 28px; flex: none; }
-  .summit .library-tools select.link-mode {
-    order: -1;
-    flex: 1 1 110px;
-    min-width: 0;
-    width: auto;
-    height: 28px;
-    min-height: 28px;
-    padding: 2px 22px 2px 7px;
-    background-position: right 5px center;
-    font-size: 12px;
-  }
-  .summit .library-tools > .s-inline-search { flex: 0 0 28px; width: 28px; height: 28px; padding: 0 5px; }
-  .summit .library-tools > .s-inline-search input { height: 26px; min-height: 26px; }
-  .summit .library-tools > .s-inline-search:focus-within { flex: 1 1 100px; }
   .library-dates { gap: 10px; }
   .library-dates b { width: 100%; }
   .library-dates label:has(input[type=date]) { flex: 1 1 126px; align-items: stretch; flex-direction: column; min-width: 0; }
   .library-dates input[type=date] { min-width: 0; width: 100%; }
-}
-@media (max-width: 660px) {
-  .summit .library-tools > .s-inline-search:has(input:placeholder-shown):not(:focus-within) {
-    flex: 0 0 28px;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-    color: var(--ridge);
-  }
-  .library-tools .s-inline-search:not(:focus-within) input:placeholder-shown {
-    position: absolute;
-    width: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
 }
 
 .mobile-nav { display: none; }

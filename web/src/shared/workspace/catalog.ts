@@ -1,11 +1,11 @@
 import type { Tone, Course } from "./model";
 import type { Board, Widget } from "../records/board";
 import type { Card, Question } from "../records/card";
-import type { Category, Graph } from "../records/collections";
+import type { Category, Folder, Graph } from "../records/collections";
 import type { Preferences } from "../records/profile";
 
 // The types come from the schemas in records/, so a field is described once.
-export type { Board, Card, Category, Graph, Question, Widget };
+export type { Board, Card, Category, Folder, Graph, Question, Widget };
 export type { QuestionOptions } from "../records/card";
 
 export const spaces = ["engineering", "learning", "knowledge", "labs", "personal"] as const;

@@ -36,7 +36,7 @@ Imports go one way: `workspace → sections → core → ui → shared`. ESLint 
 |---|---|
 | `workspace/` | The shell: menu, header, Home, search, the open page (`useRoute`) and keyboard shortcuts |
 | `learning/`, `labs/`, `knowledge/`, `projects/`, `boards/`, `editors/`, `recovery/` | One section or feature each |
-| `resources/` | The action menu, pin and editor that records of every section share. `handlers.ts` lists what each kind of record can do |
+| `resources/` | The action menu, pin and editor that records of every section share. `handlers.ts` lists what each kind of record can do. `Collection.tsx` is the page of the knowledge base and of labs, with filters and folders |
 | `core/` | What every section shares: the records (`useWorkspace`), navigation, links, focus and forms for records |
 | `ui/` | Components that know nothing about records |
 | `api/` | Every request to the server. `fetch` is not allowed elsewhere |
@@ -71,6 +71,12 @@ To add a type of card:
 3. If it has fields of its own, add them to `records/card.ts` and to the forms in `src/client/knowledge/`.
 
 To add a new kind of record, write its schema in `records/` and add it in `records/entry.ts`. Allow deleting it in `contracts/workspace.ts`.
+
+### Folders
+
+Records in the knowledge base are kept in `folder` records (`card.folder`), and labs in `lab` records (`topic.labId`). A record is in at most one folder. A missing folder means that the record is outside folders, so deleting a `folder` keeps its records.
+
+`src/client/core/folders.ts` holds the rules. A new record added from a course or lesson, or an unfiled one that is later linked to it, goes to the folder whose `ref` is that course or lesson. The folder is made when it does not exist. Links never move a record that is already in a folder.
 
 ### AI
 

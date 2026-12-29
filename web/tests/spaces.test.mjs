@@ -21,6 +21,7 @@ function labsMarkup(extra = [], detail = "", remove = gone, page = "labs") {
     cards,
     labs: buildLabs(items, cards),
     categories: [],
+    folders: items.filter((e) => e.kind === "folder"),
     apps: items.filter((e) => e.kind === "app"),
     courses: [],
     projects: [],
@@ -62,8 +63,10 @@ test("labs open studio, keep old experiments selectable and show linked exercise
   ];
   assert.ok(all.every((x) => check(x)));
   const home = labsMarkup(all);
-  assert.match(home, /System Design/);
-  assert.match(home, /Algorithms/);
+  const folders = labsMarkup(all, "folders");
+  assert.match(folders, /System Design/);
+  assert.match(folders, /Algorithms/);
+  assert.doesNotMatch(folders, /Извън папки|Latency/);
   for(const name of ["Latency","Caching","Graphs"]) assert.ok(home.includes(name));
   assert.doesNotMatch(home, /Demo-simulator|Demo-experiment|Нова тема|Нов експеримент/);
   const t = labsMarkup(all, a.id);

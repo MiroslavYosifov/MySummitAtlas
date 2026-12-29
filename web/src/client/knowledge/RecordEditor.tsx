@@ -5,6 +5,8 @@ import { cardIcons } from "../ui/icons";
 import { Fragment, lazy, useState, Suspense, useRef } from "react";
 import type { Context, Removing } from "../core/context";
 import { linkNew } from "../core/relations";
+import { fileNew, type Filed } from "../core/folders";
+import { FolderField, folderPanel } from "../resources/Folders";
 import {
   type Extra,
   labels,
@@ -157,7 +159,15 @@ export function RecordEditor({
       if (steps.length && hasChecklist(v.type))
         record.status = steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0;
     }
-    if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
+    let folder = "";
+    if (!existing && record.kind === "card") {
+      const filed = await fileNew(ctx, record, link);
+      if (!filed) return;
+      record = filed.item;
+      folder = filed.folder ?? "";
+    }
+    const added = folder ? uiText("Добавено в папка") + " „" + folder + "“" : uiText("Добавено");
+    if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : added)) {
       // The record is already stored, so saving again only retries the link.
       if (link && record.kind === "card" && !(await linkNew(ctx, link, record))) return;
       backup.clear();
@@ -303,6 +313,12 @@ export function RecordEditor({
       {c.type !== "resource" && linkField}
     </>
   );
+  const folderProps = c && {
+    ctx,
+    item: c,
+    isNew: !existing,
+    change: (item: Filed) => item.kind === "card" && patch({ folder: item.folder }),
+  };
   const stepFields = c && (
     <>
       {c.steps.length > 0 && hasChecklist(c.type) && (
@@ -403,6 +419,7 @@ export function RecordEditor({
               <summary>{uiText("Настройки")}</summary>
               <div className="ex-stack">
                 {extras}
+                {folderProps && <FolderField {...folderProps} />}
                 {stepFields}
                 {appearance}
               </div>
@@ -499,6 +516,7 @@ export function RecordEditor({
           lesson?.name ?? ctx.cards.find((x) => x.id === c.requires)?.name,
         ),
       );
+    if (knowledge && folderProps) panels.push(folderPanel(folderProps));
     const styled = type !== "simulator" && type !== "experiment";
     if (type === "book")
       panels.push({

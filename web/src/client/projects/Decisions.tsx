@@ -3,11 +3,11 @@
 import { CheckCircle2, Lightbulb, CircleHelp, Plus, Search, Pencil, Link2 } from "lucide-react";
 import { useState } from "react";
 import { type Decision, states } from "@/shared/plan/model";
-import { getPlanning } from "./planning";
+import { getPlanning } from "@/shared/domain/planning";
 import { t as uiText } from "../i18n";
 import { Empty } from "../ui/Empty";
 import { TaskRow } from "./TaskRow";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import type { Project } from "@/shared/workspace/model";
 
 type Props = { ctx: Context; project: Project };

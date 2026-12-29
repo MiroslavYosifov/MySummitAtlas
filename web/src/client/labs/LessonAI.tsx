@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { currentLanguage, t } from "../i18n";
+import { t } from "../i18n";
 import { rates, type Model } from "@/shared/labs/models";
 import { money, type Access, type Usage } from "@/shared/labs/types";
 import type { LessonInput, LessonResult } from "@/shared/labs/lesson";
+import { ApiFailure } from "../api/http";
+import { loadAccess, runLesson } from "../api/labs";
 
 type Availability = { access: Access; model: Model; usage: Usage | null };
 export function useLessonAI() {
@@ -16,8 +18,7 @@ export function useLessonAI() {
   const [refresh, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/labs?lesson=access", { cache: "no-store", signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : null))
+    loadAccess(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) report(data);
       })
@@ -46,26 +47,17 @@ export function useLessonAI() {
     wait(true);
     warn("");
     try {
-      const response = await fetch("/api/labs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          op: "lesson",
-          request: crypto.randomUUID(),
-          language: currentLanguage(),
-          input,
-        }),
-      });
-      const data = await response.json().catch(() => null);
-      if (active.current !== controller) return null;
-      if (!response.ok || (!data?.markdown && !Array.isArray(data?.questions))) {
-        warn(t(data?.error || "Генерирането не успя. Опитай отново."));
-        return null;
-      }
-      return data;
-    } catch {
-      if (active.current === controller) warn(t("Неуспешна връзка с Labs."));
+      const data = await runLesson(input, controller.signal);
+      return active.current === controller ? data : null;
+    } catch (failure) {
+      if (active.current === controller)
+        warn(
+          t(
+            failure instanceof ApiFailure
+              ? failure.text || "Генерирането не успя. Опитай отново."
+              : "Неуспешна връзка с Labs.",
+          ),
+        );
       return null;
     } finally {
       if (active.current === controller) {

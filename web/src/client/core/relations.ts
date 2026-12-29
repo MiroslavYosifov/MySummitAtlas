@@ -1,5 +1,5 @@
 import { type Graph, linked, replaceLinks } from "@/shared/workspace/catalog";
-import { assignedLinks, keyFor, lessonLinkIds } from "../learning/lessons";
+import { assignedLinks, keyFor, lessonLinkIds } from "@/shared/domain/lessons";
 import type { Context } from "./context";
 import { t } from "../i18n";
 

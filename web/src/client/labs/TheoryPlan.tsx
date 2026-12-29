@@ -5,7 +5,7 @@ import { useLessonAI } from "./LessonAI";
 import { t } from "../i18n";
 import { move } from "@/shared/workspace/catalog";
 import { normalizeLink } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 const shapes = [
   ["Обясни понятие", "Какво е и защо е важно", Lightbulb],

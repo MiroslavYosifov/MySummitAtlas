@@ -6,9 +6,9 @@ Summit is one Next.js App Router application in `web/`, backed by Supabase Auth 
 
 | Folder in `web/` | Contents |
 |---|---|
-| `src/client/` | React components, hooks and browser requests grouped by feature. The workspace shell lives in `workspace/`, reusable components in `ui/`, translations in `i18n/` and CSS in `styles/` |
+| `src/client/` | React components and hooks. See [Client](#client) |
 | `src/server/` | Request handlers, authentication, validation, database access, Labs AI and recovery. Each API has a corresponding `src/server/<area>/api.ts` |
-| `src/shared/` | Record schemas in `records/`, API requests and answers in `contracts/`, defaults, limits, supported languages and routing rules |
+| `src/shared/` | Record schemas in `records/`, API requests and answers in `contracts/`, rules for tasks, lessons and planning in `domain/`, defaults, limits, supported languages and routing rules |
 | `src/app/` | Next.js layout, server-rendered page and route entry points. Route files export handlers and declare Next.js options |
 | `public/` | Fonts, icons, images and generated Monaco assets |
 | `tests/` | Node test suites with PGlite for database tests |
@@ -26,7 +26,26 @@ ESLint checks imports in `web/eslint.config.mjs`.
 
 The `@/` alias resolves to `web/src/`. Use it between layers and use relative imports inside each layer.
 
-For example, `src/client/workspace/useWorkspace.ts` calls `/api/workspace`. Next.js exposes the handlers through `src/app/api/workspace/route.ts`. The implementation in `src/server/workspace/api.ts` checks the session and validates writes. Both layers use the record types in `src/shared/workspace/`.
+For example, `src/client/api/workspace.ts` calls `/api/workspace`. Next.js exposes the handlers through `src/app/api/workspace/route.ts`. The implementation in `src/server/workspace/api.ts` checks the session and validates writes. Both layers use the record types in `src/shared/workspace/`.
+
+### Client
+
+Imports go one way: `workspace → sections → core → ui → shared`. ESLint rejects the opposite direction.
+
+| Folder in `src/client/` | Contents |
+|---|---|
+| `workspace/` | The shell: menu, header, Home, search, the open page (`useRoute`) and keyboard shortcuts |
+| `learning/`, `labs/`, `knowledge/`, `projects/`, `boards/`, `editors/`, `recovery/` | One section or feature each |
+| `core/` | What every section shares: the records (`useWorkspace`), navigation, links, focus and forms for records |
+| `ui/` | Components that know nothing about records |
+| `api/` | Every request to the server. `fetch` is not allowed elsewhere |
+| `i18n/`, `styles/` | Translations and date formats, and CSS |
+
+`core/useWorkspace.ts` saves records one at a time. Merging an answer into the state is in `core/workspaceState.ts`, and rules such as repeating and dependent tasks are in `src/shared/domain/tasks.ts`. Keep both free of React, so tests can call them directly.
+
+A failed request throws `ApiFailure` with the code from the contract. Any other error means that the connection broke.
+
+### Server
 
 Handlers use `src/server/http/` for every request. `guard.ts` checks the content type, origin and body size, and `respond.ts` sets the private response headers. Check trust first, then the session, then the body. Do not repeat these checks in a handler.
 

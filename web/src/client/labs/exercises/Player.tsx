@@ -2,7 +2,7 @@
 import { useState, useRef } from "react";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { move, type Card, type Question } from "@/shared/workspace/catalog";
-import type { Context } from "../../workspace/context";
+import type { Context } from "../../core/context";
 import { Dialog } from "../../ui/Dialog";
 import { Notice } from "../../ui/Notice";
 import { t } from "../../i18n";

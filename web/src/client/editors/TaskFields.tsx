@@ -7,7 +7,7 @@ import { t as uiText } from "../i18n";
 import { PickLesson } from "../learning/Study";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { FormSection, Label } from "../ui/fields";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 export function TaskFields({
   ctx,

@@ -1,7 +1,7 @@
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { t } from "../i18n";
-import { effectiveGraph } from "../workspace/relations";
-import { keyFor, studyPath } from "../learning/lessons";
+import { effectiveGraph } from "../core/relations";
+import { keyFor, studyPath } from "@/shared/domain/lessons";
 
 export function linkedLessons(ctx: Context) {
   const map = new Map<string, { name: string; path: string }>();

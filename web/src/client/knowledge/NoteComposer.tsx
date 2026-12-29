@@ -5,7 +5,7 @@ import { Link2, Maximize2, Minimize2, Plus, Sparkles, Trash2, X } from "lucide-r
 import { normalizeLink } from "@/shared/workspace/model";
 import { parent, type Card } from "@/shared/workspace/catalog";
 import { tones } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { t } from "../i18n";
 import { PickLesson } from "../learning/Study";
 import { useLessonAI } from "../labs/LessonAI";

@@ -5,6 +5,7 @@ import { registrationPasswordLength } from "@/shared/registration";
 
 import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { submitSignIn } from "../api/auth";
 
 const registrationErrors: Record<string, string> = {
   invalid: "Въведи валиден имейл и парола с поне 8 символа.",
@@ -94,17 +95,10 @@ export function WorkspaceSignIn({
     if (pending) return;
     const form = event.currentTarget;
     const password = form.querySelector<HTMLInputElement>('input[name="password"]')!;
-    const fields = new URLSearchParams();
-    new FormData(form).forEach((value, key) => fields.set(key, String(value)));
     setPending(true);
     setFailure(undefined);
     try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: fields,
-      });
-      const result = response.ok ? await response.json() : null;
+      const result = await submitSignIn(form);
       if (result?.error === null) {
         if (window.location.search) window.location.replace(returnTo);
         else window.location.reload();

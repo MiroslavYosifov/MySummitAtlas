@@ -17,8 +17,11 @@ import { priorityBG, stageBG } from "@/shared/workspace/model";
 import { MAX_PROMPT, preview, money, type Usage } from "@/shared/labs/types";
 import { currentLanguage, languages, languageNames, subscribeLanguage, setUiLanguage, t } from "../i18n";
 import { Reader } from "../knowledge/Writing";
-import { displayDate } from "../workspace/dates";
+import { displayDate } from "../i18n/format";
 import { Meter } from "../ui/Meter";
+import { ApiFailure } from "../api/http";
+import { askShared, loadAccess } from "../api/labs";
+import { viewShared } from "../api/sharing";
 
 export default function SharedView() {
   const language = useSyncExternalStore(subscribeLanguage, currentLanguage, currentLanguage);
@@ -49,24 +52,16 @@ export default function SharedView() {
   useEffect(() => {
     if (!token || !/^[a-f0-9-]{36}$/i.test(token)) return;
     const ctrl = new AbortController();
-    fetch("/api/share", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ op: "view", token }),
-      signal: ctrl.signal,
-      cache: "no-store",
-    })
-      .then(async (r) => {
-        const data = r.ok ? await r.json() : null;
-        if (ctrl.signal.aborted) return;
-        if (r.status >= 500) fail(true);
-        show(data);
+    viewShared(token, ctrl.signal)
+      .then((data) => {
+        if (!ctrl.signal.aborted) show(data);
       })
-      .catch(() => {
-        if (!ctrl.signal.aborted) {
-          fail(true);
-          show(null);
-        }
+      .catch((failure) => {
+        if (ctrl.signal.aborted) return;
+        // A stopped link gets an answer too. Only a server or connection problem is worth another try.
+        const refused = failure instanceof ApiFailure && !["server_error", "unavailable"].includes(failure.code);
+        if (!refused) fail(true);
+        show(null);
       });
     return () => ctrl.abort();
   }, [token]);
@@ -291,14 +286,14 @@ function Assistant({
     const ctrl = new AbortController();
     const refresh = async () => {
       try {
-        const response = await fetch("/api/labs?lesson=access", { cache: "no-store", signal: ctrl.signal });
-        const data = response.ok ? await response.json() : null;
-        if (!ctrl.signal.aborted) {
-          setGuest(response.status === 401);
-          setUsage(data?.access === "ready" ? data.usage : null);
-        }
-      } catch {
-        if (!ctrl.signal.aborted) setUsage(null);
+        const { access, usage } = await loadAccess(ctrl.signal);
+        if (ctrl.signal.aborted) return;
+        setGuest(false);
+        setUsage(access === "ready" ? usage : null);
+      } catch (failure) {
+        if (ctrl.signal.aborted) return;
+        if (failure instanceof ApiFailure) setGuest(failure.code === "sign_in_required");
+        setUsage(null);
       }
     };
     void refresh();
@@ -314,36 +309,18 @@ function Assistant({
     warn("");
     answer("");
     try {
-      const res = await fetch("/api/labs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          op: "shared",
-          token,
-          mode,
-          prompt,
-          draft,
-          canvas,
-          language: currentLanguage(),
-          request: crypto.randomUUID(),
-        }),
-      });
-      const data = await res.json();
-      if (res.status === 401) {
-        setGuest(true);
-        setUsage(null);
-        return;
-      }
-      if (!res.ok) {
-        warn(t(data.error || "Заявката е отказана."));
-        return;
-      }
+      const data = await askShared({ token, mode, prompt, draft, canvas });
       if (data.source) change(data.source);
       answer(data.reply);
       write("");
       setUsage(data.usage);
-    } catch {
-      warn(t("Заявката е отказана."));
+    } catch (failure) {
+      if (failure instanceof ApiFailure && failure.code === "sign_in_required") {
+        setGuest(true);
+        setUsage(null);
+        return;
+      }
+      warn(t((failure instanceof ApiFailure && failure.text) || "Заявката е отказана."));
     } finally {
       wait(false);
     }

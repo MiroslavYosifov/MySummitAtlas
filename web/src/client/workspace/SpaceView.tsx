@@ -1,9 +1,9 @@
 "use client";
 
-import { LinkFilter, linkMatches } from "../ui/LinkFilter";
+import { LinkFilter, linkMatches } from "../core/LinkFilter";
 import { useState } from "react";
 import { CalendarDays, Plus, Search, Tags, X } from "lucide-react";
-import { addedBetween, byCreation } from "./dates";
+import { addedBetween, byCreation } from "../core/dates";
 import { DateOrder } from "../ui/DateOrder";
 import { LibrarySizeMenu } from "../knowledge/LibrarySize";
 import { availableTags, hasTags } from "../knowledge/tags";
@@ -12,18 +12,18 @@ import { groups, type Kind, labels } from "@/shared/workspace/catalog";
 import { LabLibrary } from "../labs/LabLibrary";
 import { CardTile } from "../knowledge/CardTile";
 import { CardView } from "../knowledge/CardView";
-import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
+import { projectRecordOwner, projectRecordPath } from "@/shared/domain/recordLinks";
 import { Projects } from "../projects/Projects";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { effectiveGraph } from "./relations";
-import { add, targets } from "./navigation";
+import { effectiveGraph } from "../core/relations";
+import { add, targets } from "../core/navigation";
 import { Menu } from "../ui/Menu";
 import { cardIcons } from "../ui/icons";
-import { pageNames } from "./pages";
-import { OrderButton } from "../ui/ordering";
+import { pageNames } from "../core/pages";
+import { OrderButton } from "../core/ordering";
 import { Empty } from "../ui/Empty";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 
 type Ctx = { ctx: Context };
 

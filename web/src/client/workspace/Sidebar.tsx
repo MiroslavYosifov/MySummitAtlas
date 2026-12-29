@@ -3,16 +3,16 @@
 import { Wordmark } from "@/client/ui/Wordmark";
 import { Ellipsis, Menu, Plus, Settings, UserRound, X } from "lucide-react";
 import type { Space } from "@/shared/workspace/catalog";
-import { pageNames, type Page, pageIcons } from "./pages";
+import { pageNames, type Page, pageIcons } from "../core/pages";
 import { t as uiText } from "../i18n";
 import { ButtonIcon } from "../ui/ButtonIcon";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { Sign } from "../ui/Sign";
 import { Contours } from "../ui/Contours";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { projectStats } from "@/shared/workspace/model";
-import type { Context } from "./context";
-import { visit } from "./navigation";
+import type { Context } from "../core/context";
+import { visit } from "../core/navigation";
 import type { Topic } from "@/shared/labs/labTree";
 
 const generalPages: (keyof typeof pageIcons)[] = ["home"];

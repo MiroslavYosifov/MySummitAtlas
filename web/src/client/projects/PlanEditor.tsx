@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Flag, GitFork, FolderKanban, Trash2 } from "lucide-react";
-import type { Modal, Context } from "../workspace/context";
-import { getPlanning, dropItem, saveItem } from "./planning";
+import type { Modal, Context } from "../core/context";
+import { getPlanning, dropItem, saveItem } from "@/shared/domain/planning";
 import { type Decision, type Milestone, states } from "@/shared/plan/model";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";

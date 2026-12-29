@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { type WorkTask, stageBG, priorityBG } from "@/shared/workspace/model";
-import { displayDate } from "../workspace/dates";
-import type { Context } from "../workspace/context";
+import { displayDate } from "../i18n/format";
+import type { Context } from "../core/context";
 import { type Stage, stages } from "@/shared/plan/model";
 import { t as uiText } from "../i18n";
 import { Diagram } from "../ui/Diagram";

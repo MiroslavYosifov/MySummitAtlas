@@ -9,7 +9,7 @@ import {
   questionTextSize,
   questionTextLimit,
 } from "@/shared/workspace/catalog";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { savedQuestions, correctAnswer, questionFields } from "./questionRules";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";

@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 import { type Card } from "@/shared/workspace/catalog";
-import { parseTopic, labActivity } from "./paths";
+import { parseTopic, labActivity } from "../core/labPaths";
 import { Topics } from "./Topics";
 
 import { TopicPage } from "./TopicPage";
 import { Library } from "./Library";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Props = { ctx: Context };
 

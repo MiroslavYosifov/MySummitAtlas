@@ -3,7 +3,7 @@
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { t } from "../i18n";
 import { markdownPreview } from "../ui/markdownPreview";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { SkyScene } from "./sky/SkyScene";
 
 export function LabSpotlight({ ctx }: { ctx: Context }) {

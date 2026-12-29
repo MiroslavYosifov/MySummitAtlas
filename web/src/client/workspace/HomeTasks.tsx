@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { ChevronDown, ChevronUp, ListChecks } from "lucide-react";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { t } from "../i18n";
 import { TaskRow } from "../projects/TaskRow";
 import { HomeAdd, HomeCard } from "./HomeCard";

@@ -4,9 +4,9 @@ import { ArrowRight, Check } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { starterCourseId, starterProjectId, starterTopicId } from "@/shared/workspace/starter";
 import { simID } from "@/shared/workspace/model";
-import { studyPath } from "../learning/lessons";
+import { studyPath } from "@/shared/domain/lessons";
 import { t } from "../i18n";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 
 /** The starter path, while it is unfinished and the person has nothing of their own yet. */
 export function firstExpedition(ctx: Context) {

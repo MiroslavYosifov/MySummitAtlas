@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { call } from "./client";
+import { forgetMemory, loadDraft, saveDraft } from "../api/recovery";
 import { t as uiText } from "../i18n";
 
 export function useDraft<T>(
@@ -31,14 +31,14 @@ export function useDraft<T>(
     saved?.id === id && saved.content === content
       ? saved.message
       : uiText("Запазване на черновата…");
-  const queue = useRef(Promise.resolve()),
+  const queue = useRef<Promise<unknown>>(Promise.resolve()),
     closed = useRef(false),
     timer = useRef(0);
   useEffect(() => {
     let alive = true;
     closed.current = false;
     if (!disabled)
-      call<{ value: T } | null>("?id=" + encodeURIComponent(id))
+      loadDraft<T>(id)
         .then((d) => {
           if (alive && !closed.current) {
             set(
@@ -58,7 +58,7 @@ export function useDraft<T>(
     clearTimeout(timer.current);
     set(null);
     report({ id, content, message: "" });
-    queue.current = queue.current.then(() => call("", { op: "forget", id })).catch(() => {});
+    queue.current = queue.current.then(() => forgetMemory(id)).catch(() => {});
   }
   useEffect(() => {
     pendingDraft.current = null;
@@ -69,7 +69,7 @@ export function useDraft<T>(
       clearTimeout(timer.current);
       if (closed.current) return;
       queue.current = queue.current
-        .then(() => call("", { op: "draft", id, data: { value } }))
+        .then(() => saveDraft(id, value))
         .then(() => {
           if (!closed.current) report({ id, content, message: uiText("Черновата е запазена") });
         })

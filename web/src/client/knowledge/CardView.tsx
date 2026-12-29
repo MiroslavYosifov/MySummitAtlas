@@ -1,6 +1,6 @@
 "use client";
 
-import { FocusMenu } from "../workspace/Focus";
+import { FocusMenu } from "../core/focus";
 import { lazy, useState, Suspense } from "react";
 import { ArrowLeft, PinOff, Pin, Pencil, Trash2, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
 import { type Card, parent, labels, statuses, hasChecklist } from "@/shared/workspace/catalog";
@@ -8,20 +8,20 @@ import { cardIcons } from "../ui/icons";
 import { recordFacts } from "./quickRecord";
 import { type Lesson } from "@/shared/workspace/model";
 import { RecordTime } from "../ui/RecordTime";
-import { displayDate } from "../workspace/dates";
-import { keyFor, studyPath, type StudyLocation } from "../learning/lessons";
+import { displayDate } from "../i18n/format";
+import { keyFor, studyPath, type StudyLocation } from "@/shared/domain/lessons";
 import { t as uiText } from "../i18n";
-import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
+import { projectRecordOwner, projectRecordPath } from "@/shared/domain/recordLinks";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { LessonLink } from "../learning/Study";
-import { visit } from "../workspace/navigation";
-import { supportsStudio } from "../labs/paths";
+import { visit } from "../core/navigation";
+import { supportsStudio } from "../core/labPaths";
 import { StudioEntry } from "../labs/studio/StudioEntry";
 import { Practice, QuestionActions } from "../learning/Questions";
 import { Experiment } from "./Experiments";
 import { Steps } from "../ui/Steps";
-import { Connections } from "../ui/Connections";
-import type { Context } from "../workspace/context";
+import { Connections } from "../core/Connections";
+import type { Context } from "../core/context";
 
 const Notes = lazy(() => import("./Writing"));
 

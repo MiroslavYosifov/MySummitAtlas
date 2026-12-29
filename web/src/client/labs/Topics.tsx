@@ -5,19 +5,19 @@ import { CardTime } from "../ui/RecordTime";
 import { useState } from "react";
 import { linkedLessons } from "./LabStatus";
 import { LabPin } from "./TopicPage";
-import { effectiveGraph } from "../workspace/relations";
+import { effectiveGraph } from "../core/relations";
 import { linked } from "@/shared/workspace/catalog";
 import { Link2, NotebookPen, Plus, SquareCheck } from "lucide-react";
 import { LabThumbnail } from "./LabThumbnail";
-import { LinkFilter, linkMatches } from "../ui/LinkFilter";
+import { LinkFilter, linkMatches } from "../core/LinkFilter";
 import { LibraryBig, Ellipsis } from "lucide-react";
 import { type Lab, newTopic, newLab, looseLab } from "@/shared/labs/labTree";
-import { Connections } from "../ui/Connections";
+import { Connections } from "../core/Connections";
 import { LabTrail } from "./LabTrail";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
 import { edit, Edit, Empty } from "./common";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Props = { ctx: Context };
 

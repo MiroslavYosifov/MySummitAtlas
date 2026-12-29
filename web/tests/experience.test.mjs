@@ -196,7 +196,7 @@ test("visitors see what the app is for next to the forms, in their browser langu
 
 test("a new account is guided until the tutorial ends, then finished topics leave focus", async () => {
   const { firstExpedition } = await import("../src/client/workspace/Expedition.tsx");
-  const { selectedFocus } = await import("../src/client/workspace/Focus.tsx");
+  const { selectedFocus } = await import("../src/client/core/focus.tsx");
   const { AtlasHero } = await import("../src/client/workspace/AtlasHero.tsx");
   const { tutorial } = await import("../src/server/workspace/tutorial.ts");
   const course = tutorial("en", 100).entries.find((e) => e.kind === "course");

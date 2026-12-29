@@ -1,15 +1,15 @@
 "use client";
 
 import { Pencil, Tags } from "lucide-react";
-import { targets, add, visit } from "./navigation";
+import { targets, add, visit } from "../core/navigation";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { LinkList, Connections } from "../ui/Connections";
-import { OrderButton } from "../ui/ordering";
+import { LinkList, Connections } from "../core/Connections";
+import { OrderButton } from "../core/ordering";
 import { Tile } from "../ui/Tile";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Empty } from "../ui/Empty";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 
 type Ctx = { ctx: Context };
 

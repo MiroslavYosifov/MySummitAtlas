@@ -4,20 +4,20 @@ import { linkedLessons } from "./LabStatus";
 import { useEffect, useRef, useState } from "react";
 import { Ellipsis, Pencil, Link2, ChevronLeft, Pin, PinOff, Share2 } from "lucide-react";
 import { StudioPage } from "./studio/StudioEntry";
-import { labLocation, studioPath } from "./paths";
+import { labLocation, studioPath } from "../core/labPaths";
 import { ShareDialog } from "../sharing/ShareButton";
 
 import { Contours } from "../ui/Contours";
 import { Menu } from "../ui/Menu";
-import { FocusAction } from "../workspace/Focus";
-import { targets } from "../workspace/navigation";
-import { effectiveGraph } from "../workspace/relations";
+import { FocusAction } from "../core/focus";
+import { targets } from "../core/navigation";
+import { effectiveGraph } from "../core/relations";
 import { type Topic } from "@/shared/labs/labTree";
 import { card, linked, type Card } from "@/shared/workspace/catalog";
 import { edit } from "./common";
 import { t as uiText } from "../i18n";
 import { idFor } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Props = { ctx: Context; topic: Topic };
 

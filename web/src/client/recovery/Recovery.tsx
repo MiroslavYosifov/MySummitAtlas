@@ -4,35 +4,14 @@ import { useState } from "react";
 import { Archive, Upload, History, Trash2 } from "lucide-react";
 import type { Entry } from "@/shared/workspace/model";
 import type { Plan } from "@/shared/plan/model";
-import { INLINE_ARCHIVE_BYTES, MAX_ARCHIVE_BYTES } from "@/shared/archive-limits";
-import type { MemoryContent, MemoryRow, RestoreResponse, StageResponse } from "@/shared/contracts/recovery";
-import { call } from "./client";
+import { MAX_ARCHIVE_BYTES } from "@/shared/archive-limits";
+import type { MemoryRow } from "@/shared/contracts/recovery";
+import {
+  forgetMemory, listMemories, loadBackup, loadMemory, restoreArchive, restoreFile, type Archive as Bundle,
+} from "../api/recovery";
 import { t as uiText, uiLocale } from "../i18n";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { looseLab, looseTopic } from "@/shared/labs/labTree";
-
-type Bundle = { workspace: Entry[]; simPlan?: Plan; canvases?: { canvas: string }[]; stamp?: string };
-
-async function restoreFile(file: File, archive: Bundle, stamp: string | undefined, replace: boolean) {
-  if (file.size <= INLINE_ARCHIVE_BYTES) {
-    const body = JSON.stringify({ op: "restore", archive, replace, stamp });
-    if (new Blob([body]).size <= INLINE_ARCHIVE_BYTES) return call<RestoreResponse>("", body);
-  }
-  const { id, url } = await call<StageResponse>("", { op: "stageArchive" });
-  try {
-    const upload = await fetch(url, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: file,
-    });
-    if (upload.status === 413) throw Error(uiText("Файлът е твърде голям."));
-    if (!upload.ok) throw Error(uiText("Неуспешна връзка. Опитай пак."));
-    return await call<RestoreResponse>("", { op: "restoreArchive", id, replace, stamp });
-  } catch (error) {
-    await call("", { op: "discardArchive", id }).catch(() => {});
-    throw error;
-  }
-}
 
 function download(b: Bundle) {
   const a = document.createElement("a");
@@ -63,19 +42,15 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
       wait(false);
     }
   };
-  const read = () => call<MemoryRow[]>(versions ? "?versions=" + versions : "").then(list);
+  const read = () => listMemories(versions).then(list);
   async function restore(r: MemoryRow) {
-    const item = await call<MemoryContent>("?id=" + r.id);
+    const item = await loadMemory(r.id);
     if (!item) throw Error(uiText("Записът вече не е наличен."));
     let ok = false;
     if (r.kind === "canvas") {
       if (!ctx.cards.some((c) => c.id === r.ref)) throw Error(uiText("Първо възстанови лабораторията."));
-      const b = await call<Bundle>("?backup");
-      const result = await call<RestoreResponse>("", {
-        op: "restore",
-        archive: { workspace: [], canvases: [item] },
-        stamp: b.stamp,
-      });
+      const b = await loadBackup();
+      const result = await restoreArchive({ workspace: [], canvases: [item] }, b.stamp);
       ok = !!result.count;
     } else if (r.kind === "task") {
       const project = ctx.projects.find((p) => p.id === r.ref);
@@ -137,7 +112,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
       ok = await api.store(item);
     }
     if (!ok) throw Error(uiText("Не е възстановено. Провери дали записът вече съществува."));
-    if (!versions) await call("", { op: "forget", id: r.id });
+    if (!versions) await forgetMemory(r.id);
     await read();
     tell(uiText("Възстановено успешно."));
   }
@@ -150,7 +125,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
               type="button"
               disabled={busy}
               className="s-btn"
-              onClick={() => run(async () => download(await call<Bundle>("?backup")))}
+              onClick={() => run(async () => download(await loadBackup()))}
             >
               <Archive size={16} />
               {uiText("Изтегли архив")}
@@ -179,7 +154,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
                         b.canvases?.some((v: { canvas: string }) => !v || typeof v.canvas !== "string")
                       )
                         throw Error(uiText("Невалиден архив на MySummitAtlas."));
-                      snapshot(await call<Bundle>("?backup"));
+                      snapshot(await loadBackup());
                       set({ file: f, bundle: b });
                     });
                 }}
@@ -277,7 +252,7 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
                   onClick={() =>
                     run(async () => {
                       if (confirm(uiText("Да премахна ли копието от кошчето завинаги?"))) {
-                        await call("", { op: "forget", id: r.id });
+                        await forgetMemory(r.id);
                         await read();
                       }
                     })

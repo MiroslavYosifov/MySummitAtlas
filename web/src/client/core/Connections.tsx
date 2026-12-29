@@ -3,13 +3,13 @@
 import { Link2, Plus, Search, Check } from "lucide-react";
 import { useState } from "react";
 import { t as uiText } from "../i18n";
-import type { Context } from "../workspace/context";
-import { targets } from "../workspace/navigation";
-import { effectiveGraph, saveLinks } from "../workspace/relations";
+import type { Context } from "./context";
+import { targets } from "./navigation";
+import { effectiveGraph, saveLinks } from "./relations";
 import { linked } from "@/shared/workspace/catalog";
-import { Empty } from "./Empty";
-import { Dialog } from "./Dialog";
-import { Notice } from "./Notice";
+import { Empty } from "../ui/Empty";
+import { Dialog } from "../ui/Dialog";
+import { Notice } from "../ui/Notice";
 
 export function LinkList({
   ctx,

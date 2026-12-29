@@ -16,16 +16,16 @@ import {
 } from "lucide-react";
 import type { Extra } from "@/shared/workspace/catalog";
 import { looseLab, newTopic, type LabNode } from "@/shared/labs/labTree";
-import type { labLocation } from "../labs/paths";
-import { studyPath, type StudyLocation } from "../learning/lessons";
-import { pageNames, type Page } from "./pages";
+import type { labLocation } from "../core/labPaths";
+import { studyPath, type StudyLocation } from "@/shared/domain/lessons";
+import { pageNames, type Page } from "../core/pages";
 import { type Course, type Project } from "@/shared/workspace/model";
 import { AppearanceOptions } from "../ui/Appearance";
 import { t as uiText, type Language } from "../i18n";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Menu } from "../ui/Menu";
-import type { Context } from "./context";
-import { add } from "./navigation";
+import type { Context } from "../core/context";
+import { add } from "../core/navigation";
 
 export function Header({
   ctx,

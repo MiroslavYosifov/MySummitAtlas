@@ -5,11 +5,11 @@ const { defaults, materialize, homeBlocks, homeLayoutFor } = await import("../sr
 const { card, linked, visibleSpaces } = await import("../src/shared/workspace/catalog.ts");
 const { buildLabs, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
 const { toggleLesson, lessonTree, removeLesson } = await import("../src/shared/workspace/lessonTree.ts");
-const { studyLocation, keyFor, topicNeighbors } = await import("../src/client/learning/lessons.ts");
+const { studyLocation, keyFor, topicNeighbors } = await import("../src/shared/domain/lessons.ts");
 const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
-const { effectiveGraph, withLinks } = await import("../src/client/workspace/relations.ts");
+const { effectiveGraph, withLinks } = await import("../src/client/core/relations.ts");
 const { workspaceReturnTo } = await import("../src/shared/routes.ts");
-const { linkMatches } = await import("../src/client/ui/LinkFilter.tsx");
+const { linkMatches } = await import("../src/client/core/LinkFilter.tsx");
 
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");

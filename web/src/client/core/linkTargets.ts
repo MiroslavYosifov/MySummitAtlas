@@ -1,6 +1,6 @@
 import { FlaskConical, Folder } from "lucide-react";
 import { labels, type Card } from "@/shared/workspace/catalog";
-import type { Context } from "../workspace/context";
+import type { Context } from "./context";
 import { t } from "../i18n";
 
 // Topics are the lab workspaces. Their parent labs are collections.

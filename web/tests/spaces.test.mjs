@@ -96,7 +96,7 @@ test("exercise details retain question checks but have no simulation or studio a
   assert.doesNotMatch(html, /AI студио|Платна и чат|Нова AI визуализация|ls-invite/);
 });
 test("back resolves the folder for cards, direct canvas URLs, and older unfiled content", async () => {
-  const { labLocation, labActivity, supportsStudio } = await import("../src/client/labs/paths.ts");
+  const { labLocation, labActivity, supportsStudio } = await import("../src/client/core/labPaths.ts");
   const lab = newLab(),
     t = newTopic(lab.id, "Routing");
   const cards = ["exercise", "simulator", "experiment"].map((type) => ({
@@ -161,7 +161,7 @@ test("theory and exercises persist without revealing the answer or losing the ol
   assert.equal(check({ ...updated, type: "note" }), false);
 });
 test("simulation links open studio directly, exercise links retain their question view", async () => {
-  const { visit } = await import("../src/client/workspace/navigation.ts");
+  const { visit } = await import("../src/client/core/navigation.ts");
   const routes = [];
   const ctx = { go: (...args) => routes.push(args) };
   visit(ctx, get("card-gates"));
@@ -323,8 +323,8 @@ test("removing any question including the last keeps the exercise reusable", asy
 });
 
 test("Lab links open the lab directly and retain explicitly selected activities", async () => {
-  const { targets, wikiLink } = await import("../src/client/workspace/navigation.ts");
-  const { assignedLinks, lessonLinkIds, updateLessonLinks } = await import("../src/client/learning/lessons.ts");
+  const { targets, wikiLink } = await import("../src/client/core/navigation.ts");
+  const { assignedLinks, lessonLinkIds, updateLessonLinks } = await import("../src/shared/domain/lessons.ts");
   const lab = newLab(), topic = newTopic(lab.id, "Routing");
   const cards = ["simulator", "exercise"].map(type => ({ ...card("card-" + type, type, type), topicId: topic.id }));
   const owners = new Map(cards.map(c => [c.id, topic.id]));

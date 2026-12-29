@@ -13,18 +13,18 @@ import {
   type Question,
 } from "@/shared/workspace/catalog";
 import { idFor } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
-import { visit } from "../workspace/navigation";
+import type { Context } from "../core/context";
+import { visit } from "../core/navigation";
 import { t } from "../i18n";
 import { useDraft } from "../recovery/useDraft";
-import { call } from "../recovery/client";
-import { Form } from "../ui/RecordForm";
+import { forgetMemory, saveDraft } from "../api/recovery";
+import { Form } from "../core/RecordForm";
 import { Notice } from "../ui/Notice";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { CheckField, Label, Shade } from "../ui/fields";
 import { cardIcons } from "../ui/icons";
 import { PickLesson } from "../learning/Study";
-import { studyPath } from "../learning/lessons";
+import { studyPath } from "@/shared/domain/lessons";
 import { questionFields, questions } from "../learning/questionRules";
 import { Builder } from "../labs/exercises/Builder";
 import { CoverPicker } from "./BookCover";
@@ -183,7 +183,7 @@ export function QuickAdd({
     (initial[k].topicId ? "-" + initial[k].topicId : "") +
     (study ? `-${study.courseId}:${study.lessonId}` : "");
   const changed = (k: QuickType, value = entries[k]) => JSON.stringify(value) !== JSON.stringify(initial[k]);
-  const forget = (k: QuickType) => void call("", { op: "forget", id: "draft-" + draftKey(k) }).catch(() => {});
+  const forget = (k: QuickType) => void forgetMemory("draft-" + draftKey(k)).catch(() => {});
   const backup = useDraft<QuickCard>(draftKey(type), initial[type], draft, (saved) => {
     setPending("");
     put({ ...saved, id: initial[type].id, type });
@@ -199,7 +199,7 @@ export function QuickAdd({
     if (next === type || api.saving) return;
     // The timer of the draft being left is cancelled, so store it now.
     if (changed(type, draft))
-      void call("", { op: "draft", id: "draft-" + draftKey(type), data: { value: draft } }).catch(() => {});
+      void saveDraft("draft-" + draftKey(type), draft).catch(() => {});
     setEntries({ ...entries, [type]: draft, [next]: carry(draft, entries[next]) });
     setPending("");
     setType(next);

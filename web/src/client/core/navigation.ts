@@ -1,4 +1,4 @@
-import { keyFor, studyPath } from "../learning/lessons";
+import { keyFor, studyPath } from "@/shared/domain/lessons";
 import {
   Tags,
   LayoutDashboard,
@@ -11,12 +11,12 @@ import {
 import type { Context } from "./context";
 import { type Kind, card, type Extra, parent, taskId } from "@/shared/workspace/catalog";
 import { idFor, type Project, type Course, type AppLink, simID, type Tone } from "@/shared/workspace/model";
-import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
-import { labTargets, recordLabel } from "../labs/linkTargets";
-import { studioPath } from "../labs/paths";
+import { projectRecordOwner, projectRecordPath } from "@/shared/domain/recordLinks";
+import { labTargets, recordLabel } from "./linkTargets";
+import { studioPath } from "./labPaths";
 import { cardIcons } from "../ui/icons";
 import { t as uiText } from "../i18n";
-import { collectDecisions } from "../projects/planning";
+import { collectDecisions } from "@/shared/domain/planning";
 
 export function add(ctx: Context, k: Kind | "board" | "category") {
   const id = idFor(k === "board" || k === "category" ? k : "card");

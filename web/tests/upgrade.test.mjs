@@ -15,8 +15,8 @@ const makePayload = (...args) => prepare(tutorPrompt(...args));
 const parseGeneration = (raw, history, prompt, mode, options = standard) =>
   applyReply(readReply(raw, options.model), history, prompt, mode, options);
 const { collect } = await import("../src/server/ai/openai-stream.ts");
-const { nextDate } = await import("../src/client/workspace/dates.ts");
-const { record } = await import("../src/client/learning/lessons.ts");
+const { nextDate } = await import("../src/shared/domain/tasks.ts");
+const { record } = await import("../src/shared/domain/lessons.ts");
 test("history is scoped, versioned and captured only for successful writes", async (t) => {
   const d = await testDatabase(t),
     note = card("card-test", "note", "My note", "before");
@@ -194,7 +194,7 @@ test("archive and version history retain topic theory and independent question p
 });
 
 test("learning topics can link existing labs and notes without moving or deleting records", async () => {
-  const { lessonLinkIds, updateLessonLinks } = await import("../src/client/learning/lessons.ts");
+  const { lessonLinkIds, updateLessonLinks } = await import("../src/shared/domain/lessons.ts");
   const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
   const lesson = {
     id: "topic-learning",
@@ -230,7 +230,7 @@ test("learning topics can link existing labs and notes without moving or deletin
 });
 
 test("learning note links return to the exact topic and respect removed links", async () => {
-  const { studyLocation, studyPath, keyFor } = await import("../src/client/learning/lessons.ts");
+  const { studyLocation, studyPath, keyFor } = await import("../src/shared/domain/lessons.ts");
   const { workspaceReturnTo } = await import("../src/shared/routes.ts");
   const { card } = await import("../src/shared/workspace/catalog.ts");
   const first = { id: "topic-first", name: "Transactions", done: true };

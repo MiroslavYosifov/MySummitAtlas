@@ -1,13 +1,13 @@
 "use client";
 
 import { LayoutDashboard, Pencil, Plus } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { widgetTitle } from "./widgetTitle";
 import { Dashboard } from "./Dashboard";
-import { add, visit } from "../workspace/navigation";
+import { add, visit } from "../core/navigation";
 import { Title } from "../ui/Title";
 import { t as uiText } from "../i18n";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { Tile } from "../ui/Tile";
 import { ButtonIcon } from "../ui/ButtonIcon";
 

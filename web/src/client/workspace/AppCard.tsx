@@ -2,7 +2,7 @@
 
 import { Pencil, Star } from "lucide-react";
 import { type AppLink, simAppID } from "@/shared/workspace/model";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { t as uiText } from "../i18n";
 import { Sign } from "../ui/Sign";
 import { ButtonIcon } from "../ui/ButtonIcon";

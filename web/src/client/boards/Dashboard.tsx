@@ -2,19 +2,19 @@
 
 import { useState, type ReactNode } from "react";
 import { ArrowDownUp, Plus, Minus, Pencil, PinOff, Pin, Check, House } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import type { Widget, Board } from "@/shared/workspace/catalog";
 import { TaskRow } from "../projects/TaskRow";
 import { t as uiText } from "../i18n";
 import { CourseRow } from "../learning/CourseRow";
-import { LinkList, Connections } from "../ui/Connections";
-import { targets } from "../workspace/navigation";
-import { Agenda } from "../workspace/Agenda";
+import { LinkList, Connections } from "../core/Connections";
+import { targets } from "../core/navigation";
+import { Agenda } from "../core/Agenda";
 import { Steps } from "../ui/Steps";
-import { displayDate } from "../workspace/dates";
+import { displayDate } from "../i18n/format";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Meter } from "../ui/Meter";
-import { useSort } from "../ui/ordering";
+import { useSort } from "../core/ordering";
 import { Title } from "../ui/Title";
 import { widgetTitle } from "./widgetTitle";
 import { icons } from "./icons";

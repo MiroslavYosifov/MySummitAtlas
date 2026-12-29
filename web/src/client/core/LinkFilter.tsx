@@ -1,6 +1,6 @@
-import { targets } from "../workspace/navigation";
-import { effectiveGraph } from "../workspace/relations";
-import type { Context } from "../workspace/context";
+import { targets } from "./navigation";
+import { effectiveGraph } from "./relations";
+import type { Context } from "./context";
 import { t } from "../i18n";
 export function linkMatches(ctx: Context, mode: string) {
   if (!mode) return () => true;

@@ -4,7 +4,7 @@ import { Lightbulb } from "lucide-react";
 import type { Topic } from "@/shared/labs/labTree";
 import { BlockEditor } from "../knowledge/BlockEditor";
 import { t } from "../i18n";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { card } from "@/shared/workspace/catalog";
 import { idFor } from "@/shared/workspace/model";
 

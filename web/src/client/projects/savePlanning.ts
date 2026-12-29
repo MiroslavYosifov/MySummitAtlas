@@ -1,8 +1,8 @@
 "use client";
 
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { type Project, type Planning, simID } from "@/shared/workspace/model";
-import { withSimulationPlanning, withPlanning } from "./planning";
+import { withSimulationPlanning, withPlanning } from "@/shared/domain/planning";
 
 export function commit(ctx: Context, p: Project, plan: Planning) {
   return p.id === simID

@@ -3,7 +3,7 @@
 import { LayoutDashboard, Palette, Tags } from "lucide-react";
 import { cardIcons } from "../ui/icons";
 import { lazy, useState, Suspense, useRef } from "react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import {
   type Extra,
   labels,
@@ -24,15 +24,15 @@ import { availableTags, withTags } from "./tags";
 import { t as uiText } from "../i18n";
 import { groupNames } from "@/shared/workspace/model";
 import { clean, StepFields } from "../ui/StepFields";
-import { projectRecordOwner, projectRecordPath } from "../projects/recordLinks";
-import { visit } from "../workspace/navigation";
+import { projectRecordOwner, projectRecordPath } from "@/shared/domain/recordLinks";
+import { visit } from "../core/navigation";
 import { looseTopic } from "@/shared/labs/labTree";
-import { topicPath, activityTab } from "../labs/paths";
-import { Form } from "../ui/RecordForm";
+import { topicPath, activityTab } from "../core/labPaths";
+import { Form } from "../core/RecordForm";
 import { FormSection, Label, Shade, CheckField } from "../ui/fields";
 import { Builder } from "../labs/exercises/Builder";
 import { PickLesson } from "../learning/Study";
-import { studyPath } from "../learning/lessons";
+import { studyPath } from "@/shared/domain/lessons";
 
 const BlockEditor = lazy(() => import("./BlockEditor").then((m) => ({ default: m.BlockEditor })));
 const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));

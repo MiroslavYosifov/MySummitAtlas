@@ -1,11 +1,13 @@
 "use client";
 
 import { Info, RotateCcw, X } from "lucide-react";
-import type { StoreApi } from "../workspace/useWorkspace";
 import { t as uiText } from "../i18n";
 import { ButtonIcon } from "./ButtonIcon";
 
-export function Notice({ api, inline = false }: { api: StoreApi; inline?: boolean }) {
+/** Whoever saves the records also reports what went wrong. */
+type Problem = { error: string; setError: (text: string) => void; refresh: (manual?: boolean) => Promise<unknown> };
+
+export function Notice({ api, inline = false }: { api: Problem; inline?: boolean }) {
   if (!api.error) return null;
   return (
     <div role="alert" className="s-error">

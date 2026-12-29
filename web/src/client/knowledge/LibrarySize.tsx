@@ -4,7 +4,7 @@ import { Check, Grid2X2, LayoutGrid, Rows3 } from "lucide-react";
 import { defaultLibrarySize, librarySizes, type LibrarySize } from "@/shared/workspace/model";
 import { t } from "../i18n";
 import { Menu } from "../ui/Menu";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 const labels = { large: "Големи", medium: "Средни", small: "Малки" };
 const icons = { large: Grid2X2, medium: LayoutGrid, small: Rows3 };

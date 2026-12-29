@@ -5,14 +5,12 @@ import {
   ChevronDown,
   Flag,
   FlaskConical,
-  Link2,
   ChevronLeft,
   ChevronRight,
   ListTree,
   SquareCheck,
   NotebookPen,
   Pencil,
-  Search,
   X,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -28,7 +26,7 @@ import { effectiveGraph, saveLinks } from "../core/relations";
 import { card, linked } from "@/shared/workspace/catalog";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
-import { Dialog } from "../ui/Dialog";
+import { ExpandableDescription } from "../ui/ExpandableDescription";
 import { useBrowser } from "../useBrowser";
 import { byCreation, localDay } from "../core/dates";
 import { displayDate } from "../i18n/format";
@@ -118,7 +116,6 @@ function Topic({
   course,
   lesson,
   tree,
-  targets,
   records,
   description,
   changeDescription,
@@ -128,7 +125,6 @@ function Topic({
   ctx: Context;
   course: Course;
   lesson: Lesson;
-  targets: Target[];
   records: Target[];
   description?: string;
   changeDescription: (value: string) => void;
@@ -136,8 +132,6 @@ function Topic({
 }) {
   const ref = keyFor(course, lesson);
   const browser = useBrowser();
-  const [picked, setPicked] = useState<string[] | null>(null);
-  const [query, setQuery] = useState("");
   const [editingBlocks, showBlocks] = useState(false);
   const [addingChild, setAddingChild] = useState(false);
   const subtopicButton = useRef<HTMLButtonElement>(null);
@@ -145,9 +139,6 @@ function Topic({
   const priority = lesson.priority || "Medium";
   const savedDescription = lesson.description ?? "";
   const ids = records.map((r) => r.id);
-  const matches = targets.filter((item) =>
-    (item.name + " " + item.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-  );
   const save = (next: Lesson, message = uiText("Прогресът е запазен")) =>
     ctx.api.store(
       {
@@ -173,10 +164,6 @@ function Topic({
   const addLab = () => ctx.open({ type: "labNode", entry: newTopic(looseLab, lesson.name, ref) });
 
   const { previous, next } = topicNeighbors(tree, lesson);
-  const connect = () => {
-    setPicked(ids);
-    setQuery("");
-  };
   const edit = () => changeDescription(description ?? savedDescription);
   const hasRows = tree.branches(lesson.id).length > 0 || records.length > 0;
   const priorityField = (
@@ -206,8 +193,7 @@ function Topic({
         lesson={lesson}
         tree={tree}
         priority={priorityField}
-        connect={connect}
-        edit={edit}
+        handlers={{ edit, note: addNote, lab: addLab }}
       />
       <div className="study-copy">
         {description !== undefined ? (
@@ -274,9 +260,11 @@ function Topic({
             >
               <Pencil size={15} />
             </button>
-            <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
-              <Reader ctx={ctx} text={savedDescription} />
-            </Suspense>
+            <ExpandableDescription>
+              <Suspense fallback={<p role="status">{uiText("Зареждане…")}</p>}>
+                <Reader ctx={ctx} text={savedDescription} />
+              </Suspense>
+            </ExpandableDescription>
           </section>
         ) : (
           <button className="study-placeholder" aria-label={uiText("Добави описание")} onClick={edit}>
@@ -375,10 +363,6 @@ function Topic({
             <FlaskConical className="study-lab" size={20} />
             <span>+ {uiText("Лаб")}</span>
           </button>
-          <button className="s-link" onClick={connect}>
-            <Link2 size={20} aria-hidden="true" />
-            {uiText("Свържи съществуващ запис")}
-          </button>
         </div>
       </section>
       <div className="study-foot">
@@ -405,58 +389,6 @@ function Topic({
         )}
         <CompleteTopic ctx={ctx} course={course} lesson={lesson} />
       </div>
-      {picked !== null && (
-        <Dialog title={uiText("Свържи с учебната тема")} close={() => setPicked(null)} compact>
-          <div className="u-stack study-picker">
-            <div className="s-inline-search">
-              <Search size={17} />
-              <input
-                data-start
-                aria-label={uiText("Търси връзки")}
-                placeholder={uiText("Търси лаб, тема, бележка или ресурс…")}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-            <div className="study-picker-list">
-              {matches.map((item) => (
-                <label className="study-link-row" key={item.id}>
-                  <input
-                    type="checkbox"
-                    checked={picked.includes(item.id)}
-                    onChange={(e) =>
-                      setPicked(
-                        e.target.checked ? [...picked, item.id] : picked.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                  <item.icon size={17} aria-hidden="true" />
-                  <span>
-                    <b>{item.name}</b>
-                    <small>{item.label}</small>
-                  </span>
-                </label>
-              ))}
-              {!matches.length && <p className="u-hint">{uiText("Няма съвпадения.")}</p>}
-            </div>
-            <div className="study-link-head">
-              <small>
-                {picked.length} {uiText("избрани")}
-              </small>
-              <button
-                type="button"
-                className="s-btn accent"
-                disabled={ctx.api.saving || picked.length > 250}
-                onClick={async () => {
-                  if (await saveLinks(ctx, ref, picked)) setPicked(null);
-                }}
-              >
-                {uiText("Запази връзките")}
-              </button>
-            </div>
-          </div>
-        </Dialog>
-      )}
     </article>
   );
 }
@@ -642,7 +574,6 @@ export function Study({
             course={course}
             lesson={current.lesson}
             tree={tree}
-            targets={targets.filter((item) => item.id !== current.ref)}
             records={current.records}
             description={drafts.get(current.lesson.id)}
             changeDescription={(value) =>

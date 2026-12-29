@@ -1,10 +1,8 @@
 "use client";
 
-import { Crosshair, Ellipsis } from "lucide-react";
 import { keyFor, studyPath } from "@/shared/domain/lessons";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { t } from "../i18n";
-import { Menu } from "../ui/Menu";
 import type { Context } from "./context";
 
 /** Everything that can be put in focus. */
@@ -65,39 +63,20 @@ export function choices(ctx: Context) {
 export function selectedFocus(ctx: Context, items = ctx.prefs.focus?.length ? choices(ctx) : []) {
   return (ctx.prefs.focus || []).flatMap((id) => items.find((x) => x.id === id) ?? []).slice(0, 3);
 }
+export function isFocused(ctx: Context, id: string) {
+  return !!ctx.prefs.focus?.includes(id);
+}
 /** Add or remove a record. A fourth one asks which to replace. */
-export async function toggle(ctx: Context, id: string, replace?: string) {
+export async function toggleFocus(ctx: Context, id: string, replace?: string) {
   const ids = selectedFocus(ctx).map((x) => x.id);
-  if (!ctx.prefs.focus?.includes(id) && ids.length === 3 && !replace) {
+  if (!isFocused(ctx, id) && ids.length === 3 && !replace) {
     ctx.open({ type: "focus", candidate: id });
     return false;
   }
-  const focus = ctx.prefs.focus?.includes(id)
+  const focus = isFocused(ctx, id)
     ? ids.filter((i) => i !== id)
     : replace
       ? ids.map((i) => (i === replace ? id : i))
       : [...ids, id];
   return ctx.api.store({ ...ctx.prefs, focus }, "");
-}
-export function FocusAction({ ctx, id, close }: { ctx: Context; id: string; close: () => void }) {
-  return (
-    <button
-      type="button"
-      disabled={ctx.api.saving}
-      onClick={() => {
-        close();
-        void toggle(ctx, id);
-      }}
-    >
-      <Crosshair />
-      {t(ctx.prefs?.focus?.includes(id) ? "Махни от фокус" : "Сложи на фокус")}
-    </button>
-  );
-}
-export function FocusMenu({ ctx, id }: { ctx: Context; id: string }) {
-  return (
-    <Menu label={t("Опции")} button={<Ellipsis size={18} />}>
-      {(close) => <FocusAction ctx={ctx} id={id} close={close} />}
-    </Menu>
-  );
 }

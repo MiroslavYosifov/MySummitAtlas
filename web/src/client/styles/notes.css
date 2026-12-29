@@ -162,15 +162,28 @@
   padding: 9px;
   color: var(--ink);
   border: 1px solid var(--control-border);
-  background: var(--surface);
+  background-color: var(--surface);
   border-radius: 9px;
 }
 .note-meta,
 .note-tools {
   flex-wrap: wrap;
 }
-.note-meta {
+.note-dock {
+  display: grid;
+  gap: 13px;
   margin-top: auto;
+}
+/* The options stay in view next to long content. */
+@media (min-height: 560px) {
+  .note-full .note-dock {
+    position: sticky;
+    z-index: 1;
+    bottom: -14px;
+    margin-bottom: -14px;
+    padding: 10px 0 14px;
+    background: var(--surface);
+  }
 }
 .note-chip {
   min-height: 39px;
@@ -238,7 +251,6 @@
   background: light-dark(#f8f9fc, #161c2c);
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
-  justify-content: space-between;
 }
 .note-bottom .note-tools {
   gap: 3px;
@@ -248,7 +260,7 @@
   height: 36px;
   color: var(--ink);
 }
-.note-bottom .s-ib:first-child {
+.note-bottom .note-more {
   color: var(--accent);
   background: var(--faint);
 }
@@ -265,6 +277,10 @@
 }
 .note-bottom .note-save {
   gap: 10px;
+  margin-left: auto;
+}
+.note-bottom .note-ai + .note-save {
+  margin-left: 0;
 }
 .note-bottom .note-save:disabled {
   opacity: 0.85;
@@ -312,7 +328,7 @@
   .note-bottom .note-ai {
     margin-left: 0;
   }
-  .note-bottom .note-save {
+  .note-bottom .note-ai + .note-save {
     margin-left: auto;
   }
   .note-quick .note-bottom small {

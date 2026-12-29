@@ -27,14 +27,17 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
       ctx={ctx}
       entry={modal.entry}
       pendingTopic={modal.pendingTopic}
+      link={modal.link}
+      removing={modal.removing}
+      moving={modal.moving}
     />
   ) : modal.type === "record" && !modal.generate && isQuickCard(modal.entry) &&
     !ctx.api.data.library.items.some((item) => item.id === modal.entry.id) ? (
-    <QuickAdd key={modal.entry.id} ctx={ctx} entry={modal.entry} study={modal.study} />
+    <QuickAdd key={modal.entry.id} ctx={ctx} entry={modal.entry} link={modal.link} study={modal.study} />
   ) : modal.type === "record" ? (
-    <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} confirmRemove={modal.confirmRemove} study={modal.study} />
+    <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} link={modal.link} removing={modal.removing} study={modal.study} />
   ) : modal.type === "connect" ? (
-    <ConnectDialog ctx={ctx} id={modal.id} labResources={modal.labResources} />
+    <ConnectDialog ctx={ctx} id={modal.id} />
   ) : modal.type === "order" ? (
     <OrderDialog ctx={ctx} m={modal} />
   ) : modal.type === "widget" ? (

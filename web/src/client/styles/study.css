@@ -62,11 +62,6 @@
 .course-card:is(:hover, :focus-within) {
   border-color: var(--path-color);
 }
-.course-card > .s-menu {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-}
 .course-open {
   display: flex;
   flex-direction: column;
@@ -94,7 +89,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 56px);
   margin-bottom: 4px;
 }
 .course-name .s-symbol {
@@ -583,6 +578,7 @@
   min-width: 0;
 }
 .study-placeholder,
+.study-description-read .expandable-body,
 .study-description-read .u-md,
 .study-description-read .u-md p {
   color: var(--ink);
@@ -842,9 +838,6 @@
   flex: 0 0 42px;
   height: 42px;
 }
-.note-header .x-actions {
-  margin: 0;
-}
 .note-metadata {
   display: flex;
   flex-wrap: wrap;
@@ -1056,6 +1049,7 @@
     min-height: 135px;
     margin: 22px 0 16px;
   }
+  .study-description-read .expandable-body,
   .study-description-read .u-md,
   .study-description-read .u-md p,
   .study-placeholder {

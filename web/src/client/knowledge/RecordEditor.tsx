@@ -1,9 +1,10 @@
 "use client";
 
-import { LayoutDashboard, Palette, Tags } from "lucide-react";
+import { LayoutDashboard, Tags } from "lucide-react";
 import { cardIcons } from "../ui/icons";
-import { lazy, useState, Suspense, useRef } from "react";
-import type { Context } from "../core/context";
+import { Fragment, lazy, useState, Suspense, useRef } from "react";
+import type { Context, Removing } from "../core/context";
+import { linkNew } from "../core/relations";
 import {
   type Extra,
   labels,
@@ -17,7 +18,7 @@ import { useDraft } from "../recovery/useDraft";
 import { NoteComposer } from "./NoteComposer";
 import { noteText } from "./noteText";
 import { TagEditor } from "./TagEditor";
-import { CoverPicker } from "./BookCover";
+import { CoverPicker, coverColors } from "./BookCover";
 import { RecordOptions } from "./RecordOptions";
 import { recordLink } from "./quickRecord";
 import { availableTags, withTags } from "./tags";
@@ -29,29 +30,30 @@ import { visit } from "../core/navigation";
 import { looseTopic } from "@/shared/labs/labTree";
 import { topicPath, activityTab } from "../core/labPaths";
 import { Form } from "../core/RecordForm";
-import { FormSection, Label, Shade, CheckField } from "../ui/fields";
+import { Label, Shade, CheckField } from "../ui/fields";
+import { colorPanel, linkPanel, PinChip, ResourceEditor, type Panel } from "../resources/ResourceEditor";
 import { Builder } from "../labs/exercises/Builder";
 import { PickLesson } from "../learning/Study";
 import { studyPath } from "@/shared/domain/lessons";
 
 const BlockEditor = lazy(() => import("./BlockEditor").then((m) => ({ default: m.BlockEditor })));
-const Writer = lazy(() => import("./Writing").then((m) => ({ default: m.Writer })));
 
 export function RecordEditor({
   ctx,
   entry,
-  confirmRemove,
+  link,
+  removing,
   generate,
   study,
 }: {
   ctx: Context;
   entry: Extra;
-  /** "detail" means the record's own page is open and has to be left after deleting. */
-  confirmRemove?: boolean | "detail";
+  // A record this new one is linked to after saving.
+  link?: string;
+  removing?: Removing;
   generate?: boolean;
   study?: { courseId: string; lessonId: string };
 }) {
-  const [expanded, expand] = useState(false);
   const urlInput = useRef<HTMLInputElement>(null);
   const [blockField, showBlocks] = useState<"details" | "extra" | null>(null);
   const [v, set] = useState(entry),
@@ -67,6 +69,9 @@ export function RecordEditor({
     warn("");
   };
   const existing = ctx.api.data.library.items.some((e) => e.id === entry.id);
+  // New notes start as a quick note.
+  const [expanded, expand] = useState(existing);
+  const [panel, setPanel] = useState<string | null>(null);
   const backup = useDraft(
     existing
       ? entry.id
@@ -75,7 +80,8 @@ export function RecordEditor({
             ? entry.type +
               (entry.topicId ? "-" + entry.topicId : "") +
               (entry.projectId ? "-" + entry.projectId : "") +
-              (study ? `-${study.courseId}:${study.lessonId}` : "")
+              (study ? `-${study.courseId}:${study.lessonId}` : "") +
+              (link ? "-" + link : "")
             : entry.kind),
     entry,
     draft,
@@ -117,10 +123,9 @@ export function RecordEditor({
     if (v.kind === "card") {
       const url = recordLink(v);
       if (url === null || (!url && v.type === "resource")) {
-        const section = urlInput.current?.closest("details");
-        if (section) section.open = true;
-        urlInput.current?.focus();
-        warn(uiText("Въведи валиден HTTPS адрес."));
+        if (v.type !== "resource") setPanel("links");
+        requestAnimationFrame(() => urlInput.current?.focus());
+        warn(uiText(v.type === "book" ? "Въведи валиден HTTPS адрес или ISBN." : "Въведи валиден HTTPS адрес."));
         return;
       }
       if (v.type === "exercise" && v.moreQuestions?.length) {
@@ -153,6 +158,8 @@ export function RecordEditor({
         record.status = steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0;
     }
     if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
+      // The record is already stored, so saving again only retries the link.
+      if (link && record.kind === "card" && !(await linkNew(ctx, link, record))) return;
       backup.clear();
       if (study && record.kind === "card" && record.lessonRef === study.courseId + ":" + study.lessonId)
         ctx.go("learning", studyPath(study.courseId, study.lessonId, record.id));
@@ -160,7 +167,6 @@ export function RecordEditor({
       else visit(ctx, record);
     }
   }
-  const stay = confirmRemove === true;
   const remove = async () => {
     if (await ctx.api.remove(entry.id)) {
       backup.clear();
@@ -182,10 +188,10 @@ export function RecordEditor({
               : "",
           );
         }
-        if (stay) return ctx.open(null);
+        if (removing === "stay") return ctx.open(null);
         return ctx.go("labs", t ? topicPath(t.id, activityTab(entry)) : "");
       }
-      if (stay) return ctx.open(null);
+      if (removing === "stay") return ctx.open(null);
       if (entry.kind === "card" && (entry.type === "decision" || entry.type === "doc")) {
         const project = projectRecordOwner(entry, ctx.projects, ctx.graph);
         return ctx.go("engineering", project ? projectRecordPath(project.id, entry.type) : "");
@@ -309,7 +315,7 @@ export function RecordEditor({
   );
   const appearance = (
     <>
-      {c?.type !== "book" && <Shade value={v.tone} choose={(tone) => patch({ tone })} />}
+      <Shade value={v.tone} choose={(tone) => patch({ tone })} />
       {v.kind !== "category" && (
         <CheckField
           title={uiText("Закачи в страничното меню")}
@@ -319,17 +325,6 @@ export function RecordEditor({
       )}
     </>
   );
-  const markdownField = (field: "details" | "extra") =>
-    c && (
-      <Suspense>
-        <Writer
-          openBlocks={() => showBlocks(field)}
-          value={c[field]}
-          change={(text) => patch({ [field]: text })}
-          ctx={ctx}
-        />
-      </Suspense>
-    );
   if (blockField && c)
     return (
       <Suspense fallback={<p>{uiText("Зареждане…")}</p>}>
@@ -362,7 +357,7 @@ export function RecordEditor({
         ctx={ctx}
         title={expanded || existing ? title : uiText("Бърза бележка")}
         existing={existing}
-        confirmRemove={!!confirmRemove}
+        confirmRemove={!!removing}
         discard={backup.clear}
         dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
         save={save}
@@ -377,6 +372,8 @@ export function RecordEditor({
             existing={existing}
             expanded={expanded}
             expand={expand}
+            panel={panel}
+            setPanel={setPanel}
             save={save}
             close={close}
             remove={requestRemove}
@@ -391,7 +388,7 @@ export function RecordEditor({
       </Form>
     );
   }
-  if (c?.type === "exercise" && !confirmRemove)
+  if (c?.type === "exercise" && !removing)
     return (
       <Builder
         ctx={ctx}
@@ -421,15 +418,180 @@ export function RecordEditor({
         dirty={JSON.stringify(v) !== JSON.stringify(entry)}
       />
     );
+  if (c) {
+    const type = c.type;
+    // Longer records keep their main text in "extra" and a short summary in "details".
+    const main = ["doc", "decision", "book", "sheet"].includes(type) ? "extra" : "details";
+    const markdown = ["knowledge", "engineering"].includes(parent(type));
+    const summary =
+      type === "book" ? uiText("Автор") : type === "decision" ? uiText("Контекст") : uiText("Описание");
+    const label = { details: summary, extra: second ?? "" };
+    const short = main === "extra" ? "details" : second ? "extra" : undefined;
+    const shortField = short && (
+      <Label title={label[short]}>
+        <textarea
+          rows={type === "book" ? 1 : 3}
+          maxLength={32000}
+          value={c[short]}
+          onChange={(e) => patch({ [short]: e.target.value })}
+        />
+      </Label>
+    );
+    const lead = [
+      topicPicker,
+      type === "resource" && linkField,
+      (type === "decision" || type === "doc") && (
+        <Label title={uiText("Проект")}>
+          <select
+            value={projectRecordOwner(c, ctx.projects, ctx.graph)?.id || ""}
+            onChange={(e) => patch({ projectId: e.target.value })}
+          >
+            {ctx.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Label>
+      ),
+      state && !(c.steps.length && hasChecklist(type)) && (
+        <Label title={uiText("Статус")}>
+          <select value={c.status} onChange={(e) => patch({ status: Number(e.target.value) })}>
+            {state.map((s, i) => (
+              <option key={s} value={i}>
+                {uiText(s)}
+              </option>
+            ))}
+          </select>
+        </Label>
+      ),
+      parent(type) === "personal" && (
+        <Label title={uiText("Срок")}>
+          <input
+            type="date"
+            min="0001-01-01"
+            max="9999-12-31"
+            value={c.date}
+            onChange={(e) => patch({ date: e.target.value })}
+          />
+        </Label>
+      ),
+      (type === "book" || type === "resource") && <RecordOptions card={c} patch={patch} />,
+      main === "extra" && shortField,
+    ].filter(Boolean);
+    const stepped = parent(type) === "personal" || type === "book";
+    const [courseId, lessonId] = c.lessonRef?.split(":") ?? [];
+    const lesson = ctx.courses.find((x) => x.id === courseId)?.lessons.find((l) => l.id === lessonId);
+    const panels: Panel[] = [];
+    if (!knowledge)
+      panels.push({
+        id: "tags",
+        icon: <Tags size={15} />,
+        label: c.tags?.map((tag) => "#" + tag).join(" ") || uiText("Етикети"),
+        active: !!c.tags?.length,
+        body: tagField,
+      });
+    if (!(existing && type === "resource"))
+      panels.push(
+        linkPanel(
+          type === "resource" ? "" : c.url,
+          extras,
+          lesson?.name ?? ctx.cards.find((x) => x.id === c.requires)?.name,
+        ),
+      );
+    const styled = type !== "simulator" && type !== "experiment";
+    if (type === "book")
+      panels.push({
+        id: "color",
+        icon: <i style={{ background: coverColors(c).backgroundColor }} />,
+        label: uiText("Цвят на корицата"),
+        body: <CoverPicker book={c} change={(cover) => patch({ cover })} />,
+      });
+    else if (styled) panels.push(colorPanel(c.tone, (tone) => patch({ tone })));
+    return (
+      <Form
+        icon={cardIcons[type]}
+        ctx={ctx}
+        title={title}
+        existing={existing}
+        confirmRemove={!!removing}
+        discard={backup.clear}
+        dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
+        save={save}
+        remove={remove}
+        info={
+          uiText("Да изтрия ли „") +
+          entry.name +
+          "“" +
+          (parent(type) === "labs"
+            ? uiText("? Можеш да върнеш записа и платната му от Настройки → Кошче.")
+            : "?")
+        }
+      >
+        {({ close, requestRemove }) => (
+          <ResourceEditor
+            ctx={ctx}
+            title={existing ? uiText("Редактирай · ") + uiText(labels[type][1]) : title}
+            backup={backup.bar}
+            start="name"
+            markdown={markdown}
+            openBlocks={() => showBlocks(main)}
+            name={{
+              label: uiText("Име"),
+              maxLength: 120,
+              value: c.name,
+              change: (name) => patch({ name }),
+            }}
+            text={{
+              label: label[main],
+              maxLength: 32000,
+              value: c[main],
+              change: (text) => patch({ [main]: text }),
+            }}
+            lead={lead.length > 0 && lead.map((field, i) => <Fragment key={i}>{field}</Fragment>)}
+            panels={panels}
+            panel={panel}
+            setPanel={setPanel}
+            tags={
+              knowledge && (
+                <TagEditor
+                  compact
+                  tags={c.tags ?? []}
+                  options={availableTags(ctx.cards.filter((card) => parent(card.type) === "knowledge"))}
+                  pending={pendingTag}
+                  type={setPendingTag}
+                  change={(tags) => patch({ tags })}
+                />
+              )
+            }
+            chips={styled && <PinChip on={c.pin} toggle={() => patch({ pin: !c.pin })} />}
+            issue={issue}
+            existing={existing}
+            save={() => void save()}
+            close={close}
+            remove={requestRemove}
+          >
+            {(stepped || (main === "details" && shortField)) && (
+              <div className="editor-fields">
+                {main === "details" && shortField}
+                {stepFields}
+              </div>
+            )}
+          </ResourceEditor>
+        )}
+      </Form>
+    );
+  }
+  if (v.kind === "card") return null;
   return (
     <Form
-      icon={v.kind === "card" ? cardIcons[v.type] : v.kind === "board" ? LayoutDashboard : Tags}
+      icon={v.kind === "board" ? LayoutDashboard : Tags}
       ctx={ctx}
       title={title}
       existing={existing}
-      confirmRemove={!!confirmRemove}
+      confirmRemove={!!removing}
       discard={backup.clear}
-      dirty={JSON.stringify(draft) !== JSON.stringify(entry)}
+      dirty={JSON.stringify(v) !== JSON.stringify(entry)}
       save={save}
       remove={remove}
       info={
@@ -438,15 +600,10 @@ export function RecordEditor({
         "“" +
         (v.kind === "board"
           ? uiText(" и уиджетите към него?")
-          : v.kind === "category"
-            ? uiText("? Записите ще се запазят без тази категория.")
-            : v.kind === "card" && parent(v.type) === "labs"
-              ? uiText("? Можеш да върнеш записа и платната му от Настройки → Кошче.")
-              : "?")
+          : uiText("? Записите ще се запазят без тази категория."))
       }
     >
       {backup.bar}
-      {topicPicker}
       <Label title={uiText("Име")}>
         <input
           data-start
@@ -456,17 +613,6 @@ export function RecordEditor({
           onChange={(e) => patch({ name: e.target.value })}
         />
       </Label>
-      {c?.type === "resource" && linkField}
-      {c?.type === "book" && <CoverPicker book={c} change={(cover) => patch({ cover })} />}
-      {c && knowledge && (
-        <TagEditor
-          tags={c.tags ?? []}
-          options={availableTags(ctx.cards.filter((card) => parent(card.type) === "knowledge"))}
-          pending={pendingTag}
-          type={setPendingTag}
-          change={(tags) => patch({ tags })}
-        />
-      )}
       {v.kind === "category" && (
         <Label title={uiText("Родителска категория")}>
           <select value={v.parent || ""} onChange={(e) => patch({ parent: e.target.value || undefined })}>
@@ -481,112 +627,7 @@ export function RecordEditor({
           </select>
         </Label>
       )}
-      {c && (
-        <>
-          {(c.type === "decision" || c.type === "doc") && (
-            <Label title={uiText("Проект")}>
-              <select
-                value={projectRecordOwner(c, ctx.projects, ctx.graph)?.id || ""}
-                onChange={(e) => patch({ projectId: e.target.value })}
-              >
-                {ctx.projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </Label>
-          )}
-          <div className="s-pair">
-            {state && !(c.steps.length && hasChecklist(c.type)) && (
-              <Label title={uiText("Статус")}>
-                <select value={c.status} onChange={(e) => patch({ status: Number(e.target.value) })}>
-                  {state.map((s, i) => (
-                    <option key={s} value={i}>
-                      {uiText(s)}
-                    </option>
-                  ))}
-                </select>
-              </Label>
-            )}
-            {parent(c.type) === "personal" && (
-              <Label title={uiText("Срок")}>
-                <input
-                  type="date"
-                  min="0001-01-01"
-                  max="9999-12-31"
-                  value={c.date}
-                  onChange={(e) => patch({ date: e.target.value })}
-                />
-              </Label>
-            )}
-            <RecordOptions card={c} patch={patch} />
-          </div>
-          <Label
-            title={
-              c.type === "book"
-                ? uiText("Автор")
-                : c.type === "decision"
-                  ? uiText("Контекст")
-                  : uiText("Описание")
-            }
-          >
-            <textarea
-              value={c.details}
-              rows={3}
-              maxLength={32000}
-              onChange={(e) => patch({ details: e.target.value })}
-            />
-          </Label>
-          {second && ["doc", "decision", "book", "sheet"].includes(c.type) ? (
-            <>
-              <b>{second}</b>
-              {markdownField("extra")}
-            </>
-          ) : (
-            second && (
-              <Label title={second}>
-                <textarea
-                  className={c.type === "sheet" ? "x-code" : ""}
-                  rows={5}
-                  value={c.extra}
-                  maxLength={32000}
-                  onChange={(e) => patch({ extra: e.target.value })}
-                />
-              </Label>
-            )
-          )}
-        </>
-      )}
-      {stepFields}
-      {c && !(existing && c.type === "resource") && (
-        <FormSection
-          icon={Tags}
-          title={uiText(knowledge ? "Връзки" : "Етикети и връзки")}
-          summary={[
-            !knowledge && c.tags?.map((tag) => "#" + tag).join(" "),
-            c.lessonRef && uiText("Учебна тема"),
-            c.url && c.type !== "resource" && uiText("Връзка"),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        >
-          {!knowledge && tagField}
-          {extras}
-        </FormSection>
-      )}
-      {v.kind === "card"
-        ? v.type !== "simulator" &&
-          v.type !== "experiment" && (
-            <FormSection
-              icon={Palette}
-              title={uiText("Цвят и закачане")}
-              summary={v.pin ? uiText("Закачено") : undefined}
-            >
-              {appearance}
-            </FormSection>
-          )
-        : appearance}
+      {appearance}
       {issue && (
         <div role="alert" className="s-error">
           {issue}

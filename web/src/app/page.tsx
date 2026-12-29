@@ -22,6 +22,7 @@ import "@/client/styles/sharing.css";
 import "@/client/styles/labs.css";
 import "@/client/styles/notes.css";
 import "@/client/styles/public.css";
+import "@/client/styles/resources.css";
 export const dynamic = "force-dynamic";
 export default async function WorkspacePage({
   searchParams,

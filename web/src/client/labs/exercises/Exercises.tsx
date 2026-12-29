@@ -145,7 +145,7 @@ export function Exercises({ ctx, topic }: { ctx: Context; topic: Topic }) {
                 <button
                   className="s-ib"
                   aria-label={t("Изтрий") + " · " + c.name}
-                  onClick={() => ctx.open({ type: "record", entry: c, confirmRemove: true })}
+                  onClick={() => ctx.open({ type: "record", entry: c, removing: "stay" })}
                 >
                   <Trash2 size={15} />
                 </button>

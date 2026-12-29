@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink } from "lucide-react";
 import type { Context } from "../core/context";
-import { type Project, projectStats, simID } from "@/shared/workspace/model";
+import { type Project, projectStats } from "@/shared/workspace/model";
 import { byCreation } from "../core/dates";
 import { displayDate } from "../i18n/format";
 import { DateOrder } from "../ui/DateOrder";
@@ -11,12 +11,14 @@ import { OrderButton } from "../core/ordering";
 import { t as uiText } from "../i18n";
 import { ProgressCard } from "../ui/ProgressCard";
 import { RecordTime } from "../ui/RecordTime";
-import { ProjectActions, ProjectTop } from "./ProjectTop";
+import { ProjectTop } from "./ProjectTop";
 import { Empty } from "../ui/Empty";
 import { ProjectTabs } from "./ProjectTabs";
 import { ProjectRecords } from "./ProjectRecords";
 import { Tasks } from "./Tasks";
 import { Connections } from "../core/Connections";
+import { ExpandableDescription } from "../ui/ExpandableDescription";
+import { ResourceActions } from "../resources/ResourceActions";
 
 export function Projects({
   ctx,
@@ -57,7 +59,7 @@ export function Projects({
               stats={stats}
               unit={stats.total === 1 ? uiText("задача") : uiText("задачи")}
               open={() => ctx.visitProject(p)}
-              actions={<ProjectActions p={p} ctx={ctx} />}
+              actions={<ResourceActions ctx={ctx} item={p} />}
             >
               <RecordTime createdAt={p.createdAt} updatedAt={p.updatedAt} />
               {p.date && (
@@ -82,12 +84,15 @@ export function Projects({
 }
 
 function ProjectView({ ctx, project: p, detail }: { ctx: Context; project: Project; detail: string }) {
-  const sim = p.id === simID;
   return (
     <>
       <div className="s-panel s-project-info">
         <ProjectTop p={p} ctx={ctx} />
-        {p.details && <p>{p.details}</p>}
+        {p.details && (
+          <ExpandableDescription>
+            <p>{p.details}</p>
+          </ExpandableDescription>
+        )}
         {p.requires && (
           <div className="u-line">
             {uiText("Зависи от")}{" "}
@@ -100,28 +105,21 @@ function ProjectView({ ctx, project: p, detail }: { ctx: Context; project: Proje
               ))}
           </div>
         )}
-        <div className="s-inline-actions">
-          <button
-            className="s-btn"
-            onClick={() =>
-              ctx.open(sim ? { type: "planning", kind: "title", project: p } : { type: "project", entry: p })
-            }
-          >
-            <Pencil size={16} />
-            {uiText("Редактирай")}
-          </button>
-          {p.url && (
-            <a href={p.url} className="s-link" target="_blank" rel="noreferrer">
-              <ExternalLink size={16} />
-              {uiText("Ресурс")}
-            </a>
-          )}
-          {p.date && (
-            <small>
-              {uiText("Срок до")} {displayDate(p.date)}
-            </small>
-          )}
-        </div>
+        {(p.url || p.date) && (
+          <div className="s-inline-actions">
+            {p.url && (
+              <a href={p.url} className="s-link" target="_blank" rel="noreferrer">
+                <ExternalLink size={16} />
+                {uiText("Ресурс")}
+              </a>
+            )}
+            {p.date && (
+              <small>
+                {uiText("Срок до")} {displayDate(p.date)}
+              </small>
+            )}
+          </div>
+        )}
       </div>
       <ProjectTabs
         ctx={ctx}
@@ -134,7 +132,7 @@ function ProjectView({ ctx, project: p, detail }: { ctx: Context; project: Proje
           <Tasks key={milestone} ctx={ctx} project={p} initialFilter="all" initialMilestone={milestone} />
         )}
       />
-      <Connections ctx={ctx} id={p.id} />
+      <Connections linkInMenu ctx={ctx} id={p.id} />
     </>
   );
 }

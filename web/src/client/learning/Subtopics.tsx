@@ -1,24 +1,15 @@
 "use client";
 
-import {
-  Check,
-  ChevronRight,
-  Ellipsis,
-  FolderInput,
-  Link2,
-  ListTree,
-  Pencil,
-  Plus,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { Check, ChevronRight, ListTree, Plus, RotateCcw, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { lessonTree, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
+import { lessonTree, removeLesson, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
 import { t } from "../i18n";
-import { Menu } from "../ui/Menu";
-import { FocusAction } from "../core/focus";
+import { ResourceActionMenu } from "../resources/ResourceActions";
+import { focusHandlers, type Handlers } from "../resources/handlers";
+import { Dialog } from "../ui/Dialog";
+import { Notice } from "../ui/Notice";
 import { keyFor, studyPath } from "@/shared/domain/lessons";
 
 type Props = { ctx: Context; course: Course; lesson: Lesson; tree: LessonTree };
@@ -64,14 +55,13 @@ export function TopicHeading({
   lesson,
   tree,
   priority,
-  connect,
-  edit,
+  handlers,
 }: Props & {
   priority: ReactNode;
-  connect: () => void;
-  edit: () => void;
+  handlers: Handlers;
 }) {
   const [moving, setMoving] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [destination, setDestination] = useState(lesson.parentId ?? "");
   const parents = tree.ancestors(lesson);
   return (
@@ -93,45 +83,25 @@ export function TopicHeading({
           </nav>
         )}
         <div className="study-desktop-priority">{priority}</div>
-        <Menu label={t("Опции")} button={<Ellipsis size={19} />}>
-          {(close) => (
-            <>
-              <div className="study-mobile-priority">{priority}</div>
-              <button
-                onClick={() => {
-                  close();
-                  edit();
-                }}
-              >
-                <Pencil />
-                {t("Редактирай описанието")}
-              </button>
-              <button
-                onClick={() => {
-                  close();
-                  connect();
-                }}
-              >
-                <Link2 />
-                {t("Свържи съществуващ запис")}
-              </button>
-              {course.lessons.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    setDestination(lesson.parentId ?? "");
-                    setMoving(true);
-                  }}
-                >
-                  <FolderInput />
-                  {t("Премести темата")}
-                </button>
-              )}
-              {!lesson.done && <FocusAction ctx={ctx} id={keyFor(course, lesson)} close={close} />}
-            </>
-          )}
-        </Menu>
+        <ResourceActionMenu
+          ctx={ctx}
+          name={lesson.name}
+          labels={{ edit: "Редактирай описанието", move: "Премести темата" }}
+          handlers={{
+            ...handlers,
+            ...(!lesson.done && focusHandlers(ctx, keyFor(course, lesson))),
+            link: () => ctx.open({ type: "connect", id: keyFor(course, lesson) }),
+            move:
+              course.lessons.length > 1 &&
+              (() => {
+                setDestination(lesson.parentId ?? "");
+                setMoving(true);
+              }),
+            delete: () => setRemoving(true),
+          }}
+        >
+          <div className="study-mobile-priority">{priority}</div>
+        </ResourceActionMenu>
       </div>
       <div className="study-heading-row">
         <button
@@ -187,6 +157,34 @@ export function TopicHeading({
             {t("Отказ")}
           </button>
         </form>
+      )}
+      {removing && (
+        <Dialog compact title={t("Потвърди изтриването")} close={() => setRemoving(false)}>
+          <div className="s-fields">
+            <p>
+              {t("Да изтрия ли „") + lesson.name + "“?"}
+              {tree.branches(lesson.id).length > 0 && " " + t("Подтемите ще останат в пътеката.")}
+            </p>
+            <Notice inline api={ctx.api} />
+          </div>
+          <div className="s-modal-actions">
+            <button type="button" className="s-btn" onClick={() => setRemoving(false)}>
+              {t("Отказ")}
+            </button>
+            <button
+              type="button"
+              className="s-btn danger"
+              disabled={ctx.api.saving}
+              onClick={async () => {
+                const lessons = removeLesson(course.lessons, lesson);
+                if (await ctx.api.store({ ...course, lessons }))
+                  ctx.go("learning", lesson.parentId ? studyPath(course.id, lesson.parentId) : course.id);
+              }}
+            >
+              {t("Изтрий")}
+            </button>
+          </div>
+        </Dialog>
       )}
     </div>
   );

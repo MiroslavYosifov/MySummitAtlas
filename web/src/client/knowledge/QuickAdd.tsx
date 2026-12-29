@@ -15,6 +15,7 @@ import {
 import { idFor } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
 import { visit } from "../core/navigation";
+import { linkNew } from "../core/relations";
 import { t } from "../i18n";
 import { useDraft } from "../recovery/useDraft";
 import { forgetMemory, saveDraft } from "../api/recovery";
@@ -136,10 +137,13 @@ function QuestionRows({ rows, change }: { rows: Question[]; change: (rows: Quest
 export function QuickAdd({
   ctx,
   entry,
+  link,
   study,
 }: {
   ctx: Context;
   entry: QuickCard;
+  /** A record the new one is linked to after saving. */
+  link?: string;
   study?: { courseId: string; lessonId: string };
 }) {
   const [initial] = useState(
@@ -164,6 +168,7 @@ export function QuickAdd({
   const [options, showOptions] = useState(false);
   const [links, showLinks] = useState(false);
   const [blocks, showBlocks] = useState(false);
+  const [panel, setPanel] = useState<string | null>(null);
   const [pending, setPending] = useState("");
   const [language, setLanguage] = useState("");
   const [issue, warn] = useState("");
@@ -181,7 +186,8 @@ export function QuickAdd({
     "new-" +
     k +
     (initial[k].topicId ? "-" + initial[k].topicId : "") +
-    (study ? `-${study.courseId}:${study.lessonId}` : "");
+    (study ? `-${study.courseId}:${study.lessonId}` : "") +
+    (link ? "-" + link : "");
   const changed = (k: QuickType, value = entries[k]) => JSON.stringify(value) !== JSON.stringify(initial[k]);
   const forget = (k: QuickType) => void forgetMemory("draft-" + draftKey(k)).catch(() => {});
   const backup = useDraft<QuickCard>(draftKey(type), initial[type], draft, (saved) => {
@@ -232,6 +238,8 @@ export function QuickAdd({
       record = { ...record, ...questionFields(rows) };
     }
     if (!(await api.store(record, t("Добавено")))) return;
+    // The record is already stored, so saving again only retries the link.
+    if (link && !(await linkNew(ctx, link, record))) return;
     backup.clear();
     for (const other of quickTypes)
       if (other !== type && changed(other) && !hasOwnText(entries[other], name)) forget(other);
@@ -371,6 +379,8 @@ export function QuickAdd({
             existing={false}
             expanded
             expand={expand}
+            panel={panel}
+            setPanel={setPanel}
             save={save}
             close={close}
             remove={() => {}}

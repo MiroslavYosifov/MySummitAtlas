@@ -2,24 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, Link2Off, Share2, Globe2, RefreshCw } from "lucide-react";
 import { Dialog } from "../ui/Dialog";
-import { ButtonIcon } from "../ui/ButtonIcon";
 import { t } from "../i18n";
 import { shareRoute } from "@/shared/sharing";
 import { ApiFailure } from "../api/http";
 import { publish, revoke, shareStatus } from "../api/sharing";
 
 type Props = { target: string; name: string };
-export function ShareButton(props: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <ButtonIcon label={t("Сподели") + " · " + props.name} click={() => setOpen(true)}>
-        <Share2 size={17} />
-      </ButtonIcon>
-      {open && <ShareDialog key={props.target} {...props} close={() => setOpen(false)} />}
-    </>
-  );
-}
 export function ShareDialog({ target, name, close }: Props & { close: () => void }) {
   const [token, setToken] = useState<string | null | undefined>();
   const [busy, wait] = useState(true),

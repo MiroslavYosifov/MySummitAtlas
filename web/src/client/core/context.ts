@@ -4,11 +4,14 @@ import type { LabIndex, LabNode, Topic } from "@/shared/labs/labTree";
 import type { Widget, Extra, OrderKey, Card, Category, Board, Graph, Space } from "@/shared/workspace/catalog";
 import type { StoreApi } from "./useWorkspace";
 
+// After a confirmed deletion, a card stays in its list and a detail page goes back to it.
+export type Removing = "stay" | "leave";
+
 export type ExtraModal =
   | { type: "focus"; candidate?: string }
-  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic }
-  | { type: "record"; entry: Extra; generate?: boolean; confirmRemove?: boolean | "detail"; study?: { courseId: string; lessonId: string } }
-  | { type: "connect"; id: string; labResources?: boolean }
+  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic; link?: string; removing?: Removing; moving?: boolean }
+  | { type: "record"; entry: Extra; generate?: boolean; link?: string; removing?: Removing; study?: { courseId: string; lessonId: string } }
+  | { type: "connect"; id: string }
   | { type: "widget"; board: Board; widget?: Widget }
   | { type: "order"; list: { id: string; name: string }[]; scope: OrderKey; title: string };
 
@@ -16,8 +19,8 @@ export type Modal =
   | ExtraModal
   | { type: "app"; entry: AppLink }
   | { type: "planning"; project: Project; kind: "milestone" | "decision" | "title"; id?: number }
-  | { type: "project"; entry: Project }
-  | { type: "course"; entry: Course; confirmRemove?: boolean }
+  | { type: "project"; entry: Project; removing?: Removing }
+  | { type: "course"; entry: Course; removing?: Removing }
   | { type: "task"; entry: WorkTask }
   | { type: "settings" }
   | { type: "search" }

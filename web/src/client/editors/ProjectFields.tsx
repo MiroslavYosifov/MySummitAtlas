@@ -1,27 +1,42 @@
 "use client";
 
+import { CalendarDays, GitFork } from "lucide-react";
 import type { Project } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { Palette } from "lucide-react";
-import { CheckField, FormSection, Label } from "../ui/fields";
+import { Label } from "../ui/fields";
 import type { Context } from "../core/context";
-import { DetailsFields, NameFields, PinField } from "./itemFields";
+import { displayDate } from "../i18n/format";
+import { colorPanel, type Panel } from "../resources/ResourceEditor";
+import { itemLink, type ItemProps } from "./itemFields";
 
-export function ProjectFields({
-  ctx,
-  item,
-  existing,
-  patch,
-}: {
-  ctx: Context;
-  item: Project;
-  existing: boolean;
-  patch: (change: object) => void;
-}) {
-  return (
-    <>
-      <NameFields item={item} patch={patch} />
-      <div className="s-pair">
+export function projectPanels({ ctx, item, patch }: ItemProps<Project> & { ctx: Context }): Panel[] {
+  const required = ctx.projects.find((p) => p.id === item.requires);
+  return [
+    {
+      id: "date",
+      icon: <CalendarDays size={15} />,
+      label: item.date ? displayDate(item.date) : uiText("Краен срок"),
+      title: uiText("Краен срок"),
+      active: !!item.date,
+      body: (
+        <Label title={uiText("Краен срок")}>
+          <input
+            type="date"
+            value={item.date}
+            min="0001-01-01"
+            max="9999-12-31"
+            onChange={(e) => patch({ date: e.target.value })}
+          />
+        </Label>
+      ),
+    },
+    {
+      id: "requires",
+      icon: <GitFork size={15} />,
+      label: required?.name ?? uiText("Без зависимост"),
+      title: uiText("Зависи от проект"),
+      active: !!required,
+      body: (
         <Label title={uiText("Зависи от проект")}>
           <select
             value={item.requires || ""}
@@ -37,27 +52,9 @@ export function ProjectFields({
               ))}
           </select>
         </Label>
-        <Label title={uiText("Краен срок")}>
-          <input
-            type="date"
-            value={item.date}
-            min="0001-01-01"
-            max="9999-12-31"
-            onChange={(e) => patch({ date: e.target.value })}
-          />
-        </Label>
-      </div>
-      <FormSection icon={Palette} title={uiText("Бележки и външен вид")}>
-        <DetailsFields item={item} patch={patch} />
-        <PinField item={item} patch={patch} />
-      </FormSection>
-      {existing && (
-        <CheckField
-          title={uiText("Архивирай проекта")}
-          value={item.archived}
-          toggle={() => patch({ archived: !item.archived })}
-        />
-      )}
-    </>
-  );
+      ),
+    },
+    itemLink({ item, patch }),
+    colorPanel(item.tone, (tone) => patch({ tone })),
+  ];
 }

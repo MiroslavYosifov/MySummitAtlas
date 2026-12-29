@@ -83,15 +83,16 @@ test("project cards fill their trail from completed tasks and keep project actio
     date: "2027-01-03",
     todos: [{ status: "Done" }, { status: "In progress" }, { status: "Done" }, { status: "Done" }],
   };
-  const show = (p) => render(Projects, { ctx: { projects: [p] } });
+  const show = (p) => render(Projects, { ctx: { projects: [p], labs: [], prefs: {}, api: { saving: false } } });
   const html = show(project);
   assert.match(html, /75%/);
   assert.match(html, /3 от 4 задачи/);
   assert.match(html, /<rect width="300"/);
   assert.match(html, /2026-12-25/);
   assert.match(html, /Срок до/);
-  assert.match(html, /Сподели/);
-  assert.match(html, /Опции/);
+  assert.match(html, /Закачи · One/);
+  assert.match(html, /Опции · One/);
+  assert.match(show({ ...project, pin: true }), /Откачи · One/);
   assert.match(show({ ...project, todos: [] }), /data-started="false"/);
 });
 
@@ -229,6 +230,7 @@ test("a new account is guided until the tutorial ends, then finished topics leav
 });
 
 test("a knowledge record can be deleted from its own page", async () => {
+  const { resourceHandlers } = await import("../src/client/resources/handlers.ts");
   const { CardView } = await import("../src/client/knowledge/CardView.tsx");
   const { card } = await import("../src/shared/workspace/catalog.ts");
   const { buildLabs } = await import("../src/shared/labs/labTree.ts");
@@ -239,7 +241,8 @@ test("a knowledge record can be deleted from its own page", async () => {
       labs: buildLabs([], []), graph: { pairs: [] }, prefs: {},
       api: { saving: false, data: { library: { items: [c] } } },
     };
-    assert.match(render(CardView, { ctx, c }), /aria-label="Изтрий · Mine"/, type);
+    assert.match(render(CardView, { ctx, c }), /aria-label="Опции · Mine"/, type);
+    assert.ok(resourceHandlers(ctx, c, { detail: true, share() {} }).delete, type);
   }
 });
 
@@ -262,7 +265,7 @@ test("deleting a path from its card asks first and names what goes with it", asy
   const { defaults } = await import("../src/shared/workspace/model.ts");
   const entry = defaults("").find((item) => item.kind === "course");
   const ctx = { api: { data: { library: { items: [entry] } } }, open() {}, courses: [entry] };
-  const html = render(Editor, { ctx, modal: { type: "course", entry, confirmRemove: true } });
+  const html = render(Editor, { ctx, modal: { type: "course", entry, removing: "stay" } });
   assert.match(html, /Потвърди изтриването.* и темите към нея\? Можеш да я върнеш от Настройки → Кошче\./);
   assert.match(html, /Отказ.*Изтрий/);
 });

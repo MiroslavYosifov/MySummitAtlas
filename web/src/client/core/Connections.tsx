@@ -41,12 +41,23 @@ export function LinkList({
   );
 }
 
-export function Connections({ ctx, id, theory = false }: { ctx: Context; id: string; theory?: boolean }) {
+export function Connections({
+  ctx,
+  id,
+  theory = false,
+  linkInMenu = false,
+}: {
+  ctx: Context;
+  id: string;
+  theory?: boolean;
+  linkInMenu?: boolean;
+}) {
   const valid = new Set(targets(ctx).map((x) => x.id));
   const graph = effectiveGraph(ctx);
   const ids = linked(graph, id).filter((other) => valid.has(other));
   const theoryId = id.replace(/^topic-/, "read-");
   const local = theory ? linked(graph, theoryId).filter((other) => valid.has(other)) : [];
+  if (linkInMenu && !ids.length) return null;
   return (
     <section className="s-panel x-related">
       <div className="x-line">
@@ -54,10 +65,12 @@ export function Connections({ ctx, id, theory = false }: { ctx: Context; id: str
           <Link2 size={19} />
           {uiText(theory ? "Връзки на целия лаб" : "Свързани записи")}
         </h2>
-        <button className="s-link" type="button" onClick={() => ctx.open({ type: "connect", id })}>
-          <Plus size={16} />
-          {ids.length ? uiText("Промени връзките") : uiText("Свържи")}
-        </button>
+        {!linkInMenu && (
+          <button className="s-link" type="button" onClick={() => ctx.open({ type: "connect", id })}>
+            <Plus size={16} />
+            {ids.length ? uiText("Промени връзките") : uiText("Свържи")}
+          </button>
+        )}
       </div>
       <LinkList
         ctx={ctx}
@@ -89,18 +102,15 @@ export function Choose({
   ids,
   set,
   exclude,
-  allowed,
 }: {
   ctx: Context;
   ids: string[];
   set: (ids: string[]) => void;
   exclude: string;
-  allowed?: Set<string>;
 }) {
   const [q, query] = useState("");
   const list = targets(ctx).filter(
     (t) =>
-      (!allowed || allowed.has(t.id)) &&
       t.id !== exclude &&
       (t.name + " " + t.label).toLowerCase().includes(q.trim().toLowerCase()),
   );
@@ -140,29 +150,18 @@ export function Choose({
   );
 }
 
-export function ConnectDialog({
-  ctx,
-  id,
-  labResources,
-}: {
-  ctx: Context;
-  id: string;
-  labResources?: boolean;
-}) {
-  const allowed = labResources
-    ? new Set(ctx.cards.filter((c) => c.type === "note" || c.type === "exercise").map((c) => c.id))
-    : undefined;
+export function ConnectDialog({ ctx, id }: { ctx: Context; id: string }) {
   const existing = linked(effectiveGraph(ctx), id);
   const list = targets(ctx);
   const [ids, set] = useState(() =>
-    existing.filter((k) => (allowed ? allowed.has(k) : list.some((x) => x.id === k))),
+    existing.filter((k) => list.some((x) => x.id === k)),
   );
   const close = () => ctx.open(null);
   return (
-    <Dialog title={uiText(labResources ? "Свържи бележка или упражнение" : "Свържи записи")} close={close}>
+    <Dialog title={uiText("Свържи записи")} close={close}>
       <div className="s-fields">
         <b>{list.find((t) => t.id === id)?.name}</b>
-        <Choose ctx={ctx} ids={ids} set={set} exclude={id} allowed={allowed} />
+        <Choose ctx={ctx} ids={ids} set={set} exclude={id} />
         <Notice inline api={ctx.api} />
       </div>
       <div className="s-modal-actions">
@@ -174,10 +173,9 @@ export function ConnectDialog({
         </button>
         <button
           className="s-btn accent"
-          disabled={ctx.api.saving}
+          disabled={ctx.api.saving || ids.length > 250}
           onClick={async () => {
-            const keep = allowed ? existing.filter((k) => !allowed.has(k)) : [];
-            if (await saveLinks(ctx, id, [...keep, ...ids])) close();
+            if (await saveLinks(ctx, id, ids)) close();
           }}
         >
           {uiText("Запази")}

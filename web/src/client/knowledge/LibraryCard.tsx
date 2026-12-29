@@ -1,15 +1,10 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CardTime } from "../ui/RecordTime";
 
 import {
-  Trash2,
   SquareCheck,
   BookOpen,
   Code,
-  Ellipsis,
-  Pin,
-  PinOff,
-  Pencil,
   FileText,
   Globe,
   ImageIcon,
@@ -18,7 +13,6 @@ import {
 import { labels, resourceKinds, statuses, type Card } from "@/shared/workspace/catalog";
 import { t } from "../i18n";
 import { markdownPreview } from "../ui/markdownPreview";
-import { Menu } from "../ui/Menu";
 import { Contours } from "../ui/Contours";
 import { savedQuestions } from "../learning/questionRules";
 import { modes } from "../labs/exercises/rules";
@@ -120,16 +114,14 @@ export function LibraryCard({
   item,
   category,
   link,
-  remove,
-  togglePin,
+  actions,
   open,
   edit,
 }: {
   item: Card;
   category?: string;
   link?: { name: string; run: () => void };
-  remove: () => void;
-  togglePin: () => void;
+  actions: ReactNode;
   open: () => void;
   edit: () => void;
 }) {
@@ -145,8 +137,11 @@ export function LibraryCard({
   return (
     <article
       className={"library-card library-" + item.type}
+      style={
+        item.type === "book" ? ({ "--on-cover": coverColors(item).color } as CSSProperties) : undefined
+      }
       onContextMenu={(event) => {
-        if (event.target instanceof Element && event.target.closest(".library-actions")) return;
+        if (event.target instanceof Element && event.target.closest(".library-foot, .resource-actions")) return;
         event.preventDefault();
         edit();
       }}
@@ -161,7 +156,7 @@ export function LibraryCard({
         <Preview item={item} />
         <CardTime createdAt={item.createdAt} updatedAt={item.updatedAt} />
       </button>
-      <div className="library-actions">
+      <div className="library-foot">
         {link ? (
           <button className="entry-link" title={link.name} onClick={link.run}>
             {link.name}
@@ -169,36 +164,8 @@ export function LibraryCard({
         ) : (
           <span>{t("Без връзка")}</span>
         )}
-        {item.pin && <Pin size={14} aria-label={t("Закачено")} />}
-        <Menu label={t("Още") + " · " + item.name} button={<Ellipsis size={20} />}>
-          {(close) => (
-            <>
-              <button
-                onClick={() => {
-                  close();
-                  edit();
-                }}
-              >
-                <Pencil />
-                {t("Редактирай")}
-              </button>
-              <button
-                onClick={() => {
-                  close();
-                  togglePin();
-                }}
-              >
-                {item.pin ? <PinOff /> : <Pin />}
-                {t(item.pin ? "Откачи" : "Закачи")}
-              </button>
-              <button onClick={() => { close(); remove(); }}>
-                <Trash2 />
-                {t("Изтрий")}
-              </button>
-            </>
-          )}
-        </Menu>
       </div>
+      {actions}
     </article>
   );
 }

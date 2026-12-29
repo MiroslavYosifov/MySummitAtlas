@@ -1,0 +1,175 @@
+/* Actions, descriptions and editors shared by projects, courses, labs and library records. */
+.resource-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.resource-pin[data-pinned="true"] {
+  color: var(--accent);
+}
+.s-popup[popover] {
+  position: fixed;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  color: var(--ink);
+}
+.s-popup .menu-delete {
+  position: relative;
+  margin-top: 9px;
+  color: light-dark(#c44153, var(--danger));
+}
+.s-popup .menu-delete::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 auto;
+  border-top: 1px solid var(--border);
+}
+.s-popup .menu-delete svg {
+  color: inherit;
+}
+.s-popup .menu-delete:hover {
+  color: light-dark(#c44153, var(--danger));
+  background: light-dark(#ffe9ed, var(--danger-bg));
+}
+
+/* Card actions sit in the top right corner. */
+:is(.course-card, .lab-card, .library-card) > .resource-actions {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+}
+.lab-card > .resource-actions {
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px #060e2526;
+}
+
+/* Detail pages keep the menu in the top right corner. */
+.x-line > .resource-actions {
+  margin-left: auto;
+}
+.x-head > .resource-actions {
+  order: 1;
+  margin-left: auto;
+}
+
+/* The menu of a topic stays in the corner of its panel. */
+@media (min-width: 861px) {
+  .study-document .study-meta {
+    margin: calc(16px - clamp(24px, 3vw, 40px)) calc(18px - clamp(24px, 4vw, 56px)) 10px 0;
+  }
+}
+.study-course-summary {
+  width: 100%;
+}
+.study-course-info {
+  flex: 1;
+}
+.study-course-summary .resource-actions {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+/* On small screens the path menu moves away from the menu of the open topic. */
+.study-course-details .resource-actions {
+  display: none;
+}
+@media (max-width: 860px) {
+  .study-course-summary .resource-actions {
+    display: none;
+  }
+  .study-course-details .resource-actions {
+    display: flex;
+  }
+}
+
+.expandable {
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+.expandable-body {
+  scroll-margin-top: 80px;
+}
+.expandable-body:not([data-open="true"]) {
+  max-height: calc(var(--lines) * 1lh);
+  overflow: hidden;
+}
+.expandable-body[data-clipped="true"] {
+  mask-image: linear-gradient(#000 calc(100% - 1.4lh), #0004);
+}
+/* Contain the margins of the text, so its height is measured correctly. */
+.expandable-content {
+  display: flow-root;
+}
+.expandable-content > p {
+  line-height: inherit;
+}
+.expandable-toggle {
+  margin-top: 8px;
+  padding: 4px 0;
+}
+.x-detail .expandable-content > p {
+  max-width: 84ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.x-detail .expandable-body {
+  line-height: 1.66;
+}
+.s-project-info .expandable {
+  margin: 18px 0;
+}
+.s-project-info .expandable p {
+  margin: 0;
+}
+
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px 15px;
+  flex: none;
+}
+.editor-fields > :is(.s-steps, .x-muted, .s-field:has(textarea)) {
+  grid-column: 1 / -1;
+}
+.editor-fields .s-field {
+  font-size: 13px;
+}
+.summit .editor-fields :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+  background-color: var(--surface);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.summit .editor-fields textarea {
+  min-height: 0;
+  resize: vertical;
+}
+.summit .editor-fields :is(input:not([type="checkbox"]), select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--faint);
+}
+.editor-fields .s-steps {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.note-bottom .note-delete {
+  color: light-dark(#c44153, var(--danger));
+}
+.note-bottom .note-delete:hover {
+  background: light-dark(#ffe9ed, var(--danger-bg));
+}
+@media (max-width: 660px) {
+  .summit .editor-fields :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: 16px;
+  }
+}

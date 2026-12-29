@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Crosshair, X } from "lucide-react";
 import type { Context } from "../core/context";
-import { choices, selectedFocus, toggle } from "../core/focus";
+import { choices, selectedFocus, toggleFocus } from "../core/focus";
 import { t } from "../i18n";
 import { HomeAdd, HomeCard } from "./HomeCard";
 import { Dialog } from "../ui/Dialog";
@@ -39,7 +39,7 @@ export function FocusPicker({ ctx, candidate }: { ctx: Context; candidate?: stri
             disabled={ctx.api.saving}
             className="x-ref"
             onClick={async () => {
-              if (await toggle(ctx, candidate ?? i.id, candidate ? i.id : undefined)) close();
+              if (await toggleFocus(ctx, candidate ?? i.id, candidate ? i.id : undefined)) close();
             }}
           >
             <span>
@@ -69,7 +69,7 @@ export function Focus({ ctx, active }: { ctx: Context; active: ReturnType<typeof
               className="s-ib"
               title={t("Махни от фокус")}
               disabled={ctx.api.saving}
-              onClick={() => void toggle(ctx, i.id)}
+              onClick={() => void toggleFocus(ctx, i.id)}
             >
               <X size={15} />
             </button>

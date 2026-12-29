@@ -1,12 +1,10 @@
 "use client";
 
-import { Ellipsis, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import type { Course, Lesson } from "@/shared/workspace/model";
 import { t } from "../i18n";
 import { Contours } from "../ui/Contours";
-import { Menu } from "../ui/Menu";
 import { Sign } from "../ui/Sign";
 import { CardTime } from "../ui/RecordTime";
 
@@ -36,17 +34,11 @@ export function CourseCount({ stats }: { stats: Progress }) {
 export function CourseRoute({
   course,
   open,
-  edit,
-  togglePin,
-  focus,
-  remove,
+  actions,
 }: {
   course: Course;
   open: (lesson?: Lesson) => void;
-  edit: () => void;
-  togglePin: () => void;
-  focus: (close: () => void) => ReactNode;
-  remove: () => void;
+  actions: ReactNode;
 }) {
   const { ordered, stats } = lessonTree(course.lessons);
   const next = ordered.find((lesson) => !lesson.done);
@@ -72,40 +64,7 @@ export function CourseRoute({
           {!!stats.total && <b title={next?.name}>{next?.name ?? t("Отвори пътеката")}</b>}
         </span>
       </button>
-      <Menu label={t("Опции") + " · " + course.name} button={<Ellipsis size={20} />}>
-        {(close) => (
-          <>
-            <button
-              onClick={() => {
-                close();
-                edit();
-              }}
-            >
-              <Pencil />
-              {t("Редактирай пътеката")}
-            </button>
-            <button
-              onClick={() => {
-                close();
-                togglePin();
-              }}
-            >
-              {course.pin ? <PinOff /> : <Pin />}
-              {t(course.pin ? "Откачи" : "Закачи")}
-            </button>
-            {focus(close)}
-            <button
-              onClick={() => {
-                close();
-                remove();
-              }}
-            >
-              <Trash2 />
-              {t("Изтрий")}
-            </button>
-          </>
-        )}
-      </Menu>
+      {actions}
     </article>
   );
 }

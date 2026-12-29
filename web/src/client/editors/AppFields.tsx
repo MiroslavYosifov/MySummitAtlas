@@ -4,12 +4,29 @@ import { groupNames, simAppID, type AppLink } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
 import { Palette } from "lucide-react";
 import { CheckField, FormSection, Label, Shade } from "../ui/fields";
-import { NameFields } from "./itemFields";
+import { UrlField } from "./itemFields";
 
 export function AppFields({ item, patch }: { item: AppLink; patch: (change: object) => void }) {
   return (
     <>
-      <NameFields item={item} patch={patch} />
+      <Label title={uiText("Име")}>
+        <input
+          data-start
+          required
+          maxLength={120}
+          value={item.name}
+          placeholder={uiText("Напр. Hardware Lab")}
+          onChange={(e) => patch({ name: e.target.value })}
+        />
+      </Label>
+      {item.id !== simAppID && (
+        <UrlField
+          required
+          title={uiText("Адрес на приложението")}
+          value={item.url}
+          change={(url) => patch({ url })}
+        />
+      )}
       <Label title={uiText("Група")}>
         <select
           value={item.group.startsWith("category-") ? "Други" : item.group}

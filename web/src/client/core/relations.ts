@@ -1,4 +1,5 @@
-import { type Graph, linked, replaceLinks } from "@/shared/workspace/catalog";
+import type { Topic } from "@/shared/labs/labTree";
+import { type Card, type Graph, linked, replaceLinks } from "@/shared/workspace/catalog";
 import { assignedLinks, keyFor, lessonLinkIds } from "@/shared/domain/lessons";
 import type { Context } from "./context";
 import { t } from "../i18n";
@@ -73,6 +74,14 @@ export function withLinks(ctx: Records, id: string, ids: string[]): Graph {
   ];
   const keep = present(ctx);
   return { ...next, pairs: next.pairs.filter(keep), detached: next.detached.filter(keep) };
+}
+// Link a record that was just stored and is not part of the current context yet.
+export function linkNew(ctx: Context, id: string, record: Card | Topic) {
+  const next =
+    record.kind === "card"
+      ? { ...ctx, cards: [...ctx.cards, record] }
+      : { ...ctx, labs: { ...ctx.labs, topics: [...ctx.labs.topics, record] } };
+  return saveLinks(next, id, [...new Set([...linked(effectiveGraph(ctx), id), record.id])]);
 }
 export function saveLinks(ctx: Context, id: string, ids: string[]) {
   return ctx.api.store(withLinks(ctx, id, ids), t("Връзките са запазени"));

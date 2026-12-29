@@ -151,6 +151,7 @@ export default function LabStudio({
                     <iframe
                       key={studio.serial}
                       className="ls-preview"
+                      data-tutorial-id="lab-simulation"
                       title={uiText("Интерактивен преглед")}
                       sandbox="allow-scripts"
                       referrerPolicy="no-referrer"
@@ -244,6 +245,7 @@ export default function LabStudio({
               type="button"
               ref={chatToggle}
               className="ls-chat-toggle"
+              data-tutorial-id="lab-ai"
               aria-expanded={chatOpen}
               aria-controls="canvas-chat"
               aria-label={uiText(chatOpen ? "Скрий AI чата" : "Покажи AI чата")}

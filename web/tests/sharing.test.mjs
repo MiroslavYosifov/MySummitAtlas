@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { testDatabase } from "./postgres.mjs";
 const { handleShare } = await import("../src/server/sharing/handler.ts");
 const { handleLab } = await import("../src/server/labs/handler.ts");
-const { initializeTutorial } = await import("../src/server/workspace/initialize-tutorial.ts");
+const { installOctopus } = await import("./octopus.mjs");
 const { saveEntry, removeLabTree } = await import("../src/server/workspace/service.ts");
 const { MEMBER_LIMIT, LIMIT } = await import("../src/shared/labs/types.ts");
 
@@ -77,7 +77,7 @@ test("Project links are explicit, owner-only snapshots. Anonymous reads are scop
 });
 test("A shared lab includes selected canvas versions, never exercises, chat, results or sibling records", async (t) => {
   const db = await testDatabase(t);
-  await initializeTutorial(db, "one", "en", true, "PRIVATE");
+  await installOctopus(db, "one");
   const key = "topic-summit-octopus-anatomy";
   const {
     rows: [row],
@@ -90,7 +90,7 @@ test("A shared lab includes selected canvas versions, never exercises, chat, res
   await db.conn.query(
     "update summit.workspace_entries set data=jsonb_set(data::jsonb,'{results}','[\"wrong\"]'::jsonb)::text where entry_key='card-summit-octopus-anatomy-practice'",
   );
-  await initializeTutorial(db, "two", "ko", true, "");
+  await installOctopus(db, "two");
   const { token } = await call(db, "one", publish(key));
   const item = await call(db, null, view(token));
   assert.equal(item.kind, "lab");
@@ -104,7 +104,7 @@ test("A shared lab includes selected canvas versions, never exercises, chat, res
 });
 test("Only authenticated viewers spend their own budget, and shared edits are transient", async (t) => {
   const db = await testDatabase(t);
-  await initializeTutorial(db, "one", "en", true, "");
+  await installOctopus(db, "one");
   const target = "topic-summit-octopus-anatomy";
   const { token } = await call(db, "one", publish(target));
   const source = await call(db, null, view(token));

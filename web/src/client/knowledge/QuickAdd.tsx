@@ -633,6 +633,7 @@ export function QuickAdd({
               <button
                 type="button"
                 className="s-btn accent note-save"
+                data-tutorial-id="form-save"
                 disabled={!canSave}
                 aria-keyshortcuts="Control+Enter Meta+Enter"
                 onClick={() => void save()}

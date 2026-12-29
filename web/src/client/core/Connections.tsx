@@ -59,7 +59,7 @@ export function Connections({
   const local = theory ? linked(graph, theoryId).filter((other) => valid.has(other)) : [];
   if (linkInMenu && !ids.length) return null;
   return (
-    <section className="s-panel x-related">
+    <section className="s-panel x-related" data-tutorial-id="record-links">
       <div className="x-line">
         <h2>
           <Link2 size={19} />

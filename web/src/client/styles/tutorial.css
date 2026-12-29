@@ -1,0 +1,102 @@
+/* The guided tour. Loaded with the page, visible only while the tour runs. */
+.tour-spot {
+  position: fixed;
+  z-index: 600;
+  border-radius: 14px;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 200vmax #0b102638;
+  pointer-events: none;
+  transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s;
+}
+.tour[data-dialog="true"] .tour-spot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+.tour-hint {
+  position: fixed;
+  z-index: 601;
+  width: min(350px, calc(100vw - 24px));
+  max-height: min(70dvh, 560px);
+  overflow: auto;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 50px #0b10264d;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.tour-hint header { display: flex; align-items: center; gap: 4px; margin-right: -8px; }
+.tour-hint header small { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tour-hint header .s-ib { width: 32px; height: 32px; flex: none; }
+.tour-flight { width: 92px; height: 23px; flex: 0 1 auto; margin-inline: auto 2px; overflow: visible; }
+.tour-flight > path { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.tour-flight g { transition: transform 0.7s ease; }
+.tour-earth { fill: #4b8fee; }
+.tour-mars { fill: #e06a38; }
+.tour-flight .tour-ship { fill: var(--ink); }
+.tour-hint h2 { margin: 6px 0; font-size: 18px; line-height: 1.3; }
+.tour-hint ul { margin: 8px 0 0; padding-left: 18px; }
+.tour-task { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--faint); font-weight: 560; }
+.tour-task[data-done="true"] { opacity: 0.65; }
+.tour-hint footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.tour-hint footer:empty { display: none; }
+.tour-pill {
+  position: fixed;
+  z-index: 601;
+  left: 20px;
+  bottom: 20px;
+  gap: 10px;
+  padding: 9px 15px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 28px #0b102638;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tour-welcome { position: relative; min-height: 100%; flex: 1; overflow: hidden auto; background: #0d1230; color: #f1f3ff; }
+.summit .s-dialog.fullscreen:has(.tour-welcome) { width: 100%; background: #0d1230; }
+.tour-scene { display: block; width: 100%; height: clamp(190px, 42dvh, 420px); overflow: visible; background: radial-gradient(60% 54% at 45% 45%, #232c68, transparent); }
+.tour-contours { fill: none; stroke: #9fb0ff; stroke-width: 1; }
+.tour-path { fill: none; stroke: #ffffff8c; stroke-width: 1.6; stroke-dasharray: 3 8; }
+.tour-scene .tour-ship { fill: #fff; }
+.tour-traveller { offset-path: path("M150 235C290 40 500 20 655 120"); offset-distance: 34%; animation: tour-fly 9s ease-in-out infinite alternate; }
+.tour-scene[data-arrived="true"] .tour-traveller { offset-distance: 93%; animation: tour-land 3.2s ease-out; }
+@keyframes tour-fly { from { offset-distance: 14%; } to { offset-distance: 72%; } }
+@keyframes tour-land { from { offset-distance: 12%; } to { offset-distance: 93%; } }
+.tour-copy { width: min(860px, 100%); margin: 0 auto; padding: 22px 24px 40px; }
+.tour-copy > small { color: #ffb690; font-weight: 600; }
+.tour-copy h1 { margin: 4px 0 10px; font-size: clamp(27px, 4vw, 38px); line-height: 1.15; }
+.tour-copy p { max-width: 68ch; color: #d3d9f6; font-size: 16px; line-height: 1.55; }
+.tour-copy ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0 14px; padding: 0; list-style: none; }
+.tour-copy li, .tour-map button { padding: 12px 14px; border: 1px solid #ffffff24; border-radius: 13px; background: #ffffff0d; }
+.tour-copy li b, .tour-copy li span { display: block; }
+.tour-copy li span { color: #bcc5ea; font-size: 13.5px; line-height: 1.4; }
+.tour-copy .tour-aside { color: #aab4dd; font-size: 14px; }
+.tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.tour-actions .s-btn:not(.accent) { border-color: #ffffff3d; background: #ffffff14; color: #fff; }
+.tour-actions .s-link { color: #cfd7ff; }
+.tour-map { display: flex; flex-wrap: wrap; gap: 26px; margin: 20px 0; }
+.tour-map button { position: relative; flex: 1 1 130px; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; color: #fff; text-align: left; font-size: 14.5px; }
+.tour-map button:hover { background: #ffffff1f; }
+.tour-map button:not(:last-child)::after { content: "→"; position: absolute; left: calc(100% + 6px); top: calc(50% - 11px); color: #ffb690; }
+.tour-map small { color: #ffb690; }
+.tour-manage h3 { margin: 8px 0 0; font-size: 15px; }
+.tour-manage label { align-items: flex-start; }
+.tour-manage .danger { justify-self: start; }
+@media (max-width: 700px) {
+  .tour-scene { height: 45vw; }
+  .tour-copy ol { grid-template-columns: 1fr; gap: 6px; }
+  .tour-copy li { display: flex; gap: 8px; align-items: baseline; padding: 8px 12px; }
+  .tour-hint { left: 12px !important; right: 12px; width: auto; max-height: 46dvh; font-size: 14px; }
+  .tour-pill { left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* The filled form takes the whole screen of a phone, so only its button is marked. */
+  .tour[data-dialog="true"] .tour-hint { display: none; }
+  .tour-map { flex-direction: column; gap: 24px; }
+  .tour-map button { flex: none; }
+  .tour-map button:not(:last-child)::after { content: "↓"; left: 50%; top: calc(100% + 1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-traveller, .tour-scene[data-arrived="true"] .tour-traveller { animation: none; }
+  .tour-spot, .tour-flight g { transition: none; }
+}

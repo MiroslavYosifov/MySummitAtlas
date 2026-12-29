@@ -22,7 +22,7 @@ npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open `http://127.0.0.1:3000`. Sign in with the local account. Summit loads its starter workspace on first sign-in. The dev script copies the pinned Monaco assets for same-origin serving. Labs saves and previews canvases locally. Live OpenAI calls are disabled in Next.js development mode.
+Open `http://127.0.0.1:3000`. Sign in with the local account. A new account starts empty and offers the Mission to Mars introduction. The dev script copies the pinned Monaco assets for same-origin serving. Labs saves and previews canvases locally. Live OpenAI calls are disabled in Next.js development mode.
 
 ## Validation
 

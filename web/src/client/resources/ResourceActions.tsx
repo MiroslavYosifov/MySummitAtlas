@@ -97,7 +97,7 @@ export function ResourceActions({
 }) {
   const [sharing, share] = useState(false);
   return (
-    <div className="resource-actions">
+    <div className="resource-actions" data-tutorial-id={detail ? "record-menu" : undefined}>
       {!detail && item.kind !== "lab" && <ResourcePinButton ctx={ctx} item={item} />}
       <ResourceActionMenu
         ctx={ctx}

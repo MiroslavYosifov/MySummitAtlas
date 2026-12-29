@@ -38,6 +38,7 @@ export function MobileNav({
         return (
           <a
             key={key}
+            data-tutorial-id={"nav-" + key}
             aria-label={label}
             title={label}
             href={"#" + key}
@@ -124,6 +125,7 @@ export function Sidebar({
                 )}
                 <a
                   key={k}
+                  data-tutorial-id={"nav-" + k}
                   href={"#" + k}
                   onClick={(e) => {
                     if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {

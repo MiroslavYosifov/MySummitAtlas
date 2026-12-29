@@ -47,6 +47,9 @@ export function SettingsFields({
       <Label title={uiText("Размер на картите в База знания")}>
         <LibrarySizeSelect value={draft.librarySize} change={(librarySize) => patch({ librarySize })} />
       </Label>
+      <button type="button" className="s-link" onClick={() => ctx.open({ type: "tutorial" })}>
+        {uiText("Въведение: мисия до Марс")}
+      </button>
       <div className="s-tip">
         {uiText("Проектите, приложенията и учебният прогрес са свързани с твоя акаунт.")}
       </div>

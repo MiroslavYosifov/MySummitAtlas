@@ -110,9 +110,9 @@ test("recovery requires a verified session before showing new password fields", 
 
 test("home starts with the octopus then opens the most recently created lab", async () => {
   const { LabSpotlight } = await import("../src/client/workspace/LabSpotlight.tsx");
-  const { tutorial } = await import("../src/server/workspace/tutorial.ts");
+  const { octopus } = await import("./octopus.mjs");
   const { buildLabs, newTopic } = await import("../src/shared/labs/labTree.ts");
-  const { entries } = tutorial("bg", 100);
+  const { entries } = octopus(100);
   const folder = entries.find((e) => e.kind === "lab");
   const home = (extra = []) =>
     render(LabSpotlight, {
@@ -200,8 +200,8 @@ test("a new account is guided until the tutorial ends, then finished topics leav
   const { firstExpedition } = await import("../src/client/workspace/Expedition.tsx");
   const { selectedFocus } = await import("../src/client/core/focus.tsx");
   const { AtlasHero } = await import("../src/client/workspace/AtlasHero.tsx");
-  const { tutorial } = await import("../src/server/workspace/tutorial.ts");
-  const course = tutorial("en", 100).entries.find((e) => e.kind === "course");
+  const { octopus } = await import("./octopus.mjs");
+  const course = octopus(100).entries.find((e) => e.kind === "course");
   const finished = { ...course, lessons: course.lessons.map((l) => ({ ...l, done: true })) };
   const ctx = (extra = {}) => ({
     courses: [course],

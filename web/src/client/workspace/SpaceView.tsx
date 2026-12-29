@@ -45,7 +45,7 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
       <>
         <Title
           extra={
-            <button className="s-btn accent" onClick={ctx.addProject}>
+            <button className="s-btn accent" data-tutorial-id="project-create" onClick={ctx.addProject}>
               <Plus size={16} /> {uiText("Нов проект")}
             </button>
           }
@@ -68,34 +68,36 @@ export function SpaceView({ ctx, page, detail }: Ctx & { page: keyof typeof grou
             {cards.length > 1 && (
               <OrderButton ctx={ctx} list={cards} scope="cards" title={uiText(pageNames[page])} />
             )}
-            <Menu
-              label={uiText("Добави запис")}
-              className="s-btn accent"
-              button={
-                <>
-                  <Plus size={16} />
-                  {uiText("Нов запис")}
-                </>
-              }
-            >
-              {(close) =>
-                types.map((k) => {
-                  const Icon = cardIcons[k];
-                  return (
-                    <button
-                      key={k}
-                      onClick={() => {
-                        close();
-                        add(ctx, k);
-                      }}
-                    >
-                      <Icon />
-                      {uiText(labels[k][1])}
-                    </button>
-                  );
-                })
-              }
-            </Menu>
+            <div data-tutorial-id="record-create">
+              <Menu
+                label={uiText("Добави запис")}
+                className="s-btn accent"
+                button={
+                  <>
+                    <Plus size={16} />
+                    {uiText("Нов запис")}
+                  </>
+                }
+              >
+                {(close) =>
+                  types.map((k) => {
+                    const Icon = cardIcons[k];
+                    return (
+                      <button
+                        key={k}
+                        onClick={() => {
+                          close();
+                          add(ctx, k);
+                        }}
+                      >
+                        <Icon />
+                        {uiText(labels[k][1])}
+                      </button>
+                    );
+                  })
+                }
+              </Menu>
+            </div>
           </>
         }
       >

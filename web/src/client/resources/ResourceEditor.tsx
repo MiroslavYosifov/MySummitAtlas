@@ -309,6 +309,7 @@ export function ResourceEditor({
         <button
           type="button"
           className="s-btn accent note-save"
+          data-tutorial-id="form-save"
           disabled={!ready}
           aria-keyshortcuts="Control+Enter Meta+Enter"
           onClick={save}

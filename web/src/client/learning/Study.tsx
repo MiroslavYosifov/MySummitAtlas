@@ -359,7 +359,7 @@ function Topic({
             <SquareCheck size={20} />
             <span>+ {uiText("Упражнение")}</span>
           </button>
-          <button className="s-btn" onClick={addLab}>
+          <button className="s-btn" data-tutorial-id="learning-add-lab" onClick={addLab}>
             <FlaskConical className="study-lab" size={20} />
             <span>+ {uiText("Лаб")}</span>
           </button>

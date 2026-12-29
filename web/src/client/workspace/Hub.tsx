@@ -2,7 +2,7 @@
 import { t as uiText } from "../i18n";
 
 import { useBrowser } from "../useBrowser";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { buildLabs } from "@/shared/labs/labTree";
 import { labLocation } from "../core/labPaths";
 import {effectiveGraph} from "../core/relations";
@@ -11,6 +11,7 @@ import { CheckCircle2 } from "lucide-react";
 import { pageNames } from "../core/pages";
 import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject } from "@/shared/workspace/model";
 import type { Modal, Context } from "../core/context";
+import { withPrefill } from "../core/tutorial";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
 import { ModalHost } from "./ModalHost";
@@ -32,6 +33,8 @@ import { useMenu } from "./useMenu";
 import { useRoute } from "./useRoute";
 import { useShortcuts } from "./useShortcuts";
 import { newApp, newCourse, newProject, newTask } from "./newRecords";
+
+const Tutorial = lazy(() => import("../tutorial/Tutorial"));
 
 export default function Hub({ initial }: { initial: Workspace }) {
   const [modal, show] = useState<Modal | null>(null);
@@ -94,7 +97,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
     [...projects.filter((p) => !p.archived), ...courses, ...labs.topics, ...cards].filter((p) => p.pin),
     order.pins,
   );
-  const open = (m: Modal | null) => {
+  const open = (wanted: Modal | null) => {
+    const m = wanted && withPrefill(wanted);
     menu.closeMenu();
     const entry = m?.type === "record" ? m.entry : undefined;
     if (m?.type === "record" && entry?.kind === "card" && entry.type === "note" &&
@@ -211,6 +215,11 @@ export default function Hub({ initial }: { initial: Workspace }) {
         <MobileNav ctx={ctx} page={page} drawer={menu.drawer} openMenu={menu.openMenu} />
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}
+      {(prefs.tutorial?.status === "new" || prefs.tutorial?.status === "active") && (
+        <Suspense>
+          <Tutorial ctx={ctx} page={page} detail={detail} modal={modal} />
+        </Suspense>
+      )}
       {api.notice && !modal && (
         <div className="s-toast" role="status">
           <CheckCircle2 size={18} />

@@ -33,7 +33,7 @@ export function Roadmap({ ctx, project: p, show }: Props & { show: (id: number) 
   const edit = (id?: number) => ctx.open({ type: "planning", project: p, kind: "milestone", id });
   return (
     <section>
-      <div className="ep-heading">
+      <div className="ep-heading" data-tutorial-id="project-roadmap">
         <h2>{uiText("Етапи")}</h2>
         <button className="s-btn accent" onClick={() => edit()}>
           <Plus size={16} />

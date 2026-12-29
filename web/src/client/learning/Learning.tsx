@@ -38,7 +38,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
               <OrderButton ctx={ctx} scope="courses" title={uiText("Учебни пътеки")} list={ctx.courses} />
             </div>
           </div>
-          <button className="s-btn accent" onClick={ctx.addCourse}>
+          <button className="s-btn accent" data-tutorial-id="learning-create" onClick={ctx.addCourse}>
             {uiText("Нова пътека")}
           </button>
         </div>

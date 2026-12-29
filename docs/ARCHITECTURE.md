@@ -78,6 +78,15 @@ Records in the knowledge base are kept in `folder` records (`card.folder`), and 
 
 `src/client/core/folders.ts` holds the rules. A new record added from a course or lesson, or an unfiled one that is later linked to it, goes to the folder whose `ref` is that course. Each course has one folder per section, made when it does not exist. Folders with a lesson in `ref` are from an earlier version; they stay, but nothing is added to them automatically. Links never move a record that is already in a folder.
 
+### Introduction
+
+`client/tutorial/` shows a new account around with a mission to Mars. `Tutorial.tsx` runs any `Journey` from `types.ts`: an ordered list of steps with a page, a highlighted control and a condition that finishes the step. `tutorial/mars/` holds the only journey. The code loads only while the introduction runs.
+
+- Controls are found by `data-tutorial-id`. Keep the attribute when you move a highlighted control.
+- The usual forms open with prepared content through `core/tutorial.ts`. Records are saved like any other, when the person saves the form.
+- Progress is the optional `tutorial` field of the profile record. Every record made on the way has the session in its ID, so a retry updates the same record and cleanup finds only these records.
+- `initialize-tutorial.ts` hides the virtual defaults from new accounts. Older accounts keep their records.
+
 ### AI
 
 `src/server/ai/` runs every AI request. `openai.ts` is the only file that knows the provider. `budget.ts` reserves the highest possible cost and records the final one. `run.ts` connects them. An interrupted request keeps its reservation and is never retried automatically.

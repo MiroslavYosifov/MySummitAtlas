@@ -58,7 +58,7 @@ export function ProjectTabs({
   }
   return (
     <div className="ep-plan">
-      <nav className="lb-tabs ep-tabs" aria-label={uiText("Планиране на проекта")}>
+      <nav className="lb-tabs ep-tabs" data-tutorial-id="project-tabs" aria-label={uiText("Планиране на проекта")}>
         {items
           .filter(([id]) => id === "tasks" || enabled[id] || active === id)
           .map(([id, name, Icon]) => (

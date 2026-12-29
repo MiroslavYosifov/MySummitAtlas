@@ -1,5 +1,6 @@
 "use client";
 
+import { lazy, Suspense } from "react";
 import type { Modal, Context } from "../core/context";
 import { WidgetEditor } from "../boards/WidgetEditor";
 import { Editor } from "../editors/Editor";
@@ -14,6 +15,8 @@ import { OrderDialog } from "../core/ordering";
 import { FolderEditor, MoveDialog } from "../resources/Folders";
 import { FocusPicker } from "./Focus";
 import { Finder } from "./Finder";
+
+const TutorialManager = lazy(() => import("../tutorial/Manage"));
 
 export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
   return modal.type === "focus" ? <FocusPicker ctx={ctx} candidate={modal.candidate}/> : modal.type === "search" ? (
@@ -46,6 +49,10 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
     />
   ) : modal.type === "move" ? (
     <MoveDialog key={modal.item.id} ctx={ctx} item={modal.item} />
+  ) : modal.type === "tutorial" ? (
+    <Suspense>
+      <TutorialManager ctx={ctx} />
+    </Suspense>
   ) : modal.type === "connect" ? (
     <ConnectDialog ctx={ctx} id={modal.id} />
   ) : modal.type === "order" ? (

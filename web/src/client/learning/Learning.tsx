@@ -4,18 +4,18 @@ import { CardTime } from "../ui/RecordTime";
 
 import { useState } from "react";
 import { Pencil, Plus, PinOff, Pin, ExternalLink } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { type Course, idFor } from "@/shared/workspace/model";
 import { lessonTree } from "@/shared/workspace/lessonTree";
-import { studyPath, type StudyLocation } from "./lessons";
+import { studyPath, type StudyLocation } from "@/shared/domain/lessons";
 import { t as uiText } from "../i18n";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { CourseRoute } from "./CourseRoute";
 import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
-import { Connections } from "../ui/Connections";
-import { FocusAction } from "../workspace/Focus";
+import { Connections } from "../core/Connections";
+import { FocusAction } from "../core/focus";
 
 export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }) {
   const [creating, create] = useState(false);

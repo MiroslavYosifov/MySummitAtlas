@@ -13,7 +13,7 @@ import {
   type Question,
 } from "@/shared/workspace/catalog";
 import { t } from "../../i18n";
-import type { Context } from "../../workspace/context";
+import type { Context } from "../../core/context";
 import { Notice } from "../../ui/Notice";
 import { Dialog } from "../../ui/Dialog";
 import { questions, questionFields } from "../../learning/questionRules";

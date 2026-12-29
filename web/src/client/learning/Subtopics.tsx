@@ -15,11 +15,11 @@ import {
 import { useState, type ReactNode } from "react";
 import { lessonTree, toggleLesson, type LessonTree } from "@/shared/workspace/lessonTree";
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { t } from "../i18n";
 import { Menu } from "../ui/Menu";
-import { FocusAction } from "../workspace/Focus";
-import { keyFor, studyPath } from "./lessons";
+import { FocusAction } from "../core/focus";
+import { keyFor, studyPath } from "@/shared/domain/lessons";
 
 type Props = { ctx: Context; course: Course; lesson: Lesson; tree: LessonTree };
 

@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
-import { keyFor, studyPath } from "../learning/lessons";
+import { keyFor, studyPath } from "@/shared/domain/lessons";
 import { uiLocale, t } from "../i18n";
 import { starterCourseId } from "@/shared/workspace/starter";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { AtlasTerrain } from "./AtlasTerrain";
 import { Peak } from "./Peak";
 import { SkyScene } from "./sky/SkyScene";

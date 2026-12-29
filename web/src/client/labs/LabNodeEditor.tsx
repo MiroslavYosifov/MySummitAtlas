@@ -5,11 +5,11 @@ import { FlaskConical, Folder, Plus } from "lucide-react";
 import { type LabNode, type Topic, labRemoval, looseLab, newLab } from "@/shared/labs/labTree";
 import { useDraft } from "../recovery/useDraft";
 import { t as uiText } from "../i18n";
-import { Form } from "../ui/RecordForm";
+import { Form } from "../core/RecordForm";
 import { count, activityCount } from "./common";
 import { Label } from "../ui/fields";
 import { PickLesson } from "../learning/Study";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Props = { ctx: Context };
 

@@ -1,21 +1,21 @@
 "use client";
-import { t as uiText, setUiLanguage, subscribeLanguage, currentLanguage } from "../i18n";
+import { t as uiText } from "../i18n";
 
-import { readPreference, useBrowser } from "../useBrowser";
-import { useEffect, useState, useMemo, useSyncExternalStore } from "react";
+import { useBrowser } from "../useBrowser";
+import { useMemo, useState } from "react";
 import { buildLabs } from "@/shared/labs/labTree";
-import { labLocation } from "../labs/paths";
-import {effectiveGraph} from "./relations";
-import { studyLocation } from "../learning/lessons";
+import { labLocation } from "../core/labPaths";
+import {effectiveGraph} from "../core/relations";
+import { studyLocation } from "@/shared/domain/lessons";
 import { CheckCircle2 } from "lucide-react";
-import { type Page, pageNames, menuPages } from "./pages";
-import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject, idFor } from "@/shared/workspace/model";
-import type { Modal, Context } from "./context";
+import { pageNames } from "../core/pages";
+import { type AppLink, type Workspace, type Project, type Course, type Preferences, simProject } from "@/shared/workspace/model";
+import type { Modal, Context } from "../core/context";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
 import { ModalHost } from "./ModalHost";
 import { Sidebar, MobileNav } from "./Sidebar";
-import { useWorkspace } from "./useWorkspace";
+import { useWorkspace } from "../core/useWorkspace";
 import { Home } from "./Home";
 import { Apps } from "./Apps";
 import { Projects } from "../projects/Projects";
@@ -23,19 +23,25 @@ import { Learning } from "../learning/Learning";
 import { Tasks } from "../projects/Tasks";
 
 import { visibleSpaces, arrange, type Graph } from "@/shared/workspace/catalog";
-import { add } from "./navigation";
+import { add } from "../core/navigation";
 import { SpaceView } from "./SpaceView";
 import { Categories } from "./Categories";
 import { Boards } from "../boards/Boards";
+import { useAppearance } from "./useAppearance";
+import { useMenu } from "./useMenu";
+import { useRoute } from "./useRoute";
+import { useShortcuts } from "./useShortcuts";
+import { newApp, newCourse, newProject, newTask } from "./newRecords";
+
 export default function Hub({ initial }: { initial: Workspace }) {
-  const [page, setPage] = useState<Page>("home"),
-    [detail, setDetail] = useState("");
-  const [folded, fold] = useState<boolean>(),
-    [drawer, slide] = useState(false);
   const [modal, show] = useState<Modal | null>(null);
+  const menu = useMenu();
+  const { page, detail, go } = useRoute(() => {
+    menu.closeMenu();
+    show(null);
+  });
   const browser = useBrowser();
   const mac = browser && /Mac|iPhone|iPad/.test(navigator.platform);
-  const collapsed = folded ?? (browser && readPreference("summit-folded") === "1");
   const api = useWorkspace(initial, !!modal);
   const { data } = api;
   const entries = data.library.items;
@@ -45,14 +51,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     const cards = arrange(entries.filter((entry) => entry.kind === "card"), prefs.order?.cards);
     return { prefs, cards, labs: buildLabs(entries, cards) };
   }, [entries]);
-  const language = useSyncExternalStore(subscribeLanguage, currentLanguage, currentLanguage);
-  useEffect(() => {
-    const next = prefs.language || "bg";
-    setUiLanguage(next);
-    document.documentElement.lang = next;
-    document.title = "MySummitAtlas · " + uiText("Лично работно пространство");
-    try { localStorage.setItem("summit-language", next); } catch {}
-  }, [prefs.language]);
+  const { language, theme } = useAppearance(prefs);
   const order = prefs.order || {};
   const apps = arrange(
     entries.filter((e): e is AppLink => e.kind === "app" && e.id !== "app-sim"),
@@ -95,7 +94,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
     order.pins,
   );
   const open = (m: Modal | null) => {
-    slide(false);
+    menu.closeMenu();
     const entry = m?.type === "record" ? m.entry : undefined;
     if (m?.type === "record" && entry?.kind === "card" && entry.type === "note" &&
         study?.lesson && !m.study && !entry.lessonRef && !cards.some(c => c.id === entry.id)) {
@@ -105,70 +104,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     }
     show(m);
   };
-  function go(next: Page, id = "", keepScroll = false) {
-    if (next === "tasks" || next === "categories") { next = next === "tasks" ? "engineering" : "apps"; id = ""; }
-    setPage(next);
-    setDetail(id);
-    open(null);
-    const hash = "#" + next + (id ? "/" + id : "");
-    if (location.hash !== hash) history.pushState(null, "", hash);
-    if (!keepScroll) window.scrollTo(0, 0);
-  }
-  useEffect(() => {
-    function read() {
-      const [current, id] = location.hash.slice(1).split("/");
-      const legacy = current === "tasks" || current === "categories";
-      const found = legacy ? (current === "tasks" ? "engineering" : "apps") : menuPages.find((p) => p === current) || "home";
-      if (legacy) history.replaceState(null, "", "#" + found);
-      setPage(found);
-      setDetail(legacy ? "" : id || "");
-      window.scrollTo(0, 0);
-      slide(false);
-      show(null);
-    }
-    read();
-    window.addEventListener("popstate", read);
-    window.addEventListener("hashchange", read);
-    return () => {
-      window.removeEventListener("popstate", read);
-      window.removeEventListener("hashchange", read);
-    };
-  }, []);
-  useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      if (e.key === "Escape") slide(false);
-      if (
-        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
-        (e.key === "/" &&
-          !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]"))
-      ) {
-        e.preventDefault();
-        if (!document.querySelector("dialog[open]")) {
-          slide(false);
-          show({ type: "search" });
-        }
-      }
-    }
-    document.addEventListener("keydown", shortcut);
-    return () => document.removeEventListener("keydown", shortcut);
-  }, []);
-  useEffect(() => {
-    if (!drawer) return;
-    const old = document.body.style.overflow;
-    const screen = window.matchMedia("(min-width:961px)");
-    const closeOnDesktop = () => {
-      if (screen.matches) slide(false);
-    };
-    screen.addEventListener("change", closeOnDesktop);
-    document.body.style.overflow = "hidden";
-    const opener = document.querySelector<HTMLElement>(".mobile-nav button");
-    document.querySelector<HTMLElement>(".s-brandline .s-mobile")?.focus();
-    return () => {
-      screen.removeEventListener("change", closeOnDesktop);
-      document.body.style.overflow = old;
-      opener?.focus({ preventScroll: true });
-    };
-  }, [drawer]);
   const ctx: Context = {
     labs,
     go,
@@ -187,65 +122,21 @@ export default function Hub({ initial }: { initial: Workspace }) {
     visitProject: (p) => go("engineering", p.id),
     visitCourse: (c) => go("learning", c.id),
     addTask: (pid = project && !project.archived ? project.id : projects.find(p=>!p.archived)?.id, fields = {}) =>
-      !pid ? ctx.addProject() : open({
-        type: "task",
-        entry: {
-          project: pid,
-          id: "",
-          status: "To do",
-          ...fields,
-          title: "",
-          summary: "",
-          date: "",
-          priority: "Medium",
-        },
-      }),
-    addProject: () =>
-      open({
-        type: "project",
-        entry: {
-          kind: "project",
-          id: idFor("project"),
-          name: "",
-          details: "",
-          url: "",
-          tone: "violet",
-          date: "",
-          pin: true,
-          archived: false,
-          todos: [],
-        },
-      }),
-    addApp: () =>
-      open({
-        type: "app",
-        entry: {
-          kind: "app",
-          id: idFor("app"),
-          name: "",
-          url: "",
-          tone: "violet",
-          icon: "globe",
-          group: "Други",
-          star: true,
-        },
-      }),
-    addCourse: () =>
-      open({
-        type: "course",
-        entry: {
-          kind: "course",
-          id: idFor("course"),
-          name: "",
-          details: "",
-          url: "",
-          tone: "violet",
-          symbol: "book",
-          pin: false,
-          lessons: [],
-        },
-      }),
+      !pid ? ctx.addProject() : open({ type: "task", entry: newTask(pid, fields) }),
+    addProject: () => open({ type: "project", entry: newProject() }),
+    addApp: () => open({ type: "app", entry: newApp() }),
+    addCourse: () => open({ type: "course", entry: newCourse() }),
   };
+  useShortcuts({
+    closeMenu: menu.closeMenu,
+    search: () => {
+      menu.closeMenu();
+      show({ type: "search" });
+    },
+    addTask: () => ctx.addTask(),
+    addNote: () => add(ctx, "note"),
+    busy: !!modal,
+  });
   const labPage = page === "labs" && detail ? labLocation(labs, detail) : undefined;
   const current =
     project ||
@@ -253,38 +144,6 @@ export default function Hub({ initial }: { initial: Workspace }) {
     study?.course ||
     labPage?.current ||
     [...boards, ...cards, ...categories].find((e) => e.id === detail);
-  const [systemTheme, setSystemTheme] = useState<"light" | "dark" | "auto">("auto");
-  const theme = prefs.theme === "dark" || prefs.theme === "light" ? prefs.theme : systemTheme;
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystemTheme(q.matches ? "dark" : "light");
-    update();
-    q.addEventListener("change", update);
-    return () => q.removeEventListener("change", update);
-  }, []);
-  useEffect(() => {
-    function quick(e: KeyboardEvent) {
-      if (
-        e.altKey &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !modal &&
-        !e.repeat &&
-        !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]")
-      ) {
-        if (e.code === "KeyT") {
-          e.preventDefault();
-          ctx.addTask();
-        }
-        if (e.code === "KeyN") {
-          e.preventDefault();
-          add(ctx, "note");
-        }
-      }
-    }
-    document.addEventListener("keydown", quick);
-    return () => document.removeEventListener("keydown", quick);
-  });
   return (
     <div
       key={language}
@@ -292,10 +151,10 @@ export default function Hub({ initial }: { initial: Workspace }) {
       data-theme={theme}
       data-accent={prefs.accent}
       data-compact={prefs.compact === false ? undefined : true}
-      className={"summit s-shell" + (collapsed ? " folded" : "") + (drawer ? " drawer" : "")}
+      className={"summit s-shell" + (menu.collapsed ? " folded" : "") + (menu.drawer ? " drawer" : "")}
     >
-      {drawer && (
-        <button aria-label={uiText("Затвори менюто")} className="s-shade" onClick={() => slide(false)} />
+      {menu.drawer && (
+        <button aria-label={uiText("Затвори менюто")} className="s-shade" onClick={menu.closeMenu} />
       )}
       <Sidebar
         ctx={ctx}
@@ -303,9 +162,9 @@ export default function Hub({ initial }: { initial: Workspace }) {
         currentId={study?.course.id ?? (current?.kind === "card" && page === "labs" ? labs.topicOf(current)?.id : current?.id)}
         ordered={ordered}
         pinned={pinned}
-        close={() => slide(false)}
+        close={menu.closeMenu}
       />
-      <div className="s-content" inert={drawer}>
+      <div className="s-content" inert={menu.drawer}>
         <Header
           ctx={ctx}
           page={page}
@@ -315,13 +174,8 @@ export default function Hub({ initial }: { initial: Workspace }) {
           language={language}
           dark={theme === "dark"}
           mac={mac}
-          collapsed={collapsed}
-          toggleCollapsed={() => {
-            fold(!collapsed);
-            try {
-              localStorage.setItem("summit-folded", collapsed ? "0" : "1");
-            } catch {}
-          }}
+          collapsed={menu.collapsed}
+          toggleCollapsed={menu.toggleCollapsed}
         />
         <main className="s-page">
           {!modal && <Notice api={api} />}
@@ -352,7 +206,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
             />
           )}
         </main>
-        <MobileNav ctx={ctx} page={page} drawer={drawer} openMenu={() => slide(true)} />
+        <MobileNav ctx={ctx} page={page} drawer={menu.drawer} openMenu={menu.openMenu} />
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}
       {api.notice && !modal && (

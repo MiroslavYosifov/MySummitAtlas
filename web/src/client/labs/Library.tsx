@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import { edit } from "./common";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { LabList } from "./Topics";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 export function Library({ ctx }: { ctx: Context }) {
   return (
     <section className="lb-page">

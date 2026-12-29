@@ -3,20 +3,21 @@
 import { Fragment, useState } from "react";
 import { Plus, ArrowDownUp, Pin, SlidersHorizontal, X } from "lucide-react";
 import { Menu } from "../ui/Menu";
-import type { Context } from "./context";
-import { type Page } from "./pages";
+import type { Context } from "../core/context";
+import { type Page } from "../core/pages";
 import { homeBlocks, homeLayoutFor, type HomeBlock } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { Agenda, deadlines } from "./Agenda";
+import { Agenda, deadlines } from "../core/Agenda";
 import { LabSpotlight } from "./LabSpotlight";
 import { AtlasHero } from "./AtlasHero";
 import { Expedition, firstExpedition } from "./Expedition";
-import { Focus, selectedFocus } from "./Focus";
-import { useSort } from "../ui/ordering";
+import { Focus } from "./Focus";
+import { selectedFocus } from "../core/focus";
+import { useSort } from "../core/ordering";
 import { HomeTasks } from "./HomeTasks";
 import { Sign } from "../ui/Sign";
 import { SectionHeading } from "../ui/SectionHeading";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 
 export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => void }) {
   const { apps, open } = ctx;

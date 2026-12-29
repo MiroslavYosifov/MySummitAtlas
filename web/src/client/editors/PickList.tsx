@@ -1,7 +1,7 @@
 "use client";
 
 import { Star, Pin, Plus } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { Dialog } from "../ui/Dialog";
 import { t as uiText } from "../i18n";
 import { simID } from "@/shared/workspace/model";

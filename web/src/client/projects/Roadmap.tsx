@@ -12,15 +12,15 @@ import {
   Pencil,
   ArrowRight,
 } from "lucide-react";
-import { getPlanning, shiftPhase } from "./planning";
+import { getPlanning, shiftPhase } from "@/shared/domain/planning";
 import { t as uiText } from "../i18n";
 import { Empty } from "../ui/Empty";
 import { projectStats, type Project } from "@/shared/workspace/model";
-import { displayDate } from "../workspace/dates";
+import { displayDate } from "../i18n/format";
 import { commit } from "./savePlanning";
 import { Meter } from "../ui/Meter";
 import { TaskRow } from "./TaskRow";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Props = { ctx: Context; project: Project };
 

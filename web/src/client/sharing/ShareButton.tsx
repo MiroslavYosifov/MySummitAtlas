@@ -5,6 +5,8 @@ import { Dialog } from "../ui/Dialog";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { t } from "../i18n";
 import { shareRoute } from "@/shared/sharing";
+import { ApiFailure } from "../api/http";
+import { publish, revoke, shareStatus } from "../api/sharing";
 
 type Props = { target: string; name: string };
 export function ShareButton(props: Props) {
@@ -30,49 +32,30 @@ export function ShareDialog({ target, name, close }: Props & { close: () => void
     warn("");
     notify("");
     try {
-      const res = await fetch("/api/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          op,
-          target,
-          ...(op === "publish" ? { previous: token } : op === "revoke" ? { token } : {}),
-        }),
-      });
-      if (!res.ok) {
-        warn(
-          t(
-            res.status === 413
-              ? "Съдържанието е твърде голямо за един линк."
-              : res.status === 409
-                ? "Линкът е променен. Отвори отново прозореца."
-                : "Споделянето е недостъпно. Опитай отново.",
-          ),
-        );
-        return;
-      }
-      const data = await res.json();
+      const data = await (op === "revoke" ? revoke(target, token!) : publish(target, token ?? null));
       setToken(data.token);
       notify(
         t(op === "revoke" ? "Споделянето е спряно." : token ? "Копието е обновено." : "Линкът е готов."),
       );
-    } catch {
-      warn(t("Споделянето е недостъпно. Опитай отново."));
+    } catch (failure) {
+      const code = failure instanceof ApiFailure ? failure.code : undefined;
+      warn(
+        t(
+          code === "too_large"
+            ? "Съдържанието е твърде голямо за един линк."
+            : code === "conflict"
+              ? "Линкът е променен. Отвори отново прозореца."
+              : "Споделянето е недостъпно. Опитай отново.",
+        ),
+      );
     } finally {
       wait(false);
     }
   }
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/share", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({ op: "status", target }),
-    })
-      .then(async (res) => {
-        if (!res.ok) throw Error();
-        const data = await res.json();
+    shareStatus(target, controller.signal)
+      .then((data) => {
         if (!controller.signal.aborted) setToken(data.token);
       })
       .catch(() => {

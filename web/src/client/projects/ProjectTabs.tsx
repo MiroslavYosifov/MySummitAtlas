@@ -3,12 +3,12 @@
 import { type ReactNode, useState, useEffect } from "react";
 import { ListChecks, Settings2, GitFork, BookText } from "lucide-react";
 import { t as uiText } from "../i18n";
-import { projectRecords } from "./recordLinks";
+import { projectRecords } from "@/shared/domain/recordLinks";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
 import { Roadmap } from "./Roadmap";
 import { Decisions } from "./Decisions";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import type { Project } from "@/shared/workspace/model";
 
 type Props = { ctx: Context; project: Project };

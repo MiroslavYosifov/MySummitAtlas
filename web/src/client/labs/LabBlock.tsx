@@ -2,7 +2,7 @@
 import { lazy, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2, Sparkles, Pencil, Check } from "lucide-react";
 import { t } from "../i18n";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { Sketch, blankSketch, sketch } from "./Sketch";
 import type { useLessonAI } from "./LessonAI";
 const Block = lazy(() => import("../knowledge/Writing").then((m) => ({ default: m.Block })));

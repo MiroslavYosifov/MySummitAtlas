@@ -129,7 +129,7 @@ test("new workspaces and old favorites never show a separate planner", () => {
   }
   assert.ok(!updated({ ...old, url: "//example.com" }));
 });
-const { getPlanning, saveItem, dropItem, shiftPhase, withPlanning, withSimulationPlanning, collectDecisions } = await import("../src/client/projects/planning.ts");
+const { getPlanning, saveItem, dropItem, shiftPhase, withPlanning, withSimulationPlanning, collectDecisions } = await import("../src/shared/domain/planning.ts");
 test("independent projects can use the same local IDs and keep links through a save, reorder and removal", async () => {
   const base = {
     kind: "project",
@@ -203,7 +203,7 @@ test("existing simulation project preserves original task details and storage se
 });
 
 test("engineering library records resolve to their own project and preserve legacy links", async () => {
-  const { projectRecordOwner, projectRecordPath, projectRecords } = await import("../src/client/projects/recordLinks.ts");
+  const { projectRecordOwner, projectRecordPath, projectRecords } = await import("../src/shared/domain/recordLinks.ts");
   const { card } = await import("../src/shared/workspace/catalog.ts");
   const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
   const sim = { id: "project-sim" }, other = { id: "project-hardware" };

@@ -18,19 +18,20 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lessonTree, type LessonTree } from "@/shared/workspace/lessonTree";
 import { AddSubtopic, CompleteTopic, Subtopics, TopicHeading } from "./Subtopics";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 import { idFor, type Course, type Lesson } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
-import { topicNeighbors, keyFor, studyPath, type StudyLocation } from "./lessons";
-import { targets as allTargets } from "../workspace/navigation";
-import { effectiveGraph, saveLinks } from "../workspace/relations";
+import { topicNeighbors, keyFor, studyPath, type StudyLocation } from "@/shared/domain/lessons";
+import { targets as allTargets } from "../core/navigation";
+import { effectiveGraph, saveLinks } from "../core/relations";
 import { card, linked } from "@/shared/workspace/catalog";
 import { newTopic, looseLab } from "@/shared/labs/labTree";
 import { CardView } from "../knowledge/CardView";
 import { Dialog } from "../ui/Dialog";
 import { useBrowser } from "../useBrowser";
-import { byCreation, displayDate, localDay } from "../workspace/dates";
+import { byCreation, localDay } from "../core/dates";
+import { displayDate } from "../i18n/format";
 
 const Writer = lazy(() => import("../knowledge/Writing").then(({ Writer }) => ({ default: Writer })));
 const Reader = lazy(() => import("../knowledge/Writing").then(({ Reader }) => ({ default: Reader })));

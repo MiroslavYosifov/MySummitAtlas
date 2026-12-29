@@ -1,7 +1,8 @@
 "use client";
 
 import { coverImage, preview, type LabCover } from "@/shared/labs/types";
-import { request } from "./studio/client";
+import { ApiFailure } from "../api/http";
+import { changeCanvas, findCover } from "../api/labs";
 
 // The shape of the picture on a lab card.
 const WIDTH = 1040;
@@ -212,16 +213,18 @@ async function make({ card, canvas, revision, source }: NonNullable<LabCover["ca
   const image = await inTurn(() => attempt(`summit-cover-${canvas}-${revision}`, source));
   if (!image) return null;
   // If saving fails, the picture is still good for this visit and is made again on the next one.
-  await request("/api/labs", { op: "cover", card, canvas, revision, image, auto: true }).catch(() => {});
+  await changeCanvas({ op: "cover", card, canvas, revision, image, auto: true }).catch(() => {});
   return image;
 }
 
 /** The stored picture of a lab. With "auto" a missing one is made from the lab's first visualization. */
 export async function loadCover(cards: string[], auto: boolean, signal: AbortSignal) {
-  const query = new URLSearchParams(cards.map((id) => ["cover", id]));
-  const response = await fetch("/api/labs?" + query, { cache: "no-store", signal });
-  if (!response.ok) return null;
-  const { image, canvas }: LabCover = await response.json();
+  const found = await findCover(cards, signal).catch((error) => {
+    if (error instanceof ApiFailure) return null;
+    throw error;
+  });
+  if (!found) return null;
+  const { image, canvas } = found;
   if (image || !canvas || !auto) return image ?? null;
   const running = making.get(canvas.canvas) ?? make(canvas).finally(() => making.delete(canvas.canvas));
   making.set(canvas.canvas, running);

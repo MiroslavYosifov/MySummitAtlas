@@ -1,5 +1,5 @@
-import type { Milestone, Decision, Plan } from "@/shared/plan/model";
-import type { Planning, Project } from "@/shared/workspace/model";
+import type { Milestone, Decision, Plan } from "../plan/model";
+import type { Planning, Project } from "../workspace/model";
 
 export function getPlanning(project: Project): Planning {
   return project.planning ?? { milestones: [], decisions: [], nextMilestone: 1, nextDecision: 1 };

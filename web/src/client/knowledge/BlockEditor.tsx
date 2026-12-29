@@ -5,7 +5,7 @@ import { Pencil, ArrowDownUp, ArrowDown, ArrowUp, Trash2, Sparkles, GripVertical
 import { Dialog } from "../ui/Dialog";
 import { useDraft } from "../recovery/useDraft";
 import { t, uiLocale } from "../i18n";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { blocks, heading, joinBlocks } from "../labs/theoryBlocks";
 import { move } from "@/shared/workspace/catalog";
 import { useLessonAI } from "../labs/LessonAI";

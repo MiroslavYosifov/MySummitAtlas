@@ -1,10 +1,10 @@
 "use client";
 
 import { LayoutDashboard } from "lucide-react";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { t as uiText } from "../i18n";
 import { spaceIcons, spaceColors } from "../ui/icons";
-import { pageNames } from "./pages";
+import { pageNames } from "../core/pages";
 
 export function Jump({ ctx }: { ctx: Context }) {
   return (

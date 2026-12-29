@@ -3,7 +3,7 @@
 import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 import { t as uiText } from "../i18n";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import type { LabNode } from "@/shared/labs/labTree";
 import { ButtonIcon } from "../ui/ButtonIcon";
 

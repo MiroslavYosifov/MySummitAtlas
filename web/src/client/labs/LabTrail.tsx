@@ -1,9 +1,9 @@
 "use client";
 
 import { FlaskConical, ChevronRight } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { type Lab, type Topic, type LabNode } from "@/shared/labs/labTree";
-import { topicPath, activityTab } from "./paths";
+import { topicPath, activityTab } from "../core/labPaths";
 import type { Card } from "@/shared/workspace/catalog";
 import { t as uiText } from "../i18n";
 

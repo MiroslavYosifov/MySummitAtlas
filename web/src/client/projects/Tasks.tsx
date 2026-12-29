@@ -2,9 +2,9 @@
 
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { type Project, simID, stageBG } from "@/shared/workspace/model";
-import { getPlanning } from "./planning";
+import { getPlanning } from "@/shared/domain/planning";
 import { code, stages, type Stage } from "@/shared/plan/model";
 import { Head } from "../ui/PageHead";
 import { t as uiText } from "../i18n";

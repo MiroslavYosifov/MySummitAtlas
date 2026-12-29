@@ -2,11 +2,11 @@
 
 import { type ReactNode, useState, type FormEvent } from "react";
 import { Trash2, type LucideIcon } from "lucide-react";
-import type { Context } from "../workspace/context";
-import { Dialog } from "./Dialog";
+import type { Context } from "./context";
+import { Dialog } from "../ui/Dialog";
 import { t as uiText } from "../i18n";
-import { Notice } from "./Notice";
-import { ButtonIcon } from "./ButtonIcon";
+import { Notice } from "../ui/Notice";
+import { ButtonIcon } from "../ui/ButtonIcon";
 
 export function Form({
   icon,

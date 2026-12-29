@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { RefreshCw, Minus, Plus } from "lucide-react";
-import type { Context } from "../../workspace/context";
+import type { Context } from "../../core/context";
 import { questionTypes, type Question } from "@/shared/workspace/catalog";
 import { batchLimit } from "@/shared/labs/lesson";
 import { useLessonAI } from "../LessonAI";

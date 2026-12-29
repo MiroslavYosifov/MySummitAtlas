@@ -6,7 +6,7 @@ import { t as uiText } from "../i18n";
 import { Recovery } from "../recovery/Recovery";
 import { LibrarySizeSelect } from "../knowledge/LibrarySize";
 import { CheckField, Label, Shade } from "../ui/fields";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 export function SettingsFields({
   ctx,

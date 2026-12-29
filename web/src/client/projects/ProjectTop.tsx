@@ -5,11 +5,11 @@ import { ShareButton } from "../sharing/ShareButton";
 import { Ellipsis, Pencil, PinOff, Pin, Plus } from "lucide-react";
 import { RecordTime } from "../ui/RecordTime";
 import { type Project, projectStats, simID } from "@/shared/workspace/model";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { Sign } from "../ui/Sign";
 import { t as uiText } from "../i18n";
 import { Menu } from "../ui/Menu";
-import { FocusAction } from "../workspace/Focus";
+import { FocusAction } from "../core/focus";
 import { Meter } from "../ui/Meter";
 
 export function ProjectTop({ p, ctx }: { p: Project; ctx: Context }) {

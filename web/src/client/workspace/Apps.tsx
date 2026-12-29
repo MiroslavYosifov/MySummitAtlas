@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-import type { Context } from "./context";
+import type { Context } from "../core/context";
 import { Head } from "../ui/PageHead";
 import { t as uiText } from "../i18n";
 import { groupNames } from "@/shared/workspace/model";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { AppCard } from "./AppCard";
 import { Empty } from "../ui/Empty";
 

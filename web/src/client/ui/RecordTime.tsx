@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock3, Pencil } from "lucide-react";
-import { displayTime } from "../workspace/dates";
+import { displayTime } from "../i18n/format";
 import { useBrowser } from "../useBrowser";
 import { currentLanguage, t } from "../i18n";
 

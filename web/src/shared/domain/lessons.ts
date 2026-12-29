@@ -1,6 +1,6 @@
-import type { LessonTree } from "@/shared/workspace/lessonTree";
-import type { Course, Lesson } from "@/shared/workspace/model";
-import { type Card, type Graph, linked } from "@/shared/workspace/catalog";
+import type { LessonTree } from "../workspace/lessonTree";
+import type { Course, Lesson } from "../workspace/model";
+import { type Card, type Graph, linked } from "../workspace/catalog";
 
 export const keyFor = (c: Course, l: Lesson) => c.id + ":" + l.id;
 

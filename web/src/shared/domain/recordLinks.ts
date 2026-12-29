@@ -1,5 +1,5 @@
-import type { Card, Graph } from "@/shared/workspace/catalog";
-import { simID, type Project } from "@/shared/workspace/model";
+import type { Card, Graph } from "../workspace/catalog";
+import { simID, type Project } from "../workspace/model";
 
 export type ProjectRecordKind = "decision" | "doc";
 export function projectRecordOwner(c: Card, projects: Project[], graph: Graph) {

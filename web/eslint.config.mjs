@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // Folders each layer must not import from. See docs/ARCHITECTURE.md.
-const boundary = (layer, forbidden) => ({
+const boundary = (layer, forbidden, extra = []) => ({
   files: [`src/${layer}/**/*.{ts,tsx}`],
   rules: {
     "no-restricted-imports": [
@@ -14,16 +14,41 @@ const boundary = (layer, forbidden) => ({
             regex: `^(@/|(\\.\\./)+)(${forbidden.join("|")})(/|$)`,
             message: `${layer}/ must not import from ${forbidden.join(", ")}.`,
           },
+          ...extra,
         ],
       },
     ],
   },
 });
 
+// Inside the client: workspace → sections → core → ui → shared. A folder lists what it may use above itself.
+const outsideClient = ["app", "server", "proxy"];
+const clientFolder = (folder, allowed) =>
+  boundary(`client/${folder}`, outsideClient, [
+    {
+      regex: `^\\.\\./(?!(${allowed.join("|")})(/|$))`,
+      message: `client/${folder}/ may import only from ${allowed.join(", ")} and shared.`,
+    },
+  ]);
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  boundary("client", ["app", "server", "proxy"]),
+  boundary("client", outsideClient, [
+    { regex: "^(\\.\\./)+workspace(/|$)", message: "Sections must not depend on the workspace shell. Use core/." },
+  ]),
+  boundary("client/workspace", outsideClient),
+  clientFolder("i18n", ["shared"]),
+  clientFolder("ui", ["i18n", "useBrowser"]),
+  clientFolder("api", ["i18n"]),
+  clientFolder("core", ["i18n", "useBrowser", "ui", "api"]),
+  {
+    files: ["src/client/**/*.{ts,tsx}"],
+    ignores: ["src/client/api/**"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: "Send requests from client/api/." }],
+    },
+  },
   boundary("server", ["app", "client", "proxy"]),
   boundary("shared", ["app", "client", "server", "proxy"]),
   {

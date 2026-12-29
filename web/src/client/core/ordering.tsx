@@ -2,12 +2,12 @@
 
 import { ArrowDownUp, GripVertical, ChevronUp, ChevronDown } from "lucide-react";
 import { useRef, useState, type PointerEvent } from "react";
-import type { Context, ExtraModal } from "../workspace/context";
+import type { Context, ExtraModal } from "./context";
 import { type OrderKey, move } from "@/shared/workspace/catalog";
-import { ButtonIcon } from "./ButtonIcon";
+import { ButtonIcon } from "../ui/ButtonIcon";
 import { t as uiText } from "../i18n";
-import { Dialog } from "./Dialog";
-import { Notice } from "./Notice";
+import { Dialog } from "../ui/Dialog";
+import { Notice } from "../ui/Notice";
 
 export function OrderButton({
   ctx,

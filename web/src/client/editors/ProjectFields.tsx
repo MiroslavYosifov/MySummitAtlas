@@ -4,7 +4,7 @@ import type { Project } from "@/shared/workspace/model";
 import { t as uiText } from "../i18n";
 import { Palette } from "lucide-react";
 import { CheckField, FormSection, Label } from "../ui/fields";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { DetailsFields, NameFields, PinField } from "./itemFields";
 
 export function ProjectFields({

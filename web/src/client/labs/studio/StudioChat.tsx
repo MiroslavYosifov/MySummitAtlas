@@ -41,6 +41,7 @@ const checks: Record<CheckState, string> = {
 };
 import { ModelPicker, type Picking } from "./ModelPicker";
 import { models, rates, type Model } from "@/shared/labs/models";
+import { checkModel } from "../../api/labs";
 function ModelStatus({ open, model }: { open: () => void; model: Model }) {
   const [status, report] = useState<CheckState>("checking");
   const [attempt, retry] = useState(0);
@@ -49,16 +50,8 @@ function ModelStatus({ open, model }: { open: () => void; model: Model }) {
     const { signal } = controller;
     async function check() {
       try {
-        const res = await fetch("/api/labs", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-          body: JSON.stringify({ op: "check", model }),
-          signal,
-        });
-        const status = ((await res.json()) as { status?: ModelCheck } | null)?.status;
-        if (!signal.aborted)
-          report(res.ok && status && Object.hasOwn(checks, status) ? status : "unreachable");
+        const status = (await checkModel(model, signal))?.status;
+        if (!signal.aborted) report(status && Object.hasOwn(checks, status) ? status : "unreachable");
       } catch {
         if (!signal.aborted) report("unreachable");
       }

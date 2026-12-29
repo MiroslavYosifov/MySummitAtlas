@@ -1,6 +1,6 @@
 "use client";
 
-import type { Modal, Context } from "./context";
+import type { Modal, Context } from "../core/context";
 import { WidgetEditor } from "../boards/WidgetEditor";
 import { Editor } from "../editors/Editor";
 import { PickList } from "../editors/PickList";
@@ -9,8 +9,8 @@ import { QuickAdd } from "../knowledge/QuickAdd";
 import { isQuickCard } from "../knowledge/quickRecord";
 import { LabNodeEditor } from "../labs/LabNodeEditor";
 import { PlanEditor } from "../projects/PlanEditor";
-import { ConnectDialog } from "../ui/Connections";
-import { OrderDialog } from "../ui/ordering";
+import { ConnectDialog } from "../core/Connections";
+import { OrderDialog } from "../core/ordering";
 import { FocusPicker } from "./Focus";
 import { Finder } from "./Finder";
 

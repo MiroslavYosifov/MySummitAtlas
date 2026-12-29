@@ -2,8 +2,8 @@
 
 import { lazy, Suspense } from "react";
 import { Sparkles } from "lucide-react";
-import type { Context } from "../../workspace/context";
-import { labActivity, studioPath } from "../paths";
+import type { Context } from "../../core/context";
+import { labActivity, studioPath } from "../../core/labPaths";
 import { t as uiText } from "../../i18n";
 import type { Card } from "@/shared/workspace/catalog";
 

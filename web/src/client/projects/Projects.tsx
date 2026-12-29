@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Plus, Pencil, ExternalLink } from "lucide-react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import { type Project, projectStats, simID } from "@/shared/workspace/model";
-import { byCreation, displayDate } from "../workspace/dates";
+import { byCreation } from "../core/dates";
+import { displayDate } from "../i18n/format";
 import { DateOrder } from "../ui/DateOrder";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { t as uiText } from "../i18n";
 import { ProgressCard } from "../ui/ProgressCard";
 import { RecordTime } from "../ui/RecordTime";
@@ -15,7 +16,7 @@ import { Empty } from "../ui/Empty";
 import { ProjectTabs } from "./ProjectTabs";
 import { ProjectRecords } from "./ProjectRecords";
 import { Tasks } from "./Tasks";
-import { Connections } from "../ui/Connections";
+import { Connections } from "../core/Connections";
 
 export function Projects({
   ctx,

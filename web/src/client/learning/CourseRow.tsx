@@ -2,8 +2,8 @@
 
 import type { Course } from "@/shared/workspace/model";
 import { lessonTree } from "@/shared/workspace/lessonTree";
-import { studyPath } from "./lessons";
-import type { Context } from "../workspace/context";
+import { studyPath } from "@/shared/domain/lessons";
+import type { Context } from "../core/context";
 import { Sign } from "../ui/Sign";
 import { Meter } from "../ui/Meter";
 import { t as uiText } from "../i18n";

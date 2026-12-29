@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AppWindow, FolderKanban, GraduationCap, ListChecks, Trash2 } from "lucide-react";
 import { type AppLink, type Course, type Project, type WorkTask, type Preferences, simID, simAppID, normalizeLink } from "@/shared/workspace/model";
-import type { Modal, ExtraModal, Context } from "../workspace/context";
+import type { Modal, ExtraModal, Context } from "../core/context";
 import { taskId, linked } from "@/shared/workspace/catalog";
 import { t as uiText } from "../i18n";
 import { useDraft } from "../recovery/useDraft";
@@ -12,7 +12,7 @@ import { plannerPath } from "@/shared/routes";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
 import { ButtonIcon } from "../ui/ButtonIcon";
-import { LinkList } from "../ui/Connections";
+import { LinkList } from "../core/Connections";
 import { AppFields } from "./AppFields";
 import { CourseFields } from "./CourseFields";
 import { ProjectFields } from "./ProjectFields";

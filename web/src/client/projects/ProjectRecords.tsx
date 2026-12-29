@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { type Project, idFor } from "@/shared/workspace/model";
-import { type ProjectRecordKind, projectRecords } from "./recordLinks";
+import { type ProjectRecordKind, projectRecords } from "@/shared/domain/recordLinks";
 import { CardView } from "../knowledge/CardView";
 import { t as uiText } from "../i18n";
 import { labels, card } from "@/shared/workspace/catalog";
-import { OrderButton } from "../ui/ordering";
+import { OrderButton } from "../core/ordering";
 import { CardTile } from "../knowledge/CardTile";
 import { Empty } from "../ui/Empty";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Ctx = { ctx: Context };
 

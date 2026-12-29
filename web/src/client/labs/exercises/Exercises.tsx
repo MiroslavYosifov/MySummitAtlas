@@ -7,9 +7,9 @@ import { card, type Card, statuses } from "@/shared/workspace/catalog";
 import { idFor } from "@/shared/workspace/model";
 import type { Topic } from "@/shared/labs/labTree";
 import { t } from "../../i18n";
-import type { Context } from "../../workspace/context";
+import type { Context } from "../../core/context";
 import { savedQuestions, questionFields } from "../../learning/questionRules";
-import { OrderButton } from "../../ui/ordering";
+import { OrderButton } from "../../core/ordering";
 import { mistakes, modes } from "./rules";
 import { Progress, Player } from "./Player";
 

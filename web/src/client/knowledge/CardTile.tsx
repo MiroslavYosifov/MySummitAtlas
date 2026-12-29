@@ -6,16 +6,16 @@ import { Sparkles, PinOff, Pin, Pencil, Trash2 } from "lucide-react";
 import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { totals } from "@/shared/workspace/model";
-import { displayDate } from "../workspace/dates";
+import { displayDate } from "../i18n/format";
 import { markdownPreview } from "../ui/markdownPreview";
 import { LibraryCard } from "./LibraryCard";
 import { Tile } from "../ui/Tile";
 import { t as uiText } from "../i18n";
-import { visit } from "../workspace/navigation";
-import { supportsStudio, studioPath } from "../labs/paths";
+import { visit } from "../core/navigation";
+import { supportsStudio, studioPath } from "../core/labPaths";
 import { ButtonIcon } from "../ui/ButtonIcon";
 import { Meter } from "../ui/Meter";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 
 type Ctx = { ctx: Context };
 

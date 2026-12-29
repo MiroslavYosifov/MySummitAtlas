@@ -9,7 +9,7 @@ const { card } = await import("../src/shared/workspace/catalog.ts");
 const { saveEntry } = await import("../src/server/workspace/service.ts");
 const { savePlan } = await import("../src/server/plan/service.ts");
 const { seed } = await import("../src/server/plan/seed.ts");
-const { addedBetween, byCreation } = await import("../src/client/workspace/dates.ts");
+const { addedBetween, byCreation } = await import("../src/client/core/dates.ts");
 const { withTags, availableTags, hasTags } = await import("../src/client/knowledge/tags.ts");
 
 test("library tags preserve spelling and match all selected tags without case or hash sensitivity", () => {

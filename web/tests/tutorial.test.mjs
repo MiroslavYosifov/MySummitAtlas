@@ -12,7 +12,7 @@ const { materialize, defaults } = await import("../src/shared/workspace/model.ts
 const { linkIndex, checkReferences } = await import("../src/shared/workspace/references.ts");
 const { savedQuestions } = await import("../src/client/learning/questionRules.ts");
 const { isCorrect, validate } = await import("../src/client/labs/exercises/rules.ts");
-const { effectiveGraph } = await import("../src/client/workspace/relations.ts");
+const { effectiveGraph } = await import("../src/client/core/relations.ts");
 const { linked } = await import("../src/shared/workspace/catalog.ts");
 const { registrationLanguage } = await import("../src/shared/registration.ts");
 

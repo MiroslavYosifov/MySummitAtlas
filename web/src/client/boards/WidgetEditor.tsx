@@ -2,7 +2,7 @@
 
 import { PanelsTopLeft } from "lucide-react";
 import { useState } from "react";
-import type { Context } from "../workspace/context";
+import type { Context } from "../core/context";
 import {
   type Board,
   type Widget,
@@ -14,10 +14,10 @@ import {
 import { idFor, stageBG } from "@/shared/workspace/model";
 import { clean, StepFields } from "../ui/StepFields";
 import { t as uiText } from "../i18n";
-import { Form } from "../ui/RecordForm";
+import { Form } from "../core/RecordForm";
 import { Label, Shade, CheckField } from "../ui/fields";
 import { widgetTitle } from "./widgetTitle";
-import { Choose } from "../ui/Connections";
+import { Choose } from "../core/Connections";
 
 export function WidgetEditor({
   ctx,

@@ -40,13 +40,12 @@ export function CourseRoute({
   open: (lesson?: Lesson) => void;
   actions: ReactNode;
 }) {
-  const { ordered, stats } = lessonTree(course.lessons);
-  const next = ordered.find((lesson) => !lesson.done);
+  const { next, stats } = lessonTree(course.lessons);
   const prompt = !stats.total
     ? t("Добави първата си тема")
     : !next
       ? t("Завършена пътека")
-      : stats.done
+      : course.lessons.some((lesson) => lesson.done)
         ? t("Продължи")
         : t("Започни");
   return (

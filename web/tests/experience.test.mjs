@@ -145,6 +145,7 @@ test("home map uses real completion, opens a leaf and honors the focused lesson"
     name: "First",
     tone: "blue",
     lessons: [
+      { id: "first", name: "Climbed", done: true },
       { id: "parent", name: "Parent", done: false },
       { id: "one", name: "Done", parentId: "parent", done: true },
       { id: "two", name: "Next leaf", parentId: "parent", done: false },
@@ -158,7 +159,7 @@ test("home map uses real completion, opens a leaf and honors the focused lesson"
   };
   const html = map([a, b]);
   assert.match(html, /Next leaf/);
-  assert.match(html, /1 от 3/);
+  assert.match(html, /1 от 2/);
   assert.equal(html.match(/class="climbed"/g).length, 1);
   assert.match(map([a, b], ["course-b:target"]), /Priority/);
   assert.match(map([]), /Нова учебна пътека/);

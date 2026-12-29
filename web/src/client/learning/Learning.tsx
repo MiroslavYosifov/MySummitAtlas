@@ -23,7 +23,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
   const [topic, add] = useState("");
   const [confirm, reset] = useState(false);
   if (!study) {
-    const all = ctx.courses.flatMap((course) => course.lessons);
+    const all = ctx.courses.flatMap((course) => course.lessons.filter((lesson) => !lesson.parentId));
     const completed = all.filter((lesson) => lesson.done).length;
     return (
       <>
@@ -171,7 +171,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
                     {uiText("Учебен ресурс")}
                   </a>
                 )}
-                {!!stats.done && (
+                {c.lessons.some((lesson) => lesson.done) && (
                   <button type="button" className="s-link" onClick={() => reset(true)}>
                     {uiText("Изчисти отметките")}
                   </button>

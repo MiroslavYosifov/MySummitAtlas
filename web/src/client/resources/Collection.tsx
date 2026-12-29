@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Folder,
   FolderPlus,
+  Inbox,
   Pencil,
   Search,
   Trash2,
@@ -367,7 +368,11 @@ export function Collection<T extends Filed>({
               return (
                 <div key={f.id}>
                   <button type="button" title={f.name} onClick={() => ctx.go(section, paths.folder(f.id))}>
-                    <Folder size={18} aria-hidden="true" />
+                    {f.id === defaultFolder.id ? (
+                      <Inbox size={18} aria-hidden="true" />
+                    ) : (
+                      <Folder size={18} aria-hidden="true" />
+                    )}
                     <span>{f.name}</span>
                     <small>{count(f.id)}</small>
                   </button>

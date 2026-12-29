@@ -29,10 +29,12 @@ const CodeTools = lazy(() => import("./CodeTools"));
 
 export default function LabStudio({
   card,
+  labName,
   initialCanvas,
   newSlot,
 }: {
   card: Card;
+  labName?: string;
   initialCanvas?: string;
   newSlot: HTMLElement | null;
 }) {
@@ -51,6 +53,7 @@ export default function LabStudio({
   }
   const studio = useStudio({
     card,
+    labName,
     initialCanvas,
     onChat: (open, focus) => (open && focus ? openChat() : setChatOpen(open)),
   });

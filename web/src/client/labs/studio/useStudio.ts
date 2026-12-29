@@ -17,6 +17,15 @@ export type StudioModal = "create" | "rename" | "remove" | null;
 
 const sourceOf = (s: LabState | null) => activeVersion(s?.active)?.source || "";
 
+const firstTitle = (card: Card) => card.name.slice(0, 64);
+
+/** The first canvas is named after its lab. Until it gets its own name, it follows the lab. */
+export function withLabName(state: LabState, card: Card, labName?: string): LabState {
+  const named = <T extends { title: string }>(canvas: T): T =>
+    labName && canvas.title === firstTitle(card) ? { ...canvas, title: labName.slice(0, 64) } : canvas;
+  return { ...state, items: state.items.map(named), active: state.active && named(state.active) };
+}
+
 /** Pick the fields of one action. The card, canvas and revision are added from the open canvas. */
 type Fields<A> = A extends { op: string } ? Omit<A, "card" | "canvas" | "revision"> : never;
 
@@ -26,14 +35,16 @@ type Fields<A> = A extends { op: string } ? Omit<A, "card" | "canvas" | "revisio
  */
 export function useStudio({
   card,
+  labName,
   initialCanvas,
   onChat,
 }: {
   card: Card;
+  labName?: string;
   initialCanvas?: string;
   onChat: (open: boolean, focus?: boolean) => void;
 }) {
-  const [state, set] = useState<LabState | null>(null),
+  const [saved, set] = useState<LabState | null>(null),
     [busy, lock] = useState(true),
     [error, warn] = useState("");
   const [panel, show] = useState<Panel>("preview"),
@@ -50,6 +61,7 @@ export function useStudio({
     [copied, mark] = useState(false);
   const pendingAction = useRef(false),
     controller = useRef<AbortController | null>(null);
+  const state = saved && withLabName(saved, card, labName);
   const active = state?.active,
     src = sourceOf(state),
     dirty = draft !== src,
@@ -151,7 +163,7 @@ export function useStudio({
   const create = (title: string) =>
     changeCanvas({ op: "create", card: card.id, canvas: crypto.randomUUID(), revision: 0, title });
   /** The first message or save in an empty lab creates its canvas. */
-  const ensure = async () => (active ? state : create(card.name.slice(0, 64)));
+  const ensure = async () => (active ? state : create(firstTitle(card)));
 
   function load(canvas?: string) {
     if (!discard()) return;

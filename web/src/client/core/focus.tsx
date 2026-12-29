@@ -18,7 +18,7 @@ export function choices(ctx: Context) {
       run: () => ctx.visitProject(p),
     })),
     ...ctx.courses.flatMap((c) => {
-      const next = lessonTree(c.lessons).ordered.find((l) => !l.done);
+      const { next } = lessonTree(c.lessons);
       return [
         {
           id: c.id,

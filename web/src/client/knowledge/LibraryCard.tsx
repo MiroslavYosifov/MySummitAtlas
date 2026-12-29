@@ -157,12 +157,10 @@ export function LibraryCard({
         <CardTime createdAt={item.createdAt} updatedAt={item.updatedAt} />
       </button>
       <div className="library-foot">
-        {link ? (
+        {link && (
           <button className="entry-link" title={link.name} onClick={link.run}>
             {link.name}
           </button>
-        ) : (
-          <span>{t("Без връзка")}</span>
         )}
       </div>
       {actions}

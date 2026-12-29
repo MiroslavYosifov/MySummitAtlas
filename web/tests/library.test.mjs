@@ -156,3 +156,13 @@ test("Quick notes derive a short title without dropping long lines or Markdown",
   assert.equal(noteText("", long).details, long);
   assert.deepEqual(noteText("", "## Header\nBody"), { name: "Header", details: "## Header\nBody" });
 });
+
+test("the first canvas follows the name of its lab until it is renamed", async () => {
+  const { withLabName } = await import("../src/client/labs/studio/useStudio.ts");
+  const owner = card("card-lab", "simulator", "Old");
+  const state = { items: [{ canvas: "1", title: "Old" }, { canvas: "2", title: "Mine" }], active: { canvas: "1", title: "Old" } };
+  const named = withLabName(state, owner, "Human Brain");
+  assert.deepEqual(named.items.map((x) => x.title), ["Human Brain", "Mine"]);
+  assert.equal(named.active.title, "Human Brain");
+  assert.equal(withLabName(state, owner).active.title, "Old");
+});

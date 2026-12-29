@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownUp, Grid2X2, LayoutGrid, Rows3 } from "lucide-react";
-import { groups, labels, type Kind } from "@/shared/workspace/catalog";
+import { groups, labels } from "@/shared/workspace/catalog";
 import { defaultLibrarySize, librarySizes } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
 import { defaultFolder } from "../core/folders";
@@ -10,18 +10,11 @@ import { add, targets } from "../core/navigation";
 import { effectiveGraph } from "../core/relations";
 import { t } from "../i18n";
 import { Collection, ViewChoice } from "../resources/Collection";
-import { ResourceActionMenu } from "../resources/ResourceActions";
+import { folderHandlers } from "../resources/handlers";
 import { CardTile } from "./CardTile";
 import { sizeNames } from "./LibrarySize";
 
 const types = groups.knowledge;
-const allLabels: Partial<Record<Kind, string>> = {
-  sheet: "Всички справочници",
-  note: "Всички бележки",
-  book: "Всички книги",
-  resource: "Всички ресурси",
-  exercise: "Всички упражнения",
-};
 const sizeIcons = { large: Grid2X2, medium: LayoutGrid, small: Rows3 };
 
 /** The first linked record of every card. */
@@ -38,17 +31,18 @@ function firstLinks(ctx: Context) {
   return links;
 }
 
-/** The address is `<type>`, `<type>~folders`, `<type>~default` or `<type>~<folder>`. */
+/** The address is `<type>`, `all`, `all~folders`, `all~default` or `all~<folder>`. */
 export function KnowledgeLibrary({ ctx, detail }: { ctx: Context; detail: string }) {
   const [route, place = ""] = detail.split("~");
   const type = types.find((kind) => kind === route);
-  const base = type ?? "all";
-  const made = ctx.folders.find((f) => f.id === place);
-  const folder = made ?? (place === defaultFolder.id ? defaultFolder : undefined);
+  const folder =
+    ctx.folders.find((f) => f.id === place) ?? (place === defaultFolder.id ? defaultFolder : undefined);
   // The address of a deleted folder opens the list of folders.
   const byFolder = !folder && !!place;
-  const items = ctx.cards.filter((c) => (type ? c.type === type : types.includes(c.type)));
-  const title = t(type ? labels[type][0] : pageNames.knowledge);
+  const records = ctx.cards.filter((c) => types.includes(c.type));
+  // Folders hold records of every type.
+  const items = type && !place ? records.filter((c) => c.type === type) : records;
+  const title = t(pageNames.knowledge);
   const links = firstLinks(ctx);
   const size = ctx.prefs.librarySize ?? defaultLibrarySize;
   const { saving } = ctx.api;
@@ -60,13 +54,13 @@ export function KnowledgeLibrary({ ctx, detail }: { ctx: Context; detail: string
       folder={folder}
       byFolder={byFolder}
       title={title}
-      allLabel={t((type && allLabels[type]) ?? "Всички записи")}
+      allLabel={t("Всички записи")}
       defaultOrder="Ръчен ред"
       create={{
-        label: t(type ? labels[type][2] : "Нов запис"),
-        run: (id) => add(ctx, type ?? "note", id),
+        label: t(type && !place ? labels[type][2] : "Нов запис"),
+        run: (id) => add(ctx, (!place && type) || "note", id),
       }}
-      paths={{ all: base, folders: base + "~folders", folder: (id) => base + "~" + id }}
+      paths={{ all: "all", folders: "all~folders", folder: (id) => "all~" + id }}
       text={(c) =>
         [
           c.name,
@@ -78,24 +72,16 @@ export function KnowledgeLibrary({ ctx, detail }: { ctx: Context; detail: string
           ...c.steps.map((s) => s.name),
         ].join(" ")
       }
-      kinds={(["all", ...types] as const).map((kind) => ({
+      tabs={(["all", ...types] as const).map((kind) => ({
         name: t(kind === "all" ? "Всички" : labels[kind][0]),
-        current: kind === base,
-        open: () => ctx.go("knowledge", kind + (byFolder ? "~folders" : "")),
+        count: kind === "all" ? records.length : records.filter((c) => c.type === kind).length,
+        current: kind === (type ?? "all"),
+        open: () => ctx.go("knowledge", kind, true),
       }))}
-      actions={
-        made && (
-          <ResourceActionMenu
-            ctx={ctx}
-            name={made.name}
-            handlers={{
-              edit: () => ctx.open({ type: "folder", entry: made }),
-              delete: () => ctx.open({ type: "folder", entry: made, removing: true }),
-            }}
-            labels={{ edit: "Преименувай" }}
-          />
-        )
-      }
+      actions={(id) => {
+        const entry = ctx.folders.find((f) => f.id === id);
+        return entry && folderHandlers(ctx, entry);
+      }}
       customView={size !== defaultLibrarySize}
       view={(close) => (
         <>

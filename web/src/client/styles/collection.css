@@ -27,33 +27,6 @@
 .summit .collection-head h1 {
   margin-right: auto;
 }
-/* The button that adds a record is always the last one. */
-.collection-head > .resource-actions {
-  order: 0;
-  margin-left: 0;
-}
-.collection-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-}
-.collection-kind svg {
-  flex: none;
-  margin-top: 5px;
-  color: var(--muted);
-}
-.collection-kind:is(:hover, [aria-expanded="true"]) svg {
-  color: var(--accent);
-}
-.collection-head h1 .s-popup {
-  right: auto;
-  left: 0;
-  font-family: Hubinter, Arial, sans-serif;
-  letter-spacing: -0.016em;
-}
 .collection-tool {
   gap: 7px;
   min-height: 36px;
@@ -83,6 +56,9 @@
 .collection-bar {
   justify-content: space-between;
   gap: 10px 16px;
+  margin-bottom: 18px;
+}
+.collection-bar:has(+ .collection-tabs) {
   margin-bottom: 10px;
 }
 .collection-bar[data-folders="true"] {
@@ -230,25 +206,31 @@
   column-gap: 28px;
   margin-bottom: 28px;
 }
-.folder-rows button {
+.folder-rows > div {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+.folder-rows > div > button {
+  flex: 1;
   justify-content: flex-start;
   gap: 11px;
   min-width: 0;
   min-height: 48px;
   padding: 0 4px;
-  border-bottom: 1px solid var(--border);
   text-align: left;
   font-size: 15px;
   font-weight: 560;
 }
-.folder-rows button:hover {
+.folder-rows > div > button:hover {
   color: var(--accent);
 }
-.folder-rows svg {
+.folder-rows > div > button svg {
   flex: none;
   color: var(--muted);
 }
-.folder-rows span {
+.folder-rows > div > button span {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -259,6 +241,10 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
+}
+.folder-delete,
+.folder-delete:hover {
+  color: light-dark(#c44153, var(--danger));
 }
 .folder-hint {
   margin-top: 16px;
@@ -343,8 +329,20 @@
   .collection-tags {
     flex-wrap: nowrap;
   }
-  .collection-add-folder {
+  .collection-add-folder,
+  .folder-action span {
     display: none;
+  }
+  .summit .collection-head:has(.folder-action) h1 {
+    flex-basis: 100%;
+  }
+  .collection-head:has(.folder-action) .s-btn {
+    margin-left: auto;
+  }
+  .folder-action {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
   }
   .folder-rows {
     margin-bottom: 6px;

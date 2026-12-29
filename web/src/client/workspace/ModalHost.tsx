@@ -27,7 +27,6 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
       key={modal.entry.id}
       ctx={ctx}
       entry={modal.entry}
-      pendingTopic={modal.pendingTopic}
       link={modal.link}
       removing={modal.removing}
     />
@@ -37,7 +36,14 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
   ) : modal.type === "record" ? (
     <RecordEditor ctx={ctx} generate={modal.generate} entry={modal.entry} link={modal.link} removing={modal.removing} study={modal.study} />
   ) : modal.type === "folder" ? (
-    <FolderEditor key={modal.entry.id} ctx={ctx} entry={modal.entry} removing={modal.removing} />
+    <FolderEditor
+      key={modal.entry.id}
+      ctx={ctx}
+      entry={modal.entry}
+      removing={modal.removing}
+      pendingTopic={modal.pendingTopic}
+      link={modal.link}
+    />
   ) : modal.type === "move" ? (
     <MoveDialog key={modal.item.id} ctx={ctx} item={modal.item} />
   ) : modal.type === "connect" ? (

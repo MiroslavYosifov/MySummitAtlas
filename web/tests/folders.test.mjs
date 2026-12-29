@@ -143,13 +143,14 @@ test("the knowledge base shows everything, the folders, or one folder", () => {
   ]);
   const html = (detail) => renderToStaticMarkup(createElement(KnowledgeLibrary, { ctx: w.context(), detail }));
   const all = html("note");
-  assert.match(all, /Всички бележки/);
+  assert.match(all, /aria-pressed="true">Бележки <small>2</);
+  assert.match(all, /Всички <small>3</);
+  assert.match(all, /Книги <small>1</);
   assert.match(all, />Memory</);
   assert.ok(all.includes("inside") && all.includes("outside") && !all.includes("tome"));
-  assert.match(all, /Без връзка <small>2</);
-  assert.doesNotMatch(all, /First|Закачени/);
+  assert.doesNotMatch(all, /First|Свързани/);
 
-  const folders = html("note~folders");
+  const folders = html("all~folders");
   assert.match(folders, /First<\/span><small>1</);
   assert.match(folders, /Empty one<\/span><small>0</);
   assert.match(folders, /Default<\/span><small>1</);
@@ -157,18 +158,21 @@ test("the knowledge base shows everything, the folders, or one folder", () => {
   // Filters, tabs and tags are only for the list of everything.
   assert.match(all, /collection-tools/);
   assert.doesNotMatch(folders, /collection-(tools|tabs|tags)/);
-  // Holds only books, so it is not listed among notes.
-  assert.doesNotMatch(folders, /Shelf/);
-  assert.match(html("all~folders"), /Shelf/);
+  // Folders hold every type, so an old address of one type shows them all.
+  assert.match(folders, /Shelf/);
+  assert.match(html("note~folders"), /Shelf/);
+  assert.equal(folders.match(/resource-more/g).length, 3);
 
   const open = html("all~folder-one");
   assert.match(open, /<h1>First<\/h1>/);
   assert.ok(open.includes("inside") && !open.includes("outside"));
   assert.match(open, /collection-switch/);
+  assert.match(open, /Изтрий папката/);
   assert.doesNotMatch(open, /collection-(tools|tabs|tags)/);
 
   const rest = html("all~default");
   assert.match(rest, /<h1>Default<\/h1>/);
+  assert.doesNotMatch(rest, /Изтрий папката/);
   assert.ok(rest.includes("outside") && !rest.includes("inside"));
   // The address of a deleted folder opens the list.
   assert.match(html("all~folder-gone"), /folder-rows/);

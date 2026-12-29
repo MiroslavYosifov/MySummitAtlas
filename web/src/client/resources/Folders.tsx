@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Folder as FolderIcon, FolderPlus } from "lucide-react";
+import type { Lab, Topic } from "@/shared/labs/labTree";
 import type { Folder } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
 import type { Context } from "../core/context";
@@ -168,35 +169,44 @@ export function MoveDialog({ ctx, item }: { ctx: Context; item: Filed }) {
   );
 }
 
-/** Adds, renames or deletes a folder of the knowledge base. */
+/** Adds, renames or deletes a folder of the knowledge base or labs. */
 export function FolderEditor({
   ctx,
   entry,
   removing = false,
+  pendingTopic,
+  link,
 }: {
   ctx: Context;
-  entry: Folder;
+  entry: Folder | Lab;
   removing?: boolean;
+  pendingTopic?: Topic;
+  link?: string;
 }) {
   const { api } = ctx;
-  const existing = ctx.folders.some((f) => f.id === entry.id);
+  const section = entry.kind === "lab" ? "labs" : "knowledge";
+  const existing = foldersIn(ctx, section).some((f) => f.id === entry.id);
   const [name, setName] = useState(entry.name);
   const [issue, warn] = useState("");
-  const count = ctx.cards.filter((c) => c.folder === entry.id).length;
-  const backup = useDraft(existing ? entry.id : "new-folder", entry, { ...entry, name }, (d) => setName(d.name));
+  const labs = section === "labs" ? ctx.labs.children(entry.id) : [];
+  const count = section === "labs" ? labs.length : ctx.cards.filter((c) => c.folder === entry.id).length;
+  const backup = useDraft(existing ? entry.id : section === "labs" ? "new-lab" : "new-folder", entry, { ...entry, name }, (d) => setName(d.name));
   async function save() {
-    const problem = folderProblem(ctx, "knowledge", name, entry.id);
+    const problem = folderProblem(ctx, section, name, entry.id);
     if (problem) return warn(t(problem));
     if (!(await api.store({ ...entry, name: name.trim() }, t(existing ? "Промените са запазени" : "Папката е създадена"))))
       return;
     backup.clear();
     if (existing) ctx.open(null);
-    else ctx.go("knowledge", "all~" + entry.id);
+    else if (pendingTopic) ctx.open({ type: "labNode", entry: { ...pendingTopic, labId: entry.id }, link });
+    else ctx.go(section, section === "labs" ? entry.id : "all~" + entry.id);
   }
   async function remove() {
+    // Labs keep the ID of their folder, so they leave it before it is deleted.
+    for (const lab of labs) if (!(await api.store(putInFolder(lab, ""), ""))) return;
     if (!(await api.remove(entry.id))) return;
     backup.clear();
-    ctx.go("knowledge", "all~folders");
+    ctx.go(section, section === "labs" ? "folders" : "all~folders");
   }
   return (
     <Form
@@ -213,7 +223,7 @@ export function FolderEditor({
         t("Да изтрия ли „") +
         entry.name +
         "“?" +
-        (count ? " " + t("Записите в нея ще останат в папка „Default“.") + " (" + count + ")" : "")
+        (count ? " " + t("Записите в нея ще се преместят в папка „Default“.") + " (" + count + ")" : "")
       }
     >
       {backup.bar}

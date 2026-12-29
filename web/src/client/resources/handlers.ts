@@ -12,8 +12,8 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import { looseLab, newTopic, type LabNode, type Topic } from "@/shared/labs/labTree";
-import { card, parent, type Card } from "@/shared/workspace/catalog";
+import { looseLab, newTopic, type Lab, type LabNode, type Topic } from "@/shared/labs/labTree";
+import { card, parent, type Card, type Folder } from "@/shared/workspace/catalog";
 import { idFor, simID, type Course, type Project } from "@/shared/workspace/model";
 import type { Context, Modal, Removing } from "../core/context";
 import { isFocused, toggleFocus } from "../core/focus";
@@ -52,6 +52,7 @@ function editor(
   if (item.kind === "project") return { type: "project", entry: item, removing };
   if (item.kind === "course") return { type: "course", entry: item, removing };
   if (item.kind === "card") return { type: "record", entry: item, study, removing };
+  if (item.kind === "lab") return { type: "folder", entry: item, removing: !!removing };
   return { type: "labNode", entry: item, removing };
 }
 
@@ -67,6 +68,13 @@ export function focusHandlers(ctx: Context, id: string): Handlers {
   return isFocused(ctx, id) ? { unfocus: toggle } : { focus: toggle };
 }
 
+/** A folder of labs can also be linked to other records. */
+export const folderHandlers = (ctx: Context, entry: Folder | Lab): Handlers => ({
+  edit: () => ctx.open({ type: "folder", entry }),
+  link: entry.kind === "lab" && (() => ctx.open({ type: "connect", id: entry.id })),
+  delete: () => ctx.open({ type: "folder", entry, removing: true }),
+});
+
 export function resourceHandlers(
   ctx: Context,
   item: Resource,
@@ -79,8 +87,7 @@ export function resourceHandlers(
       item.id !== simID && (() => ctx.open(editor(item, { study, removing: detail ? "leave" : "stay" }))),
   };
   const addNote = () => ctx.open({ type: "record", entry: card(idFor("card"), "note"), link: item.id });
-  // A folder has no pin. The folder for older records is virtual and cannot hold links.
-  if (item.kind === "lab") return { ...common, link: !!item.created && common.link };
+  if (item.kind === "lab") return folderHandlers(ctx, item);
 
   const pin = () => void togglePin(ctx, item);
   const move = () => item.kind !== "project" && item.kind !== "course" && ctx.open({ type: "move", item });

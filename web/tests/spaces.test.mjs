@@ -68,6 +68,7 @@ test("labs open studio, keep old experiments selectable and show linked exercise
   assert.match(folders, /Algorithms/);
   assert.doesNotMatch(folders, /Latency/);
   assert.match(folders, /Default<\/span><small>0</);
+  assert.doesNotMatch(home, /collection-tabs/);
   for(const name of ["Latency","Caching","Graphs"]) assert.ok(home.includes(name));
   assert.doesNotMatch(home, /Demo-simulator|Demo-experiment|Нова тема|Нов експеримент/);
   const t = labsMarkup(all, a.id);

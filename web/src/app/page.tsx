@@ -22,6 +22,7 @@ import "@/client/styles/sharing.css";
 import "@/client/styles/labs.css";
 import "@/client/styles/notes.css";
 import "@/client/styles/public.css";
+import "@/client/styles/film.css";
 import "@/client/styles/resources.css";
 import "@/client/styles/collection.css";
 import "@/client/styles/tutorial.css";

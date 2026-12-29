@@ -9,7 +9,7 @@ const { studyLocation, keyFor, topicNeighbors } = await import("../src/shared/do
 const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const { effectiveGraph, withLinks } = await import("../src/client/core/relations.ts");
 const { workspaceReturnTo } = await import("../src/shared/routes.ts");
-const { linkMatches } = await import("../src/client/core/LinkFilter.tsx");
+const { linkedRecords } = await import("../src/client/core/linkedRecords.ts");
 
 test("profile persists layout, focus and project sections without changing navigation routes", () => {
   const p = defaults("").find((x) => x.kind === "profile");
@@ -89,13 +89,13 @@ test("many-to-many links, legacy detach, deletion and filters from both sides", 
     ctx.graph = requestSchema.parse({ key: entry.id, version: 0, entry }).entry;
   }
   assert.deepEqual(links(lab.id), [a]);
-  assert.equal(linkMatches(ctx, "free")(book.id), true);
+  assert.equal(linkedRecords(ctx).has(book.id), false);
   save(lab.id, [b, "project-a", "project-b"]);
   assert.deepEqual(links(a), [note.id]);
   assert.ok(links(b).includes(lab.id));
   save(a, [lab.id, book.id]);
   assert.deepEqual(links(note.id), []);
-  assert.equal(linkMatches(ctx, "linked")(book.id), true);
+  assert.equal(linkedRecords(ctx).has(book.id), true);
   save(note.id, [b]);
   assert.equal(
     studyLocation([course], ctx.cards, [course.id, second.id, note.id].join("~"), effectiveGraph(ctx)).note,
@@ -109,7 +109,7 @@ test("many-to-many links, legacy detach, deletion and filters from both sides", 
   ctx.projects.shift();
   assert.deepEqual(links(lab.id), [b, "project-b"]);
   assert.deepEqual(links(book.id), []);
-  assert.equal(linkMatches(ctx, "free")(book.id), true);
+  assert.equal(linkedRecords(ctx).has(book.id), false);
   assert.equal(ctx.labs.topics.length, 1);
   assert.equal(ctx.cards.length, 2);
 });

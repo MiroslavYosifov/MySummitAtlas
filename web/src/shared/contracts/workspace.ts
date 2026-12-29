@@ -12,7 +12,7 @@ export const requestSchema = z
   })
   .refine(({ key: k, entry: e }) => {
     if (k === simID) return false;
-    if (!e) return k !== simAppID && /^(app|course|project|category|card|board|lab|topic)-/.test(k);
+    if (!e) return k !== simAppID && /^(app|course|project|category|folder|card|board|lab|topic)-/.test(k);
     return validEntry(k, e);
   });
 export type SaveRequest = z.input<typeof requestSchema>;

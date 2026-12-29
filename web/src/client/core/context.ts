@@ -1,15 +1,18 @@
 import type { AppLink, Project, WorkTask, Course, Preferences } from "@/shared/workspace/model";
 import type { Page } from "./pages";
 import type { LabIndex, LabNode, Topic } from "@/shared/labs/labTree";
-import type { Widget, Extra, OrderKey, Card, Category, Board, Graph, Space } from "@/shared/workspace/catalog";
+import type { Widget, Extra, OrderKey, Card, Category, Board, Folder, Graph, Space } from "@/shared/workspace/catalog";
 import type { StoreApi } from "./useWorkspace";
+import type { Filed } from "./folders";
 
 // After a confirmed deletion, a card stays in its list and a detail page goes back to it.
 export type Removing = "stay" | "leave";
 
 export type ExtraModal =
   | { type: "focus"; candidate?: string }
-  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic; link?: string; removing?: Removing; moving?: boolean }
+  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic; link?: string; removing?: Removing }
+  | { type: "folder"; entry: Folder; removing?: boolean }
+  | { type: "move"; item: Filed }
   | { type: "record"; entry: Extra; generate?: boolean; link?: string; removing?: Removing; study?: { courseId: string; lessonId: string } }
   | { type: "connect"; id: string }
   | { type: "widget"; board: Board; widget?: Widget }
@@ -32,6 +35,8 @@ export type Context = {
   apps: AppLink[];
   cards: Card[];
   categories: Category[];
+  /** Folders of the knowledge base. Folders with labs are in `labs`. */
+  folders: Folder[];
   boards: Board[];
   graph: Graph;
   spaces: Space[];

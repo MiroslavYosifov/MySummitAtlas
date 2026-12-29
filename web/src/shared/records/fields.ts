@@ -16,6 +16,12 @@ export const lessonRef = z
   .string()
   .regex(/^[a-z0-9-]+:[a-z0-9-]+$/)
   .max(170);
+/** A course, or a lesson in it. */
+export const studyRef = z
+  .string()
+  .regex(/^course-[a-z0-9-]+(:[a-z0-9-]+)?$/)
+  .max(170);
+export const tags = z.array(z.string().max(40)).max(16);
 export const ref = z.string().regex(/^[a-z][a-z0-9:-]{0,179}$/);
 export const refs = z
   .array(ref)

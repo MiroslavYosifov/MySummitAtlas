@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { key, name, ref, tone } from "./fields";
+import { key, name, ref, studyRef, tone } from "./fields";
 
 export const category = z.object({
   parent: key.optional(),
@@ -7,6 +7,16 @@ export const category = z.object({
   id: key,
   name: name.max(48),
   tone,
+});
+export const folderId = key.regex(/^folder-[a-z0-9][a-z0-9-]*$/);
+/** A folder in the knowledge base. Folders with labs are `lab` records. */
+export const folder = z.object({
+  kind: z.literal("folder"),
+  id: folderId,
+  name,
+  created: z.number().int().safe().positive(),
+  /** The course or lesson this folder was made for. */
+  ref: studyRef.optional(),
 });
 export const graph = z.object({
   kind: z.literal("graph"),
@@ -23,4 +33,5 @@ export const graph = z.object({
 });
 
 export type Category = z.infer<typeof category>;
+export type Folder = z.infer<typeof folder>;
 export type Graph = z.infer<typeof graph>;

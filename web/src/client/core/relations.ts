@@ -2,6 +2,7 @@ import type { Topic } from "@/shared/labs/labTree";
 import { type Card, type Graph, linked, replaceLinks } from "@/shared/workspace/catalog";
 import { assignedLinks, keyFor, lessonLinkIds } from "@/shared/domain/lessons";
 import type { Context } from "./context";
+import { fileLinked } from "./folders";
 import { t } from "../i18n";
 
 type Records = Pick<Context, "courses" | "cards" | "labs" | "graph" | "projects">;
@@ -81,8 +82,12 @@ export function linkNew(ctx: Context, id: string, record: Card | Topic) {
     record.kind === "card"
       ? { ...ctx, cards: [...ctx.cards, record] }
       : { ...ctx, labs: { ...ctx.labs, topics: [...ctx.labs.topics, record] } };
-  return saveLinks(next, id, [...new Set([...linked(effectiveGraph(ctx), id), record.id])]);
+  const ids = [...new Set([...linked(effectiveGraph(ctx), id), record.id])];
+  return ctx.api.store(withLinks(next, id, ids), t("Връзките са запазени"));
 }
-export function saveLinks(ctx: Context, id: string, ids: string[]) {
-  return ctx.api.store(withLinks(ctx, id, ids), t("Връзките са запазени"));
+export async function saveLinks(ctx: Context, id: string, ids: string[]) {
+  const before = new Set(linked(effectiveGraph(ctx), id));
+  if (!(await ctx.api.store(withLinks(ctx, id, ids), t("Връзките са запазени")))) return false;
+  await fileLinked(ctx, id, ids.filter((other) => !before.has(other)));
+  return true;
 }

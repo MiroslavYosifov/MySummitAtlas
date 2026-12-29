@@ -16,6 +16,8 @@ import { idFor } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
 import { visit } from "../core/navigation";
 import { linkNew } from "../core/relations";
+import { fileNew } from "../core/folders";
+import { FolderField } from "../resources/Folders";
 import { t } from "../i18n";
 import { useDraft } from "../recovery/useDraft";
 import { forgetMemory, saveDraft } from "../api/recovery";
@@ -156,6 +158,7 @@ export function QuickAdd({
             : {
                 ...card(idFor("card"), type),
                 lessonRef: entry.lessonRef,
+                folder: entry.folder,
                 ...(type === "exercise" ? { topicId: entry.topicId } : {}),
                 ...(type === "resource" ? { review: "todo" } : {}),
               },
@@ -237,7 +240,10 @@ export function QuickAdd({
         return warn(t("Текстът е прекалено дълъг. Раздели въпросите в две упражнения."));
       record = { ...record, ...questionFields(rows) };
     }
-    if (!(await api.store(record, t("Добавено")))) return;
+    const filed = await fileNew(ctx, record, link);
+    if (!filed) return;
+    record = filed.item;
+    if (!(await api.store(record, filed.folder ? t("Добавено в папка") + " „" + filed.folder + "“" : t("Добавено")))) return;
     // The record is already stored, so saving again only retries the link.
     if (link && !(await linkNew(ctx, link, record))) return;
     backup.clear();
@@ -261,6 +267,14 @@ export function QuickAdd({
     ?.lessons.find((l) => l.id === v.lessonRef?.split(":")[1]);
   const lessonField = (
     <PickLesson ctx={ctx} value={v.lessonRef} change={(lessonRef) => patch({ lessonRef })} />
+  );
+  const folderField = (
+    <FolderField
+      ctx={ctx}
+      item={v}
+      isNew
+      change={(item) => item.kind === "card" && patch({ folder: item.folder })}
+    />
   );
   const urlField = (title: string, placeholder: string) => (
     <Label title={t(title)}>
@@ -337,6 +351,7 @@ export function QuickAdd({
             {tagField}
             <RecordOptions card={v} patch={patch} />
             {lessonField}
+            {folderField}
             {urlField("Връзка (по избор)", "https://")}
             <Shade value={v.tone} choose={(tone) => patch({ tone })} />
             {pinField}
@@ -516,6 +531,7 @@ export function QuickAdd({
               {links && (
                 <div className="note-panel">
                   {lessonField}
+                  {folderField}
                   {(type === "note" || type === "exercise") && urlField("Връзка (по избор)", "https://")}
                 </div>
               )}

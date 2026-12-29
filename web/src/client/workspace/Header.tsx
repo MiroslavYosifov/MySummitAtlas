@@ -53,6 +53,7 @@ export function Header({
   const { api, go, open, prefs } = ctx;
   const { saving } = api;
   const lesson = study?.lesson;
+  const folder = current?.kind === "card" && ctx.folders.find((f) => f.id === current.folder);
   return (
     <header className="s-top">
       <div className="s-topline">
@@ -81,8 +82,8 @@ export function Header({
               type="button"
               className="s-btn lb-back"
               aria-label={uiText("Назад")}
-              title={uiText("Назад към ") + labPage.label}
-              onClick={() => go("labs", labPage.back)}
+              title={uiText("Назад към папките")}
+              onClick={() => go("labs", "folders")}
             >
               <ArrowLeft size={18} aria-hidden="true" />
               <span>{uiText("Назад")}</span>
@@ -119,6 +120,14 @@ export function Header({
                 {uiText(pageNames[page])}
               </button>
               <ChevronRight size={14} />
+              {folder && (
+                <>
+                  <button type="button" className="s-desktop" onClick={() => go("knowledge", "all~" + folder.id)}>
+                    {folder.name}
+                  </button>
+                  <ChevronRight className="s-desktop" size={14} />
+                </>
+              )}
               <b>{current.name}</b>
             </>
           ) : page === "home" ? (

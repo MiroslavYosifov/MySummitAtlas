@@ -109,7 +109,17 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
         !ctx.labs.byTopic.has(item.topicId)
       )
         throw Error(uiText("Първо възстанови темата от кошчето."));
-      ok = await api.store(item);
+      ok = await api.store(
+        item.kind === "card" && item.folder
+          ? {
+              ...item,
+              // An older version keeps the current folder. A deleted folder must not block a restore.
+              folder: versions
+                ? ctx.cards.find((c) => c.id === item.id)?.folder
+                : ctx.folders.find((f) => f.id === item.folder)?.id,
+            }
+          : item,
+      );
     }
     if (!ok) throw Error(uiText("Не е възстановено. Провери дали записът вече съществува."));
     if (!versions) await forgetMemory(r.id);

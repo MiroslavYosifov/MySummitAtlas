@@ -22,7 +22,7 @@ export function isQuickCard(entry: Extra): entry is QuickCard {
 /** Tags, the lesson, the pin and the title follow the user to the next type. Typed text stays in its own tab. */
 export function carry(from: QuickCard, to: QuickCard): QuickCard {
   const title = noteText(from.name, from.type === "note" ? from.details : "").name;
-  const shared = { ...to, tags: from.tags, lessonRef: from.lessonRef, pin: from.pin };
+  const shared = { ...to, tags: from.tags, lessonRef: from.lessonRef, pin: from.pin, folder: from.folder };
   if (to.type === "note") return to.name || to.details.trim() ? shared : { ...shared, details: title };
   return { ...shared, name: to.name.trim() ? to.name : title };
 }

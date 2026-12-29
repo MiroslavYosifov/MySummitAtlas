@@ -279,9 +279,14 @@
   color: var(--muted);
 }
 .study-course-summary .course-map {
-  flex: 0 0 42px;
-  aspect-ratio: 1;
+  flex: 0 0 78px;
+  height: 72px;
   order: -1;
+}
+/* The same map as on the card. Its marker keeps a readable size here. */
+.study-course-summary .course-position {
+  r: 11px;
+  stroke-width: 1.5;
 }
 .study-back,
 .study-mobile-priority {
@@ -920,7 +925,8 @@
     gap: 10px;
   }
   .study-course-summary .course-map {
-    flex-basis: 30px;
+    flex-basis: 48px;
+    height: 44px;
   }
   .study-course-title {
     display: flex;

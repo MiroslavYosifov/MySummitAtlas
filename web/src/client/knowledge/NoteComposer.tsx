@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import { PickLesson } from "../learning/Study";
 import { useLessonAI } from "../labs/LessonAI";
 import { colorPanel, linkPanel, PinChip, ResourceEditor } from "../resources/ResourceEditor";
+import { folderPanel } from "../resources/Folders";
 import { useKeyboardSpace } from "./useKeyboardSpace";
 import { TagEditor } from "./TagEditor";
 import { availableTags } from "./tags";
@@ -141,6 +142,12 @@ export function NoteComposer({
     </>,
     lesson && course?.name,
   );
+  const folder = folderPanel({
+    ctx,
+    item: note,
+    isNew: !existing,
+    change: (item) => item.kind === "card" && patch({ folder: item.folder }),
+  });
   const color = colorPanel(note.tone, (tone) => {
     patch({ tone });
     setPanel(null);
@@ -171,7 +178,7 @@ export function NoteComposer({
       }}
       panel={panel}
       setPanel={setPanel}
-      panels={expanded ? [{ ...links, title: lesson?.name ?? links.title }, color] : [links]}
+      panels={expanded ? [{ ...links, title: lesson?.name ?? links.title }, folder, color] : [links, folder]}
       tags={
         <TagEditor
           compact

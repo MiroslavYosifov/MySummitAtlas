@@ -16,7 +16,7 @@ import {
   Globe,
 } from "lucide-react";
 import { type AppLink, type Course, type Project, simID } from "@/shared/workspace/model";
-import type { Extra } from "@/shared/workspace/catalog";
+import type { Extra, Folder } from "@/shared/workspace/catalog";
 
 export const symbolsMap = {
   network: Network,
@@ -32,10 +32,10 @@ export const symbolsMap = {
 export function Sign({
   item,
 }: {
-  item: AppLink | Course | Project | Extra | import("@/shared/labs/labTree").LabNode;
+  item: AppLink | Course | Project | Extra | Folder | import("@/shared/labs/labTree").LabNode;
 }) {
-  if (item.kind === "lab" || item.kind === "topic") {
-    const Symbol = item.kind === "lab" ? FolderClosed : Layers;
+  if (item.kind === "lab" || item.kind === "folder" || item.kind === "topic") {
+    const Symbol = item.kind === "topic" ? Layers : FolderClosed;
     return (
       <span className="s-symbol violet">
         <Symbol />

@@ -403,12 +403,12 @@
   color: var(--muted);
 }
 .quick-tabs .quick-note {
-  --type: light-dark(#93400e, #ffbe8a);
-  --type-bg: light-dark(#ffecdb, #4a3122);
+  --type: light-dark(#93400e, #ffdc9c);
+  --type-bg: light-dark(#ffecdb, var(--dark-amber));
 }
 .quick-tabs .quick-sheet {
-  --type: light-dark(#17603f, #8fe3bd);
-  --type-bg: light-dark(#def3e8, #1d4338);
+  --type: light-dark(#17603f, #9cf5d3);
+  --type-bg: light-dark(#def3e8, var(--dark-green));
 }
 .quick-tabs .quick-resource {
   --type: light-dark(#1b5bb5, #9ccbff);

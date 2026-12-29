@@ -50,8 +50,8 @@
   overflow: hidden;
 }
 .library-sheet {
-  --head: light-dark(#e6f4eb, #173b35);
-  --symbol: light-dark(#087442, #79e4b2);
+  --head: light-dark(#e6f4eb, var(--dark-green));
+  --symbol: light-dark(#087442, #8df0c8);
 }
 .library-exercise {
   --head: light-dark(#eeeaff, #332e57);
@@ -65,8 +65,8 @@
   accent-color: var(--symbol);
 }
 .library-note {
-  --head: light-dark(#fdf0e1, #422e24);
-  --symbol: light-dark(#ac500c, #ffb477);
+  --head: light-dark(#fdf0e1, var(--dark-amber));
+  --symbol: light-dark(#ac500c, #ffd58c);
 }
 .library-resource {
   --head: light-dark(#e6effa, #203858);
@@ -183,7 +183,7 @@
   color: var(--ink);
 }
 .library-card:not(.library-book) .resource-pin[data-pinned="true"] {
-  color: var(--accent);
+  color: light-dark(var(--accent), white);
 }
 .entry-heading strong {
   -webkit-line-clamp: 3;

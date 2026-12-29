@@ -196,7 +196,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
           ) : page !== "tasks" ? (
             <SpaceView
               ctx={ctx}
-              key={page === "labs" ? "labs" : page + detail.replace(/~folders$/, "")}
+              key={page === "labs" || (page === "knowledge" && !ctx.cards.some((c) => c.id === detail)) ? page : page + detail}
               page={page === "projects" ? "engineering" : page}
               detail={detail}
             />

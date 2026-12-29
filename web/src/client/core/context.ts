@@ -1,6 +1,6 @@
 import type { AppLink, Project, WorkTask, Course, Preferences } from "@/shared/workspace/model";
 import type { Page } from "./pages";
-import type { LabIndex, LabNode, Topic } from "@/shared/labs/labTree";
+import type { LabIndex, Lab, Topic } from "@/shared/labs/labTree";
 import type { Widget, Extra, OrderKey, Card, Category, Board, Folder, Graph, Space } from "@/shared/workspace/catalog";
 import type { StoreApi } from "./useWorkspace";
 import type { Filed } from "./folders";
@@ -10,8 +10,9 @@ export type Removing = "stay" | "leave";
 
 export type ExtraModal =
   | { type: "focus"; candidate?: string }
-  | { type: "labNode"; entry: LabNode; pendingTopic?: Topic; link?: string; removing?: Removing }
-  | { type: "folder"; entry: Folder; removing?: boolean }
+  | { type: "labNode"; entry: Topic; link?: string; removing?: Removing }
+  /** A folder made while a lab is added continues with that lab. */
+  | { type: "folder"; entry: Folder | Lab; removing?: boolean; pendingTopic?: Topic; link?: string }
   | { type: "move"; item: Filed }
   | { type: "record"; entry: Extra; generate?: boolean; link?: string; removing?: Removing; study?: { courseId: string; lessonId: string } }
   | { type: "connect"; id: string }

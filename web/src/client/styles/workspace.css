@@ -313,7 +313,7 @@
 .card-time > span { display: inline-flex; gap: 4px; align-items: center; }
 .lab-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; }
 .lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
-:is(.lb-page, .collection-page) > .card-time { display: flex; margin: -12px 0 18px; }
+.lb-page > .card-time { display: flex; margin: -12px 0 18px; }
 .summit .s-btn.quick-create:has(.header-note-icon) {
   --create-bg: light-dark(#fff0dc, #50321e);
   --create-hover: light-dark(#ffe1ba, #674127);

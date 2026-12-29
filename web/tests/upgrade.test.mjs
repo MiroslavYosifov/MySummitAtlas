@@ -344,3 +344,14 @@ test("virtual legacy lab can be deleted without leaving its default activities b
   assert.ok(current.items.some(e => e.id === "card-xor"));
   assert.equal((await d.conn.query("SELECT COUNT(*)::integer AS n FROM workspace_recovery")).rows[0].n, 2);
 });
+
+test("a folder of labs is deleted after its labs move out, and never with labs inside", async (t) => {
+  const { newLab, newTopic, looseLab } = await import("../src/shared/labs/labTree.ts");
+  const d = await testDatabase(t),
+    folder = { ...newLab(), name: "Folder" },
+    lab = newTopic(folder.id, "Kept");
+  for (const e of [folder, lab]) await saveEntry(d, "a", e.id, 0, e);
+  assert.equal(await saveEntry(d, "a", folder.id, 1, null), null);
+  assert.equal((await saveEntry(d, "a", lab.id, 1, { ...lab, labId: looseLab })).entry.labId, looseLab);
+  assert.deepEqual(await saveEntry(d, "a", folder.id, 1, null), { version: 2, entry: null });
+});

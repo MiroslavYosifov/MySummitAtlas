@@ -5,11 +5,12 @@ import {
   AlignJustify,
   Calendar,
   Check,
-  ChevronDown,
   ChevronRight,
   Folder,
   FolderPlus,
+  Pencil,
   Search,
+  Trash2,
   X,
 } from "lucide-react";
 import type { Context } from "../core/context";
@@ -22,12 +23,13 @@ import {
   type Filed,
   type FolderSection,
 } from "../core/folders";
-import { linkedRecords } from "../core/linkedRecords";
 import { t } from "../i18n";
 import { availableTags, hasTags } from "../knowledge/tags";
 import { Empty } from "../ui/Empty";
 import { Menu } from "../ui/Menu";
 import { byName } from "./Folders";
+import type { Handlers } from "./handlers";
+import { ResourceActionMenu } from "./ResourceActions";
 
 const page = 36;
 const orders = { "": "", newest: "Най-нови първо", oldest: "Най-стари първо", name: "По име" };
@@ -55,26 +57,6 @@ export function ViewChoice({
   );
 }
 
-function CountTabs({
-  value,
-  tabs,
-  change,
-}: {
-  value: string;
-  tabs: [id: string, label: string, count: number][];
-  change: (id: string) => void;
-}) {
-  return (
-    <div className="collection-tabs" role="group" aria-label={t("Покажи")}>
-      {tabs.map(([id, label, count]) => (
-        <button type="button" key={id} aria-pressed={id === value} onClick={() => change(id)}>
-          {t(label)} <small>{count}</small>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * The page of a section whose records can be kept in folders.
  * It shows everything, the list of folders, or one folder.
@@ -92,8 +74,7 @@ export function Collection<T extends Filed>({
   paths,
   text,
   actions,
-  kinds,
-  about,
+  tabs,
   view,
   customView = false,
   empty,
@@ -112,11 +93,10 @@ export function Collection<T extends Filed>({
   paths: { all: string; folders: string; folder: (id: string) => string };
   /** What the filter searches in. */
   text: (item: T) => string;
-  /** The menu of the open folder. */
-  actions?: ReactNode;
-  /** Other lists of the section, opened from the title. */
-  kinds?: { name: string; current: boolean; open: () => void }[];
-  about?: ReactNode;
+  /** What can be done with a folder, in its row and on its page. */
+  actions: (id: string) => Handlers | undefined;
+  /** The types of records in the section. */
+  tabs?: { name: string; count: number; current: boolean; open: () => void }[];
   /** More choices in the "View" menu, and whether any of them is changed. */
   view?: (close: () => void) => ReactNode;
   customView?: boolean;
@@ -124,8 +104,7 @@ export function Collection<T extends Filed>({
   children: (items: T[]) => ReactNode;
 }) {
   const [q, query] = useState("");
-  const [tab, setTab] = useState("");
-  const [tags, choose] = useState<string[]>([]);
+  const [chosen, choose] = useState<string[]>([]);
   const [expanded, expand] = useState(false);
   const [order, setOrder] = useState<Order>("");
   const [datesOpen, toggleDates] = useState(false);
@@ -146,12 +125,8 @@ export function Collection<T extends Filed>({
         ? [...list].sort(byName)
         : [...list].sort((a, b) => byCreation(order)({ createdAt: addedOn(a) }, { createdAt: addedOn(b) }));
 
-  const linked = linkedRecords(ctx);
-  const pinned = scope.filter((item) => item.pin).length;
-  const connected = scope.filter((item) => linked.has(item.id)).length;
-  // The last pinned record can be unpinned while its tab is open.
-  const current = tab === "pinned" && !pinned ? "" : tab;
   const options = availableTags(scope);
+  const tags = chosen.filter((tag) => options.includes(tag));
   const visibleTags = expanded ? options : options.filter((tag, i) => i < 10 || tags.includes(tag));
   const dateFilter = !!(from || to || undated);
   const list = !all
@@ -159,14 +134,12 @@ export function Collection<T extends Filed>({
     : sorted(
         scope.filter(
           (item) =>
-            (!current ||
-              (current === "pinned" ? !!item.pin : linked.has(item.id) === (current === "linked"))) &&
             hasTags(item, tags) &&
             (undated ? !addedOn(item) : addedBetween(addedOn(item), from, to)) &&
             matches(text(item)),
         ),
       );
-  const filtering = all && !!(q || current || tags.length || dateFilter);
+  const filtering = all && !!(q || tags.length || dateFilter);
   function clearDates() {
     setFrom("");
     setTo("");
@@ -175,22 +148,17 @@ export function Collection<T extends Filed>({
   function clear() {
     clearDates();
     query("");
-    setTab("");
     choose([]);
   }
 
-  // A folder with records of other types only does not belong to the open type.
-  const used = new Set((section === "labs" ? ctx.labs.topics : ctx.cards).map((item) => folderOf(ctx, item)));
   const count = (id: string) => items.filter((item) => holder.get(item.id) === id).length;
-  const made = foldersIn(ctx, section)
-    .filter((f) => count(f.id) || !used.has(f.id))
-    .sort(byName);
+  const made = [...foldersIn(ctx, section)].sort(byName);
   const folders = [defaultFolder, ...made];
   const addRecord = () => create.run(folder?.id === defaultFolder.id ? undefined : folder?.id);
 
   const addFolder = () => {
     const entry = newFolder(section);
-    ctx.open(entry.kind === "lab" ? { type: "labNode", entry } : { type: "folder", entry });
+    ctx.open({ type: "folder", entry });
   };
   const grid = (
     <>
@@ -202,6 +170,7 @@ export function Collection<T extends Filed>({
       )}
     </>
   );
+  const own = folder && actions(folder.id);
   const modes = (
     <div className="collection-switch" role="group" aria-label={t("Изглед")}>
       <button type="button" aria-pressed={all} onClick={() => ctx.go(section, paths.all, true)}>
@@ -230,40 +199,19 @@ export function Collection<T extends Filed>({
         </nav>
       )}
       <div className="s-head x-head collection-head">
-        {kinds && !folder ? (
-          <h1>
-            <Menu
-              label={title + " · " + t("Вид запис")}
-              className="collection-kind"
-              button={
-                <>
-                  {title}
-                  <ChevronDown size={20} aria-hidden="true" />
-                </>
-              }
-            >
-              {(close) => (
-                <div className="collection-view">
-                  {kinds.map((kind) => (
-                    <ViewChoice
-                      key={kind.name}
-                      on={kind.current}
-                      choose={() => {
-                        close();
-                        kind.open();
-                      }}
-                    >
-                      {kind.name}
-                    </ViewChoice>
-                  ))}
-                </div>
-              )}
-            </Menu>
-          </h1>
-        ) : (
-          <h1>{folder?.name ?? title}</h1>
+        <h1>{folder?.name ?? title}</h1>
+        {own?.edit && (
+          <button type="button" className="collection-tool folder-action" onClick={own.edit}>
+            <Pencil size={16} aria-hidden="true" />
+            <span>{t("Преименувай")}</span>
+          </button>
         )}
-        {folder && actions}
+        {own?.delete && (
+          <button type="button" className="collection-tool folder-action folder-delete" onClick={own.delete}>
+            <Trash2 size={16} aria-hidden="true" />
+            <span>{t("Изтрий папката")}</span>
+          </button>
+        )}
         {!folder && (
           <button type="button" className="collection-tool collection-add-folder" onClick={addFolder}>
             {t("Нова папка")}
@@ -273,7 +221,6 @@ export function Collection<T extends Filed>({
           {create.label}
         </button>
       </div>
-      {folder && about}
       {!folder && (
         <div className="collection-bar" data-folders={byFolder}>
           {modes}
@@ -375,17 +322,14 @@ export function Collection<T extends Filed>({
           {from && to && from > to && <span role="alert">{t("Началната дата е след крайната.")}</span>}
         </div>
       )}
-      {all && scope.length > 0 && (
-        <CountTabs
-          value={current}
-          change={setTab}
-          tabs={[
-            ["", "Всички", scope.length],
-            ...(pinned ? [["pinned", "Закачени", pinned] as [string, string, number]] : []),
-            ["linked", "Свързани", connected],
-            ["free", "Без връзка", scope.length - connected],
-          ]}
-        />
+      {all && tabs && (
+        <div className="collection-tabs" role="group" aria-label={t("Вид запис")}>
+          {tabs.map((tab) => (
+            <button type="button" key={tab.name} aria-pressed={tab.current} onClick={tab.open}>
+              {tab.name} <small>{tab.count}</small>
+            </button>
+          ))}
+        </div>
       )}
       {all && (options.length > 0 || tags.length > 0) && (
         <div className="collection-tags" role="group" aria-label={t("Етикети")}>
@@ -418,18 +362,26 @@ export function Collection<T extends Filed>({
       {byFolder ? (
         <>
           <div className="folder-rows">
-            {folders.map((f) => (
-              <button
-                type="button"
-                key={f.id}
-                title={f.name}
-                onClick={() => ctx.go(section, paths.folder(f.id))}
-              >
-                <Folder size={18} aria-hidden="true" />
-                <span>{f.name}</span>
-                <small>{count(f.id)}</small>
-              </button>
-            ))}
+            {folders.map((f) => {
+              const handlers = actions(f.id);
+              return (
+                <div key={f.id}>
+                  <button type="button" title={f.name} onClick={() => ctx.go(section, paths.folder(f.id))}>
+                    <Folder size={18} aria-hidden="true" />
+                    <span>{f.name}</span>
+                    <small>{count(f.id)}</small>
+                  </button>
+                  {handlers && (
+                    <ResourceActionMenu
+                      ctx={ctx}
+                      name={f.name}
+                      handlers={handlers}
+                      labels={{ edit: "Преименувай", delete: "Изтрий папката" }}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
           {!made.length && (
             <p className="x-muted folder-hint">

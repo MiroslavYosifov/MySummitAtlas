@@ -3,7 +3,7 @@
 import { FocusMenu } from "../workspace/Focus";
 import { lazy, useState, Suspense } from "react";
 import { ArrowLeft, PinOff, Pin, Pencil, Trash2, CalendarDays, Check, Copy, ExternalLink } from "lucide-react";
-import { type Card, parent, labels, statuses } from "@/shared/workspace/catalog";
+import { type Card, parent, labels, statuses, hasChecklist } from "@/shared/workspace/catalog";
 import { cardIcons } from "../ui/icons";
 import { recordFacts } from "./quickRecord";
 import { type Lesson } from "@/shared/workspace/model";
@@ -61,7 +61,7 @@ export function CardView({ ctx, c, study }: Ctx & { c: Card; study?: StudyLocati
       {
         ...c,
         steps,
-        ...(steps.length && ["goal", "plan", "exercise"].includes(c.type)
+        ...(steps.length && hasChecklist(c.type)
           ? { status: steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0 }
           : {}),
       },

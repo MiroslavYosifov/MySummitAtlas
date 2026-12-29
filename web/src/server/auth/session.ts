@@ -43,6 +43,20 @@ export const getWorkspaceUser = cache(async () => {
   };
 });
 
+/**
+ * The account that sends an API request. Every API asks here, so another way to sign in,
+ * such as a token from a mobile app, needs a change only in this function.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the session cookies are read through Next.js
+export function requestUser(request: Request) {
+  return getWorkspaceUser();
+}
+
+export async function requestOwner(request: Request) {
+  return (await requestUser(request))?.userId ?? null;
+}
+
+/** The account that opens the page. */
 export async function identity() {
   return (await getWorkspaceUser())?.userId ?? null;
 }

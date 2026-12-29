@@ -195,7 +195,7 @@ test("archive and version history retain topic theory and independent question p
 
 test("learning topics can link existing labs and notes without moving or deleting records", async () => {
   const { lessonLinkIds, updateLessonLinks } = await import("../src/client/learning/lessons.ts");
-  const { requestSchema } = await import("../src/server/workspace/validation.ts");
+  const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
   const lesson = {
     id: "topic-learning",
     name: "Caching",

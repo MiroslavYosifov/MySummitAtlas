@@ -1,12 +1,12 @@
-import { identity } from "../auth/session";
+import { requestOwner } from "../auth/session";
 import { getDb } from "../db";
-import { json } from "../http/respond";
+import { failure } from "../http/respond";
 import { handleShare } from "./handler";
 
 export async function POST(req: Request) {
   try {
-    return await handleShare(req, getDb(), identity);
+    return await handleShare(req, getDb(), () => requestOwner(req));
   } catch (error) {
-    return json({}, error instanceof RangeError ? 413 : 500);
+    return failure(error instanceof RangeError ? "too_large" : "server_error");
   }
 }

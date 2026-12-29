@@ -11,6 +11,7 @@ import {
   questionTextLimit,
   parent,
   statuses,
+  hasChecklist,
 } from "@/shared/workspace/catalog";
 import { useDraft } from "../recovery/useDraft";
 import { NoteComposer } from "./NoteComposer";
@@ -148,7 +149,7 @@ export function RecordEditor({
         }
         record.topicId = topic.id;
       }
-      if (steps.length && ["goal", "plan", "exercise"].includes(v.type))
+      if (steps.length && hasChecklist(v.type))
         record.status = steps.every((x) => x.done) ? 2 : steps.some((x) => x.done) ? 1 : 0;
     }
     if (await ctx.api.store(record, existing ? uiText("Промените са запазени") : uiText("Добавено"))) {
@@ -298,7 +299,7 @@ export function RecordEditor({
   );
   const stepFields = c && (
     <>
-      {c.steps.length > 0 && ["goal", "plan", "exercise"].includes(c.type) && (
+      {c.steps.length > 0 && hasChecklist(c.type) && (
         <p className="x-muted">{uiText("Статусът се определя от отметките по стъпките.")}</p>
       )}
       {(parent(c.type) === "personal" || c.type === "exercise" || c.type === "book") && (
@@ -497,7 +498,7 @@ export function RecordEditor({
             </Label>
           )}
           <div className="s-pair">
-            {state && !(c.steps.length && ["goal", "plan", "exercise"].includes(c.type)) && (
+            {state && !(c.steps.length && hasChecklist(c.type)) && (
               <Label title={uiText("Статус")}>
                 <select value={c.status} onChange={(e) => patch({ status: Number(e.target.value) })}>
                   {state.map((s, i) => (

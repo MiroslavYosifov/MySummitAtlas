@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { shareSchema, type ShareResponse } from "@/shared/contracts/sharing";
 import type { SharedItem, PublicSimulation } from "@/shared/sharing";
 import { size } from "@/shared/labs/types";
 import { buildLabs } from "@/shared/labs/labTree";
@@ -9,18 +9,7 @@ import { findEntry, listTopicEntries } from "../workspace/repository";
 import { deleteShare, findSharedItem, findShareToken, putShare } from "./repository";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
 import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
-import { json } from "../http/respond";
-
-const target = z
-  .string()
-  .regex(/^(project|topic)-[a-z0-9-]+$/)
-  .max(81);
-const input = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("view"), token: z.string().uuid() }).strict(),
-  z.object({ op: z.literal("status"), target }).strict(),
-  z.object({ op: z.literal("publish"), target, previous: z.string().uuid().nullable() }).strict(),
-  z.object({ op: z.literal("revoke"), target, token: z.string().uuid() }).strict(),
-]);
+import { failure, json } from "../http/respond";
 
 // Always select public fields from the authenticated owner's saved records.
 // Never publish a workspace graph, AI chat, prior code version or personal exercise result.
@@ -85,34 +74,34 @@ async function snapshot(tx: Session, owner: string, key: string): Promise<Shared
 }
 
 export async function handleShare(req: Request, db: Database, identity: () => Promise<string | null>) {
-  if (req.method !== "POST" || !trustedJson(req, { requireOrigin: true })) return json({}, 403);
+  if (req.method !== "POST" || !trustedJson(req, { requireOrigin: true })) return failure("request_refused");
   const body = await readBody(req, bodyLimits.share);
-  if (body === null) return json({}, 413);
-  const parsed = input.safeParse(parseJson(body));
-  if (!parsed.success) return json({}, 400);
+  if (body === null) return failure("too_large");
+  const parsed = shareSchema.safeParse(parseJson(body));
+  if (!parsed.success) return failure("invalid_request");
   const a = parsed.data;
   if (a.op === "view") {
     const item = await findSharedItem(db, a.token);
-    return item ? json(item) : json({}, 404);
+    return item ? json(item) : failure("not_found");
   }
   const owner = await identity();
-  if (!owner) return json({}, 401);
+  if (!owner) return failure("sign_in_required");
   const key = a.target;
   return writeWorkspace(db, owner, async (tx) => {
     const token = await findShareToken(tx, owner, key);
-    if (a.op === "status") return json({ token });
+    if (a.op === "status") return json({ token } satisfies ShareResponse);
     if (a.op === "revoke") {
-      if (token !== a.token) return json({}, 409);
+      if (token !== a.token) return failure("conflict");
       await deleteShare(tx, owner, key);
-      return json({ token: null });
+      return json({ token: null } satisfies ShareResponse);
     }
-    if (a.previous !== token) return json({}, 409);
+    if (a.previous !== token) return failure("conflict");
     const item = await snapshot(tx, owner, key);
-    if (!item) return json({}, 404);
+    if (!item) return failure("not_found");
     const data = JSON.stringify(item);
-    if (size(data) > 3000000) return json({}, 413);
+    if (size(data) > 3000000) return failure("too_large");
     const next = token ?? crypto.randomUUID();
     await putShare(tx, owner, key, next, data);
-    return json({ token: next });
+    return json({ token: next } satisfies ShareResponse);
   });
 }

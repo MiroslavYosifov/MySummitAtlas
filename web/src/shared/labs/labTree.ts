@@ -1,15 +1,10 @@
 import { type Entry, idFor } from "../workspace/model";
 import { parent, type Card } from "../workspace/catalog";
+import type { Lab, Topic } from "../records/lab";
 
-type Named = { id: string; name: string; details: string; created: number };
-export type Lab = Named & { kind: "lab" };
-export type Topic = Named & {
-  kind: "topic";
-  labId: string;
-  pin?: boolean;
-  theory?: string;
-  lessonRef?: string;
-};
+export type { Lab, Topic };
+
+type Named = Pick<Lab, "id" | "name" | "details" | "created">;
 export type LabNode = Lab | Topic;
 
 export const looseLab = "lab-unfiled";

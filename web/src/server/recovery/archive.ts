@@ -6,8 +6,8 @@ import { replacePlan } from "../plan/repository";
 import { replaceEntries } from "../workspace/repository";
 import { stamp } from "./repository";
 import { z } from "zod";
-import { requestSchema } from "../workspace/validation";
-import { schema } from "../plan/schema";
+import { requestSchema } from "@/shared/contracts/workspace";
+import { plan } from "@/shared/records/plan";
 import { size, coverImage, MAX_COVER, MAX_SOURCE, MAX_TURNS, MAX_VERSIONS } from "@/shared/labs/types";
 const integer = z.number().int().nonnegative().safe();
 export const canvasSchema = z
@@ -71,7 +71,7 @@ export const archive = z
           }),
       )
       .max(5000),
-    simPlan: schema.shape.plan.optional(),
+    simPlan: plan.optional(),
     canvases: z.array(canvasSchema).max(500).default([]),
   })
   .refine((b) => {

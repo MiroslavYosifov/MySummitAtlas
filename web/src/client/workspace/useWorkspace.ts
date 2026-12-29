@@ -1,6 +1,8 @@
 "use client";
 import { t as uiText } from "../i18n";
 
+import type { PlanResponse } from "@/shared/contracts/plan";
+import type { RemoveLabResponse, SaveResponse, SyncResponse } from "@/shared/contracts/workspace";
 import { cleanWorkspace } from "@/shared/workspace/references";
 import { canonicalEntry } from "@/shared/workspace/model";
 import { useMemo, useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
@@ -44,16 +46,14 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
       );
       if (r.status === 204) return true;
       if (!r.ok) throw Error();
-      const delta = (await r.json()) as {
-        full?: Workspace;
-        rows?: { key: string; version: number; data: Entry | null }[];
-        snapshot?: Workspace["snapshot"];
-      };
-      let next = manual ? (delta as Workspace) : delta.full;
-      if (!next) {
+      const delta = (await r.json()) as Workspace | SyncResponse;
+      let next: Workspace;
+      if ("library" in delta) next = delta;
+      else if (delta.full) next = delta.full;
+      else {
         const items = new Map(prev.library.items.map((e) => [e.id, e])),
           versions = { ...prev.library.versions };
-        for (const row of delta.rows || []) {
+        for (const row of delta.rows) {
           versions[row.key] = row.version;
           if (row.data) items.set(row.key, canonicalEntry(row.data));
           else items.delete(row.key);
@@ -145,15 +145,13 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
         return false;
       }
       if (sim) {
-        const { revision, createdAt, updatedAt } = (await r.json()) as { revision: number; createdAt?: number; updatedAt?: number };
+        const { revision, createdAt, updatedAt } = (await r.json()) as PlanResponse;
         setData((prev) => ({
           ...prev,
           snapshot: { revision, plan: { ...record.plan, createdAt, updatedAt } },
         }));
       } else if (cascade) {
-        const { versions } = (await r.json()) as {
-          versions: Record<string, number>;
-        };
+        const { versions } = (await r.json()) as RemoveLabResponse;
         setData((prev) => ({
           ...prev,
           library: {
@@ -165,10 +163,7 @@ export function useWorkspace(initial: Workspace, inEditor: boolean) {
           },
         }));
       } else {
-        const { entry, version } = (await r.json()) as {
-          entry: Entry | null;
-          version: number;
-        };
+        const { entry, version } = (await r.json()) as SaveResponse;
         setData((prev) => {
           const items = prev.library.items.slice();
           const index = items.findIndex((i) => i.id === record.key);

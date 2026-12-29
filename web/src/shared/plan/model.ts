@@ -1,3 +1,8 @@
+import type { Lab, Plan, Task } from "../records/plan";
+
+// The types come from the schemas in records/, so a field is described once.
+export type { Lab, Plan, Task };
+export type { Decision, Milestone, Step } from "../records/plan";
 export const stages = ["Backlog", "To do", "In progress", "Done"] as const;
 export type Stage = (typeof stages)[number];
 export const levels = ["High", "Medium", "Low"] as const;
@@ -23,33 +28,7 @@ export const covers = [
 export type Cover = (typeof covers)[number];
 export const states = ["Open", "Proposed", "Accepted"] as const;
 export type DecisionState = (typeof states)[number];
-export type Step = { text: string; done: boolean };
-export type Task = {
-  lessonRef?: string;
-  repeat?: "daily" | "weekly" | "monthly";
-  depends?: string;
-  id: number;
-  title: string;
-  summary: string;
-  notes: string;
-  area: Area;
-  status: Stage;
-  priority: Level;
-  milestone: number;
-  date: string;
-  steps: Step[];
-  cover: Cover;
-  decision: number;
-};
-export type Milestone = { id: number; title: string; summary: string; date: string };
-export type Decision = {
-  id: number;
-  title: string;
-  state: DecisionState;
-  summary: string;
-  rationale: string;
-};
-export const initialLab = {
+export const initialLab: Lab = {
   entities: 10000,
   hz: 60,
   bits: 12,
@@ -59,20 +38,6 @@ export const initialLab = {
   events: 10,
   bytes: 32,
   bitrate: 3,
-};
-export type Lab = typeof initialLab;
-export type Plan = {
-  createdAt?: number;
-  updatedAt?: number;
-  name: string;
-  summary: string;
-  tasks: Task[];
-  milestones: Milestone[];
-  decisions: Decision[];
-  lab: Lab;
-  nextTask: number;
-  nextMilestone: number;
-  nextDecision: number;
 };
 export function emptyPlan():Plan {
   return {name:"Project",summary:"",tasks:[],decisions:[],milestones:[],nextTask:1,nextMilestone:1,nextDecision:1,lab:{...initialLab}};

@@ -2,25 +2,23 @@
 
 import { useState } from "react";
 import { Archive, Upload, History, Trash2 } from "lucide-react";
-import type { Entry, Todo } from "@/shared/workspace/model";
+import type { Entry } from "@/shared/workspace/model";
 import type { Plan } from "@/shared/plan/model";
 import { INLINE_ARCHIVE_BYTES, MAX_ARCHIVE_BYTES } from "@/shared/archive-limits";
+import type { MemoryContent, MemoryRow, RestoreResponse, StageResponse } from "@/shared/contracts/recovery";
 import { call } from "./client";
 import { t as uiText, uiLocale } from "../i18n";
 import type { Context } from "../workspace/context";
 import { looseLab, looseTopic } from "@/shared/labs/labTree";
 
-type Row = { id: string; ref: string; kind: string; title: string; created: number };
-
-type RestoreResult = { count: number };
 type Bundle = { workspace: Entry[]; simPlan?: Plan; canvases?: { canvas: string }[]; stamp?: string };
 
 async function restoreFile(file: File, archive: Bundle, stamp: string | undefined, replace: boolean) {
   if (file.size <= INLINE_ARCHIVE_BYTES) {
     const body = JSON.stringify({ op: "restore", archive, replace, stamp });
-    if (new Blob([body]).size <= INLINE_ARCHIVE_BYTES) return call<RestoreResult>("", body);
+    if (new Blob([body]).size <= INLINE_ARCHIVE_BYTES) return call<RestoreResponse>("", body);
   }
-  const { id, url } = await call<{ id: string; url: string }>("", { op: "stageArchive" });
+  const { id, url } = await call<StageResponse>("", { op: "stageArchive" });
   try {
     const upload = await fetch(url, {
       method: "PUT",
@@ -29,7 +27,7 @@ async function restoreFile(file: File, archive: Bundle, stamp: string | undefine
     });
     if (upload.status === 413) throw Error(uiText("Файлът е твърде голям."));
     if (!upload.ok) throw Error(uiText("Неуспешна връзка. Опитай пак."));
-    return await call<RestoreResult>("", { op: "restoreArchive", id, replace, stamp });
+    return await call<RestoreResponse>("", { op: "restoreArchive", id, replace, stamp });
   } catch (error) {
     await call("", { op: "discardArchive", id }).catch(() => {});
     throw error;
@@ -45,7 +43,7 @@ function download(b: Bundle) {
 }
 
 export function Recovery({ ctx, versions }: { ctx: Context; versions?: string }) {
-  const [rows, list] = useState<Row[] | null>(null),
+  const [rows, list] = useState<MemoryRow[] | null>(null),
     [selected, set] = useState<{ file: File; bundle: Bundle } | null>(null),
     [msg, tell] = useState(""),
     [busy, wait] = useState(false),
@@ -65,15 +63,15 @@ export function Recovery({ ctx, versions }: { ctx: Context; versions?: string })
       wait(false);
     }
   };
-  const read = () => call<Row[]>(versions ? "?versions=" + versions : "").then(list);
-  async function restore(r: Row) {
-    const item = await call<Entry | Todo[] | Plan["tasks"] | null>("?id=" + r.id);
+  const read = () => call<MemoryRow[]>(versions ? "?versions=" + versions : "").then(list);
+  async function restore(r: MemoryRow) {
+    const item = await call<MemoryContent>("?id=" + r.id);
     if (!item) throw Error(uiText("Записът вече не е наличен."));
     let ok = false;
     if (r.kind === "canvas") {
       if (!ctx.cards.some((c) => c.id === r.ref)) throw Error(uiText("Първо възстанови лабораторията."));
       const b = await call<Bundle>("?backup");
-      const result = await call<RestoreResult>("", {
+      const result = await call<RestoreResponse>("", {
         op: "restore",
         archive: { workspace: [], canvases: [item] },
         stamp: b.stamp,

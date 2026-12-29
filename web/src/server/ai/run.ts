@@ -35,8 +35,8 @@ export async function startTask(provider: Provider, budget: Budget, request: str
   return async (signal, notify = () => {}) => {
     const result = await provider.generate(prepared, { request, signal, notify });
     if ("reply" in result) return task.finish(result.reply, settle);
-    const { cost, error, status } = result.failure;
+    const { cost, error, code } = result.failure;
     await settle(cost);
-    throw new Refusal(error, status);
+    throw new Refusal(code, error);
   };
 }

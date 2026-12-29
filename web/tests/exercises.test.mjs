@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const { move, card, questionTypes, questionTextSize } = await import(
   "../src/shared/workspace/catalog.ts"
 );
-const { requestSchema } = await import("../src/server/workspace/validation.ts");
+const { requestSchema } = await import("../src/shared/contracts/workspace.ts");
 const { questionFields, savedQuestions } = await import("../src/client/learning/questionRules.ts");
 const { isCorrect, validate, mistakes, pasted } = await import("../src/client/labs/exercises/rules.ts");
 const { blocks, quickCheck, heading } = await import("../src/client/labs/theoryBlocks.ts");

@@ -8,7 +8,7 @@ Summit is one Next.js App Router application in `web/`, backed by Supabase Auth 
 |---|---|
 | `src/client/` | React components, hooks and browser requests grouped by feature. The workspace shell lives in `workspace/`, reusable components in `ui/`, translations in `i18n/` and CSS in `styles/` |
 | `src/server/` | Request handlers, authentication, validation, database access, Labs AI and recovery. Each API has a corresponding `src/server/<area>/api.ts` |
-| `src/shared/` | Data models, defaults, limits, supported languages and routing rules used by both the browser and the server |
+| `src/shared/` | Record schemas in `records/`, API requests and answers in `contracts/`, defaults, limits, supported languages and routing rules |
 | `src/app/` | Next.js layout, server-rendered page and route entry points. Route files export handlers and declare Next.js options |
 | `public/` | Fonts, icons, images and generated Monaco assets |
 | `tests/` | Node test suites with PGlite for database tests |
@@ -34,7 +34,23 @@ Each server area has three parts. Handlers read the request and choose the respo
 
 One-time changes to existing accounts are listed in `src/server/workspace/upgrades.ts`. Each one saves a marker record so that it runs once.
 
-Services report expected failures by throwing `Refusal` from `src/server/refusal.ts` with the message and status for the user.
+Services report expected failures by throwing `Refusal` from `src/server/refusal.ts` with a code and the message for the user.
+
+Handlers get the account from `requestOwner(req)` or `requestUser(req)` in `src/server/auth/session.ts`. Another way to sign in, such as a token from a mobile app, needs a change only there.
+
+### Records and contracts
+
+`src/shared/records/` holds one Zod schema for each kind of record, and the TypeScript types are derived from it. `src/shared/contracts/` holds the requests and answers of each API. The browser imports only types from both folders, and ESLint checks this.
+
+A failed API request answers with `{ code, error }`. The codes and their statuses are in `contracts/errors.ts`. Clients decide by the code. Never rename a code. The text in `error` may change. A streamed answer reports a failure in its last event, because its status was already sent.
+
+To add a type of card:
+
+1. Add it to `cardKinds` in `src/shared/workspace/catalog.ts` with its section, names, colour and statuses. Lists, menus and validation read this table.
+2. Add translations of its names in `src/client/i18n/translations.json`.
+3. If it has fields of its own, add them to `records/card.ts` and to the forms in `src/client/knowledge/`.
+
+To add a new kind of record, write its schema in `records/` and add it in `records/entry.ts`. Allow deleting it in `contracts/workspace.ts`.
 
 ### AI
 
@@ -42,9 +58,10 @@ Services report expected failures by throwing `Refusal` from `src/server/refusal
 
 To add an AI feature:
 
-1. Write a file next to the data it uses that exports an `AIFeature`: the Zod schema of its request, the prompt, and how to read the reply. `src/server/labs/lesson.ts` is the simplest example.
-2. Call `settle` exactly once in `finish`, before returning or refusing. If the reply is saved, settle in the same transaction.
-3. Add the feature to `src/server/ai/features.ts` under its `op`.
+1. Add the schema of its request to `src/shared/contracts/labs.ts`.
+2. Write a file next to the data it uses that exports an `AIFeature`: that schema, the prompt, and how to read the reply. `src/server/labs/lesson.ts` is the simplest example.
+3. Call `settle` exactly once in `finish`, before returning or refusing. If the reply is saved, settle in the same transaction.
+4. Add the feature to `src/server/ai/features.ts` under its `op`.
 
 Stylesheet order in `src/app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
 

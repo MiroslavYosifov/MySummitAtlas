@@ -41,6 +41,25 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Only the server checks records and requests. The browser needs just the types, which cost nothing.
+    files: ["src/client/**/*.{ts,tsx}", "src/shared/**/*.ts"],
+    ignores: ["src/shared/records/**", "src/shared/contracts/**"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "/(records/|contracts/(?!errors$))",
+              allowTypeImports: true,
+              message: "Import only types from here, so the schemas stay out of the browser.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([".next/**", ".sites-runtime/**", "public/monaco/**", "next-env.d.ts"]),
 ]);
 

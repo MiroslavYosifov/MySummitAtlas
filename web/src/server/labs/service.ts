@@ -1,3 +1,4 @@
+import type { CanvasAction } from "@/shared/contracts/labs";
 import { parent, type Card } from "@/shared/workspace/catalog";
 import { defaults } from "@/shared/workspace/model";
 import {
@@ -13,7 +14,6 @@ import { writeWorkspace, type Session } from "../db/transaction";
 import { remember } from "../recovery/repository";
 import { Refusal } from "../refusal";
 import { findEntry } from "../workspace/repository";
-import type { CanvasAction } from "./actions";
 import { append, lastSource } from "./history";
 import {
   createCanvas,
@@ -31,7 +31,7 @@ type LabContext = AIContext & { access: Access };
 type Target = { card: string; canvas: string; revision: number };
 
 export const canvasConflict = () =>
-  new Refusal("Платното е променено в друг раздел. Обнови го, преди да продължиш.", 409);
+  new Refusal("conflict", "Платното е променено в друг раздел. Обнови го, преди да продължиш.");
 
 async function findActivity(db: Session, owner: string, id: string) {
   const found = await findEntry(db, owner, id);
@@ -45,7 +45,7 @@ async function findActivity(db: Session, owner: string, id: string) {
 
 export async function requireActivity(db: Session, owner: string, id: string) {
   const card = await findActivity(db, owner, id);
-  if (!card) throw new Refusal("Задачата не е намерена в Labs.", 404);
+  if (!card) throw new Refusal("not_found", "Задачата не е намерена в Labs.");
   return card;
 }
 
@@ -57,7 +57,7 @@ export async function viewCanvas(
 ): Promise<LabState> {
   const items = await listCanvases(db, owner, card);
   if (selected && !items.some((r) => r.canvas === selected))
-    throw new Refusal("Това платно вече не е налично в задачата. Отвори останалите платна.", 404);
+    throw new Refusal("not_found", "Това платно вече не е налично в задачата. Отвори останалите платна.");
   const canvas = selected || items[0]?.canvas;
   const row = canvas ? await findCanvas(db, { owner, card, canvas }) : null;
   const history: History = row ? JSON.parse(row.data) : { versions: [], turns: [] };
@@ -102,7 +102,7 @@ async function create({ db, owner }: LabContext, a: Action<"create">) {
     if (!(await findActivity(tx, owner, a.card))) return false;
     return createCanvas(tx, { owner, card: a.card, canvas: a.canvas }, a.title, history, Date.now());
   });
-  if (!created) throw new Refusal("Неуспешно създаване. Лимитът е 12 платна на задача.", 409);
+  if (!created) throw new Refusal("capacity", "Неуспешно създаване. Лимитът е 12 платна на задача.");
 }
 
 // The picture is not part of the visualization's history, so its revision stays the same.
@@ -139,7 +139,7 @@ async function remove(context: LabContext, a: Action<"remove">) {
 }
 
 function changeVersion(history: History, a: Action<"restore" | "selectVersion" | "deleteVersion">) {
-  if (!history.versions.some((v) => v.n === a.n)) throw new Refusal("Тази версия вече не е налична.", 404);
+  if (!history.versions.some((v) => v.n === a.n)) throw new Refusal("not_found", "Тази версия вече не е налична.");
   // Keep the high-water mark even if the user deletes the last-created version.
   history.nextVersion = nextVersionNumber(history);
   if (a.op !== "deleteVersion") {
@@ -147,7 +147,7 @@ function changeVersion(history: History, a: Action<"restore" | "selectVersion" |
     return;
   }
   const current = activeVersion(history)?.n;
-  if (current === a.n) throw new Refusal("Избери друга текуща версия, преди да изтриеш тази.", 409);
+  if (current === a.n) throw new Refusal("conflict", "Избери друга текуща версия, преди да изтриеш тази.");
   history.currentVersion = current;
   history.versions = history.versions.filter((v) => v.n !== a.n);
 }

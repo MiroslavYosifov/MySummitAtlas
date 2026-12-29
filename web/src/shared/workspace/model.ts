@@ -1,7 +1,16 @@
-import type { Language } from "../languages";
 import { plannerPath } from "../routes";
-import { spaceDefaults, type Extra, type Graph, type OrderKey } from "./catalog";
-import type { Snapshot, Stage, Level, Task, Plan } from "../plan/model";
+import { spaceDefaults } from "./catalog";
+import type { Snapshot, Stage, Level, Plan } from "../plan/model";
+import type { AppLink } from "../records/app";
+import type { Course } from "../records/course";
+import type { Entry } from "../records/entry";
+import type { Preferences } from "../records/profile";
+import type { Project, Todo } from "../records/project";
+
+// The types come from the schemas in records/, so a field is described once.
+export type { AppLink, Course, Entry, Preferences, Project, Todo };
+export type { Lesson } from "../records/course";
+export type { Planning } from "../records/plan";
 export const tones = ["violet", "teal", "orange", "blue", "pink", "slate"] as const;
 export const symbols = [
   "network",
@@ -30,105 +39,11 @@ export const badges = [
 export type Tone = (typeof tones)[number];
 export type SymbolName = (typeof symbols)[number];
 export type Badge = (typeof badges)[number];
-export type AppLink = {
-  glyph?: string;
-  kind: "app";
-  id: string;
-  name: string;
-  url: string;
-  group: string;
-  icon: Badge;
-  tone: Tone;
-  star: boolean;
-};
-export type Todo = Partial<
-  Pick<Task, "notes" | "milestone" | "decision" | "steps" | "area" | "cover">
-> & {
-  lessonRef?: string;
-  repeat?: "daily" | "weekly" | "monthly";
-  depends?: string;
-  id: string;
-  title: string;
-  summary: string;
-  status: Stage;
-  priority: Level;
-  date: string;
-};
-export type Planning = Pick<Plan, "milestones" | "decisions" | "nextMilestone" | "nextDecision">;
-export type Project = {
-  createdAt?: number;
-  updatedAt?: number;
-  planning?: Planning;
-  requires?: string;
-  kind: "project";
-  group?: string;
-  id: string;
-  name: string;
-  details: string;
-  url: string;
-  date: string;
-  tone: Tone;
-  todos: Todo[];
-  pin: boolean;
-  archived: boolean;
-};
-export type Lesson = {
-  parentId?: string;
-  description?: string;
-  priority?: Level;
-  links?: string[];
-  hiddenLinks?: string[];
-  module?: string;
-  prereq?: string;
-  progress?: boolean[];
-  question?: string;
-  answer?: string;
-  next?: number;
-  level?: number;
-  history?: { time: number; result: string }[];
-  id: string;
-  name: string;
-  done: boolean;
-};
-export type Course = {
-  createdAt?: number;
-  updatedAt?: number;
-  kind: "course";
-  group?: string;
-  id: string;
-  name: string;
-  details: string;
-  url: string;
-  tone: Tone;
-  symbol: SymbolName;
-  lessons: Lesson[];
-  pin: boolean;
-};
 export const homeBlocks = ["hero", "tasks", "focus", "labs", "agenda", "favorites"] as const;
 export type HomeBlock = typeof homeBlocks[number];
 export const librarySizes = ["large", "medium", "small"] as const;
 export type LibrarySize = typeof librarySizes[number];
 export const defaultLibrarySize: LibrarySize = "medium";
-export type Preferences = {
-  homeLayout?: HomeBlock[];
-  hideLabs?: boolean;
-  librarySize?: LibrarySize;
-  focus?: string[];
-  projectTabs?: Record<string, { decisions: boolean; documentation: boolean }>;
-  kind: "profile";
-  id: "profile";
-  name: string;
-  simPin: boolean;
-  external: boolean;
-  accent?: Tone;
-  theme?: "auto" | "dark" | "light";
-  language?: Language;
-  compact?: boolean;
-  quickNote?: boolean;
-  hideHero?: boolean;
-  start?: string;
-  order?: Partial<Record<OrderKey, string[]>>;
-};
 // Keep the saved records slot when migrating an existing layout.
 export function normalizeHomeBlocks(blocks: readonly string[]): HomeBlock[] {
   const replacing = blocks.includes("saved");
@@ -160,14 +75,6 @@ export function homeLayoutFor({ homeLayout, hideHero, hideLabs }: Preferences): 
   const position = layout.indexOf("focus") + 1;
   return [...layout.slice(0, position), "labs", ...layout.slice(position)];
 }
-export type Entry =
-  | import("../labs/labTree").LabNode
-  | AppLink
-  | Project
-  | Course
-  | Preferences
-  | Extra
-  | Graph;
 export type Store = { items: Entry[]; versions: Record<string, number> };
 export type Workspace = { account?: string; library: Store; snapshot: Snapshot };
 export type WorkTask = Todo & { project: string };

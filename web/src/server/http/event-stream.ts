@@ -1,3 +1,5 @@
+import type { ErrorCode } from "@/shared/contracts/errors";
+
 export function eventStream(fn: (push: (s: string) => void, signal: AbortSignal) => Promise<Response>) {
   const abort = new AbortController();
   const stream = new ReadableStream({
@@ -9,7 +11,7 @@ export function eventStream(fn: (push: (s: string) => void, signal: AbortSignal)
       };
       void fn((text) => emit({ text }), abort.signal)
         .then(async (r) => emit({ result: await r.json() }))
-        .catch(() => emit({ result: { error: "Заявката прекъсна. Обнови платното." } }))
+        .catch(() => emit({ result: { error: "Заявката прекъсна. Обнови платното.", code: "ai_interrupted" satisfies ErrorCode } }))
         .finally(() => {
           if (!abort.signal.aborted) controller.close();
         });

@@ -1,36 +1,13 @@
-import { z } from "zod";
+import { sharedAction, type SharedAction } from "@/shared/contracts/labs";
 import type { SharedItem } from "@/shared/sharing";
-import { MAX_PROMPT, MAX_SOURCE, size, type History } from "@/shared/labs/types";
-import { languages } from "@/shared/languages";
+import type { History } from "@/shared/labs/types";
 import type { AIFeature } from "../ai/run";
 import { applyReply, tutorPrompt } from "../labs/chat";
 import { lastSource } from "../labs/history";
 import { Refusal } from "../refusal";
 import { findSharedItem, shareExists } from "./repository";
 
-const action = z
-  .object({
-    op: z.literal("shared"),
-    request: z.string().uuid(),
-    token: z.string().uuid(),
-    mode: z.enum(["ask", "edit"]),
-    prompt: z.string().trim().min(1).max(MAX_PROMPT),
-    language: z.enum(languages),
-    canvas: z
-      .object({ simulation: z.number().int().nonnegative(), index: z.number().int().nonnegative() })
-      .strict()
-      .optional(),
-    draft: z
-      .string()
-      .max(MAX_SOURCE)
-      .refine((v) => size(v) <= MAX_SOURCE)
-      .optional(),
-  })
-  .strict();
-
-type Action = z.infer<typeof action>;
-
-function sharedPrompt(item: SharedItem, action: Action) {
+function sharedPrompt(item: SharedItem, action: SharedAction) {
   const selection = action.canvas;
   const simulation = item.kind === "lab" && selection ? item.simulations[selection.simulation] : null;
   const canvas = simulation && selection ? simulation.canvases[selection.index] : null;
@@ -62,12 +39,12 @@ function sharedPrompt(item: SharedItem, action: Action) {
 }
 
 /** Questions about a published item. Edits stay in the viewer's browser. */
-export const sharedChat: AIFeature<Action> = {
-  action,
+export const sharedChat: AIFeature<SharedAction> = {
+  action: sharedAction,
   async begin({ db, usage }, a) {
     const item = await findSharedItem(db, a.token);
     const task = item && sharedPrompt(item, a);
-    if (!task) throw new Refusal("Линкът не е активен.", 404);
+    if (!task) throw new Refusal("not_found", "Линкът не е активен.");
     const { history, prompt } = task;
     // Charge the viewer, never the publisher. No workspace or canvas writes.
     return {
@@ -76,7 +53,7 @@ export const sharedChat: AIFeature<Action> = {
       async finish(reply, settle) {
         const { cost, error } = applyReply(reply, history, a.prompt, a.mode);
         await settle(cost);
-        if (error) throw new Refusal(error, 502);
+        if (error) throw new Refusal("ai_failed", error);
         const turn = history.turns.at(-1)!;
         return {
           reply: turn.reply,

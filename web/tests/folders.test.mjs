@@ -60,7 +60,7 @@ test("folders and tags are stored only where they belong", () => {
   assert.ok(check({ ...newTopic("lab-a", "T"), tags: ["Color"] }));
 });
 
-test("a record added through a topic goes to one folder named after it", async () => {
+test("a record added through any topic goes to the one folder of its learning path", async () => {
   const w = workspace();
   const add = async (record, link) => {
     const filed = await fileNew(w.context(), record, link);
@@ -68,18 +68,32 @@ test("a record added through a topic goes to one folder named after it", async (
     return filed;
   };
   const first = await add(note("one", { lessonRef: "course-a:intro" }));
-  assert.equal(first.folder, "Intro");
-  await add(card("card-two", "book", "Two"), "course-a:intro");
-  // Another path with a topic of the same name gets a folder of its own.
+  assert.equal(first.folder, "Biology");
+  await add(card("card-two", "book", "Two"), "course-a:cells");
+  await add(note("whole"), "course-a");
   const other = await add(note("three", { lessonRef: "course-b:intro" }));
-  assert.equal(other.folder, "Intro · Physics");
+  assert.equal(other.folder, "Physics");
   const { folders, cards } = w.context();
   assert.equal(folders.length, 2);
-  assert.equal(cards.filter((c) => c.folder === first.item.folder).length, 2);
+  assert.equal(cards.filter((c) => c.folder === first.item.folder).length, 3);
+  assert.equal(folders[0].ref, "course-a");
 
   const lab = await add(newTopic(looseLab, "Squid", "course-a:intro"));
-  assert.equal(w.context().labs.labOf(lab.item).name, "Intro");
+  assert.equal(w.context().labs.labOf(lab.item).name, "Biology");
   assert.equal(w.context().folders.length, 2);
+});
+
+test("folders made for topics before stay as they are and get nothing new", async () => {
+  const old = folder("old", "Cells", { ref: "course-a:cells" });
+  const same = folder("same", "Biology", { ref: "course-a:intro" });
+  const w = workspace([old, same, note("kept", { folder: "folder-old" })]);
+  const filed = await fileNew(w.context(), note("new"), "course-a:cells");
+  assert.equal(filed.folder, "Biology 2");
+  assert.deepEqual(w.items.get("folder-old"), old);
+  assert.deepEqual(w.items.get("folder-same"), same);
+  assert.equal(w.items.get("card-kept").folder, "folder-old");
+  // The next one finds the folder of the path again.
+  assert.equal((await fileNew(w.context(), note("next"), "course-a:intro")).item.folder, filed.item.folder);
 });
 
 test("without a topic nothing is filed, and a chosen folder wins", async () => {
@@ -92,12 +106,12 @@ test("without a topic nothing is filed, and a chosen folder wins", async () => {
   assert.equal(w.context().folders.length, 1);
 });
 
-test("a folder with the name of the topic is reused, and a failed save adds nothing", async () => {
-  const w = workspace([folder("mine", "cells")]);
+test("a folder with the name of the path is reused, and a failed save adds nothing", async () => {
+  const w = workspace([folder("mine", "biology")]);
   assert.equal((await fileNew(w.context(), note("a"), "course-a:cells")).item.folder, "folder-mine");
-  assert.equal(w.items.get("folder-mine").ref, "course-a:cells");
+  assert.equal(w.items.get("folder-mine").ref, "course-a");
   w.fail(true);
-  assert.equal(await fileNew(w.context(), note("b"), "course-a:intro"), null);
+  assert.equal(await fileNew(w.context(), note("b"), "course-b:intro"), null);
 });
 
 test("linking files a record once and never moves it out of its folder", async () => {
@@ -105,10 +119,10 @@ test("linking files a record once and never moves it out of its folder", async (
   const w = workspace([note("a"), note("b", { folder: "folder-mine" }), lab, folder("mine", "Mine")]);
   await saveLinks(w.context(), "course-a:cells", ["card-a", "card-b", lab.id]);
   let ctx = w.context();
-  const made = ctx.folders.find((f) => f.ref === "course-a:cells");
+  const made = ctx.folders.find((f) => f.ref === "course-a");
   assert.equal(w.items.get("card-a").folder, made.id);
   assert.equal(w.items.get("card-b").folder, "folder-mine");
-  assert.equal(ctx.labs.labOf(w.items.get(lab.id)).name, "Cells");
+  assert.equal(ctx.labs.labOf(w.items.get(lab.id)).name, "Biology");
 
   // Moved by hand: later changes of the links leave it there.
   w.items.set("card-a", putInFolder(w.items.get("card-a"), "folder-mine"));

@@ -4,6 +4,7 @@ import { ArrowDownUp, Grid2X2, LayoutGrid, Rows3 } from "lucide-react";
 import { groups, labels, type Kind } from "@/shared/workspace/catalog";
 import { defaultLibrarySize, librarySizes } from "@/shared/workspace/model";
 import type { Context } from "../core/context";
+import { defaultFolder } from "../core/folders";
 import { pageNames } from "../core/pages";
 import { add, targets } from "../core/navigation";
 import { effectiveGraph } from "../core/relations";
@@ -37,12 +38,13 @@ function firstLinks(ctx: Context) {
   return links;
 }
 
-/** The address is `<type>`, `<type>~folders` or `<type>~<folder>`. */
+/** The address is `<type>`, `<type>~folders`, `<type>~default` or `<type>~<folder>`. */
 export function KnowledgeLibrary({ ctx, detail }: { ctx: Context; detail: string }) {
   const [route, place = ""] = detail.split("~");
   const type = types.find((kind) => kind === route);
   const base = type ?? "all";
-  const folder = ctx.folders.find((f) => f.id === place);
+  const made = ctx.folders.find((f) => f.id === place);
+  const folder = made ?? (place === defaultFolder.id ? defaultFolder : undefined);
   // The address of a deleted folder opens the list of folders.
   const byFolder = !folder && !!place;
   const items = ctx.cards.filter((c) => (type ? c.type === type : types.includes(c.type)));
@@ -76,28 +78,19 @@ export function KnowledgeLibrary({ ctx, detail }: { ctx: Context; detail: string
           ...c.steps.map((s) => s.name),
         ].join(" ")
       }
-      before={
-        <nav className="collection-types" aria-label={t("Вид запис")}>
-          {(["all", ...types] as const).map((kind) => (
-            <button
-              type="button"
-              key={kind}
-              aria-current={kind === base ? "page" : undefined}
-              onClick={() => ctx.go("knowledge", kind + (byFolder ? "~folders" : ""))}
-            >
-              {t(kind === "all" ? "Всички" : labels[kind][0])}
-            </button>
-          ))}
-        </nav>
-      }
+      kinds={(["all", ...types] as const).map((kind) => ({
+        name: t(kind === "all" ? "Всички" : labels[kind][0]),
+        current: kind === base,
+        open: () => ctx.go("knowledge", kind + (byFolder ? "~folders" : "")),
+      }))}
       actions={
-        folder && (
+        made && (
           <ResourceActionMenu
             ctx={ctx}
-            name={folder.name}
+            name={made.name}
             handlers={{
-              edit: () => ctx.open({ type: "folder", entry: folder }),
-              delete: () => ctx.open({ type: "folder", entry: folder, removing: true }),
+              edit: () => ctx.open({ type: "folder", entry: made }),
+              delete: () => ctx.open({ type: "folder", entry: made, removing: true }),
             }}
             labels={{ edit: "Преименувай" }}
           />

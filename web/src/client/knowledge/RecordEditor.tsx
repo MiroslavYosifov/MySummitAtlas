@@ -5,7 +5,7 @@ import { cardIcons } from "../ui/icons";
 import { Fragment, lazy, useState, Suspense, useRef } from "react";
 import type { Context, Removing } from "../core/context";
 import { linkNew } from "../core/relations";
-import { fileNew, type Filed } from "../core/folders";
+import { defaultFolder, fileNew, type Filed } from "../core/folders";
 import { FolderField, folderPanel } from "../resources/Folders";
 import {
   type Extra,
@@ -241,7 +241,7 @@ export function RecordEditor({
         {!ctx.labs.topicOf(c) && <option value="">{uiText("Избери лаб")}</option>}
         {ctx.labs.labs.map((l) =>
           ctx.labs.children(l.id).length ? (
-            <optgroup key={l.id} label={l.created ? l.name : uiText("Без папка")}>
+            <optgroup key={l.id} label={l.created ? l.name : defaultFolder.name}>
               {ctx.labs.children(l.id).map((t) => (
                 <option key={t.id} value={t.id}>
                   {l.created ? l.name + " / " : ""}

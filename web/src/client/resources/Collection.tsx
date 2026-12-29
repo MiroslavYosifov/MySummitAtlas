@@ -1,10 +1,27 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, Check, ChevronRight, Folder, FolderPlus, Plus, Rows3, Search, X } from "lucide-react";
+import {
+  AlignJustify,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Folder,
+  FolderPlus,
+  Search,
+  X,
+} from "lucide-react";
 import type { Context } from "../core/context";
 import { addedBetween, byCreation } from "../core/dates";
-import { folderOf, foldersIn, newFolder, type Filed, type FolderSection } from "../core/folders";
+import {
+  defaultFolder,
+  folderOf,
+  foldersIn,
+  newFolder,
+  type Filed,
+  type FolderSection,
+} from "../core/folders";
 import { linkedRecords } from "../core/linkedRecords";
 import { t } from "../i18n";
 import { availableTags, hasTags } from "../knowledge/tags";
@@ -75,7 +92,7 @@ export function Collection<T extends Filed>({
   paths,
   text,
   actions,
-  before,
+  kinds,
   about,
   view,
   customView = false,
@@ -97,7 +114,8 @@ export function Collection<T extends Filed>({
   text: (item: T) => string;
   /** The menu of the open folder. */
   actions?: ReactNode;
-  before?: ReactNode;
+  /** Other lists of the section, opened from the title. */
+  kinds?: { name: string; current: boolean; open: () => void }[];
   about?: ReactNode;
   /** More choices in the "View" menu, and whether any of them is changed. */
   view?: (close: () => void) => ReactNode;
@@ -116,8 +134,10 @@ export function Collection<T extends Filed>({
   const [undated, setUndated] = useState(false);
   const [max, show] = useState(page);
 
-  const holder = new Map(items.map((item) => [item.id, folderOf(ctx, item)]));
-  const scope = folder ? items.filter((item) => holder.get(item.id) === folder.id) : items;
+  const holder = new Map(items.map((item) => [item.id, folderOf(ctx, item) || defaultFolder.id]));
+  // The filters, tabs and tags are only for the list of everything.
+  const all = !folder && !byFolder;
+  const scope = all ? items : items.filter((item) => holder.get(item.id) === folder?.id);
   const matches = (value: string) => value.toLowerCase().includes(q.trim().toLowerCase());
   const sorted = (list: T[]) =>
     !order
@@ -134,17 +154,19 @@ export function Collection<T extends Filed>({
   const options = availableTags(scope);
   const visibleTags = expanded ? options : options.filter((tag, i) => i < 10 || tags.includes(tag));
   const dateFilter = !!(from || to || undated);
-  const shown = sorted(
-    scope.filter(
-      (item) =>
-        (!current ||
-          (current === "pinned" ? !!item.pin : linked.has(item.id) === (current === "linked"))) &&
-        hasTags(item, tags) &&
-        (undated ? !addedOn(item) : addedBetween(addedOn(item), from, to)) &&
-        matches(text(item)),
-    ),
-  );
-  const filtering = !!(q || current || tags.length || dateFilter);
+  const list = !all
+    ? scope
+    : sorted(
+        scope.filter(
+          (item) =>
+            (!current ||
+              (current === "pinned" ? !!item.pin : linked.has(item.id) === (current === "linked"))) &&
+            hasTags(item, tags) &&
+            (undated ? !addedOn(item) : addedBetween(addedOn(item), from, to)) &&
+            matches(text(item)),
+        ),
+      );
+  const filtering = all && !!(q || current || tags.length || dateFilter);
   function clearDates() {
     setFrom("");
     setTo("");
@@ -159,23 +181,17 @@ export function Collection<T extends Filed>({
 
   // A folder with records of other types only does not belong to the open type.
   const used = new Set((section === "labs" ? ctx.labs.topics : ctx.cards).map((item) => folderOf(ctx, item)));
-  const folders = foldersIn(ctx, section)
-    .map((f) => ({ ...f, items: items.filter((item) => holder.get(item.id) === f.id) }))
-    .filter((f) => f.items.length || !used.has(f.id));
-  const shownFolders = folders
-    .filter((f) => !q.trim() || matches(f.name) || f.items.some((item) => matches(text(item))))
-    .sort(
-      order === "newest" || order === "oldest"
-        ? (a, b) => (order === "newest" ? b.created - a.created : a.created - b.created)
-        : byName,
-    );
-  const loose = sorted(items.filter((item) => !holder.get(item.id) && matches(text(item))));
+  const count = (id: string) => items.filter((item) => holder.get(item.id) === id).length;
+  const made = foldersIn(ctx, section)
+    .filter((f) => count(f.id) || !used.has(f.id))
+    .sort(byName);
+  const folders = [defaultFolder, ...made];
+  const addRecord = () => create.run(folder?.id === defaultFolder.id ? undefined : folder?.id);
 
   const addFolder = () => {
     const entry = newFolder(section);
     ctx.open(entry.kind === "lab" ? { type: "labNode", entry } : { type: "folder", entry });
   };
-  const list = byFolder ? loose : shown;
   const grid = (
     <>
       {list.length > 0 && children(list.slice(0, max))}
@@ -186,9 +202,23 @@ export function Collection<T extends Filed>({
       )}
     </>
   );
+  const modes = (
+    <div className="collection-switch" role="group" aria-label={t("Изглед")}>
+      <button type="button" aria-pressed={all} onClick={() => ctx.go(section, paths.all, true)}>
+        <AlignJustify size={16} aria-hidden="true" />
+        {allLabel}
+      </button>
+      <button type="button" aria-pressed={!all} onClick={() => ctx.go(section, paths.folders, true)}>
+        <Folder size={16} aria-hidden="true" />
+        {t("По папки")}
+      </button>
+    </div>
+  );
   return (
     <>
-      {folder ? (
+      {/* The way back to the lists stays above an open folder. */}
+      {folder && <div className="collection-bar">{modes}</div>}
+      {folder && (
         <nav className="lb-trail" aria-label={t("Път до папката")}>
           <button type="button" onClick={() => ctx.go(section, paths.folders)}>
             {title}
@@ -198,92 +228,111 @@ export function Collection<T extends Filed>({
             <b aria-current="page">{folder.name}</b>
           </span>
         </nav>
-      ) : (
-        before
       )}
       <div className="s-head x-head collection-head">
-        <h1>{folder?.name ?? title}</h1>
+        {kinds && !folder ? (
+          <h1>
+            <Menu
+              label={title + " · " + t("Вид запис")}
+              className="collection-kind"
+              button={
+                <>
+                  {title}
+                  <ChevronDown size={20} aria-hidden="true" />
+                </>
+              }
+            >
+              {(close) => (
+                <div className="collection-view">
+                  {kinds.map((kind) => (
+                    <ViewChoice
+                      key={kind.name}
+                      on={kind.current}
+                      choose={() => {
+                        close();
+                        kind.open();
+                      }}
+                    >
+                      {kind.name}
+                    </ViewChoice>
+                  ))}
+                </div>
+              )}
+            </Menu>
+          </h1>
+        ) : (
+          <h1>{folder?.name ?? title}</h1>
+        )}
+        {folder && actions}
         {!folder && (
           <button type="button" className="collection-tool collection-add-folder" onClick={addFolder}>
-            <FolderPlus size={17} aria-hidden="true" />
             {t("Нова папка")}
           </button>
         )}
-        <button type="button" className="s-btn accent" onClick={() => create.run(folder?.id)}>
-          <Plus size={16} aria-hidden="true" />
+        <button type="button" className="s-btn accent" onClick={addRecord}>
           {create.label}
         </button>
-        {folder && actions}
       </div>
       {folder && about}
-      <div className="collection-bar">
-        {!folder && (
-          <div className="collection-switch" role="group" aria-label={t("Изглед")}>
-            <button type="button" aria-pressed={!byFolder} onClick={() => ctx.go(section, paths.all, true)}>
-              <Rows3 size={16} aria-hidden="true" />
-              {allLabel}
-            </button>
-            <button type="button" aria-pressed={byFolder} onClick={() => ctx.go(section, paths.folders, true)}>
-              <Folder size={16} aria-hidden="true" />
-              {t("По папки")}
-            </button>
-          </div>
-        )}
-        <div className="collection-tools">
-          <label className="collection-filter" title={t("Филтрирай записи")}>
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={t("Филтрирай записи")}
-              value={q}
-              placeholder={t("Филтър")}
-              onChange={(e) => query(e.target.value)}
-            />
-          </label>
-          {!byFolder && (
-            <button
-              type="button"
-              className="collection-tool"
-              aria-expanded={datesOpen}
-              data-active={dateFilter}
-              title={t("Дата на добавяне")}
-              onClick={() => toggleDates(!datesOpen)}
-            >
-              <CalendarDays size={16} aria-hidden="true" />
-              {t("Дата")}
-            </button>
+      {!folder && (
+        <div className="collection-bar" data-folders={byFolder}>
+          {modes}
+          {all && (
+            <div className="collection-tools">
+              <label className="collection-filter" title={t("Филтрирай записи")}>
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label={t("Филтрирай записи")}
+                  value={q}
+                  placeholder={t("Филтър")}
+                  onChange={(e) => query(e.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="collection-tool"
+                aria-expanded={datesOpen}
+                data-active={dateFilter}
+                title={t("Дата на добавяне")}
+                onClick={() => toggleDates(!datesOpen)}
+              >
+                <Calendar size={16} aria-hidden="true" />
+                {t("Дата")}
+              </button>
+              <Menu
+                label={t("Изглед")}
+                className="collection-tool"
+                button={
+                  <span className="collection-tool-label" data-active={!!order || customView}>
+                    {t("Изглед")}
+                  </span>
+                }
+              >
+                {(close) => (
+                  <div className="collection-view">
+                    <b>{t("Подреждане")}</b>
+                    {(Object.keys(orders) as Order[]).map((key) => (
+                      <ViewChoice
+                        key={key}
+                        on={order === key}
+                        choose={() => {
+                          close();
+                          setOrder(key);
+                        }}
+                      >
+                        {t(orders[key] || defaultOrder)}
+                      </ViewChoice>
+                    ))}
+                    {view?.(close)}
+                  </div>
+                )}
+              </Menu>
+            </div>
           )}
-          <Menu
-            label={t("Изглед")}
-            className="collection-tool"
-            button={
-              <span className="collection-tool-label" data-active={!!order || customView}>
-                {t("Изглед")}
-              </span>
-            }
-          >
-            {(close) => (
-              <div className="collection-view">
-                <b>{t("Подреждане")}</b>
-                {(Object.keys(orders) as Order[]).map((key) => (
-                  <ViewChoice
-                    key={key}
-                    on={order === key}
-                    choose={() => {
-                      close();
-                      setOrder(key);
-                    }}
-                  >
-                    {t(orders[key] || defaultOrder)}
-                  </ViewChoice>
-                ))}
-                {view?.(close)}
-              </div>
-            )}
-          </Menu>
         </div>
-      </div>
-      {!byFolder && datesOpen && (
+      )}
+      {all && datesOpen && (
         <div className="library-dates" role="group" aria-label={t("Дата на добавяне")}>
           <b>{t("Дата на добавяне")}</b>
           <label>
@@ -326,7 +375,7 @@ export function Collection<T extends Filed>({
           {from && to && from > to && <span role="alert">{t("Началната дата е след крайната.")}</span>}
         </div>
       )}
-      {!byFolder && scope.length > 0 && (
+      {all && scope.length > 0 && (
         <CountTabs
           value={current}
           change={setTab}
@@ -338,7 +387,7 @@ export function Collection<T extends Filed>({
           ]}
         />
       )}
-      {!byFolder && (options.length > 0 || tags.length > 0) && (
+      {all && (options.length > 0 || tags.length > 0) && (
         <div className="collection-tags" role="group" aria-label={t("Етикети")}>
           {[...new Set([...visibleTags, ...tags])].map((tag) => {
             const on = tags.includes(tag);
@@ -355,7 +404,12 @@ export function Collection<T extends Filed>({
             );
           })}
           {(expanded || visibleTags.length < options.length) && (
-            <button type="button" className="s-link" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+            <button
+              type="button"
+              className="s-link"
+              aria-expanded={expanded}
+              onClick={() => expand(!expanded)}
+            >
               {expanded ? t("По-малко") : "+" + (options.length - visibleTags.length)}
             </button>
           )}
@@ -363,45 +417,37 @@ export function Collection<T extends Filed>({
       )}
       {byFolder ? (
         <>
-          {shownFolders.length > 0 && (
-            <div className="folder-rows">
-              {shownFolders.map((f) => (
-                <button type="button" key={f.id} title={f.name} onClick={() => ctx.go(section, paths.folder(f.id))}>
-                  <Folder size={18} aria-hidden="true" />
-                  <span>{f.name}</span>
-                  <small>{f.items.length}</small>
-                </button>
-              ))}
-            </div>
-          )}
-          {!folders.length && !q && (
+          <div className="folder-rows">
+            {folders.map((f) => (
+              <button
+                type="button"
+                key={f.id}
+                title={f.name}
+                onClick={() => ctx.go(section, paths.folder(f.id))}
+              >
+                <Folder size={18} aria-hidden="true" />
+                <span>{f.name}</span>
+                <small>{count(f.id)}</small>
+              </button>
+            ))}
+          </div>
+          {!made.length && (
             <p className="x-muted folder-hint">
-              {t("Още няма папки. Добавеното през учебна тема влиза автоматично в папка с нейното име.")}
+              {t("Добавеното през учебна тема влиза автоматично в папка с нейното име.")}
             </p>
           )}
           <button type="button" className="s-link folder-add-mobile" onClick={addFolder}>
             <FolderPlus size={17} aria-hidden="true" />
             {t("Нова папка")}
           </button>
-          {loose.length > 0 && (
-            <h2 className="folder-loose">
-              {t("Извън папки")} <small>{loose.length}</small>
-            </h2>
-          )}
-          {grid}
-          {!!q && !shownFolders.length && !loose.length && (
-            <Empty label={t("Изчисти филтъра")} action={() => query("")}>
-              {t("Няма резултати за това търсене.")}
-            </Empty>
-          )}
         </>
       ) : (
         <>
           {grid}
-          {!shown.length && (
+          {!list.length && (
             <Empty
               label={filtering ? t("Изчисти филтъра") : create.label}
-              action={() => (filtering ? clear() : create.run(folder?.id))}
+              action={() => (filtering ? clear() : addRecord())}
             >
               {t(filtering ? "Няма резултати за това търсене." : folder ? "Папката е празна." : empty)}
             </Empty>

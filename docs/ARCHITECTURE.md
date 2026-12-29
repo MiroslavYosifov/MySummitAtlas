@@ -34,6 +34,18 @@ Each server area has three parts. Handlers read the request and choose the respo
 
 One-time changes to existing accounts are listed in `src/server/workspace/upgrades.ts`. Each one saves a marker record so that it runs once.
 
+Services report expected failures by throwing `Refusal` from `src/server/refusal.ts` with the message and status for the user.
+
+### AI
+
+`src/server/ai/` runs every AI request. `openai.ts` is the only file that knows the provider. `budget.ts` reserves the highest possible cost and records the final one. `run.ts` connects them. An interrupted request keeps its reservation and is never retried automatically.
+
+To add an AI feature:
+
+1. Write a file next to the data it uses that exports an `AIFeature`: the Zod schema of its request, the prompt, and how to read the reply. `src/server/labs/lesson.ts` is the simplest example.
+2. Call `settle` exactly once in `finish`, before returning or refusing. If the reply is saved, settle in the same transaction.
+3. Add the feature to `src/server/ai/features.ts` under its `op`.
+
 Stylesheet order in `src/app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
 
 ## Requests

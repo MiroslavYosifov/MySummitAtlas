@@ -8,8 +8,13 @@ const { restore, stamp, archive } = await import("../src/server/recovery/archive
 const { defaults } = await import("../src/shared/workspace/model.ts");
 const { seed } = await import("../src/server/plan/seed.ts");
 const { card } = await import("../src/shared/workspace/catalog.ts");
-const { makePayload, parseGeneration } = await import("../src/server/labs/ai.ts");
-const { collect } = await import("../src/server/labs/stream.ts");
+const { readReply, prepare } = await import("../src/server/ai/openai.ts");
+const { applyReply, tutorPrompt } = await import("../src/server/labs/chat.ts");
+const { standard } = await import("../src/shared/labs/models.ts");
+const makePayload = (...args) => prepare(tutorPrompt(...args));
+const parseGeneration = (raw, history, prompt, mode, options = standard) =>
+  applyReply(readReply(raw, options.model), history, prompt, mode, options);
+const { collect } = await import("../src/server/ai/openai-stream.ts");
 const { nextDate } = await import("../src/client/workspace/dates.ts");
 const { record } = await import("../src/client/learning/lessons.ts");
 test("history is scoped, versioned and captured only for successful writes", async (t) => {

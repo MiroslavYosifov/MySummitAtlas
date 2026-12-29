@@ -36,6 +36,9 @@ jobs:
       - name: Type check
         run: node ./node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run existing tests
         run: node --test 'tests/*.test.mjs'
 

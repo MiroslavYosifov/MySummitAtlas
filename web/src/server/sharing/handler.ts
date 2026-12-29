@@ -5,7 +5,8 @@ import { size } from "@/shared/labs/types";
 import { buildLabs, looseTopic } from "@/shared/labs/labTree";
 import { materialize, simID, simProject, type Project } from "@/shared/workspace/model";
 import { writeWorkspace, type Database, type Session } from "../db/transaction";
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, parseJson, readBody, trustedJson } from "../http/guard";
+import { json } from "../http/respond";
 
 const target = z
   .string()
@@ -108,33 +109,20 @@ export async function sharedItem(db: Session, token: string): Promise<SharedItem
   );
   return row ? JSON.parse(row.snapshot) : null;
 }
-const response = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+
 export async function handleShare(req: Request, db: Database, identity: () => Promise<string | null>) {
-  if (
-    req.method !== "POST" ||
-    req.headers.get("content-type") !== "application/json" ||
-    req.headers.get("origin") !== requestOrigin(req)
-  )
-    return response({}, 403);
-  if (Number(req.headers.get("content-length")) > 1024) return response({}, 413);
-  const body = await req.text();
-  if (size(body) > 1024) return response({}, 413);
-  let value: unknown;
-  try {
-    value = JSON.parse(body);
-  } catch {
-    return response({}, 400);
-  }
-  const parsed = input.safeParse(value);
-  if (!parsed.success) return response({}, 400);
+  if (req.method !== "POST" || !trustedJson(req, { requireOrigin: true })) return json({}, 403);
+  const body = await readBody(req, bodyLimits.share);
+  if (body === null) return json({}, 413);
+  const parsed = input.safeParse(parseJson(body));
+  if (!parsed.success) return json({}, 400);
   const a = parsed.data;
   if (a.op === "view") {
     const item = await sharedItem(db, a.token);
-    return item ? response(item) : response({}, 404);
+    return item ? json(item) : json({}, 404);
   }
   const owner = await identity();
-  if (!owner) return response({}, 401);
+  if (!owner) return json({}, 401);
   const key = a.target;
   return writeWorkspace(db, owner, async (tx) => {
     const {
@@ -143,20 +131,20 @@ export async function handleShare(req: Request, db: Database, identity: () => Pr
       sql`SELECT token FROM summit.public_shares WHERE owner=${owner} AND target=${key}`,
     );
     const token = row?.token ?? null;
-    if (a.op === "status") return response({ token });
+    if (a.op === "status") return json({ token });
     if (a.op === "revoke") {
-      if (token !== a.token) return response({}, 409);
+      if (token !== a.token) return json({}, 409);
       await tx.execute(sql`DELETE FROM summit.public_shares WHERE owner=${owner} AND target=${key}`);
-      return response({ token: null });
+      return json({ token: null });
     }
-    if (a.previous !== token) return response({}, 409);
+    if (a.previous !== token) return json({}, 409);
     const item = await snapshot(tx, owner, key);
-    if (!item) return response({}, 404);
+    if (!item) return json({}, 404);
     const data = JSON.stringify(item);
-    if (size(data) > 3000000) return response({}, 413);
+    if (size(data) > 3000000) return json({}, 413);
     const next = token ?? crypto.randomUUID();
     await tx.execute(sql`INSERT INTO summit.public_shares (owner,target,token,snapshot) VALUES (${owner},${key},${next},${data})
      ON CONFLICT (owner,target) DO UPDATE SET snapshot=excluded.snapshot`);
-    return response({ token: next });
+    return json({ token: next });
   });
 }

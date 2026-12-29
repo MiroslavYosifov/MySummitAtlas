@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { registrationPasswordLength } from "@/shared/registration";
-import { requestOrigin } from "../request-origin";
+import { bodyLimits, readBody, trustedForm } from "../http/guard";
+import { requestOrigin } from "../http/origin";
 import { authClient } from "./session";
 
 export const recoveryCookie = "summit-recovery";
@@ -18,14 +19,9 @@ function redirect(state: string) {
 
 export async function POST(request: Request) {
   const origin = requestOrigin(request);
-  if (
-    request.headers.get("origin") !== origin ||
-    request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded"
-  ) {
-    return new Response(null, { status: 403 });
-  }
-  const body = await request.text();
-  if (body.length > 8192) return new Response(null, { status: 413 });
+  if (!trustedForm(request)) return new Response(null, { status: 403 });
+  const body = await readBody(request, bodyLimits.form);
+  if (body === null) return new Response(null, { status: 413 });
   const fields = new URLSearchParams(body);
   const auth = await authClient();
   if (!auth) return redirect("unavailable");

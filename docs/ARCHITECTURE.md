@@ -28,6 +28,8 @@ The `@/` alias resolves to `web/src/`. Use it between layers and use relative im
 
 For example, `src/client/workspace/useWorkspace.ts` calls `/api/workspace`. Next.js exposes the handlers through `src/app/api/workspace/route.ts`. The implementation in `src/server/workspace/api.ts` checks the session and validates writes. Both layers use the record types in `src/shared/workspace/`.
 
+Handlers use `src/server/http/` for every request. `guard.ts` checks the content type, origin and body size, and `respond.ts` sets the private response headers. Check trust first, then the session, then the body. Do not repeat these checks in a handler.
+
 Stylesheet order in `src/app/page.tsx` matters because later files override earlier ones. Modules that access credentials use `server-only`. Database tests import the underlying storage, validation and Labs logic directly.
 
 ## Requests

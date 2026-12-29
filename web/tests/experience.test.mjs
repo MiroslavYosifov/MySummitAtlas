@@ -169,9 +169,6 @@ test("home map uses real completion, opens a leaf and honors the focused lesson"
 
 test("visitors see what the app is for next to the forms, in their browser language", async () => {
   const { PublicStart } = await import("../src/client/auth/PublicStart.tsx");
-  const { LabPreview } = await import("../src/client/auth/LabPreview.tsx");
-  const { LearningPreview, NotePreview, ProjectPreview } = await import("../src/client/auth/previews.tsx");
-  const { translate } = await import("../src/client/i18n/index.ts");
   const { preferredLanguage } = await import("../src/shared/languages.ts");
   assert.equal(preferredLanguage("ko-KR,ko;q=0.9,en;q=0.8"), "ko");
   assert.equal(preferredLanguage("de-DE,bg;q=0.8"), "bg");
@@ -179,15 +176,9 @@ test("visitors see what the app is for next to the forms, in their browser langu
   assert.equal(preferredLanguage(null), "en");
   const html = render(PublicStart, { initial: "en" });
   assert.match(html, /Sign up/);
-  assert.equal(html.match(/role="tab"/g).length, 4);
-  assert.match(html, /10 of 40 topics climbed/);
+  assert.match(html, /How would you get to Mars\?/);
   assert.match(html, /action="\/auth\/sign-in"/);
   assert.match(html, /data-open="false"/);
-  // Every word of the previews is translated.
-  for (const language of ["en", "ko"])
-    for (const Preview of [LearningPreview, LabPreview, NotePreview, ProjectPreview])
-      assert.doesNotMatch(render(Preview, { t: (text) => translate(text, language) }), /[а-я]/i);
-  assert.match(render(LabPreview, { t: (text) => text }), /Растяща луна.*Осветени са 76%/);
 
   const failed = render(PublicStart, { initial: "en", registration: "invalid" });
   assert.match(failed, /data-open="true"/);

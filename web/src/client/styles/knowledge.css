@@ -162,7 +162,7 @@
   position: absolute;
   bottom: 4px;
   left: var(--gutter);
-  right: 5px;
+  right: 42px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -189,7 +189,32 @@
   -webkit-line-clamp: 3;
 }
 .library-card :is(.entry-heading, .book-jacket) {
-  padding-right: 72px;
+  padding-right: 42px;
+}
+/* The pin stays in the top corner and the menu in the bottom one. Rows keep both at the end. */
+[data-library-size]:not([data-library-size="small"]) .library-card > .resource-actions {
+  display: contents;
+}
+[data-library-size]:not([data-library-size="small"]) .library-card > .resource-actions > :is(.resource-pin, .s-menu) {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+}
+[data-library-size]:not([data-library-size="small"]) .library-card > .resource-actions > .s-menu {
+  top: auto;
+  bottom: 6px;
+}
+[data-library-size]:not([data-library-size="small"]) .library-card .resource-more {
+  color: var(--ink);
+}
+[data-library-size="medium"] .library-card > .resource-actions > .resource-pin.resource-pin {
+  top: 2px;
+  right: 2px;
+}
+[data-library-size="medium"] .library-card > .resource-actions > .s-menu.s-menu {
+  bottom: 3px;
+  right: 3px;
 }
 .library-foot .entry-link {
   color: var(--accent);
@@ -271,7 +296,7 @@
 }
 [data-library-size="medium"] .library-foot {
   bottom: 1px;
-  right: 2px;
+  right: 34px;
   gap: 4px;
   font-size: 12px;
 }

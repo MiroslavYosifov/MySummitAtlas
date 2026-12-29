@@ -10,7 +10,7 @@ import { lessonTree } from "@/shared/workspace/lessonTree";
 import { studyPath, type StudyLocation } from "@/shared/domain/lessons";
 import { t as uiText } from "../i18n";
 import { OrderButton } from "../core/ordering";
-import { CourseRoute } from "./CourseRoute";
+import { CourseMap, CourseRoute } from "./CourseRoute";
 import { Study } from "./Study";
 import { Dialog } from "../ui/Dialog";
 import { Notice } from "../ui/Notice";
@@ -80,24 +80,7 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
                 <span>{uiText(stats.total === 1 ? "тема" : "теми")}</span>
               </span>
             </div>
-            <svg
-              className="course-map"
-              aria-hidden="true"
-              viewBox="-20 -20 40 40"
-              fill="none"
-              stroke="currentColor"
-            >
-              {[1, 0.72, 0.44].map((scale) => (
-                <path
-                  key={scale}
-                  transform={`scale(${scale})`}
-                  vectorEffect="non-scaling-stroke"
-                  strokeWidth="1.25"
-                  d="M0 -17 C18 -17 22 -11 14 4 S-2 23 -11 11 S-24 -16 0 -17Z"
-                />
-              ))}
-              <circle cy="-2" r="2.8" fill="var(--sunset)" stroke="none" />
-            </svg>
+            <CourseMap course={c} stats={stats} />
             <ResourceActions detail ctx={ctx} item={c} />
           </div>
         }

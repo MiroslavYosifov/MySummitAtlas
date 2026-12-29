@@ -71,8 +71,8 @@ export function Projects({
             </ProgressCard>
           );
         })}
-        {!archived && (
-          <button className="s-add-project" onClick={ctx.addProject} aria-label={uiText("Добави нов проект")}>
+        {!archived && !visible.length && (
+          <button className="s-add-project" onClick={ctx.addProject}>
             <Plus size={22} />
             {uiText("Нов проект")}
           </button>

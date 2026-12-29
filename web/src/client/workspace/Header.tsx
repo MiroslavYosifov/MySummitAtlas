@@ -171,16 +171,19 @@ export function Header({
               <Plus className="header-note-icon" size={18} aria-hidden="true" />
             </button>
           </div>
-          <button
-            type="button"
-            className="s-btn accent quick-create"
-            aria-label={uiText("Нов лаб")}
-            title={uiText("Нов лаб")}
-            onClick={() => open({ type: "labNode", entry: newTopic(looseLab) })}
-          >
-            <FlaskConical className="header-lab-icon" size={18} aria-hidden="true" />
-            <span>{uiText("Нов лаб")}</span>
-          </button>
+          {/* The lab library has its own button, which files into the open folder. */}
+          {(page !== "labs" || (labPage?.current && labPage.current.kind !== "lab")) && (
+            <button
+              type="button"
+              className="s-btn accent quick-create"
+              aria-label={uiText("Нов лаб")}
+              title={uiText("Нов лаб")}
+              onClick={() => open({ type: "labNode", entry: newTopic(looseLab) })}
+            >
+              <FlaskConical className="header-lab-icon" size={18} aria-hidden="true" />
+              <span>{uiText("Нов лаб")}</span>
+            </button>
+          )}
           <Menu
             className="appearance-trigger"
             label={uiText("Тема и език")}

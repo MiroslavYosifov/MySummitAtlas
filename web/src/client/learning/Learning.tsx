@@ -53,9 +53,11 @@ export function Learning({ ctx, study }: { ctx: Context; study?: StudyLocation }
               actions={<ResourceActions ctx={ctx} item={course} />}
             />
           ))}
-          <button className="s-add-project" onClick={ctx.addCourse}>
-            {uiText("Нова учебна пътека")}
-          </button>
+          {!ctx.courses.length && (
+            <button className="s-add-project" onClick={ctx.addCourse}>
+              {uiText("Нова учебна пътека")}
+            </button>
+          )}
         </div>
       </>
     );

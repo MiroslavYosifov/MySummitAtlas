@@ -53,11 +53,14 @@ html:has(.summit[data-theme="dark"]),
   --faint: light-dark(#efedff, #302d53);
   --solid: light-dark(var(--accent), #6752dc);
   --success: light-dark(#12805e, #78e1be);
-  --success-bg: light-dark(#e4f8ef, #163d36);
-  --warning: light-dark(#98630c, #ffd08a);
-  --warning-bg: light-dark(#fff3dd, #44331e);
+  --success-bg: light-dark(#e4f8ef, var(--dark-green));
+  --warning: light-dark(#98630c, #ffdca0);
+  --warning-bg: light-dark(#fff3dd, var(--dark-amber));
   --danger: light-dark(#b02a45, #ff9fab);
   --danger-bg: light-dark(#ffe5e9, #492633);
+  /* The one amber and the one green behind text and icons in the dark theme. */
+  --dark-amber: #8f5209;
+  --dark-green: #0c6350;
   --card-shadow: 0 2px 6px light-dark(#272d5406, #05071326);
   --rail: clamp(222px, 17.4vw, 262px);
   --gut: clamp(24px, 2.8vw, 52px);
@@ -119,12 +122,12 @@ html:has(.summit[data-theme="dark"]),
   --tint: light-dark(#efebff, #352f57);
 }
 .summit .teal {
-  --color: light-dark(#12ac97, #68dfc7);
-  --tint: light-dark(#ddf8f2, #153e3c);
+  --color: light-dark(#12ac97, #7deed0);
+  --tint: light-dark(#ddf8f2, var(--dark-green));
 }
 .summit .orange {
-  --color: light-dark(#f49a39, #ffbc75);
-  --tint: light-dark(#fff1df, #453122);
+  --color: light-dark(#f49a39, #ffd284);
+  --tint: light-dark(#fff1df, var(--dark-amber));
 }
 .summit .blue {
   --color: light-dark(#4b79f9, #91bdff);
@@ -1266,8 +1269,8 @@ button.s-ident:hover b,
   padding: 6px 10px;
 }
 .s-stage.st-Inprogress {
-  background: light-dark(#fff0dd, #4a3126);
-  color: light-dark(#953d10, #ffc48f);
+  background: light-dark(#fff0dd, var(--dark-amber));
+  color: light-dark(#953d10, #ffdc9c);
 }
 .s-stage.st-Todo {
   background: light-dark(#e8f4ff, #203952);

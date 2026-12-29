@@ -315,14 +315,14 @@
 .lab-folders .s-btn > span { display: grid; gap: 3px; justify-items: start; text-align: left; }
 .lb-page > .card-time { display: flex; margin: -12px 0 18px; }
 .summit .s-btn.quick-create:has(.header-note-icon) {
-  --create-bg: light-dark(#fff0dc, #ffcf70);
-  --create-hover: light-dark(#ffe1ba, #ffdc94);
-  --create-ink: light-dark(#914000, #3a2300);
+  --create-bg: light-dark(#fff0dc, var(--dark-amber));
+  --create-hover: light-dark(#ffe1ba, #ab640f);
+  --create-ink: light-dark(#914000, #ffe0a6);
 }
 .summit .s-btn.quick-create:has(.header-lab-icon) {
-  --create-bg: light-dark(#d5f3e5, #72e3b8);
-  --create-hover: light-dark(#bce9d5, #97eecb);
-  --create-ink: light-dark(#08634b, #00352a);
+  --create-bg: light-dark(#d5f3e5, var(--dark-green));
+  --create-hover: light-dark(#bce9d5, #127661);
+  --create-ink: light-dark(#08634b, #a6f7d8);
 }
 .summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)) {
   background: var(--create-bg);

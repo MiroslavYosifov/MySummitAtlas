@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { lessonTree } from "@/shared/workspace/lessonTree";
 import { keyFor, studyPath } from "@/shared/domain/lessons";
 import { uiLocale, t } from "../i18n";
-import { starterCourseId } from "@/shared/workspace/starter";
+import { firstPathId, starterCourseId } from "@/shared/workspace/starter";
 import type { Context } from "../core/context";
 import { AtlasTerrain } from "./AtlasTerrain";
 import { Peak } from "./Peak";
@@ -49,8 +49,8 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
     choose(routes[((Math.floor(index / perPage) + step + pages) % pages) * perPage].course.id);
   const start = perPage * Math.floor(Math.max(0, index) / perPage);
   const selected = routes.slice(start, start + perPage);
-  // Next to the tutorial, keep a place for the first path of the person's own.
-  const vacant = routes.length > 0 && routes.every((r) => r.course.id === starterCourseId);
+  // Until the person has a path of their own, keep a place for it, so the map is never empty.
+  const vacant = routes.every((r) => r.course.id === starterCourseId || r.course.id === firstPathId);
   const places = shapes[selected.length - 1 + Number(vacant)];
   const remaining = active ? active.stats.total - active.stats.done : 0;
   // The tutorial is finished and nothing else is waiting, so point to the person's own path.
@@ -61,7 +61,7 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
     ctx.go("learning", next ? studyPath(course.id, next.id) : course.id);
   };
   return (
-    <section className="atlas-hero" data-empty={!active}>
+    <section className="atlas-hero">
       <div className="atlas-greeting">
         <Today />
         <h1>
@@ -100,46 +100,44 @@ export function AtlasHero({ ctx }: { ctx: Context }) {
               : !active ? "Нова учебна пътека" : active.next ? "Продължи изкачването" : "Отвори пътеката")}
         </button>
       </div>
-      {active && (
-        <div className="atlas-map" data-peaks={places.length} role="group" aria-label={t("Учебен прогрес")}>
-          {selected.map(({ course, stats }, i) => {
-            const current = active.course.id === course.id;
-            const caption = stats.total
-              ? stats.done + " " + t("от") + " " + stats.total + " " + t(stats.total === 1 ? "тема" : "теми")
-              : t("Добави първа тема");
-            return (
-              <button
-                type="button"
-                className={"atlas-peak " + course.tone}
-                key={course.id}
-                title={course.name + " · " + caption}
-                aria-label={course.name + " · " + caption}
-                aria-pressed={current}
-                onClick={() => (current ? go() : choose(course.id))}
-              >
-                <Peak
-                  shape={places[i]}
-                  total={stats.total}
-                  done={stats.done}
-                  marker={current}
-                />
-                <span>
-                  <b>{course.name}</b>
-                  <small>{caption}</small>
-                </span>
-              </button>
-            );
-          })}
-          {vacant && (
-            <button type="button" className="atlas-peak violet" onClick={ctx.addCourse}>
-              <Peak shape={places[selected.length]} total={0} done={0} marker={false} />
+      <div className="atlas-map" data-peaks={places.length} role="group" aria-label={t("Учебен прогрес")}>
+        {selected.map(({ course, stats }, i) => {
+          const current = active?.course.id === course.id;
+          const caption = stats.total
+            ? stats.done + " " + t("от") + " " + stats.total + " " + t(stats.total === 1 ? "тема" : "теми")
+            : t("Добави първа тема");
+          return (
+            <button
+              type="button"
+              className={"atlas-peak " + course.tone}
+              key={course.id}
+              title={course.name + " · " + caption}
+              aria-label={course.name + " · " + caption}
+              aria-pressed={current}
+              onClick={() => (current ? go() : choose(course.id))}
+            >
+              <Peak
+                shape={places[i]}
+                total={stats.total}
+                done={stats.done}
+                marker={current}
+              />
               <span>
-                <small>{t("Добави първата си тема")}</small>
+                <b>{course.name}</b>
+                <small>{caption}</small>
               </span>
             </button>
-          )}
+          );
+        })}
+        {vacant && (
+          <button type="button" className="atlas-peak violet" onClick={ctx.addCourse}>
+            <Peak shape={places[selected.length]} total={0} done={0} marker={false} />
+            <span>
+              <small>{t("Създай своя пътека")}</small>
+            </span>
+          </button>
+        )}
         </div>
-      )}
       {routes.length > perPage && (
         <div className="atlas-switch">
           <button aria-label={t("Предишни пътеки")} onClick={() => shift(-1)}>

@@ -319,16 +319,6 @@
   padding: 20px 26px;
   color: var(--ink);
 }
-.atlas-hero[data-empty="true"] {
-  padding-right: 64px;
-  min-height: 0;
-  align-items: center;
-  grid-template-columns: 1fr 1fr;
-}
-.atlas-hero[data-empty="true"] .atlas-climb {
-  grid-column: 2;
-  margin-top: 0;
-}
 .atlas-greeting {
   grid-column: 1;
   position: relative;
@@ -834,12 +824,6 @@
   }
   .atlas-map[data-peaks="1"] .atlas-peak {
     --unit: 1px;
-  }
-  .atlas-hero[data-empty="true"] {
-    padding-right: 18px;
-  }
-  .atlas-hero[data-empty="true"] .atlas-climb {
-    margin-top: 14px;
   }
 }
 @container (max-width:640px) {

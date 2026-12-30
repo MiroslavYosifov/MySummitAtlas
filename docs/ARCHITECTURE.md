@@ -80,7 +80,7 @@ Records in the knowledge base are kept in `folder` records (`card.folder`), and 
 
 ### Introduction
 
-Nothing opens by itself in a new account. The "Туториал" button opens the video from `client/film/`: in the header on a wide screen, first on Home on a phone.
+A new account has one short path from `server/workspace/first-path.ts`, so the map on Home starts with a peak. Nothing opens by itself. The "Туториал" button opens the video from `client/film/`: in the header on a wide screen, first on Home on a phone.
 
 `client/tutorial/` is a guided mission to Mars that a person can start from the settings. `Tutorial.tsx` runs any `Journey` from `types.ts`: an ordered list of steps with a page, a highlighted control and a condition that finishes the step. `tutorial/mars/` holds the only journey. The code loads only while the introduction runs.
 

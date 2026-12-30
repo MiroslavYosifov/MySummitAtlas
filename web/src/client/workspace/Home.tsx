@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { Plus, ArrowDownUp, Pin, SlidersHorizontal, X } from "lucide-react";
+import { CirclePlay, Plus, ArrowDownUp, Pin, SlidersHorizontal, X } from "lucide-react";
 import { Menu } from "../ui/Menu";
 import type { Context } from "../core/context";
 import { type Page } from "../core/pages";
@@ -111,6 +111,13 @@ export function Home({ ctx, go }: { ctx: Context; go: (p: Page, id?: string) => 
   }
   return (
     <div className="home-layout">
+      {/* On a wide screen the same button is in the header. */}
+      {!draft && (
+        <button type="button" className="s-btn s-mobile home-tutorial" onClick={() => open({ type: "film" })}>
+          <CirclePlay size={24} aria-hidden="true" />
+          {uiText("Туториал")}
+        </button>
+      )}
       {draft && (
         <div className="u-line home-layout-actions">
           <button className="s-link" disabled={ctx.api.saving} onClick={() => setDraft([...homeBlocks])}>

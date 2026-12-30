@@ -421,9 +421,6 @@ html:has(.summit[data-theme="dark"]),
   width: 100%;
   margin-bottom: 13px;
 }
-.s-config:has(+ .s-config) {
-  margin-bottom: 2px;
-}
 .s-user {
   font-size: 14px;
   width: 100%;
@@ -1784,7 +1781,7 @@ button.s-ident:hover b,
     gap: 7px;
     letter-spacing: -0.045em;
   }
-  .s-crumbs .s-desktop {
+  :is(.s-crumbs, .s-create) .s-desktop {
     display: none;
   }
   .s-rail {

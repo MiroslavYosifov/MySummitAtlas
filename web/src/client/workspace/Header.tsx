@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
+  CirclePlay,
   CloudUpload,
   FlaskConical,
   MoonStar,
@@ -149,6 +150,10 @@ export function Header({
         </button>
         <div className="s-create">
           {saving && <CloudUpload size={19} aria-label={uiText("Запазване")} />}
+          <button type="button" className="s-btn accent quick-create s-desktop" title={uiText("Туториал")} aria-label={uiText("Туториал")} onClick={() => open({ type: "film" })}>
+            <CirclePlay className="header-tutorial-icon" size={18} aria-hidden="true" />
+            <span>{uiText("Туториал")}</span>
+          </button>
           <div className="note-split" role="group" aria-label={uiText("Бележки")}>
             <button
               type="button"

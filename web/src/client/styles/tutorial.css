@@ -68,11 +68,7 @@
 .tour-copy > small { color: #ffb690; font-weight: 600; }
 .tour-copy h1 { margin: 4px 0 10px; font-size: clamp(27px, 4vw, 38px); line-height: 1.15; }
 .tour-copy p { max-width: 68ch; color: #d3d9f6; font-size: 16px; line-height: 1.55; }
-.tour-copy ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0 14px; padding: 0; list-style: none; }
-.tour-copy li, .tour-map button { padding: 12px 14px; border: 1px solid #ffffff24; border-radius: 13px; background: #ffffff0d; }
-.tour-copy li b, .tour-copy li span { display: block; }
-.tour-copy li span { color: #bcc5ea; font-size: 13.5px; line-height: 1.4; }
-.tour-copy .tour-aside { color: #aab4dd; font-size: 14px; }
+.tour-map button { padding: 12px 14px; border: 1px solid #ffffff24; border-radius: 13px; background: #ffffff0d; }
 .tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
 .tour-actions .s-btn:not(.accent) { border-color: #ffffff3d; background: #ffffff14; color: #fff; }
 .tour-actions .s-link { color: #cfd7ff; }
@@ -86,8 +82,6 @@
 .tour-manage .danger { justify-self: start; }
 @media (max-width: 700px) {
   .tour-scene { height: 45vw; }
-  .tour-copy ol { grid-template-columns: 1fr; gap: 6px; }
-  .tour-copy li { display: flex; gap: 8px; align-items: baseline; padding: 8px 12px; }
   .tour-hint { left: 12px !important; right: 12px; width: auto; max-height: 46dvh; font-size: 14px; }
   .tour-pill { left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
   /* The filled form takes the whole screen of a phone, so only its button is marked. */
@@ -100,3 +94,7 @@
   .tour-traveller, .tour-scene[data-arrived="true"] .tour-traveller { animation: none; }
   .tour-spot, .tour-flight g { transition: none; }
 }
+
+/* The button for the video, first on Home on a phone. */
+.summit .home-tutorial { gap: 10px; width: 100%; min-height: 58px; margin-bottom: 16px; border-color: transparent; border-radius: 16px; background: #5a47d6; color: #fff; font-size: 18px; font-weight: 700; }
+.summit .home-tutorial:hover { background: #4b39c0; }

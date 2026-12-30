@@ -86,7 +86,7 @@ Records in the knowledge base are kept in `folder` records (`card.folder`), and 
 - The usual forms open with prepared content through `core/tutorial.ts`. Records are saved like any other, when the person saves the form.
 - Progress is the optional `tutorial` field of the profile record. Every record made on the way has the session in its ID, so a retry updates the same record and cleanup finds only these records.
 - `initialize-tutorial.ts` hides the virtual defaults from new accounts. Older accounts keep their records.
-- `client/auth/film/` is the film on the public page. It tells the same story with the texts and the flight model of `tutorial/mars/`. Every frame is computed from the time, so change `script.ts` to change the order or the length.
+- `client/auth/film/` plays the video on the public page. It is a recording of the real app: `node scripts/film/record.mjs [bg|en|ko] [wide|tall]` starts the client and the server handlers on a disposable database, uses them like a visitor and writes `public/film/` and `chapters.json`. Run it again after a visible change of the interface. The typed texts and the prepared AI answer are in `scripts/film/story.mjs`. It needs Chrome and ffmpeg.
 
 ### AI
 

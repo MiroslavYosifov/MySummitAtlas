@@ -176,7 +176,7 @@ test("visitors see what the app is for next to the forms, in their browser langu
   assert.equal(preferredLanguage(null), "en");
   const html = render(PublicStart, { initial: "en" });
   assert.match(html, /Sign up/);
-  assert.match(html, /How would you get to Mars\?/);
+  assert.match(html, /aria-label="Video: how MySummitAtlas works"[\s\S]*src="\/film\/en-wide\.webp"/);
   assert.match(html, /action="\/auth\/sign-in"/);
   assert.match(html, /data-open="false"/);
 

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { translate, type Language } from "../i18n";
 import { Wordmark } from "../ui/Wordmark";
 import { LanguageSelect, useVisitorLanguage } from "./LanguageSelect";
-import { MissionFilm } from "./film/MissionFilm";
+import { SiteFilm } from "./film/SiteFilm";
 import { WorkspaceSignIn, authMode, type AuthMode, type AuthStatus } from "./WorkspaceSignIn";
 import { waterMap } from "./waterMap";
 
@@ -23,7 +23,7 @@ function usePhone() {
   );
 }
 
-/** What a visitor sees before signing in: the idea, a short film they can play with and the way in. */
+/** What a visitor sees before signing in: the idea, a recording of the app and the way in. */
 export function PublicStart({ initial, ...result }: AuthStatus & { initial: Language }) {
   const [language, change] = useVisitorLanguage(initial);
   const [mode, choose] = useState<AuthMode>(() => authMode(result));
@@ -38,7 +38,7 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
     opener.current = button;
     choose(target);
     setOpen(true);
-    // Next to the film the form is already open, so only point to it.
+    // Next to the video the form is already open, so only point to it.
     if (!sheet) requestAnimationFrame(() => account.current?.querySelector<HTMLElement>("input:not([type=hidden])")?.focus());
   }
   function close() {
@@ -99,7 +99,7 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
             <WorkspaceSignIn {...result} language={language} mode={mode} choose={choose} />
           </section>
         </div>
-        <MissionFilm language={language} inert={covered} start={(button) => start("up", button)} />
+        <SiteFilm language={language} inert={covered} start={(button) => start("up", button)} />
         <div className="public-bar" inert={covered}>
           <button type="button" className="s-btn" onClick={(event) => start("in", event.currentTarget)}>
             {t("Вход")}

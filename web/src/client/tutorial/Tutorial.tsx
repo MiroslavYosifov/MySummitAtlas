@@ -9,7 +9,6 @@ import { effectiveGraph, saveLinks } from "../core/relations";
 import { linked } from "@/shared/workspace/catalog";
 import { Hint } from "./Hint";
 import { Finale } from "./Finale";
-import { Welcome } from "./Welcome";
 import { journey } from "./mars";
 import { available, finale, isAt, neighbor, sourceStep } from "./progress";
 import type { Progress, Run, Step, Text } from "./types";
@@ -20,7 +19,6 @@ const say = (text: Text) => text[currentLanguage()];
 /** Shows the part of the tutorial where the person is. Loaded only while it is running. */
 export default function Tutorial(props: Props) {
   const progress = props.ctx.prefs.tutorial;
-  if (progress?.status === "new") return props.modal ? null : <Welcome ctx={props.ctx} />;
   if (progress?.status !== "active" || !progress.session) return null;
   if (progress.step === finale) return props.modal ? null : <Finale ctx={props.ctx} session={progress.session} />;
   const step = journey.steps.find((s) => s.id === progress.step) ?? journey.steps[0];

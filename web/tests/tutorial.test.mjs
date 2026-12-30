@@ -11,7 +11,7 @@ const { materialize, defaults } = await import("../src/shared/workspace/model.ts
 const { linkIndex } = await import("../src/shared/workspace/references.ts");
 const { registrationLanguage } = await import("../src/shared/registration.ts");
 
-test("A new account starts empty with the introduction waiting, once and only for its owner", async (t) => {
+test("A new account starts empty and without an introduction that opens by itself, once and only for its owner", async (t) => {
   assert.equal(registrationLanguage("other"), "bg");
   const db = await testDatabase(t);
   const read = async (owner) =>
@@ -24,13 +24,13 @@ test("A new account starts empty with the introduction waiting, once and only fo
   assert.deepEqual(items.find((e) => e.kind === "graph").pairs, []);
   const profile = items.find((e) => e.kind === "profile");
   assert.equal(profile.language, "ko");
-  assert.deepEqual(profile.tutorial, { id: "mission-to-mars", version: 1, status: "new" });
+  assert.equal(profile.tutorial, undefined);
   assert.equal(versions[tutorialReleaseMarker], 1);
   assert.equal(versions[predefinedLabsMarker], 1);
   assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.lab_canvases")).rows[0].n, 0);
   assert.equal((await db.conn.query("SELECT count(*)::int AS n FROM summit.workspace_entries WHERE owner<>'new'")).rows[0].n, 0);
-  // A skipped introduction is not offered again.
-  const skipped = { ...profile, tutorial: { ...profile.tutorial, status: "skipped" } };
+  // Later sign-ins keep the profile.
+  const skipped = { ...profile, tutorial: { id: "mission-to-mars", version: 1, status: "skipped" } };
   assert.equal((await saveEntry(db, "new", profile.id, versions[profile.id], skipped)).version, 2);
   await start();
   assert.equal((await read("new")).items.find((e) => e.kind === "profile").tutorial.status, "skipped");

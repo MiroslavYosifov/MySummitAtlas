@@ -13,7 +13,7 @@ import {
   tutorialReleaseMarker,
 } from "./tutorial";
 
-/** Start a new account empty, with only the introduction waiting to be opened. */
+/** Start a new account empty. Nothing opens by itself; the mission waits in the settings. */
 export function initializeTutorial(
   db: Database,
   owner: string,
@@ -31,11 +31,9 @@ export function initializeTutorial(
       [predefinedLabsMarker, null],
     ]);
     // Defaults are virtual. Null overrides hide them, also from ownership checks and recovery.
-    // The tutorial itself creates its records step by step in the browser.
     for (const entry of defaults(name)) {
       if (entry.kind === "graph") records.set(entry.id, { ...entry, pairs: [] });
-      else if (entry.kind === "profile")
-        records.set(entry.id, { ...entry, language, tutorial: { id: "mission-to-mars", version: 1, status: "new" } });
+      else if (entry.kind === "profile") records.set(entry.id, { ...entry, language });
       else records.set(entry.id, null);
     }
     await addMissingEntries(tx, owner, now, records);

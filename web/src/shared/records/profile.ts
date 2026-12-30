@@ -25,6 +25,7 @@ export const profile = z.object({
   tutorial: z.object({
     id: key,
     version: z.number().int().positive(),
+    // "new" is in accounts from the time when the mission opened by itself.
     status: z.enum(["new", "active", "paused", "done", "skipped"]),
     step: key.optional(),
     /** Its records have IDs that end with the session. Without one there is nothing left to remove. */

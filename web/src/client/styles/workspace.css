@@ -319,21 +319,29 @@
   --create-hover: light-dark(#ffe1ba, #ab640f);
   --create-ink: light-dark(#914000, #ffe0a6);
 }
+.summit .s-btn.quick-create:has(.header-tutorial-icon) {
+  --create-bg: #5a47d6;
+  --create-hover: #4b39c0;
+  --create-ink: #fff;
+}
 .summit .s-btn.quick-create:has(.header-lab-icon) {
   --create-bg: light-dark(#d5f3e5, var(--dark-green));
   --create-hover: light-dark(#bce9d5, #127661);
   --create-ink: light-dark(#08634b, #a6f7d8);
 }
-.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)) {
+.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon), :has(.header-tutorial-icon)) {
   background: var(--create-bg);
   color: var(--create-ink);
   border-color: color-mix(in srgb, var(--create-ink) 25%, transparent);
   box-shadow: none;
 }
-.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon)):hover {
+.summit .s-btn.quick-create:is(:has(.header-note-icon), :has(.header-lab-icon), :has(.header-tutorial-icon)):hover {
   background: var(--create-hover);
 }
 
+/* It keeps its name when the others become icons. */
+.s-create .quick-create:has(.header-tutorial-icon) { width: auto; padding: 9px 13px; }
+.s-create .quick-create:has(.header-tutorial-icon) span { display: inline; }
 .note-split { display: flex; flex: none; }
 .s-create .note-split > :first-child { border-radius: 10px 0 0 10px; }
 .s-create .note-split > :last-child {

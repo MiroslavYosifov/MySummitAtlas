@@ -180,7 +180,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 10px;
     width: min(100%, 680px);
     margin-inline: auto;
     padding: 12px 15px 0;
@@ -195,8 +195,8 @@
     padding-inline: 3px;
   }
   .summit .public-card h1 {
-    margin: 12px 4px 2px;
-    font-size: clamp(27px, 8.3vw, 38px);
+    margin: 8px 4px 0;
+    font-size: clamp(24px, 6.9vw, 36px);
     line-height: 1.1;
   }
   .public-bar {
@@ -207,11 +207,11 @@
     grid-template-columns: 1fr 1fr;
     gap: 9px;
     margin-inline: -15px;
-    padding: 4px 15px calc(14px + env(safe-area-inset-bottom));
+    padding: 4px 15px calc(8px + env(safe-area-inset-bottom));
     background: linear-gradient(transparent, var(--bg) 45%);
   }
   .public-bar .s-btn {
-    min-height: 52px;
+    min-height: 48px;
     font-size: 16px;
     border-radius: 14px;
   }

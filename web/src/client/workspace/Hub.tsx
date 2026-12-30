@@ -215,7 +215,7 @@ export default function Hub({ initial }: { initial: Workspace }) {
         <MobileNav ctx={ctx} page={page} drawer={menu.drawer} openMenu={menu.openMenu} />
       </div>
       {modal && <ModalHost ctx={ctx} modal={modal} />}
-      {(prefs.tutorial?.status === "new" || prefs.tutorial?.status === "active") && (
+      {prefs.tutorial?.status === "active" && (
         <Suspense>
           <Tutorial ctx={ctx} page={page} detail={detail} modal={modal} />
         </Suspense>

@@ -1,0 +1,62 @@
+{
+  "bg-wide": {
+    "intro": 0,
+    "goal": 1.52,
+    "learning": 13.72,
+    "lab": 31.33,
+    "note": 52.12,
+    "project": 74.22,
+    "finale": 85.95,
+    "end": 91.24
+  },
+  "bg-tall": {
+    "intro": 0,
+    "goal": 1.5,
+    "learning": 14.3,
+    "lab": 35.57,
+    "note": 55.68,
+    "project": 69.52,
+    "finale": 80.73,
+    "end": 86.13
+  },
+  "en-wide": {
+    "intro": 0,
+    "goal": 1.51,
+    "learning": 13.27,
+    "lab": 31.25,
+    "note": 54.59,
+    "project": 72.7,
+    "finale": 83.24,
+    "end": 88.45
+  },
+  "en-tall": {
+    "intro": 0,
+    "goal": 1.51,
+    "learning": 14.81,
+    "lab": 34.2,
+    "note": 53.98,
+    "project": 66.06,
+    "finale": 77.25,
+    "end": 82.6
+  },
+  "ko-wide": {
+    "intro": 0,
+    "goal": 1.5,
+    "learning": 14.36,
+    "lab": 30.37,
+    "note": 47.77,
+    "project": 58.03,
+    "finale": 69.19,
+    "end": 74.37
+  },
+  "ko-tall": {
+    "intro": 0,
+    "goal": 1.5,
+    "learning": 13.44,
+    "lab": 31.3,
+    "note": 51.71,
+    "project": 62.6,
+    "finale": 74.07,
+    "end": 79.55
+  }
+}

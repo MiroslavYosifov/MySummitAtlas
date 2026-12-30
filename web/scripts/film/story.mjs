@@ -1,0 +1,36 @@
+// What is typed and shown in the recording.
+export const stories = {
+  bg: {
+    name: "Ели",
+    others: [["Испански език", "teal", ["Поздрави", "Първите сто думи", "Кратки разговори", "Минало време"], 2], ["Фотография", "orange", ["Светлина", "Композиция", "Портрети"], 1]],
+    goal: "Да изсвиря първата си песен на китара", goalText: "До лятото искам да я изсвиря пред приятели.",
+    course: "Китара за начинаещи", topics: ["Държане на китарата", "Как звучи струната", "Първи акорди", "Ритъм"],
+    topicText: "Струната трепти, когато я дръпнеш. Колко бързо трепти, решава колко **висок** е тонът.\n\nДве неща го променят: дължината и опъването.",
+    prompt: "Покажи ми как дължината и опъването променят тона на струната",
+    reply: "Готово! Премести двата плъзгача и дръпни струната. По-късата и по-опъната струна трепти по-бързо и звучи по-високо.",
+    note: "Защо късата струна звучи по-високо", noteText: "Когато натисна прагче, скъсявам струната. Тя трепти по-бързо и тонът се качва.",
+    project: "Моята първа песен", projectText: "Три акорда, една песен, малка публика.", tasks: ["Избери песен с три акорда", "Упражнявай смяната на акордите", "Запиши се на телефона"],
+  },
+  en: {
+    name: "Ellie",
+    others: [["Spanish", "teal", ["Greetings", "First hundred words", "Short talks", "Past tense"], 2], ["Photography", "orange", ["Light", "Composition", "Portraits"], 1]],
+    goal: "Play my first song on guitar", goalText: "I want to play it for friends before summer.",
+    course: "Guitar for beginners", topics: ["Holding the guitar", "How a string sounds", "First chords", "Rhythm"],
+    topicText: "A string vibrates when you pluck it. How fast it vibrates decides how **high** the note is.\n\nTwo things change it: length and tension.",
+    prompt: "Show me how length and tension change the pitch of a string",
+    reply: "Done! Move the two sliders and pluck the string. A shorter or tighter string vibrates faster and sounds higher.",
+    note: "Why a short string sounds higher", noteText: "When I press a fret, I shorten the string. It vibrates faster and the pitch goes up.",
+    project: "My first song", projectText: "Three chords, one song, a small audience.", tasks: ["Choose a song with three chords", "Practise changing chords", "Record myself on the phone"],
+  },
+  ko: {
+    name: "지우",
+    others: [["스페인어", "teal", ["인사", "첫 단어 백 개", "짧은 대화", "과거 시제"], 2], ["사진", "orange", ["빛", "구도", "인물 사진"], 1]],
+    goal: "기타로 첫 곡 연주하기", goalText: "여름 전에 친구들 앞에서 연주하고 싶다.",
+    course: "기타 입문", topics: ["기타 잡는 법", "줄이 소리 나는 원리", "첫 코드", "리듬"],
+    topicText: "줄을 튕기면 진동합니다. 얼마나 빨리 진동하는지가 음의 **높이**를 정합니다.\n\n길이와 장력, 두 가지가 음을 바꿉니다.",
+    prompt: "줄의 길이와 장력이 음을 어떻게 바꾸는지 보여 줘",
+    reply: "완성했습니다! 두 슬라이더를 움직이고 줄을 튕겨 보세요. 줄이 짧거나 팽팽할수록 빨리 진동하고 음이 높아집니다.",
+    note: "짧은 줄이 더 높은 소리를 내는 이유", noteText: "프렛을 누르면 줄이 짧아진다. 더 빨리 진동해서 음이 올라간다.",
+    project: "나의 첫 곡", projectText: "코드 세 개, 한 곡, 작은 관객.", tasks: ["코드 세 개짜리 곡 고르기", "코드 바꾸기 연습", "휴대폰으로 녹음하기"],
+  },
+};

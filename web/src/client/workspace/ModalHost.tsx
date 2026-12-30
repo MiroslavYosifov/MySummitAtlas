@@ -16,6 +16,7 @@ import { FolderEditor, MoveDialog } from "../resources/Folders";
 import { FocusPicker } from "./Focus";
 import { Finder } from "./Finder";
 
+const FilmDialog = lazy(() => import("../film/FilmDialog"));
 const TutorialManager = lazy(() => import("../tutorial/Manage"));
 
 export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
@@ -52,6 +53,10 @@ export function ModalHost({ ctx, modal }: { ctx: Context; modal: Modal }) {
   ) : modal.type === "tutorial" ? (
     <Suspense>
       <TutorialManager ctx={ctx} />
+    </Suspense>
+  ) : modal.type === "film" ? (
+    <Suspense>
+      <FilmDialog close={() => ctx.open(null)} />
     </Suspense>
   ) : modal.type === "connect" ? (
     <ConnectDialog ctx={ctx} id={modal.id} />

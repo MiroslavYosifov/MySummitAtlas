@@ -1,7 +1,7 @@
 "use client";
 
 import { Wordmark } from "@/client/ui/Wordmark";
-import { Ellipsis, Menu, Plus, Settings, UserRound, X } from "lucide-react";
+import { CirclePlay, Ellipsis, Menu, Plus, Settings, UserRound, X } from "lucide-react";
 import type { Space } from "@/shared/workspace/catalog";
 import { pageNames, type Page, pageIcons } from "../core/pages";
 import { t as uiText } from "../i18n";
@@ -196,6 +196,16 @@ export function Sidebar({
         </div>
       </div>
       <div className="s-bottom">
+        <button
+          type="button"
+          className="s-config"
+          title={uiText("Туториал")}
+          aria-label={uiText("Туториал")}
+          onClick={() => open({ type: "film" })}
+        >
+          <CirclePlay size={19} />
+          <span>{uiText("Туториал")}</span>
+        </button>
         <button
           className="s-config"
           title={uiText("Настройки")}

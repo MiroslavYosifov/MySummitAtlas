@@ -28,6 +28,7 @@ export type Modal =
   | { type: "course"; entry: Course; removing?: Removing }
   | { type: "task"; entry: WorkTask }
   | { type: "settings" }
+  | { type: "film" }
   | { type: "search" }
   | { type: "favorites" }
   | { type: "pins" };

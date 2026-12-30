@@ -46,7 +46,7 @@ createRoot(document.getElementById("root")).render(<Hub initial={initial} />);`,
     stdin: {
       resolveDir: web + "/src",
       contents: `export * as workspace from "./server/workspace/api"; export * as plan from "./server/plan/api";
-export * as labs from "./server/labs/api"; export * as share from "./server/sharing/api"; export { stringLab } from "./client/auth/film/string";`,
+export * as labs from "./server/labs/api"; export * as share from "./server/sharing/api"; export { stringLab } from "./client/film/string";`,
     },
     platform: "node",
     format: "esm",

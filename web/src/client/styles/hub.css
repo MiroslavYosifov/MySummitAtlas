@@ -421,6 +421,9 @@ html:has(.summit[data-theme="dark"]),
   width: 100%;
   margin-bottom: 13px;
 }
+.s-config:has(+ .s-config) {
+  margin-bottom: 2px;
+}
 .s-user {
   font-size: 14px;
   width: 100%;

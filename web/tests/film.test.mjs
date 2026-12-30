@@ -2,8 +2,8 @@ import "tsx/esm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const { chapters, fileOf, timeline } = await import("../src/client/auth/film/chapters.ts");
-const { stringLab } = await import("../src/client/auth/film/string.ts");
+const { chapters, fileOf, timeline } = await import("../src/client/film/chapters.ts");
+const { stringLab } = await import("../src/client/film/string.ts");
 const { translate } = await import("../src/client/i18n/index.ts");
 const versions = ["bg", "en", "ko"].flatMap((language) => ["wide", "tall"].map((shape) => [language, shape]));
 

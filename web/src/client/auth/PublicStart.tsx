@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { translate, type Language } from "../i18n";
 import { Wordmark } from "../ui/Wordmark";
 import { LanguageSelect, useVisitorLanguage } from "./LanguageSelect";
-import { SiteFilm } from "./film/SiteFilm";
+import { SiteFilm } from "../film/SiteFilm";
 import { WorkspaceSignIn, authMode, type AuthMode, type AuthStatus } from "./WorkspaceSignIn";
 import { waterMap } from "./waterMap";
 
@@ -99,7 +99,13 @@ export function PublicStart({ initial, ...result }: AuthStatus & { initial: Lang
             <WorkspaceSignIn {...result} language={language} mode={mode} choose={choose} />
           </section>
         </div>
-        <SiteFilm language={language} inert={covered} start={(button) => start("up", button)} />
+        <div className="public-window">
+          <SiteFilm
+            language={language}
+            inert={covered}
+            next={{ label: t("Създай акаунт"), run: (button) => start("up", button) }}
+          />
+        </div>
         <div className="public-bar" inert={covered}>
           <button type="button" className="s-btn" onClick={(event) => start("in", event.currentTarget)}>
             {t("Вход")}

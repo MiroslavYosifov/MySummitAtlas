@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FlaskConical, Pause, Play, RotateCcw } from "lucide-react";
-import { translate, type Language } from "../../i18n";
+import { translate, type Language } from "../i18n";
 import { fileOf, timeline } from "./chapters";
 import { stringLab } from "./string";
 
@@ -21,7 +21,12 @@ function useMedia(media: string) {
   );
 }
 
-type Props = { language: Language; inert: boolean; start: (button: HTMLElement) => void };
+type Props = {
+  language: Language;
+  inert: boolean;
+  /** The button after the end of the video. */
+  next: { label: string; run: (button: HTMLElement) => void };
+};
 
 /** A recording of the real app. The visitor can jump between its chapters and try the lab from it. */
 export function SiteFilm(props: Props) {
@@ -30,7 +35,7 @@ export function SiteFilm(props: Props) {
   return <Player key={props.language + shape} {...props} shape={shape} />;
 }
 
-function Player({ language, inert, start, shape }: Props & { shape: "wide" | "tall" }) {
+function Player({ language, inert, next, shape }: Props & { shape: "wide" | "tall" }) {
   const video = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
   const [wanted, want] = useState<boolean | null>(null);
@@ -79,7 +84,7 @@ function Player({ language, inert, start, shape }: Props & { shape: "wide" | "ta
   const now = parts.findLast((part) => time >= part.start)!;
   const label = t(ended ? "Гледай отначало" : playing ? "Пауза" : "Пусни");
   return (
-    <section className="film public-window" inert={inert} aria-label={t("Видео: как работи MySummitAtlas")}>
+    <section className="film" inert={inert} aria-label={t("Видео: как работи MySummitAtlas")}>
       <div className="film-stage">
         <picture>
           <source media={phone} srcSet={fileOf(language, "tall") + ".webp"} />
@@ -91,7 +96,7 @@ function Player({ language, inert, start, shape }: Props & { shape: "wide" | "ta
         {ended && (
           <div className="film-end">
             <p>{t("Сега е твой ред")}</p>
-            <button type="button" className="s-btn accent" onClick={(event) => start(event.currentTarget)}>{t("Създай акаунт")}</button>
+            <button type="button" className="s-btn accent" onClick={(event) => next.run(event.currentTarget)}>{next.label}</button>
           </div>
         )}
       </div>

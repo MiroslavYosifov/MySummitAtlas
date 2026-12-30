@@ -4,6 +4,7 @@ import { writeWorkspace, type Database } from "../db/transaction";
 import { hasCanvases } from "../labs/repository";
 import { findPlan } from "../plan/repository";
 import { remember } from "../recovery/repository";
+import { firstPath } from "./first-path";
 import { addMissingEntries, findEntries, findEntry, hasEntries, putEntries, replaceEntries } from "./repository";
 import {
   predefinedLabsMarker,
@@ -13,7 +14,7 @@ import {
   tutorialReleaseMarker,
 } from "./tutorial";
 
-/** Start a new account empty. Nothing opens by itself; the mission waits in the settings. */
+/** Start a new account with one short path. Nothing opens by itself; the mission waits in the settings. */
 export function initializeTutorial(
   db: Database,
   owner: string,
@@ -36,6 +37,8 @@ export function initializeTutorial(
       else if (entry.kind === "profile") records.set(entry.id, { ...entry, language });
       else records.set(entry.id, null);
     }
+    const path = firstPath(language, now);
+    records.set(path.id, path);
     await addMissingEntries(tx, owner, now, records);
   });
 }

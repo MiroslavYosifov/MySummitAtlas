@@ -11,7 +11,7 @@ const { materialize, defaults } = await import("../src/shared/workspace/model.ts
 const { linkIndex } = await import("../src/shared/workspace/references.ts");
 const { registrationLanguage } = await import("../src/shared/registration.ts");
 
-test("A new account starts empty and without an introduction that opens by itself, once and only for its owner", async (t) => {
+test("A new account starts with one short path and without an introduction that opens by itself, once and only for its owner", async (t) => {
   assert.equal(registrationLanguage("other"), "bg");
   const db = await testDatabase(t);
   const read = async (owner) =>
@@ -20,8 +20,11 @@ test("A new account starts empty and without an introduction that opens by itsel
   const start = () => initializeTutorial(db, "new", "ko", true, "Alex");
   await Promise.all([start(), start()]);
   const { items, versions } = await read("new");
-  assert.deepEqual(items.map((e) => e.kind).sort(), ["graph", "profile"]);
+  assert.deepEqual(items.map((e) => e.kind).sort(), ["course", "graph", "profile"]);
   assert.deepEqual(items.find((e) => e.kind === "graph").pairs, []);
+  const path = items.find((e) => e.kind === "course");
+  assert.equal(path.name, "첫걸음");
+  assert.ok(path.lessons.length > 2 && path.lessons.every((l) => !l.done && l.description));
   const profile = items.find((e) => e.kind === "profile");
   assert.equal(profile.language, "ko");
   assert.equal(profile.tutorial, undefined);

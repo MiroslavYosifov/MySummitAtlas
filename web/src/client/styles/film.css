@@ -1,5 +1,7 @@
-/* The recording of the app on the public page. The frame has the proportions from scripts/film/record.mjs. */
-.public-start .film {
+/* The recording of the app, on the public page and in the dialog of the tutorial. The frame has the proportions from scripts/film/record.mjs. */
+.film {
+  --film-strong: light-dark(#14283f, #eff5ff);
+  --film-on-strong: light-dark(#ffffff, #14283f);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -9,7 +11,7 @@
   overflow-wrap: break-word;
 }
 .film p { margin: 0; }
-.film-stage { position: relative; aspect-ratio: 14 / 9; overflow: hidden; border-bottom: 1px solid var(--border); background: #fff; }
+.film-stage { container-type: inline-size; position: relative; flex: none; aspect-ratio: 14 / 9; overflow: hidden; border-bottom: 1px solid var(--border); background: #fff; }
 .film-stage :is(img, video, iframe) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
 .film-stage video { cursor: pointer; }
 .film-end {
@@ -30,7 +32,7 @@
 .film-caption p { font-size: 18px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .film-caption .s-btn { flex: none; }
 .film-controls { display: flex; align-items: flex-start; gap: 14px; padding: 6px 20px 12px 16px; }
-.film-play { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--night); color: var(--on-night); }
+.film-play { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--film-strong); color: var(--film-on-strong); }
 .film-play:hover { opacity: 0.86; }
 .film-timeline { position: relative; flex: 1; min-width: 0; }
 .film-bar { display: flex; gap: 4px; height: 24px; align-items: center; }
@@ -40,10 +42,17 @@
 .film-timeline:has(> input:focus-visible) .film-bar { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .film-chapters { display: flex; gap: 4px; }
 .film-chapters button { min-width: 0; min-height: 34px; padding: 0 2px; border-radius: 8px; color: var(--muted); font-size: 14px; font-weight: 600; text-align: left; justify-content: flex-start; }
-.film-chapters button:hover, .film-chapters [aria-current] { color: var(--night); }
+.film-chapters button:hover, .film-chapters [aria-current] { color: var(--film-strong); }
 .film-chapters [aria-current] { text-decoration: underline 2px var(--accent); text-underline-offset: 5px; }
 
+.public-window > .film { border-radius: inherit; }
+.s-dialog:has(.film) { width: min(1000px, calc(100% - 28px), max(560px, (92dvh - 230px) * 14 / 9)); }
+.s-dialog .film { min-height: 0; overflow: auto; }
+.s-dialog .film-stage :is(img, video) { object-fit: contain; }
+
 @media (max-width: 599px) {
+  .s-dialog:has(.film) { width: calc(100% - 16px); }
+  .s-dialog .film-stage { max-height: max(300px, 92dvh - 260px); }
   .film-stage { aspect-ratio: 390 / 560; }
   .film-caption { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 118px; padding: 10px 16px 4px; }
   .film-caption p { font-size: 17px; }

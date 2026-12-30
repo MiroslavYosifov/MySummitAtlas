@@ -24,7 +24,7 @@ type Draft = AppLink | Course | Project | WorkTask | Preferences;
 
 type Edits = Exclude<
   Modal,
-  ExtraModal | { type: "planning" } | { type: "search" } | { type: "favorites" } | { type: "pins" }
+  ExtraModal | { type: "planning" } | { type: "film" } | { type: "search" } | { type: "favorites" } | { type: "pins" }
 >;
 
 export function Editor({ ctx, modal: m }: { ctx: Context; modal: Edits }) {

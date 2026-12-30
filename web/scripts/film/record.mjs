@@ -12,7 +12,7 @@ const shapes = {
   tall: { width: 390, height: 560, density: 3, output: [780, 1120] },
 };
 const target = fileURLToPath(new URL("../../public/film/", import.meta.url));
-const chaptersFile = fileURLToPath(new URL("../../src/client/auth/film/chapters.json", import.meta.url));
+const chaptersFile = fileURLToPath(new URL("../../src/client/film/chapters.json", import.meta.url));
 const translations = JSON.parse(fs.readFileSync(new URL("../../src/client/i18n/translations.json", import.meta.url), "utf8"));
 const now = () => Date.now() / 1000;
 const ease = (n) => ((n = Math.min(1, Math.max(0, n))), n * n * (3 - 2 * n));
